@@ -1,0 +1,309 @@
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  ForbiddenException,
+  Logger,
+} from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
+import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT, CACHE_TTL } from '../../common/constants';
+import { PaginatedResult } from '../../common/interfaces';
+import { CreateBusinessDto, UpdateBusinessDto, VerifyBusinessDto } from './dto';
+import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
+
+@Injectable()
+export class BusinessesService {
+  private readonly logger = new Logger(BusinessesService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
+
+  async create(userId: string, dto: CreateBusinessDto) {
+    // Verificar slug único
+    const existing = await this.prisma.business.findUnique({
+      where: { slug: dto.slug },
+    });
+    if (existing) {
+      throw new ConflictException(`Ya existe un negocio con el slug "${dto.slug}"`);
+    }
+
+    const { categoryIds, ...businessData } = dto;
+
+    const business = await this.prisma.business.create({
+      data: {
+        ...businessData,
+        userId,
+        categories: categoryIds?.length
+          ? {
+              create: categoryIds.map((catId, i) => ({
+                categoryId: catId,
+                isPrimary: i === 0,
+              })),
+            }
+          : undefined,
+      },
+      include: {
+        categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true } } } },
+        user: { select: { id: true, firstName: true, lastName: true } },
+      },
+    });
+
+    return {
+      ...business,
+      categories: business.categories.map((item) => ({
+        ...item,
+        category: localizeCategory(item.category, 'pt'),
+      })),
+    };
+  }
+
+  async findAll(
+    page = DEFAULT_PAGE,
+    limit = DEFAULT_LIMIT,
+    filters?: {
+      search?: string;
+      status?: string;
+      type?: string;
+      city?: string;
+      plan?: string;
+      isFeatured?: boolean;
+    },
+    language: SupportedLanguage = 'pt',
+  ): Promise<PaginatedResult<any>> {
+    const take = Math.min(limit, MAX_LIMIT);
+    const skip = (page - 1) * take;
+
+    const where: any = { deletedAt: null };
+
+    if (filters?.search) {
+      where.OR = [
+        { name: { contains: filters.search, mode: 'insensitive' } },
+        { description: { contains: filters.search, mode: 'insensitive' } },
+      ];
+    }
+    if (filters?.status) where.status = filters.status;
+    if (filters?.type) where.businessType = filters.type;
+    if (filters?.city) where.city = { contains: filters.city, mode: 'insensitive' };
+    if (filters?.plan) where.plan = filters.plan;
+    if (filters?.isFeatured !== undefined) where.isFeatured = filters.isFeatured;
+
+    const [businesses, total] = await Promise.all([
+      this.prisma.business.findMany({
+        where,
+        skip,
+        take,
+        orderBy: [{ isFeatured: 'desc' }, { featuredOrder: 'asc' }, { createdAt: 'desc' }],
+        include: {
+          images: { take: 1, orderBy: { order: 'asc' } },
+          categories: { include: { category: { select: { id: true, nameEs: true, namePt: true } } } },
+          _count: { select: { followers: true, reviews: true, listings: true } },
+        },
+      }),
+      this.prisma.business.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / take);
+    return {
+      data: businesses.map((business) => ({
+        ...business,
+        categories: business.categories.map((item) => ({
+          ...item,
+          category: localizeCategory(item.category, language),
+        })),
+      })),
+      meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+    };
+  }
+
+  async findById(id: string, language: SupportedLanguage = 'pt') {
+    const business = await this.prisma.business.findUnique({
+      where: { id, deletedAt: null },
+      include: {
+        user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
+        images: { orderBy: { order: 'asc' } },
+        categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true, icon: true } } } },
+        _count: { select: { followers: true, reviews: true, listings: true, events: true, jobs: true, coupons: true } },
+      },
+    });
+
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+
+    // Incrementar views
+    await this.prisma.business.update({ where: { id }, data: { views: { increment: 1 } } });
+
+    return {
+      ...business,
+      categories: business.categories.map((item) => ({
+        ...item,
+        category: localizeCategory(item.category, language),
+      })),
+    };
+  }
+
+  async findBySlug(slug: string, language: SupportedLanguage = 'pt') {
+    const business = await this.prisma.business.findUnique({
+      where: { slug, deletedAt: null },
+      include: {
+        user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
+        images: { orderBy: { order: 'asc' } },
+        categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true, icon: true } } } },
+        _count: { select: { followers: true, reviews: true, listings: true, events: true, jobs: true, coupons: true } },
+      },
+    });
+
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+
+    await this.prisma.business.update({ where: { slug }, data: { views: { increment: 1 } } });
+
+    return {
+      ...business,
+      categories: business.categories.map((item) => ({
+        ...item,
+        category: localizeCategory(item.category, language),
+      })),
+    };
+  }
+
+  async update(id: string, userId: string, userRole: string, dto: UpdateBusinessDto) {
+    const business = await this.prisma.business.findUnique({ where: { id } });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+    if (business.userId !== userId && userRole !== 'ADMIN') {
+      throw new ForbiddenException('No tienes permisos para editar este negocio');
+    }
+
+    // Verificar slug si cambió
+    if (dto.slug && dto.slug !== business.slug) {
+      const existing = await this.prisma.business.findUnique({ where: { slug: dto.slug } });
+      if (existing) throw new ConflictException(`Ya existe un negocio con el slug "${dto.slug}"`);
+    }
+
+    const { categoryIds, ...updateData } = dto;
+
+    // Actualizar categorías si se proporcionan
+    if (categoryIds) {
+      await this.prisma.businessCategory.deleteMany({ where: { businessId: id } });
+      if (categoryIds.length > 0) {
+        await this.prisma.businessCategory.createMany({
+          data: categoryIds.map((catId, i) => ({
+            businessId: id,
+            categoryId: catId,
+            isPrimary: i === 0,
+          })),
+        });
+      }
+    }
+
+    const updated = await this.prisma.business.update({
+      where: { id },
+      data: updateData,
+      include: {
+        categories: { include: { category: { select: { id: true, nameEs: true, namePt: true } } } },
+      },
+    });
+
+    await this.redisService.delPattern('businesses:*');
+    return {
+      ...updated,
+      categories: updated.categories.map((item) => ({
+        ...item,
+        category: localizeCategory(item.category, 'pt'),
+      })),
+    };
+  }
+
+  async remove(id: string, userId: string, userRole: string) {
+    const business = await this.prisma.business.findUnique({ where: { id } });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+    if (business.userId !== userId && userRole !== 'ADMIN') {
+      throw new ForbiddenException('No tienes permisos para eliminar este negocio');
+    }
+
+    await this.prisma.business.update({ where: { id }, data: { deletedAt: new Date() } });
+    await this.redisService.delPattern('businesses:*');
+    return { message: 'Negocio eliminado correctamente' };
+  }
+
+  async follow(businessId: string, userId: string) {
+    const business = await this.prisma.business.findUnique({ where: { id: businessId } });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+
+    const existing = await this.prisma.businessFollower.findUnique({
+      where: { businessId_userId: { businessId, userId } },
+    });
+    if (existing) throw new ConflictException('Ya sigues a este negocio');
+
+    await this.prisma.$transaction([
+      this.prisma.businessFollower.create({ data: { businessId, userId } }),
+      this.prisma.business.update({ where: { id: businessId }, data: { totalFollowers: { increment: 1 } } }),
+    ]);
+
+    return { message: 'Ahora sigues a este negocio' };
+  }
+
+  async unfollow(businessId: string, userId: string) {
+    const existing = await this.prisma.businessFollower.findUnique({
+      where: { businessId_userId: { businessId, userId } },
+    });
+    if (!existing) throw new NotFoundException('No sigues a este negocio');
+
+    await this.prisma.$transaction([
+      this.prisma.businessFollower.delete({ where: { businessId_userId: { businessId, userId } } }),
+      this.prisma.business.update({ where: { id: businessId }, data: { totalFollowers: { decrement: 1 } } }),
+    ]);
+
+    return { message: 'Dejaste de seguir a este negocio' };
+  }
+
+  async verify(id: string, dto: VerifyBusinessDto) {
+    const business = await this.prisma.business.findUnique({ where: { id } });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+
+    const data: any = {};
+    if (dto.status === 'VERIFIED') {
+      data.status = 'VERIFIED';
+      data.verifiedAt = new Date();
+    } else {
+      data.status = 'REJECTED';
+      data.rejectionReason = dto.rejectionReason;
+    }
+
+    return this.prisma.business.update({
+      where: { id },
+      data,
+      select: { id: true, name: true, status: true, verifiedAt: true, rejectionReason: true },
+    });
+  }
+
+  async getStats(id: string, userId: string, userRole: string) {
+    const business = await this.prisma.business.findUnique({ where: { id } });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+    if (business.userId !== userId && userRole !== 'ADMIN') {
+      throw new ForbiddenException('No tienes permisos para ver estas estadísticas');
+    }
+
+    const [listings, reviews, followers, events, jobs, coupons] = await Promise.all([
+      this.prisma.listing.count({ where: { businessId: id, deletedAt: null } }),
+      this.prisma.review.count({ where: { businessId: id } }),
+      this.prisma.businessFollower.count({ where: { businessId: id } }),
+      this.prisma.event.count({ where: { businessId: id } }),
+      this.prisma.job.count({ where: { businessId: id } }),
+      this.prisma.coupon.count({ where: { businessId: id } }),
+    ]);
+
+    return {
+      views: business.views,
+      averageRating: business.averageRating,
+      totalReviews: reviews,
+      totalListings: listings,
+      totalFollowers: followers,
+      totalEvents: events,
+      totalJobs: jobs,
+      totalCoupons: coupons,
+      plan: business.plan,
+      planExpiresAt: business.planExpiresAt,
+    };
+  }
+}

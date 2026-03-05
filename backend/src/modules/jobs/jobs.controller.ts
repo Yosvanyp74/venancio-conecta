@@ -1,0 +1,143 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  ParseUUIDPipe,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { JobsService } from './jobs.service';
+import { CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
+import { JwtAuthGuard } from '../../common/guards';
+import { CurrentUser, Public } from '../../common/decorators';
+
+@ApiTags('Jobs')
+@Controller('jobs')
+export class JobsController {
+  constructor(private readonly jobsService: JobsService) {}
+
+  @Post()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Crear empleo' })
+  create(@CurrentUser('id') userId: string, @Body() dto: CreateJobDto) {
+    return this.jobsService.create(userId, dto);
+  }
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Buscar empleos' })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'type', required: false })
+  @ApiQuery({ name: 'location', required: false })
+  @ApiQuery({ name: 'isRemote', required: false })
+  @ApiQuery({ name: 'businessId', required: false })
+  findAll(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('type') type?: string,
+    @Query('location') location?: string,
+    @Query('isRemote') isRemote?: string,
+    @Query('businessId') businessId?: string,
+  ) {
+    return this.jobsService.findAll(
+      page ? +page : undefined,
+      limit ? +limit : undefined,
+      {
+        search,
+        type,
+        location,
+        isRemote: isRemote === 'true' ? true : isRemote === 'false' ? false : undefined,
+        businessId,
+      },
+    );
+  }
+
+  @Get('my-applications')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Mis aplicaciones de empleo' })
+  getMyApplications(
+    @CurrentUser('id') userId: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.jobsService.getMyApplications(userId, page ? +page : undefined, limit ? +limit : undefined);
+  }
+
+  @Get(':id')
+  @Public()
+  @ApiOperation({ summary: 'Obtener empleo por ID' })
+  findById(@Param('id', ParseUUIDPipe) id: string) {
+    return this.jobsService.findById(id);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualizar empleo' })
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: UpdateJobDto,
+  ) {
+    return this.jobsService.update(id, userId, dto);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Eliminar empleo' })
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+    @CurrentUser('role') userRole: string,
+  ) {
+    return this.jobsService.remove(id, userId, userRole);
+  }
+
+  @Post(':id/apply')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Aplicar a empleo' })
+  apply(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: ApplyJobDto,
+  ) {
+    return this.jobsService.apply(id, userId, dto);
+  }
+
+  @Get(':id/applications')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Ver aplicaciones de un empleo (dueño)' })
+  getApplications(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.jobsService.getApplications(id, userId, page ? +page : undefined, limit ? +limit : undefined);
+  }
+
+  @Patch('applications/:applicationId/status')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualizar estado de aplicación' })
+  updateApplicationStatus(
+    @Param('applicationId', ParseUUIDPipe) applicationId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: UpdateApplicationStatusDto,
+  ) {
+    return this.jobsService.updateApplicationStatus(applicationId, userId, dto);
+  }
+}

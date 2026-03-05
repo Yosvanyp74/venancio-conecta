@@ -1,0 +1,345 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { UserPlus, Shield, ShieldCheck, MoreVertical, X, Mail } from 'lucide-react';
+import { AdminLayout } from '@/components/layout/AdminLayout';
+import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import apiClient from '@/lib/api/client';
+import { formatDate } from '@/lib/utils/format';
+import { useAdminStore } from '@/lib/store/adminStore';
+import type { User } from '@/types';
+import { useTranslation } from 'react-i18next';
+
+const ROLE_BADGES: Record<string, { label: string; color: string }> = {
+  ADMIN: { label: 'Admin', color: 'bg-purple-100 text-purple-700' },
+  MODERATOR: { label: 'Moderador', color: 'bg-blue-100 text-blue-700' },
+};
+
+const AVATAR_COLORS = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-amber-500', 'bg-rose-500', 'bg-teal-500'];
+
+function getInitials(firstName: string, lastName: string) {
+  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+}
+
+function getAvatarColor(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
+export default function TeamPage() {
+  const { t } = useTranslation();
+  const { user: currentUser } = useAdminStore();
+  const [team, setTeam] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [actionMenuId, setActionMenuId] = useState<string | null>(null);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<'ADMIN' | 'MODERATOR'>('MODERATOR');
+  const [inviting, setInviting] = useState(false);
+  const [showToast, setShowToast] = useState('');
+
+  useEffect(() => {
+    fetchTeam();
+  }, []);
+
+  const fetchTeam = async () => {
+    setLoading(true);
+    try {
+      const res = await apiClient.get('/admin/users', { params: { limit: 50 } });
+      const users: User[] = res.data.data || res.data;
+      const teamMembers = users.filter((u) => u.role === 'ADMIN' || u.role === 'MODERATOR');
+      setTeam(teamMembers);
+    } catch {
+      setTeam([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChangeRole = async (userId: string, newRole: 'ADMIN' | 'MODERATOR') => {
+    try {
+      await apiClient.patch(`/admin/users/${userId}`, { role: newRole });
+      setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, role: newRole } : m)));
+      toast('Rol actualizado');
+    } catch {
+      toast('Error al cambiar rol');
+    }
+    setActionMenuId(null);
+  };
+
+  const handleToggleStatus = async (userId: string, isActive: boolean) => {
+    try {
+      if (isActive) {
+        await apiClient.post(`/admin/users/${userId}/suspend`, { reason: 'Suspendido por administrador' });
+        setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, isActive: false } : m)));
+        toast('Usuario suspendido');
+      } else {
+        await apiClient.post(`/admin/users/${userId}/activate`);
+        setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, isActive: true } : m)));
+        toast('Usuario activado');
+      }
+    } catch {
+      toast('Error al actualizar estado');
+    }
+    setActionMenuId(null);
+  };
+
+  const handleInvite = async () => {
+    if (!inviteEmail.trim()) return;
+    setInviting(true);
+    // Mock invite action
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setInviting(false);
+    setShowInviteModal(false);
+    setInviteEmail('');
+    setInviteRole('MODERATOR');
+    toast(`Invitación enviada a ${inviteEmail}`);
+  };
+
+  const toast = (message: string) => {
+    setShowToast(message);
+    setTimeout(() => setShowToast(''), 3000);
+  };
+
+  if (loading) {
+    return (
+      <AdminLayout>
+        <div className="flex h-64 items-center justify-center"><LoadingSpinner size="lg" /></div>
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <AdminLayout>
+      <div className="space-y-6">
+        {/* Toast */}
+        {showToast && (
+          <div className="fixed right-4 top-4 z-50 rounded-lg bg-green-500 px-4 py-3 text-white shadow-lg">
+            {showToast}
+          </div>
+        )}
+
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{t('common.admin.team.title')}</h1>
+            <p className="mt-1 text-sm text-gray-500">{t('common.admin.team.subtitle')}</p>
+          </div>
+          <button
+            onClick={() => setShowInviteModal(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+          >
+            <UserPlus className="h-4 w-4" />
+            {t('common.admin.team.invite')}
+          </button>
+        </div>
+
+        {/* Summary */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-purple-50 p-2">
+                <ShieldCheck className="h-5 w-5 text-purple-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-900">{team.filter((m) => m.role === 'ADMIN').length}</p>
+                <p className="text-sm text-gray-500">Administradores</p>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-blue-50 p-2">
+                <Shield className="h-5 w-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-900">{team.filter((m) => m.role === 'MODERATOR').length}</p>
+                <p className="text-sm text-gray-500">Moderadores</p>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-green-50 p-2">
+                <UserPlus className="h-5 w-5 text-green-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-900">{team.length}</p>
+                <p className="text-sm text-gray-500">Total Miembros</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Team Table */}
+        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-gray-200 bg-gray-50">
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Miembro</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Email</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Rol</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Estado</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Registro</th>
+                <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {team.map((member) => {
+                const isCurrentUser = currentUser?.id === member.id;
+                const roleBadge = ROLE_BADGES[member.role] || { label: member.role, color: 'bg-gray-100 text-gray-700' };
+                return (
+                  <tr
+                    key={member.id}
+                    className={`hover:bg-gray-50 ${isCurrentUser ? 'bg-blue-50/40' : ''}`}
+                  >
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        {member.avatar ? (
+                          <img src={member.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
+                        ) : (
+                          <div className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium text-white ${getAvatarColor(member.firstName + member.lastName)}`}>
+                            {getInitials(member.firstName, member.lastName)}
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">
+                            {member.firstName} {member.lastName}
+                            {isCurrentUser && <span className="ml-2 text-xs text-blue-600">(Tú)</span>}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{member.email}</td>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${roleBadge.color}`}>
+                        {roleBadge.label}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      {member.isActive ? (
+                        <span className="inline-flex items-center gap-1.5 text-sm text-green-600">
+                          <span className="h-2 w-2 rounded-full bg-green-500" />
+                          Activo
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-sm text-red-600">
+                          <span className="h-2 w-2 rounded-full bg-red-500" />
+                          Suspendido
+                        </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                      {formatDate(member.createdAt)}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-right">
+                      {!isCurrentUser && currentUser?.role === 'ADMIN' && (
+                        <div className="relative inline-block">
+                          <button
+                            onClick={() => setActionMenuId(actionMenuId === member.id ? null : member.id)}
+                            className="rounded p-1 hover:bg-gray-100"
+                            aria-label="Acciones del miembro"
+                            title="Acciones del miembro"
+                          >
+                            <MoreVertical className="h-4 w-4 text-gray-500" />
+                          </button>
+                          {actionMenuId === member.id && (
+                            <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+                              <button
+                                onClick={() => handleChangeRole(member.id, member.role === 'ADMIN' ? 'MODERATOR' : 'ADMIN')}
+                                className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                              >
+                                Cambiar a {member.role === 'ADMIN' ? 'Moderador' : 'Admin'}
+                              </button>
+                              <button
+                                onClick={() => handleToggleStatus(member.id, member.isActive)}
+                                className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                              >
+                                {member.isActive ? 'Suspender' : 'Activar'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+              {team.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-6 py-12 text-center text-sm text-gray-500">
+                    No se encontraron miembros del equipo
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Invite Modal */}
+        {showInviteModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div className="mx-4 w-full max-w-md rounded-lg bg-white shadow-xl">
+              <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+                <h3 className="text-lg font-semibold text-gray-900">Invitar Miembro</h3>
+                <button
+                  onClick={() => setShowInviteModal(false)}
+                  className="rounded p-1 hover:bg-gray-100"
+                  aria-label="Cerrar"
+                  title="Cerrar"
+                >
+                  <X className="h-5 w-5 text-gray-500" />
+                </button>
+              </div>
+              <div className="space-y-4 p-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Email</label>
+                  <div className="relative mt-1">
+                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="email"
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                      placeholder="correo@ejemplo.com"
+                      className="block w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="invite-role" className="block text-sm font-medium text-gray-700">Rol</label>
+                  <select
+                    id="invite-role"
+                    value={inviteRole}
+                    onChange={(e) => setInviteRole(e.target.value as 'ADMIN' | 'MODERATOR')}
+                    className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    title="Rol"
+                  >
+                    <option value="MODERATOR">Moderador</option>
+                    <option value="ADMIN">Administrador</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 border-t border-gray-200 px-6 py-4">
+                <button
+                  onClick={() => setShowInviteModal(false)}
+                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={handleInvite}
+                  disabled={inviting || !inviteEmail.trim()}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {inviting ? <LoadingSpinner size="sm" /> : <Mail className="h-4 w-4" />}
+                  Enviar Invitación
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </AdminLayout>
+  );
+}

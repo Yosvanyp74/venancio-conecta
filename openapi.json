@@ -1,0 +1,5525 @@
+{
+    "openapi": "3.0.0",
+    "paths": {
+        "/api/health": {
+            "get": {
+                "operationId": "AppController_healthCheck",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Health check",
+                "tags": [
+                    "App"
+                ]
+            }
+        },
+        "/api/auth/register": {
+            "post": {
+                "operationId": "AuthController_register",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Usuario registrado correctamente"
+                    },
+                    "409": {
+                        "description": "El email ya está registrado"
+                    }
+                },
+                "summary": "Registrar nuevo usuario",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "operationId": "AuthController_login",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login exitoso"
+                    },
+                    "401": {
+                        "description": "Credenciales inválidas"
+                    }
+                },
+                "summary": "Iniciar sesión",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/refresh": {
+            "post": {
+                "operationId": "AuthController_refreshToken",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RefreshTokenDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Token renovado"
+                    },
+                    "401": {
+                        "description": "Refresh token inválido"
+                    }
+                },
+                "summary": "Renovar access token",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/forgot-password": {
+            "post": {
+                "operationId": "AuthController_forgotPassword",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForgotPasswordDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Email enviado si existe"
+                    }
+                },
+                "summary": "Solicitar recuperación de contraseña",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/reset-password": {
+            "post": {
+                "operationId": "AuthController_resetPassword",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResetPasswordDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Contraseña actualizada"
+                    },
+                    "400": {
+                        "description": "Token inválido o expirado"
+                    }
+                },
+                "summary": "Restablecer contraseña con token",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/verify-email": {
+            "post": {
+                "operationId": "AuthController_verifyEmail",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VerifyEmailDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Email verificado"
+                    },
+                    "400": {
+                        "description": "Token inválido"
+                    }
+                },
+                "summary": "Verificar email con token",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/resend-verification": {
+            "post": {
+                "operationId": "AuthController_resendVerification",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Email reenviado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Reenviar email de verificación",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/verify-phone": {
+            "post": {
+                "operationId": "AuthController_verifyPhone",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VerifyPhoneDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Teléfono verificado"
+                    },
+                    "400": {
+                        "description": "Código inválido"
+                    }
+                },
+                "summary": "Verificar teléfono con código OTP",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "operationId": "AuthController_getMe",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Datos del usuario"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Obtener usuario autenticado",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "operationId": "AuthController_logout",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Sesión cerrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Cerrar sesión",
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/api/users": {
+            "get": {
+                "operationId": "UsersController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "enum": [
+                                "USER",
+                                "BUSINESS",
+                                "MODERATOR",
+                                "ADMIN"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listar usuarios (admin)",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/profile/me": {
+            "get": {
+                "operationId": "UsersController_getMyProfile",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Obtener perfil propio",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/profile": {
+            "patch": {
+                "operationId": "UsersController_updateProfile",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateProfileDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar perfil",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/avatar": {
+            "patch": {
+                "operationId": "UsersController_updateAvatar",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar avatar",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/password": {
+            "patch": {
+                "operationId": "UsersController_changePassword",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePasswordDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Cambiar contraseña",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/account": {
+            "delete": {
+                "operationId": "UsersController_deleteAccount",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar cuenta (soft delete)",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/{id}": {
+            "get": {
+                "operationId": "UsersController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Obtener usuario por ID",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/{id}/listings": {
+            "get": {
+                "operationId": "UsersController_getUserListings",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listings de un usuario",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/{id}/reviews": {
+            "get": {
+                "operationId": "UsersController_getUserReviews",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Reviews de un usuario",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/users/{id}/status": {
+            "patch": {
+                "operationId": "UsersController_updateUserStatus",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateUserStatusDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Cambiar status de usuario (admin)",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/categories": {
+            "get": {
+                "operationId": "CategoriesController_findAll",
+                "parameters": [
+                    {
+                        "name": "includeInactive",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Listar todas las categorías",
+                "tags": [
+                    "Categories"
+                ]
+            },
+            "post": {
+                "operationId": "CategoriesController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateCategoryDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Categoría creada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear categoría (admin)",
+                "tags": [
+                    "Categories"
+                ]
+            }
+        },
+        "/api/categories/tree": {
+            "get": {
+                "operationId": "CategoriesController_findTree",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener árbol jerárquico de categorías",
+                "tags": [
+                    "Categories"
+                ]
+            }
+        },
+        "/api/categories/slug/{slug}": {
+            "get": {
+                "operationId": "CategoriesController_findBySlug",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener categoría por slug",
+                "tags": [
+                    "Categories"
+                ]
+            }
+        },
+        "/api/categories/{id}": {
+            "get": {
+                "operationId": "CategoriesController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener categoría por ID",
+                "tags": [
+                    "Categories"
+                ]
+            },
+            "patch": {
+                "operationId": "CategoriesController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCategoryDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar categoría (admin)",
+                "tags": [
+                    "Categories"
+                ]
+            },
+            "delete": {
+                "operationId": "CategoriesController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar categoría (admin)",
+                "tags": [
+                    "Categories"
+                ]
+            }
+        },
+        "/api/businesses": {
+            "post": {
+                "operationId": "BusinessesController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateBusinessDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear negocio",
+                "tags": [
+                    "Businesses"
+                ]
+            },
+            "get": {
+                "operationId": "BusinessesController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "plan",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "isFeatured",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Listar negocios",
+                "tags": [
+                    "Businesses"
+                ]
+            }
+        },
+        "/api/businesses/{id}": {
+            "get": {
+                "operationId": "BusinessesController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener negocio por ID",
+                "tags": [
+                    "Businesses"
+                ]
+            },
+            "patch": {
+                "operationId": "BusinessesController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateBusinessDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar negocio",
+                "tags": [
+                    "Businesses"
+                ]
+            },
+            "delete": {
+                "operationId": "BusinessesController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar negocio (soft delete)",
+                "tags": [
+                    "Businesses"
+                ]
+            }
+        },
+        "/api/businesses/slug/{slug}": {
+            "get": {
+                "operationId": "BusinessesController_findBySlug",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener negocio por slug",
+                "tags": [
+                    "Businesses"
+                ]
+            }
+        },
+        "/api/businesses/{id}/follow": {
+            "post": {
+                "operationId": "BusinessesController_follow",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Seguir negocio",
+                "tags": [
+                    "Businesses"
+                ]
+            },
+            "delete": {
+                "operationId": "BusinessesController_unfollow",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Dejar de seguir negocio",
+                "tags": [
+                    "Businesses"
+                ]
+            }
+        },
+        "/api/businesses/{id}/verify": {
+            "patch": {
+                "operationId": "BusinessesController_verify",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VerifyBusinessDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Verificar/rechazar negocio (Admin)",
+                "tags": [
+                    "Businesses"
+                ]
+            }
+        },
+        "/api/businesses/{id}/stats": {
+            "get": {
+                "operationId": "BusinessesController_getStats",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Estadísticas del negocio",
+                "tags": [
+                    "Businesses"
+                ]
+            }
+        },
+        "/api/listings": {
+            "post": {
+                "operationId": "ListingsController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateListingDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear publicación",
+                "tags": [
+                    "Listings"
+                ]
+            },
+            "get": {
+                "operationId": "ListingsController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "query",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "categoryId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "minPrice",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "maxPrice",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "condition",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Buscar/listar publicaciones",
+                "tags": [
+                    "Listings"
+                ]
+            }
+        },
+        "/api/listings/favorites": {
+            "get": {
+                "operationId": "ListingsController_getMyFavorites",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Mis favoritos",
+                "tags": [
+                    "Listings"
+                ]
+            }
+        },
+        "/api/listings/{id}": {
+            "get": {
+                "operationId": "ListingsController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener publicación por ID",
+                "tags": [
+                    "Listings"
+                ]
+            },
+            "patch": {
+                "operationId": "ListingsController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateListingDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar publicación",
+                "tags": [
+                    "Listings"
+                ]
+            },
+            "delete": {
+                "operationId": "ListingsController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar publicación",
+                "tags": [
+                    "Listings"
+                ]
+            }
+        },
+        "/api/listings/{id}/favorite": {
+            "post": {
+                "operationId": "ListingsController_favorite",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Agregar a favoritos",
+                "tags": [
+                    "Listings"
+                ]
+            },
+            "delete": {
+                "operationId": "ListingsController_unfavorite",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar de favoritos",
+                "tags": [
+                    "Listings"
+                ]
+            }
+        },
+        "/api/listings/{id}/boost": {
+            "post": {
+                "operationId": "ListingsController_boost",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Promover publicación",
+                "tags": [
+                    "Listings"
+                ]
+            }
+        },
+        "/api/jobs": {
+            "post": {
+                "operationId": "JobsController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateJobDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear empleo",
+                "tags": [
+                    "Jobs"
+                ]
+            },
+            "get": {
+                "operationId": "JobsController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "location",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "isRemote",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "businessId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Buscar empleos",
+                "tags": [
+                    "Jobs"
+                ]
+            }
+        },
+        "/api/jobs/my-applications": {
+            "get": {
+                "operationId": "JobsController_getMyApplications",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Mis aplicaciones de empleo",
+                "tags": [
+                    "Jobs"
+                ]
+            }
+        },
+        "/api/jobs/{id}": {
+            "get": {
+                "operationId": "JobsController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener empleo por ID",
+                "tags": [
+                    "Jobs"
+                ]
+            },
+            "patch": {
+                "operationId": "JobsController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateJobDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar empleo",
+                "tags": [
+                    "Jobs"
+                ]
+            },
+            "delete": {
+                "operationId": "JobsController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar empleo",
+                "tags": [
+                    "Jobs"
+                ]
+            }
+        },
+        "/api/jobs/{id}/apply": {
+            "post": {
+                "operationId": "JobsController_apply",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApplyJobDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Aplicar a empleo",
+                "tags": [
+                    "Jobs"
+                ]
+            }
+        },
+        "/api/jobs/{id}/applications": {
+            "get": {
+                "operationId": "JobsController_getApplications",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Ver aplicaciones de un empleo (dueño)",
+                "tags": [
+                    "Jobs"
+                ]
+            }
+        },
+        "/api/jobs/applications/{applicationId}/status": {
+            "patch": {
+                "operationId": "JobsController_updateApplicationStatus",
+                "parameters": [
+                    {
+                        "name": "applicationId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateApplicationStatusDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar estado de aplicación",
+                "tags": [
+                    "Jobs"
+                ]
+            }
+        },
+        "/api/events": {
+            "post": {
+                "operationId": "EventsController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateEventDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear evento",
+                "tags": [
+                    "Events"
+                ]
+            },
+            "get": {
+                "operationId": "EventsController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "businessId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "upcoming",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Listar eventos",
+                "tags": [
+                    "Events"
+                ]
+            }
+        },
+        "/api/events/{id}": {
+            "get": {
+                "operationId": "EventsController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener evento por ID",
+                "tags": [
+                    "Events"
+                ]
+            },
+            "patch": {
+                "operationId": "EventsController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateEventDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar evento",
+                "tags": [
+                    "Events"
+                ]
+            },
+            "delete": {
+                "operationId": "EventsController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar evento",
+                "tags": [
+                    "Events"
+                ]
+            }
+        },
+        "/api/events/{id}/rsvp": {
+            "post": {
+                "operationId": "EventsController_rsvp",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RsvpEventDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Confirmar asistencia (RSVP)",
+                "tags": [
+                    "Events"
+                ]
+            },
+            "delete": {
+                "operationId": "EventsController_cancelRsvp",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Cancelar RSVP",
+                "tags": [
+                    "Events"
+                ]
+            }
+        },
+        "/api/events/{id}/attendees": {
+            "get": {
+                "operationId": "EventsController_getAttendees",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Ver asistentes del evento",
+                "tags": [
+                    "Events"
+                ]
+            }
+        },
+        "/api/coupons": {
+            "post": {
+                "operationId": "CouponsController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateCouponDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear cupón",
+                "tags": [
+                    "Coupons"
+                ]
+            },
+            "get": {
+                "operationId": "CouponsController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "businessId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "active",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Listar cupones",
+                "tags": [
+                    "Coupons"
+                ]
+            }
+        },
+        "/api/coupons/code/{code}": {
+            "get": {
+                "operationId": "CouponsController_findByCode",
+                "parameters": [
+                    {
+                        "name": "code",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Buscar cupón por código",
+                "tags": [
+                    "Coupons"
+                ]
+            }
+        },
+        "/api/coupons/{id}": {
+            "get": {
+                "operationId": "CouponsController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener cupón por ID",
+                "tags": [
+                    "Coupons"
+                ]
+            },
+            "patch": {
+                "operationId": "CouponsController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCouponDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar cupón",
+                "tags": [
+                    "Coupons"
+                ]
+            },
+            "delete": {
+                "operationId": "CouponsController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar cupón",
+                "tags": [
+                    "Coupons"
+                ]
+            }
+        },
+        "/api/coupons/redeem": {
+            "post": {
+                "operationId": "CouponsController_redeem",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RedeemCouponDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Canjear cupón por código",
+                "tags": [
+                    "Coupons"
+                ]
+            }
+        },
+        "/api/reviews": {
+            "post": {
+                "operationId": "ReviewsController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateReviewDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear reseña",
+                "tags": [
+                    "Reviews"
+                ]
+            },
+            "get": {
+                "operationId": "ReviewsController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "businessId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "targetUserId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "minRating",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "maxRating",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Listar reseñas",
+                "tags": [
+                    "Reviews"
+                ]
+            }
+        },
+        "/api/reviews/{id}": {
+            "get": {
+                "operationId": "ReviewsController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Obtener reseña por ID",
+                "tags": [
+                    "Reviews"
+                ]
+            },
+            "patch": {
+                "operationId": "ReviewsController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateReviewDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar reseña",
+                "tags": [
+                    "Reviews"
+                ]
+            },
+            "delete": {
+                "operationId": "ReviewsController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar reseña",
+                "tags": [
+                    "Reviews"
+                ]
+            }
+        },
+        "/api/reviews/{id}/respond": {
+            "post": {
+                "operationId": "ReviewsController_respond",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewResponseDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Responder reseña (dueño del negocio)",
+                "tags": [
+                    "Reviews"
+                ]
+            }
+        },
+        "/api/reviews/{id}/helpful": {
+            "post": {
+                "operationId": "ReviewsController_markHelpful",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Marcar reseña como útil",
+                "tags": [
+                    "Reviews"
+                ]
+            }
+        },
+        "/api/messages": {
+            "post": {
+                "operationId": "MessagesController_sendMessage",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendMessageDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Enviar mensaje",
+                "tags": [
+                    "Messages"
+                ]
+            }
+        },
+        "/api/messages/conversations": {
+            "get": {
+                "operationId": "MessagesController_getConversations",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listar conversaciones",
+                "tags": [
+                    "Messages"
+                ]
+            }
+        },
+        "/api/messages/unread-count": {
+            "get": {
+                "operationId": "MessagesController_getUnreadCount",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Contar mensajes no leídos",
+                "tags": [
+                    "Messages"
+                ]
+            }
+        },
+        "/api/messages/conversation/{userId}": {
+            "get": {
+                "operationId": "MessagesController_getConversation",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Obtener conversación con usuario",
+                "tags": [
+                    "Messages"
+                ]
+            }
+        },
+        "/api/messages/{id}/read": {
+            "patch": {
+                "operationId": "MessagesController_markAsRead",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Marcar mensaje como leído",
+                "tags": [
+                    "Messages"
+                ]
+            }
+        },
+        "/api/messages/{id}": {
+            "delete": {
+                "operationId": "MessagesController_deleteMessage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar mensaje",
+                "tags": [
+                    "Messages"
+                ]
+            }
+        },
+        "/api/notifications": {
+            "get": {
+                "operationId": "NotificationsController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listar notificaciones",
+                "tags": [
+                    "Notifications"
+                ]
+            }
+        },
+        "/api/notifications/unread": {
+            "get": {
+                "operationId": "NotificationsController_getUnread",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Notificaciones no leídas",
+                "tags": [
+                    "Notifications"
+                ]
+            }
+        },
+        "/api/notifications/{id}/read": {
+            "patch": {
+                "operationId": "NotificationsController_markAsRead",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Marcar como leída",
+                "tags": [
+                    "Notifications"
+                ]
+            }
+        },
+        "/api/notifications/read-all": {
+            "patch": {
+                "operationId": "NotificationsController_markAllAsRead",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Marcar todas como leídas",
+                "tags": [
+                    "Notifications"
+                ]
+            }
+        },
+        "/api/notifications/{id}": {
+            "delete": {
+                "operationId": "NotificationsController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar notificación",
+                "tags": [
+                    "Notifications"
+                ]
+            }
+        },
+        "/api/uploads/image": {
+            "post": {
+                "operationId": "UploadsController_uploadImage",
+                "parameters": [
+                    {
+                        "name": "folder",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "folder": {
+                                        "type": "string",
+                                        "enum": [
+                                            "profiles",
+                                            "businesses",
+                                            "listings",
+                                            "events",
+                                            "messages",
+                                            "banners",
+                                            "documents"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Subir una imagen",
+                "tags": [
+                    "Uploads"
+                ]
+            }
+        },
+        "/api/uploads/images": {
+            "post": {
+                "operationId": "UploadsController_uploadImages",
+                "parameters": [
+                    {
+                        "name": "folder",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "files": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "binary"
+                                        }
+                                    },
+                                    "folder": {
+                                        "type": "string",
+                                        "enum": [
+                                            "profiles",
+                                            "businesses",
+                                            "listings",
+                                            "events",
+                                            "messages",
+                                            "banners",
+                                            "documents"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Subir múltiples imágenes (max 10)",
+                "tags": [
+                    "Uploads"
+                ]
+            }
+        },
+        "/api/uploads/document": {
+            "post": {
+                "operationId": "UploadsController_uploadDocument",
+                "parameters": [
+                    {
+                        "name": "folder",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "folder": {
+                                        "type": "string",
+                                        "enum": [
+                                            "profiles",
+                                            "businesses",
+                                            "listings",
+                                            "events",
+                                            "messages",
+                                            "banners",
+                                            "documents"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Subir un documento",
+                "tags": [
+                    "Uploads"
+                ]
+            }
+        },
+        "/api/uploads": {
+            "delete": {
+                "operationId": "UploadsController_deleteFile",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeleteFileDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar un archivo",
+                "tags": [
+                    "Uploads"
+                ]
+            }
+        },
+        "/api/search": {
+            "get": {
+                "operationId": "SearchController_globalSearch",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "entity",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "default": "all",
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "listings",
+                                "businesses",
+                                "events",
+                                "jobs"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "categoryId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "latitude",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "longitude",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "radius",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "default": 1,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "default": 20,
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Búsqueda global",
+                "tags": [
+                    "Search"
+                ]
+            }
+        },
+        "/api/search/suggestions": {
+            "get": {
+                "operationId": "SearchController_getSuggestions",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Sugerencias de búsqueda",
+                "tags": [
+                    "Search"
+                ]
+            }
+        },
+        "/api/search/trending": {
+            "get": {
+                "operationId": "SearchController_getTrending",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Búsquedas tendencia",
+                "tags": [
+                    "Search"
+                ]
+            }
+        },
+        "/api/search/recent": {
+            "get": {
+                "operationId": "SearchController_getRecent",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Búsquedas recientes del usuario",
+                "tags": [
+                    "Search"
+                ]
+            }
+        },
+        "/api/search/history": {
+            "delete": {
+                "operationId": "SearchController_clearHistory",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Limpiar historial de búsqueda",
+                "tags": [
+                    "Search"
+                ]
+            }
+        },
+        "/api/reports": {
+            "post": {
+                "operationId": "ReportsController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateReportDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear reporte",
+                "tags": [
+                    "Reports"
+                ]
+            },
+            "get": {
+                "operationId": "ReportsController_findAll",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listar reportes (admin)",
+                "tags": [
+                    "Reports"
+                ]
+            }
+        },
+        "/api/reports/stats": {
+            "get": {
+                "operationId": "ReportsController_getStats",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Estadísticas de reportes (admin)",
+                "tags": [
+                    "Reports"
+                ]
+            }
+        },
+        "/api/reports/{id}": {
+            "get": {
+                "operationId": "ReportsController_findOne",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Ver detalle de reporte (admin)",
+                "tags": [
+                    "Reports"
+                ]
+            }
+        },
+        "/api/reports/{id}/resolve": {
+            "patch": {
+                "operationId": "ReportsController_resolve",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResolveReportDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Resolver reporte (admin)",
+                "tags": [
+                    "Reports"
+                ]
+            }
+        },
+        "/api/reports/{id}/dismiss": {
+            "patch": {
+                "operationId": "ReportsController_dismiss",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Descartar reporte (admin)",
+                "tags": [
+                    "Reports"
+                ]
+            }
+        },
+        "/api/admin/dashboard": {
+            "get": {
+                "operationId": "AdminController_getDashboard",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Estadísticas del dashboard",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/analytics": {
+            "get": {
+                "operationId": "AdminController_getAnalytics",
+                "parameters": [
+                    {
+                        "name": "period",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Analíticas",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/users": {
+            "get": {
+                "operationId": "AdminController_getUsers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listar usuarios (admin)",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/users/{id}/status": {
+            "patch": {
+                "operationId": "AdminController_updateUserStatus",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateUserStatusDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Cambiar status de usuario",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/users/{id}/role": {
+            "patch": {
+                "operationId": "AdminController_updateUserRole",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateUserRoleDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Cambiar rol de usuario",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/pending/businesses": {
+            "get": {
+                "operationId": "AdminController_getPendingBusinesses",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Negocios pendientes de verificación",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/pending/listings": {
+            "get": {
+                "operationId": "AdminController_getPendingListings",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Publicaciones pendientes de aprobación",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/listings/{id}/approve": {
+            "patch": {
+                "operationId": "AdminController_approveListing",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Aprobar publicación",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/listings/{id}/reject": {
+            "patch": {
+                "operationId": "AdminController_rejectListing",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Rechazar publicación",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/banners": {
+            "get": {
+                "operationId": "AdminController_getBanners",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listar banners",
+                "tags": [
+                    "Admin"
+                ]
+            },
+            "post": {
+                "operationId": "AdminController_createBanner",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateBannerDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear banner",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/banners/{id}": {
+            "patch": {
+                "operationId": "AdminController_updateBanner",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateBannerDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Actualizar banner",
+                "tags": [
+                    "Admin"
+                ]
+            },
+            "delete": {
+                "operationId": "AdminController_deleteBanner",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar banner",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/banners/{id}/impression": {
+            "post": {
+                "operationId": "AdminController_trackImpression",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Registrar impresión de banner",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/banners/{id}/click": {
+            "post": {
+                "operationId": "AdminController_trackClick",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Registrar click en banner",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/config": {
+            "get": {
+                "operationId": "AdminController_getConfigs",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listar configuraciones",
+                "tags": [
+                    "Admin"
+                ]
+            },
+            "post": {
+                "operationId": "AdminController_upsertConfig",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpsertConfigDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear/actualizar configuración",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/config/{key}": {
+            "get": {
+                "operationId": "AdminController_getConfig",
+                "parameters": [
+                    {
+                        "name": "key",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Obtener configuración por key",
+                "tags": [
+                    "Admin"
+                ]
+            },
+            "delete": {
+                "operationId": "AdminController_deleteConfig",
+                "parameters": [
+                    {
+                        "name": "key",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Eliminar configuración",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        },
+        "/api/admin/activity-logs": {
+            "get": {
+                "operationId": "AdminController_getActivityLogs",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "userId",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "action",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Listar logs de actividad",
+                "tags": [
+                    "Admin"
+                ]
+            }
+        }
+    },
+    "info": {
+        "title": "Venancio Conecta API",
+        "description": "API para la Super App Local - Venancio Conecta",
+        "version": "1.0",
+        "contact": {}
+    },
+    "tags": [],
+    "servers": [],
+    "components": {
+        "securitySchemes": {
+            "bearer": {
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "type": "http"
+            }
+        },
+        "schemas": {
+            "RegisterDto": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "example": "usuario@email.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "example": "Password123!"
+                    },
+                    "firstName": {
+                        "type": "string",
+                        "example": "Juan"
+                    },
+                    "lastName": {
+                        "type": "string",
+                        "example": "García"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "+5491112345678"
+                    },
+                    "city": {
+                        "type": "string",
+                        "example": "Buenos Aires"
+                    },
+                    "state": {
+                        "type": "string",
+                        "example": "Buenos Aires"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password",
+                    "firstName",
+                    "lastName"
+                ]
+            },
+            "LoginDto": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "example": "usuario@email.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "example": "Password123!"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "RefreshTokenDto": {
+                "type": "object",
+                "properties": {
+                    "refreshToken": {
+                        "type": "string",
+                        "example": "eyJhbGciOiJIUzI1NiIs..."
+                    }
+                },
+                "required": [
+                    "refreshToken"
+                ]
+            },
+            "ForgotPasswordDto": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "example": "usuario@email.com"
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "ResetPasswordDto": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "example": "abc123token"
+                    },
+                    "newPassword": {
+                        "type": "string",
+                        "example": "NewPassword123!"
+                    }
+                },
+                "required": [
+                    "token",
+                    "newPassword"
+                ]
+            },
+            "VerifyEmailDto": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "example": "abc123verification-token"
+                    }
+                },
+                "required": [
+                    "token"
+                ]
+            },
+            "VerifyPhoneDto": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "example": "+5491112345678"
+                    },
+                    "code": {
+                        "type": "string",
+                        "example": "123456"
+                    }
+                },
+                "required": [
+                    "phone",
+                    "code"
+                ]
+            },
+            "UpdateProfileDto": {
+                "type": "object",
+                "properties": {
+                    "firstName": {
+                        "type": "string",
+                        "example": "Juan"
+                    },
+                    "lastName": {
+                        "type": "string",
+                        "example": "García"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "+5491112345678"
+                    },
+                    "bio": {
+                        "type": "string",
+                        "example": "Soy desarrollador de apps móviles"
+                    },
+                    "city": {
+                        "type": "string",
+                        "example": "Buenos Aires"
+                    },
+                    "state": {
+                        "type": "string",
+                        "example": "Buenos Aires"
+                    },
+                    "address": {
+                        "type": "string",
+                        "example": "Calle 123"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "example": -34.6037
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "example": -58.3816
+                    },
+                    "language": {
+                        "type": "string",
+                        "example": "es"
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "example": "America/Sao_Paulo"
+                    },
+                    "notificationsEnabled": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "emailNotifications": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "pushNotifications": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                }
+            },
+            "ChangePasswordDto": {
+                "type": "object",
+                "properties": {}
+            },
+            "UpdateUserStatusDto": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "INACTIVE",
+                            "SUSPENDED",
+                            "BANNED"
+                        ]
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "CreateCategoryDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Vehículos"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "vehiculos"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Compra y venta de vehículos"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "example": "car"
+                    },
+                    "image": {
+                        "type": "string",
+                        "example": "https://..."
+                    },
+                    "color": {
+                        "type": "string",
+                        "example": "#FF5733"
+                    },
+                    "parentId": {
+                        "type": "string",
+                        "example": "clxyz123"
+                    },
+                    "order": {
+                        "type": "number",
+                        "example": 0
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug"
+                ]
+            },
+            "UpdateCategoryDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Vehículos"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "vehiculos"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Compra y venta de vehículos"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "example": "car"
+                    },
+                    "image": {
+                        "type": "string",
+                        "example": "https://..."
+                    },
+                    "color": {
+                        "type": "string",
+                        "example": "#FF5733"
+                    },
+                    "parentId": {
+                        "type": "string",
+                        "example": "clxyz123"
+                    },
+                    "order": {
+                        "type": "number",
+                        "example": 0
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "isVisible": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                }
+            },
+            "CreateBusinessDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Mi Restaurante"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "mi-restaurante"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "El mejor restaurante de la ciudad"
+                    },
+                    "businessType": {
+                        "type": "string",
+                        "enum": [
+                            "RESTAURANT",
+                            "RETAIL",
+                            "SERVICE",
+                            "PROFESSIONAL",
+                            "ENTERTAINMENT",
+                            "HEALTH",
+                            "EDUCATION",
+                            "OTHER"
+                        ],
+                        "example": "RESTAURANT"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "+5491112345678"
+                    },
+                    "whatsapp": {
+                        "type": "string",
+                        "example": "+5491112345678"
+                    },
+                    "email": {
+                        "type": "string",
+                        "example": "info@mirestaurante.com"
+                    },
+                    "website": {
+                        "type": "string",
+                        "example": "https://mirestaurante.com"
+                    },
+                    "facebook": {
+                        "type": "string",
+                        "example": "https://facebook.com/mirestaurante"
+                    },
+                    "instagram": {
+                        "type": "string",
+                        "example": "https://instagram.com/mirestaurante"
+                    },
+                    "address": {
+                        "type": "string",
+                        "example": "Calle 123, Centro"
+                    },
+                    "city": {
+                        "type": "string",
+                        "example": "Buenos Aires"
+                    },
+                    "state": {
+                        "type": "string",
+                        "example": "Buenos Aires"
+                    },
+                    "postalCode": {
+                        "type": "string",
+                        "example": "1234"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "example": -34.6037
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "example": -58.3816
+                    },
+                    "openingHours": {
+                        "type": "object",
+                        "description": "JSON con horarios de apertura"
+                    },
+                    "categoryIds": {
+                        "description": "Array de IDs de categorías",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug",
+                    "businessType",
+                    "phone",
+                    "address",
+                    "city",
+                    "state",
+                    "latitude",
+                    "longitude"
+                ]
+            },
+            "UpdateBusinessDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Mi Restaurante Actualizado"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "mi-restaurante-actualizado"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "businessType": {
+                        "type": "string",
+                        "enum": [
+                            "RESTAURANT",
+                            "RETAIL",
+                            "SERVICE",
+                            "PROFESSIONAL",
+                            "ENTERTAINMENT",
+                            "HEALTH",
+                            "EDUCATION",
+                            "OTHER"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "whatsapp": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "website": {
+                        "type": "string"
+                    },
+                    "facebook": {
+                        "type": "string"
+                    },
+                    "instagram": {
+                        "type": "string"
+                    },
+                    "twitter": {
+                        "type": "string"
+                    },
+                    "tiktok": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "postalCode": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "openingHours": {
+                        "type": "object"
+                    },
+                    "categoryIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "VerifyBusinessDto": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "VERIFIED",
+                            "REJECTED"
+                        ]
+                    },
+                    "rejectionReason": {
+                        "type": "string",
+                        "example": "Documentos inválidos"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "CreateListingDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "categoryId": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "PRODUCT",
+                            "SERVICE",
+                            "RENTAL"
+                        ]
+                    },
+                    "price": {
+                        "type": "number"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "businessId": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "condition": {
+                        "type": "string",
+                        "enum": [
+                            "NEW",
+                            "LIKE_NEW",
+                            "GOOD",
+                            "FAIR",
+                            "POOR"
+                        ]
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "attributes": {
+                        "type": "object"
+                    },
+                    "tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "title",
+                    "description",
+                    "categoryId",
+                    "type"
+                ]
+            },
+            "UpdateListingDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "categoryId": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "number"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "condition": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "attributes": {
+                        "type": "object"
+                    },
+                    "tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "SOLD",
+                            "PAUSED",
+                            "EXPIRED"
+                        ]
+                    }
+                }
+            },
+            "CreateJobDto": {
+                "type": "object",
+                "properties": {
+                    "businessId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "FULL_TIME",
+                            "PART_TIME",
+                            "CONTRACT",
+                            "FREELANCE",
+                            "INTERNSHIP",
+                            "TEMPORARY"
+                        ]
+                    },
+                    "salaryMin": {
+                        "type": "number"
+                    },
+                    "salaryMax": {
+                        "type": "number"
+                    },
+                    "salaryCurrency": {
+                        "type": "string"
+                    },
+                    "salaryPeriod": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "isRemote": {
+                        "type": "boolean"
+                    },
+                    "requirements": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "responsibilities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "benefits": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "positions": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "businessId",
+                    "title",
+                    "description",
+                    "type"
+                ]
+            },
+            "UpdateJobDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "salaryMin": {
+                        "type": "number"
+                    },
+                    "salaryMax": {
+                        "type": "number"
+                    },
+                    "salaryCurrency": {
+                        "type": "string"
+                    },
+                    "salaryPeriod": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "isRemote": {
+                        "type": "boolean"
+                    },
+                    "requirements": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "responsibilities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "benefits": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "positions": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "CLOSED",
+                            "PAUSED",
+                            "FILLED"
+                        ]
+                    }
+                }
+            },
+            "ApplyJobDto": {
+                "type": "object",
+                "properties": {
+                    "coverLetter": {
+                        "type": "string"
+                    },
+                    "resumeUrl": {
+                        "type": "string"
+                    }
+                }
+            },
+            "UpdateApplicationStatusDto": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "REJECTED",
+                            "INTERVIEW"
+                        ]
+                    },
+                    "notes": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "CreateEventDto": {
+                "type": "object",
+                "properties": {
+                    "businessId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "SOCIAL",
+                            "CULTURAL",
+                            "SPORTS",
+                            "BUSINESS",
+                            "EDUCATION",
+                            "ENTERTAINMENT",
+                            "COMMUNITY",
+                            "OTHER"
+                        ]
+                    },
+                    "coverImage": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string"
+                    },
+                    "maxAttendees": {
+                        "type": "number"
+                    },
+                    "price": {
+                        "type": "number"
+                    },
+                    "isFree": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "title",
+                    "description",
+                    "type",
+                    "startDate"
+                ]
+            },
+            "UpdateEventDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "coverImage": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string"
+                    },
+                    "maxAttendees": {
+                        "type": "number"
+                    },
+                    "price": {
+                        "type": "number"
+                    },
+                    "isFree": {
+                        "type": "boolean"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "DRAFT",
+                            "PUBLISHED",
+                            "CANCELLED",
+                            "COMPLETED"
+                        ]
+                    }
+                }
+            },
+            "RsvpEventDto": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "GOING",
+                            "INTERESTED",
+                            "NOT_GOING"
+                        ]
+                    }
+                }
+            },
+            "CreateCouponDto": {
+                "type": "object",
+                "properties": {
+                    "businessId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "PERCENTAGE",
+                            "FIXED",
+                            "BOGO",
+                            "FREE_SHIPPING",
+                            "FREE_ITEM"
+                        ]
+                    },
+                    "discountValue": {
+                        "type": "number"
+                    },
+                    "minPurchase": {
+                        "type": "number"
+                    },
+                    "maxDiscount": {
+                        "type": "number"
+                    },
+                    "maxUsage": {
+                        "type": "number"
+                    },
+                    "maxUsagePerUser": {
+                        "type": "number"
+                    },
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string"
+                    },
+                    "terms": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "businessId",
+                    "title",
+                    "code",
+                    "type",
+                    "discountValue",
+                    "startDate",
+                    "endDate"
+                ]
+            },
+            "UpdateCouponDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "discountValue": {
+                        "type": "number"
+                    },
+                    "minPurchase": {
+                        "type": "number"
+                    },
+                    "maxDiscount": {
+                        "type": "number"
+                    },
+                    "maxUsage": {
+                        "type": "number"
+                    },
+                    "maxUsagePerUser": {
+                        "type": "number"
+                    },
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string"
+                    },
+                    "terms": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "PAUSED",
+                            "EXPIRED"
+                        ]
+                    }
+                }
+            },
+            "RedeemCouponDto": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code"
+                ]
+            },
+            "CreateReviewDto": {
+                "type": "object",
+                "properties": {
+                    "rating": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 5
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "comment": {
+                        "type": "string"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "targetUserId": {
+                        "type": "string"
+                    },
+                    "businessId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "rating"
+                ]
+            },
+            "UpdateReviewDto": {
+                "type": "object",
+                "properties": {
+                    "rating": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 5
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "comment": {
+                        "type": "string"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "ReviewResponseDto": {
+                "type": "object",
+                "properties": {
+                    "response": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "response"
+                ]
+            },
+            "SendMessageDto": {
+                "type": "object",
+                "properties": {
+                    "receiverId": {
+                        "type": "string"
+                    },
+                    "content": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "TEXT",
+                            "IMAGE",
+                            "FILE",
+                            "LOCATION",
+                            "LISTING"
+                        ]
+                    },
+                    "mediaUrl": {
+                        "type": "string"
+                    },
+                    "listingId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "receiverId",
+                    "content"
+                ]
+            },
+            "DeleteFileDto": {
+                "type": "object",
+                "properties": {
+                    "fileUrl": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "fileUrl"
+                ]
+            },
+            "CreateReportDto": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "LISTING",
+                            "USER",
+                            "BUSINESS",
+                            "REVIEW",
+                            "MESSAGE"
+                        ]
+                    },
+                    "listingId": {
+                        "type": "string"
+                    },
+                    "userId": {
+                        "type": "string"
+                    },
+                    "businessId": {
+                        "type": "string"
+                    },
+                    "reviewId": {
+                        "type": "string"
+                    },
+                    "messageId": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "screenshots": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "type",
+                    "reason"
+                ]
+            },
+            "ResolveReportDto": {
+                "type": "object",
+                "properties": {
+                    "resolution": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "resolution"
+                ]
+            },
+            "UpdateUserRoleDto": {
+                "type": "object",
+                "properties": {
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "USER",
+                            "ADMIN",
+                            "MODERATOR",
+                            "BUSINESS_OWNER"
+                        ]
+                    }
+                },
+                "required": [
+                    "role"
+                ]
+            },
+            "CreateBannerDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string"
+                    },
+                    "link": {
+                        "type": "string"
+                    },
+                    "placement": {
+                        "type": "string"
+                    },
+                    "order": {
+                        "type": "number",
+                        "default": 0
+                    },
+                    "targetCities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "targetRoles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string"
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                },
+                "required": [
+                    "title",
+                    "image",
+                    "placement",
+                    "startDate",
+                    "endDate"
+                ]
+            },
+            "UpdateBannerDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string"
+                    },
+                    "link": {
+                        "type": "string"
+                    },
+                    "placement": {
+                        "type": "string"
+                    },
+                    "order": {
+                        "type": "number"
+                    },
+                    "targetCities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "targetRoles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string"
+                    },
+                    "isActive": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "UpsertConfigDto": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "object"
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "key",
+                    "value"
+                ]
+            }
+        }
+    }
+}

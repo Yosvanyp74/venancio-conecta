@@ -1,0 +1,81 @@
+import { create } from 'zustand';
+import type { User, LoginRequest, RegisterRequest } from '@/types';
+import { authApi } from '../api/auth';
+
+interface AuthState {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
+
+  login: (data: LoginRequest) => Promise<void>;
+  register: (data: RegisterRequest) => Promise<void>;
+  logout: () => Promise<void>;
+  loadUser: () => Promise<void>;
+  clearError: () => void;
+}
+
+export const useAuthStore = create<AuthState>((set) => ({
+  user: null,
+  isAuthenticated: false,
+  isLoading: false,
+  error: null,
+
+  login: async (data) => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await authApi.login(data);
+      localStorage.setItem('accessToken', response.accessToken);
+      localStorage.setItem('refreshToken', response.refreshToken);
+      set({ user: response.user, isAuthenticated: true, isLoading: false });
+    } catch (err: any) {
+      const message = err.response?.data?.message || 'Error al iniciar sesión';
+      set({ error: message, isLoading: false });
+      throw err;
+    }
+  },
+
+  register: async (data) => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await authApi.register(data);
+      localStorage.setItem('accessToken', response.accessToken);
+      localStorage.setItem('refreshToken', response.refreshToken);
+      set({ user: response.user, isAuthenticated: true, isLoading: false });
+    } catch (err: any) {
+      const message = err.response?.data?.message || 'Error al registrarse';
+      set({ error: message, isLoading: false });
+      throw err;
+    }
+  },
+
+  logout: async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // Ignore
+    }
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    set({ user: null, isAuthenticated: false });
+  },
+
+  loadUser: async () => {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      set({ isLoading: false });
+      return;
+    }
+    set({ isLoading: true });
+    try {
+      const user = await authApi.getMe();
+      set({ user, isAuthenticated: true, isLoading: false });
+    } catch {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      set({ user: null, isAuthenticated: false, isLoading: false });
+    }
+  },
+
+  clearError: () => set({ error: null }),
+}));

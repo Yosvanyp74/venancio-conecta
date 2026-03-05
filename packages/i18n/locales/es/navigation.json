@@ -1,0 +1,28 @@
+{
+  "listings": "Publicaciones",
+  "businesses": "Negocios",
+  "events": "Eventos",
+  "jobs": "Empleos",
+  "messages": "Mensajes",
+  "notifications": "Notificaciones",
+  "profile": "Mi Perfil",
+  "favorites": "Favoritos",
+  "settings": "Configuración",
+  "dashboard": "Panel",
+  "admin": "Administración",
+  "adminNav": {
+    "dashboard": "Dashboard",
+    "users": "Usuarios",
+    "businesses": "Negocios",
+    "listings": "Publicaciones",
+    "events": "Eventos",
+    "jobs": "Empleos",
+    "coupons": "Cupones",
+    "reviews": "Reseñas",
+    "reports": "Reportes",
+    "categories": "Categorías",
+    "analytics": "Analytics",
+    "settings": "Configuración",
+    "team": "Equipo"
+  }
+}

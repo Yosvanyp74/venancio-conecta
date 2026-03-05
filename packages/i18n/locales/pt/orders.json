@@ -1,0 +1,9 @@
+{
+  "orders": "Pedidos",
+  "order": "Pedido",
+  "status": {
+    "pending": "Pendente",
+    "completed": "Concluido",
+    "cancelled": "Cancelado"
+  }
+}

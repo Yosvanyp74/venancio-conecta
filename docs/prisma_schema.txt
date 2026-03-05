@@ -1,0 +1,1168 @@
+// Esquema Prisma Completo - Super App Local
+// Base de datos: PostgreSQL 15+
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "fullTextIndex"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum UserRole {
+  USER
+  BUSINESS
+  MODERATOR
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  PENDING_VERIFICATION
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  SOLD
+  INACTIVE
+  PENDING_APPROVAL
+  REJECTED
+}
+
+enum ListingType {
+  PRODUCT      // Producto físico
+  SERVICE      // Servicio
+  VEHICLE      // Vehículo
+  PROPERTY     // Propiedad/inmueble
+  JOB          // Oferta de trabajo
+}
+
+enum BusinessStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+  REJECTED
+}
+
+enum BusinessType {
+  RESTAURANT
+  RETAIL
+  SERVICE
+  PROFESSIONAL
+  ENTERTAINMENT
+  HEALTH
+  EDUCATION
+  OTHER
+}
+
+enum SubscriptionPlan {
+  FREE
+  BASIC
+  PREMIUM
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+  PAUSED
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum EventType {
+  PUBLIC
+  PRIVATE
+  BUSINESS
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  FREELANCE
+  CONTRACT
+  INTERNSHIP
+}
+
+enum JobStatus {
+  ACTIVE
+  FILLED
+  CLOSED
+  EXPIRED
+}
+
+enum CouponStatus {
+  ACTIVE
+  EXPIRED
+  USED
+  DISABLED
+}
+
+enum CouponType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE_SHIPPING
+  BUY_X_GET_Y
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  AUDIO
+  DOCUMENT
+  LOCATION
+}
+
+enum NotificationType {
+  NEW_MESSAGE
+  LISTING_UPDATE
+  LISTING_SOLD
+  NEW_REVIEW
+  NEW_FOLLOWER
+  EVENT_REMINDER
+  JOB_APPLICATION
+  COUPON_AVAILABLE
+  SYSTEM_ANNOUNCEMENT
+}
+
+enum ReportType {
+  SPAM
+  INAPPROPRIATE
+  SCAM
+  DUPLICATE
+  MISLEADING
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  MERCADOPAGO
+  STRIPE
+  CASH
+  BANK_TRANSFER
+}
+
+// ============================================
+// MODELOS - USUARIOS Y AUTENTICACIÓN
+// ============================================
+
+model User {
+  id                String          @id @default(cuid())
+  email             String          @unique
+  emailVerified     Boolean         @default(false)
+  emailVerifiedAt   DateTime?
+  password          String
+  
+  // Información personal
+  firstName         String
+  lastName          String
+  phone             String?
+  phoneVerified     Boolean         @default(false)
+  phoneVerifiedAt   DateTime?
+  avatar            String?
+  coverImage        String?
+  bio               String?         @db.Text
+  
+  // Ubicación
+  city              String?
+  state             String?
+  country           String          @default("BR")
+  address           String?
+  latitude          Float?
+  longitude         Float?
+  
+  // Estado y roles
+  role              UserRole        @default(USER)
+  status            UserStatus      @default(ACTIVE)
+  
+  // Verificación de identidad
+  isIdentityVerified Boolean        @default(false)
+  identityDocuments  Json?          // URLs de documentos
+  identityVerifiedAt DateTime?
+  
+  // Configuración
+  language          String          @default("es")
+  timezone          String          @default("America/Sao_Paulo")
+  notificationsEnabled Boolean      @default(true)
+  emailNotifications Boolean        @default(true)
+  pushNotifications Boolean         @default(true)
+  
+  // Estadísticas
+  totalListings     Int             @default(0)
+  totalSales        Int             @default(0)
+  totalPurchases    Int             @default(0)
+  averageRating     Float           @default(0)
+  totalReviews      Int             @default(0)
+  
+  // Metadata
+  lastLoginAt       DateTime?
+  lastActiveAt      DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  deletedAt         DateTime?       // Soft delete
+  
+  // Relaciones
+  businesses        Business[]
+  listings          Listing[]
+  favoriteListings  FavoriteListing[]
+  reviews           Review[]        @relation("ReviewsGiven")
+  receivedReviews   Review[]        @relation("ReviewsReceived")
+  sentMessages      Message[]       @relation("SentMessages")
+  receivedMessages  Message[]       @relation("ReceivedMessages")
+  notifications     Notification[]
+  deviceTokens      DeviceToken[]
+  reports           Report[]
+  reportedContent   Report[]        @relation("ReportedUser")
+  eventRsvps        EventRsvp[]
+  jobApplications   JobApplication[]
+  usedCoupons       CouponUsage[]
+  followedBusinesses BusinessFollower[]
+  payments          Payment[]
+  searchHistory     SearchHistory[]
+  activityLogs      ActivityLog[]
+  
+  @@index([email])
+  @@index([phone])
+  @@index([role])
+  @@index([status])
+  @@index([city, state])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model DeviceToken {
+  id          String    @id @default(cuid())
+  userId      String
+  token       String    @unique
+  platform    String    // ios, android, web
+  deviceInfo  Json?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([token])
+  @@map("device_tokens")
+}
+
+// ============================================
+// MODELOS - NEGOCIOS
+// ============================================
+
+model Business {
+  id              String          @id @default(cuid())
+  userId          String
+  
+  // Información básica
+  name            String
+  slug            String          @unique
+  description     String?         @db.Text
+  businessType    BusinessType
+  logo            String?
+  coverImage      String?
+  
+  // Contacto
+  phone           String
+  whatsapp        String?
+  email           String?
+  website         String?
+  
+  // Redes sociales
+  facebook        String?
+  instagram       String?
+  twitter         String?
+  tiktok          String?
+  
+  // Ubicación
+  address         String
+  city            String
+  state           String
+  country         String          @default("BR")
+  postalCode      String?
+  latitude        Float
+  longitude       Float
+  
+  // Horarios (JSON: {monday: {open: "09:00", close: "18:00"}, ...})
+  openingHours    Json?
+  
+  // Estado y verificación
+  status          BusinessStatus  @default(PENDING)
+  verificationDocuments Json?     // URLs de documentos
+  verifiedAt      DateTime?
+  rejectionReason String?
+  
+  // Subscripción
+  plan            SubscriptionPlan @default(FREE)
+  planExpiresAt   DateTime?
+  
+  // Estadísticas
+  views           Int             @default(0)
+  averageRating   Float           @default(0)
+  totalReviews    Int             @default(0)
+  totalFollowers  Int             @default(0)
+  
+  // Destacados
+  isFeatured      Boolean         @default(false)
+  featuredUntil   DateTime?
+  featuredOrder   Int             @default(0)
+  
+  // Metadata
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+  
+  // Relaciones
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categories      BusinessCategory[]
+  listings        Listing[]
+  reviews         Review[]
+  images          BusinessImage[]
+  events          Event[]
+  jobs            Job[]
+  coupons         Coupon[]
+  followers       BusinessFollower[]
+  subscription    Subscription?
+  
+  @@index([userId])
+  @@index([slug])
+  @@index([status])
+  @@index([plan])
+  @@index([city, state])
+  @@index([isFeatured])
+  @@index([latitude, longitude])
+  @@map("businesses")
+}
+
+model BusinessImage {
+  id          String    @id @default(cuid())
+  businessId  String
+  url         String
+  order       Int       @default(0)
+  caption     String?
+  createdAt   DateTime  @default(now())
+  
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  
+  @@index([businessId])
+  @@map("business_images")
+}
+
+model BusinessFollower {
+  id          String    @id @default(cuid())
+  businessId  String
+  userId      String
+  createdAt   DateTime  @default(now())
+  
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([businessId, userId])
+  @@index([businessId])
+  @@index([userId])
+  @@map("business_followers")
+}
+
+// ============================================
+// MODELOS - CATEGORÍAS
+// ============================================
+
+model Category {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  description     String?
+  icon            String?   // URL o nombre del icono
+  image           String?   // Imagen de portada
+  color           String?   // Color hexadecimal
+  
+  // Jerarquía
+  parentId        String?
+  level           Int       @default(0)  // 0=root, 1=subcategory, etc
+  order           Int       @default(0)
+  
+  // Estado
+  isActive        Boolean   @default(true)
+  isVisible       Boolean   @default(true)
+  
+  // Metadata
+  listingsCount   Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relaciones
+  parent          Category? @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children        Category[] @relation("CategoryHierarchy")
+  listings        Listing[]
+  businesses      BusinessCategory[]
+  
+  @@index([slug])
+  @@index([parentId])
+  @@index([isActive])
+  @@index([order])
+  @@map("categories")
+}
+
+model BusinessCategory {
+  businessId    String
+  categoryId    String
+  isPrimary     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  
+  business      Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category      Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  @@id([businessId, categoryId])
+  @@map("business_categories")
+}
+
+// ============================================
+// MODELOS - PUBLICACIONES (LISTINGS)
+// ============================================
+
+model Listing {
+  id              String        @id @default(cuid())
+  
+  // Información básica
+  title           String
+  description     String        @db.Text
+  categoryId      String
+  type            ListingType   @default(PRODUCT)
+  
+  // Precio
+  price           Decimal       @db.Decimal(10, 2)
+  originalPrice   Decimal?      @db.Decimal(10, 2)
+  currency        String        @default("BRL")
+  isNegotiable    Boolean       @default(true)
+  
+  // Propietario
+  userId          String
+  businessId      String?
+  
+  // Ubicación
+  location        String?
+  city            String?
+  state           String?
+  latitude        Float?
+  longitude       Float?
+  
+  // Estado y visibilidad
+  status          ListingStatus @default(ACTIVE)
+  rejectionReason String?
+  
+  // Destacado
+  isFeatured      Boolean       @default(false)
+  featuredUntil   DateTime?
+  featuredOrder   Int           @default(0)
+  
+  // Boost (mayor visibilidad temporal)
+  isBoosted       Boolean       @default(false)
+  boostedUntil    DateTime?
+  
+  // Estadísticas
+  views           Int           @default(0)
+  favorites       Int           @default(0)
+  shares          Int           @default(0)
+  
+  // Atributos personalizados (JSON: {brand: "Nike", size: "42", ...})
+  attributes      Json?
+  
+  // Condición (para productos usados)
+  condition       String?       // new, like_new, good, fair, poor
+  
+  // Cantidad disponible
+  quantity        Int           @default(1)
+  
+  // SEO
+  metaTitle       String?
+  metaDescription String?
+  
+  // Metadata
+  publishedAt     DateTime?
+  expiresAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+  
+  // Relaciones
+  category        Category      @relation(fields: [categoryId], references: [id])
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business        Business?     @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  images          ListingImage[]
+  favorites       FavoriteListing[]
+  reports         Report[]
+  
+  @@index([categoryId])
+  @@index([userId])
+  @@index([businessId])
+  @@index([status])
+  @@index([type])
+  @@index([isFeatured])
+  @@index([isBoosted])
+  @@index([price])
+  @@index([city, state])
+  @@index([createdAt(sort: Desc)])
+  @@index([publishedAt(sort: Desc)])
+  @@map("listings")
+}
+
+model ListingImage {
+  id          String    @id @default(cuid())
+  listingId   String
+  url         String
+  thumbnail   String?   // Versión optimizada
+  order       Int       @default(0)
+  caption     String?
+  width       Int?
+  height      Int?
+  size        Int?      // En bytes
+  createdAt   DateTime  @default(now())
+  
+  listing     Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  
+  @@index([listingId])
+  @@map("listing_images")
+}
+
+model FavoriteListing {
+  id          String    @id @default(cuid())
+  userId      String
+  listingId   String
+  createdAt   DateTime  @default(now())
+  
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing     Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, listingId])
+  @@index([userId])
+  @@index([listingId])
+  @@map("favorite_listings")
+}
+
+// ============================================
+// MODELOS - EMPLEOS
+// ============================================
+
+model Job {
+  id              String      @id @default(cuid())
+  businessId      String
+  
+  // Información básica
+  title           String
+  description     String      @db.Text
+  type            JobType
+  
+  // Salario
+  salaryMin       Decimal?    @db.Decimal(10, 2)
+  salaryMax       Decimal?    @db.Decimal(10, 2)
+  salaryCurrency  String      @default("BRL")
+  salaryPeriod    String?     // hourly, monthly, yearly
+  showSalary      Boolean     @default(true)
+  
+  // Ubicación
+  location        String
+  isRemote        Boolean     @default(false)
+  
+  // Requisitos
+  requirements    String[]
+  responsibilities String[]
+  benefits        String[]
+  
+  // Estado
+  status          JobStatus   @default(ACTIVE)
+  
+  // Cantidad de posiciones
+  positions       Int         @default(1)
+  
+  // Metadata
+  views           Int         @default(0)
+  applicationsCount Int       @default(0)
+  publishedAt     DateTime?
+  expiresAt       DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  // Relaciones
+  business        Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  applications    JobApplication[]
+  
+  @@index([businessId])
+  @@index([status])
+  @@index([type])
+  @@index([publishedAt])
+  @@map("jobs")
+}
+
+model JobApplication {
+  id              String      @id @default(cuid())
+  jobId           String
+  userId          String
+  
+  // Datos del aplicante
+  coverLetter     String?     @db.Text
+  resumeUrl       String?
+  
+  // Estado
+  status          String      @default("PENDING") // PENDING, REVIEWING, ACCEPTED, REJECTED
+  
+  // Notas del empleador
+  employerNotes   String?     @db.Text
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  // Relaciones
+  job             Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([jobId, userId])
+  @@index([jobId])
+  @@index([userId])
+  @@index([status])
+  @@map("job_applications")
+}
+
+// ============================================
+// MODELOS - EVENTOS
+// ============================================
+
+model Event {
+  id              String      @id @default(cuid())
+  businessId      String?
+  
+  // Información básica
+  title           String
+  description     String      @db.Text
+  type            EventType
+  
+  // Imágenes
+  coverImage      String?
+  images          String[]
+  
+  // Ubicación
+  location        String
+  address         String?
+  latitude        Float?
+  longitude       Float?
+  isOnline        Boolean     @default(false)
+  onlineLink      String?
+  
+  // Fecha y hora
+  startDate       DateTime
+  endDate         DateTime
+  timezone        String      @default("America/Sao_Paulo")
+  
+  // Capacidad
+  maxAttendees    Int?
+  currentAttendees Int        @default(0)
+  
+  // Precio
+  price           Decimal?    @db.Decimal(10, 2)
+  isFree          Boolean     @default(true)
+  
+  // Estado
+  status          EventStatus @default(DRAFT)
+  
+  // Estadísticas
+  views           Int         @default(0)
+  shares          Int         @default(0)
+  
+  // Metadata
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  // Relaciones
+  business        Business?   @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  rsvps           EventRsvp[]
+  
+  @@index([businessId])
+  @@index([status])
+  @@index([type])
+  @@index([startDate])
+  @@index([latitude, longitude])
+  @@map("events")
+}
+
+model EventRsvp {
+  id              String      @id @default(cuid())
+  eventId         String
+  userId          String
+  
+  status          String      @default("GOING") // GOING, INTERESTED, NOT_GOING
+  attendees       Int         @default(1)       // Número de personas
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  event           Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([eventId, userId])
+  @@index([eventId])
+  @@index([userId])
+  @@map("event_rsvps")
+}
+
+// ============================================
+// MODELOS - CUPONES Y OFERTAS
+// ============================================
+
+model Coupon {
+  id              String        @id @default(cuid())
+  businessId      String
+  
+  // Información básica
+  title           String
+  description     String?       @db.Text
+  code            String        @unique
+  
+  // Tipo y descuento
+  type            CouponType
+  discountValue   Decimal       @db.Decimal(10, 2)
+  maxDiscount     Decimal?      @db.Decimal(10, 2) // Para porcentajes
+  minPurchase     Decimal?      @db.Decimal(10, 2)
+  
+  // Imagen promocional
+  image           String?
+  
+  // Límites
+  maxUsage        Int?          // Máximo de usos totales
+  maxUsagePerUser Int           @default(1)
+  currentUsage    Int           @default(0)
+  
+  // Validez
+  startDate       DateTime
+  endDate         DateTime
+  
+  // Estado
+  status          CouponStatus  @default(ACTIVE)
+  
+  // Términos y condiciones
+  terms           String?       @db.Text
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  // Relaciones
+  business        Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  usages          CouponUsage[]
+  
+  @@index([businessId])
+  @@index([code])
+  @@index([status])
+  @@index([startDate, endDate])
+  @@map("coupons")
+}
+
+model CouponUsage {
+  id          String    @id @default(cuid())
+  couponId    String
+  userId      String
+  
+  usedAt      DateTime  @default(now())
+  
+  coupon      Coupon    @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([couponId])
+  @@index([userId])
+  @@map("coupon_usages")
+}
+
+// ============================================
+// MODELOS - REVIEWS Y CALIFICACIONES
+// ============================================
+
+model Review {
+  id              String    @id @default(cuid())
+  
+  // Calificación
+  rating          Int       // 1-5 estrellas
+  
+  // Comentario
+  title           String?
+  comment         String?   @db.Text
+  
+  // Imágenes de la review
+  images          String[]
+  
+  // ¿A quién se califica?
+  userId          String    // Quien da la review
+  targetUserId    String?   // Usuario calificado (vendedor)
+  businessId      String?   // Negocio calificado
+  
+  // Respuesta del negocio/usuario
+  response        String?   @db.Text
+  respondedAt     DateTime?
+  
+  // Verificación
+  isVerified      Boolean   @default(false) // Si fue una transacción real
+  
+  // Utilidad
+  helpfulCount    Int       @default(0)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relaciones
+  user            User      @relation("ReviewsGiven", fields: [userId], references: [id], onDelete: Cascade)
+  targetUser      User?     @relation("ReviewsReceived", fields: [targetUserId], references: [id], onDelete: Cascade)
+  business        Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([targetUserId])
+  @@index([businessId])
+  @@index([rating])
+  @@index([createdAt])
+  @@map("reviews")
+}
+
+// ============================================
+// MODELOS - MENSAJERÍA Y CHAT
+// ============================================
+
+model Message {
+  id              String      @id @default(cuid())
+  
+  // Participantes
+  senderId        String
+  receiverId      String
+  
+  // Contenido
+  type            MessageType @default(TEXT)
+  content         String      @db.Text
+  mediaUrl        String?     // Para imágenes, audios, etc.
+  metadata        Json?       // Información adicional (ubicación, etc.)
+  
+  // Contexto
+  listingId       String?     // Si el mensaje es sobre una publicación
+  
+  // Estado
+  isRead          Boolean     @default(false)
+  readAt          DateTime?
+  isDeleted       Boolean     @default(false)
+  deletedFor      String[]    // Array de userIds que eliminaron el mensaje
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  // Relaciones
+  sender          User        @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver        User        @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([listingId])
+  @@index([createdAt(sort: Desc)])
+  @@map("messages")
+}
+
+// ============================================
+// MODELOS - NOTIFICACIONES
+// ============================================
+
+model Notification {
+  id          String            @id @default(cuid())
+  userId      String
+  
+  // Contenido
+  type        NotificationType
+  title       String
+  message     String            @db.Text
+  
+  // Datos adicionales (JSON con info contextual)
+  data        Json?
+  
+  // Navegación
+  actionUrl   String?           // URL a donde navegar al hacer click
+  
+  // Estado
+  isRead      Boolean           @default(false)
+  readAt      DateTime?
+  
+  createdAt   DateTime          @default(now())
+  
+  // Relaciones
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([type])
+  @@index([isRead])
+  @@index([createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+// ============================================
+// MODELOS - REPORTES Y MODERACIÓN
+// ============================================
+
+model Report {
+  id              String        @id @default(cuid())
+  
+  // Tipo de reporte
+  type            ReportType
+  
+  // ¿Qué se reporta?
+  listingId       String?
+  userId          String?       // Usuario reportado
+  businessId      String?
+  reviewId        String?
+  messageId       String?
+  
+  // Quien reporta
+  reporterId      String
+  
+  // Detalles
+  reason          String
+  description     String?       @db.Text
+  screenshots     String[]      // URLs de capturas
+  
+  // Estado
+  status          ReportStatus  @default(PENDING)
+  
+  // Resolución
+  resolvedBy      String?       // Admin/Moderator userId
+  resolution      String?       @db.Text
+  resolvedAt      DateTime?
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  // Relaciones
+  listing         Listing?      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reportedUser    User?         @relation("ReportedUser", fields: [userId], references: [id], onDelete: Cascade)
+  reporter        User          @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  
+  @@index([listingId])
+  @@index([userId])
+  @@index([reporterId])
+  @@index([status])
+  @@index([type])
+  @@map("reports")
+}
+
+// ============================================
+// MODELOS - SUBSCRIPCIONES Y PAGOS
+// ============================================
+
+model Subscription {
+  id              String              @id @default(cuid())
+  businessId      String              @unique
+  
+  // Plan
+  plan            SubscriptionPlan
+  status          SubscriptionStatus
+  
+  // Precio
+  price           Decimal             @db.Decimal(10, 2)
+  currency        String              @default("BRL")
+  billingPeriod   String              // monthly, yearly
+  
+  // Fechas
+  startDate       DateTime
+  endDate         DateTime
+  nextBillingDate DateTime?
+  
+  // Stripe/MercadoPago
+  externalId      String?             @unique // ID en plataforma de pago
+  customerId      String?             // Customer ID
+  
+  // Cancelación
+  cancelAtPeriodEnd Boolean           @default(false)
+  cancelledAt     DateTime?
+  
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  
+  // Relaciones
+  business        Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  payments        Payment[]
+  
+  @@index([businessId])
+  @@index([status])
+  @@index([endDate])
+  @@map("subscriptions")
+}
+
+model Payment {
+  id              String          @id @default(cuid())
+  userId          String
+  subscriptionId  String?
+  
+  // Monto
+  amount          Decimal         @db.Decimal(10, 2)
+  currency        String          @default("BRL")
+  
+  // Tipo de pago
+  type            String          // subscription, featured_listing, boost, etc.
+  description     String?
+  
+  // Método y estado
+  method          PaymentMethod
+  status          PaymentStatus   @default(PENDING)
+  
+  // Plataforma de pago
+  externalId      String?         @unique
+  externalData    Json?           // Datos de la plataforma
+  
+  // Fechas
+  paidAt          DateTime?
+  refundedAt      DateTime?
+  
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  
+  // Relaciones
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription    Subscription?   @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  
+  @@index([userId])
+  @@index([subscriptionId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+// ============================================
+// MODELOS - ANALYTICS Y TRACKING
+// ============================================
+
+model SearchHistory {
+  id          String    @id @default(cuid())
+  userId      String?   // Null para usuarios no logueados
+  
+  query       String
+  filters     Json?     // Filtros aplicados
+  resultsCount Int
+  
+  // Geolocalización del búsqueda
+  latitude    Float?
+  longitude   Float?
+  
+  createdAt   DateTime  @default(now())
+  
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([query])
+  @@index([createdAt])
+  @@map("search_history")
+}
+
+model ActivityLog {
+  id          String    @id @default(cuid())
+  userId      String?
+  
+  // Acción
+  action      String    // viewed_listing, created_listing, sent_message, etc.
+  entityType  String?   // listing, business, user, etc.
+  entityId    String?
+  
+  // Contexto
+  metadata    Json?
+  
+  // Info del request
+  ipAddress   String?
+  userAgent   String?
+  
+  createdAt   DateTime  @default(now())
+  
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+// ============================================
+// MODELOS - CONFIGURACIÓN DEL SISTEMA
+// ============================================
+
+model SystemConfig {
+  id          String    @id @default(cuid())
+  
+  key         String    @unique
+  value       Json
+  description String?
+  
+  updatedBy   String?   // Admin userId
+  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime  @default(now())
+  
+  @@index([key])
+  @@map("system_config")
+}
+
+model Banner {
+  id          String    @id @default(cuid())
+  
+  title       String
+  description String?
+  image       String
+  link        String?
+  
+  // Posición
+  placement   String    // home_top, home_middle, category_top, etc.
+  order       Int       @default(0)
+  
+  // Targeting
+  targetCities String[] // Ciudades donde se muestra (vacío = todas)
+  targetRoles  UserRole[] // Roles que lo ven (vacío = todos)
+  
+  // Fechas
+  startDate   DateTime
+  endDate     DateTime
+  
+  // Estado
+  isActive    Boolean   @default(true)
+  
+  // Estadísticas
+  impressions Int       @default(0)
+  clicks      Int       @default(0)
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@index([placement])
+  @@index([isActive])
+  @@index([startDate, endDate])
+  @@map("banners")
+}

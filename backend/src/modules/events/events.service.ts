@@ -1,0 +1,225 @@
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  ConflictException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
+import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
+import { PaginatedResult } from '../../common/interfaces';
+import { CreateEventDto, UpdateEventDto, RsvpEventDto } from './dto';
+
+@Injectable()
+export class EventsService {
+  private readonly logger = new Logger(EventsService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
+
+  async create(userId: string, dto: CreateEventDto) {
+    // Si tiene businessId, verificar que el usuario sea dueño
+    if (dto.businessId) {
+      const business = await this.prisma.business.findUnique({ where: { id: dto.businessId } });
+      if (!business) throw new NotFoundException('Negocio no encontrado');
+      if (business.userId !== userId) throw new ForbiddenException('No eres dueño de este negocio');
+    }
+
+    const { startDate, endDate, ...rest } = dto;
+    return this.prisma.event.create({
+      data: {
+        ...rest,
+        startDate: new Date(startDate),
+        endDate: endDate ? new Date(endDate) : new Date(startDate),
+        status: 'PUBLISHED',
+      } as any,
+      include: {
+        business: dto.businessId ? { select: { id: true, name: true, slug: true } } : false,
+        _count: { select: { rsvps: true } },
+      },
+    });
+  }
+
+  async findAll(
+    page = DEFAULT_PAGE,
+    limit = DEFAULT_LIMIT,
+    filters?: {
+      search?: string;
+      type?: string;
+      status?: string;
+      city?: string;
+      businessId?: string;
+      upcoming?: boolean;
+    },
+  ): Promise<PaginatedResult<any>> {
+    const take = Math.min(limit, MAX_LIMIT);
+    const skip = (page - 1) * take;
+
+    const where: any = {};
+
+    if (filters?.search) {
+      where.OR = [
+        { title: { contains: filters.search, mode: 'insensitive' } },
+        { description: { contains: filters.search, mode: 'insensitive' } },
+      ];
+    }
+    if (filters?.type) where.type = filters.type;
+    if (filters?.status) where.status = filters.status;
+    else where.status = 'PUBLISHED';
+    if (filters?.businessId) where.businessId = filters.businessId;
+    if (filters?.upcoming) where.startDate = { gte: new Date() };
+
+    const [events, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { startDate: 'asc' },
+        include: {
+          business: { select: { id: true, name: true, slug: true } },
+          _count: { select: { rsvps: true } },
+        },
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / take);
+    return {
+      data: events,
+      meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+    };
+  }
+
+  async findById(id: string) {
+    const event = await this.prisma.event.findUnique({
+      where: { id },
+      include: {
+        business: { select: { id: true, name: true, slug: true, userId: true } },
+        rsvps: {
+          take: 20,
+          orderBy: { createdAt: 'desc' },
+          include: {
+            user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
+          },
+        },
+        _count: { select: { rsvps: true } },
+      },
+    });
+
+    if (!event) throw new NotFoundException('Evento no encontrado');
+    return event;
+  }
+
+  async update(id: string, userId: string, userRole: string, dto: UpdateEventDto) {
+    const event = await this.prisma.event.findUnique({
+      where: { id },
+      include: { business: { select: { userId: true } } },
+    });
+    if (!event) throw new NotFoundException('Evento no encontrado');
+    if (event.business?.userId !== userId && userRole !== 'ADMIN') {
+      throw new ForbiddenException('No tienes permisos para editar este evento');
+    }
+
+    const data: any = { ...dto };
+    if (dto.startDate) data.startDate = new Date(dto.startDate);
+    if (dto.endDate) data.endDate = new Date(dto.endDate);
+
+    return this.prisma.event.update({
+      where: { id },
+      data,
+      include: {
+        business: { select: { id: true, name: true } },
+        _count: { select: { rsvps: true } },
+      },
+    });
+  }
+
+  async remove(id: string, userId: string, userRole: string) {
+    const event = await this.prisma.event.findUnique({
+      where: { id },
+      include: { business: { select: { userId: true } } },
+    });
+    if (!event) throw new NotFoundException('Evento no encontrado');
+    if (event.business?.userId !== userId && userRole !== 'ADMIN') {
+      throw new ForbiddenException('No tienes permisos para eliminar este evento');
+    }
+
+    await this.prisma.event.delete({ where: { id } });
+    return { message: 'Evento eliminado correctamente' };
+  }
+
+  async rsvp(eventId: string, userId: string, dto: RsvpEventDto) {
+    const event = await this.prisma.event.findUnique({ where: { id: eventId } });
+    if (!event) throw new NotFoundException('Evento no encontrado');
+    if (event.status !== 'PUBLISHED') throw new BadRequestException('Este evento no está disponible');
+
+    // Verificar capacidad para GOING
+    if (dto.status === 'GOING' && event.maxAttendees) {
+      const goingCount = await this.prisma.eventRsvp.count({
+        where: { eventId, status: 'GOING' },
+      });
+      if (goingCount >= event.maxAttendees) {
+        throw new ConflictException('El evento ha alcanzado su capacidad máxima');
+      }
+    }
+
+    const existing = await this.prisma.eventRsvp.findUnique({
+      where: { eventId_userId: { eventId, userId } },
+    });
+
+    if (existing) {
+      return this.prisma.eventRsvp.update({
+        where: { eventId_userId: { eventId, userId } },
+        data: { status: dto.status || 'GOING' },
+      });
+    }
+
+    return this.prisma.eventRsvp.create({
+      data: {
+        eventId,
+        userId,
+        status: dto.status || 'GOING',
+      },
+    });
+  }
+
+  async cancelRsvp(eventId: string, userId: string) {
+    const existing = await this.prisma.eventRsvp.findUnique({
+      where: { eventId_userId: { eventId, userId } },
+    });
+    if (!existing) throw new NotFoundException('No tienes RSVP para este evento');
+
+    await this.prisma.eventRsvp.delete({
+      where: { eventId_userId: { eventId, userId } },
+    });
+    return { message: 'RSVP cancelado' };
+  }
+
+  async getAttendees(eventId: string, page = DEFAULT_PAGE, limit = DEFAULT_LIMIT): Promise<PaginatedResult<any>> {
+    const take = Math.min(limit, MAX_LIMIT);
+    const skip = (page - 1) * take;
+
+    const [rsvps, total] = await Promise.all([
+      this.prisma.eventRsvp.findMany({
+        where: { eventId, status: 'GOING' },
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
+        },
+      }),
+      this.prisma.eventRsvp.count({ where: { eventId, status: 'GOING' } }),
+    ]);
+
+    const totalPages = Math.ceil(total / take);
+    return {
+      data: rsvps,
+      meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+    };
+  }
+}

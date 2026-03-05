@@ -1,0 +1,80 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import {
+  appConfig,
+  databaseConfig,
+  jwtConfig,
+  redisConfig,
+  awsConfig,
+} from './config';
+import { PrismaModule } from './prisma/prisma.module';
+import { RedisModule } from './redis/redis.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
+import { CategoriesModule } from './modules/categories/categories.module';
+import { BusinessesModule } from './modules/businesses/businesses.module';
+import { ListingsModule } from './modules/listings/listings.module';
+import { JobsModule } from './modules/jobs/jobs.module';
+import { EventsModule } from './modules/events/events.module';
+import { CouponsModule } from './modules/coupons/coupons.module';
+import { ReviewsModule } from './modules/reviews/reviews.module';
+import { MessagesModule } from './modules/messages/messages.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { UploadsModule } from './modules/uploads/uploads.module';
+import { SearchModule } from './modules/search/search.module';
+import { ReportsModule } from './modules/reports/reports.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+
+@Module({
+  imports: [
+    // Configuración global con variables de entorno
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [appConfig, databaseConfig, jwtConfig, redisConfig, awsConfig],
+      envFilePath: '.env',
+    }),
+
+    // Rate limiting global
+    ThrottlerModule.forRoot([
+      {
+        ttl: parseInt(process.env.THROTTLE_TTL || '60', 10) * 1000,
+        limit: parseInt(process.env.THROTTLE_LIMIT || '100', 10),
+      },
+    ]),
+
+    // Core modules
+    PrismaModule,
+    RedisModule,
+
+    // Feature modules
+    AuthModule,
+    UsersModule,
+    CategoriesModule,
+    BusinessesModule,
+    ListingsModule,
+    JobsModule,
+    EventsModule,
+    CouponsModule,
+    ReviewsModule,
+    MessagesModule,
+    NotificationsModule,
+    UploadsModule,
+    SearchModule,
+    ReportsModule,
+    AdminModule,
+  ],
+  controllers: [AppController],
+  providers: [
+    AppService,
+    // Rate limiting guard global
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
+})
+export class AppModule {}

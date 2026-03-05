@@ -1,0 +1,20 @@
+'use client';
+
+import { useAdminStore } from '@/lib/store/adminStore';
+import { Sidebar } from './Sidebar';
+import { Header } from './Header';
+import { cn } from '@/lib/utils';
+
+export function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { sidebarOpen } = useAdminStore();
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Sidebar />
+      <div className={cn('transition-all duration-300', sidebarOpen ? 'ml-64' : 'ml-20')}>
+        <Header />
+        <main className="p-6">{children}</main>
+      </div>
+    </div>
+  );
+}
