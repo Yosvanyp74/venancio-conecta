@@ -1,0 +1,465 @@
+import React, { useCallback } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  FlatList,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  RefreshControl,
+  Dimensions,
+  ActivityIndicator,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import { listingsApi } from '@/api/listings';
+import { categoriesApi } from '@/api/categories';
+import { businessesApi } from '@/api/businesses';
+import { eventsApi } from '@/api/events';
+import { jobsApi } from '@/api/jobs';
+import { ListingCard } from '@/components/cards';
+import { BusinessCard } from '@/components/cards';
+import { EventCard } from '@/components/cards';
+import { JobCard } from '@/components/cards';
+import { useAuthStore } from '@/store/authStore';
+import type { HomeStackParamList, Category, Listing, Business, Event, Job } from '@/types';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const COLUMN_GAP = spacing.sm;
+const LISTING_CARD_WIDTH = (SCREEN_WIDTH - spacing.md * 2 - COLUMN_GAP) / 2;
+
+type NavigationProp = StackNavigationProp<HomeStackParamList, 'Home'>;
+
+const CATEGORY_ICONS: Record<string, string> = {
+  default: 'grid-outline',
+};
+
+const getCategoryIcon = (category: Category): string => {
+  if (category.icon) return category.icon;
+  return CATEGORY_ICONS.default;
+};
+
+const HomeScreen: React.FC = () => {
+  const navigation = useNavigation<NavigationProp>();
+  const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+
+  const {
+    data: categories,
+    isLoading: categoriesLoading,
+  } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => categoriesApi.getAll(),
+  });
+
+  const {
+    data: featuredData,
+    isLoading: featuredLoading,
+  } = useQuery({
+    queryKey: ['listings', 'featured'],
+    queryFn: () => listingsApi.getAll({ isFeatured: true, limit: 6 }),
+  });
+
+  const {
+    data: recentData,
+    isLoading: recentLoading,
+  } = useQuery({
+    queryKey: ['listings', 'recent'],
+    queryFn: () => listingsApi.getAll({ limit: 6 }),
+  });
+
+  const {
+    data: businessesData,
+    isLoading: businessesLoading,
+  } = useQuery({
+    queryKey: ['businesses'],
+    queryFn: () => businessesApi.getAll({ limit: 5 }),
+  });
+
+  const {
+    data: eventsData,
+    isLoading: eventsLoading,
+  } = useQuery({
+    queryKey: ['events'],
+    queryFn: () => eventsApi.getAll({ limit: 5 }),
+  });
+
+  const {
+    data: jobsData,
+    isLoading: jobsLoading,
+  } = useQuery({
+    queryKey: ['jobs'],
+    queryFn: () => jobsApi.getAll({ limit: 5 }),
+  });
+
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await queryClient.invalidateQueries();
+    setRefreshing(false);
+  }, [queryClient]);
+
+  const featuredListings: Listing[] = featuredData?.data ?? [];
+  const recentListings: Listing[] = recentData?.data ?? [];
+  const businesses: Business[] = businessesData?.data ?? [];
+  const events: Event[] = eventsData?.data ?? [];
+  const jobs: Job[] = jobsData?.data ?? [];
+
+  const renderSectionHeader = (title: string, onSeeAll?: () => void) => (
+    <View style={styles.sectionHeader}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      {onSeeAll && (
+        <TouchableOpacity onPress={onSeeAll}>
+          <Text style={styles.seeAllText}>Ver todo &gt;</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+
+  const renderCategoryItem = ({ item }: { item: Category }) => (
+    <TouchableOpacity
+      style={styles.categoryItem}
+      onPress={() => navigation.navigate('CategoryListings', { categoryId: item.id, categoryName: item.name })}
+      activeOpacity={0.7}
+    >
+      <View style={[styles.categoryIcon, { backgroundColor: item.color || colors.primaryLight }]}>
+        <Ionicons name={(getCategoryIcon(item) as any)} size={24} color={colors.white} />
+      </View>
+      <Text style={styles.categoryName} numberOfLines={2}>
+        {item.name}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  const renderFeaturedItem = ({ item }: { item: Listing }) => (
+    <View style={{ width: SCREEN_WIDTH * 0.65, marginRight: spacing.sm }}>
+      <ListingCard
+        listing={item}
+        onPress={() => navigation.navigate('ListingDetail', { id: item.id })}
+        horizontal
+      />
+    </View>
+  );
+
+  const renderBusinessItem = ({ item }: { item: Business }) => (
+    <View style={{ width: 200, marginRight: spacing.sm }}>
+      <BusinessCard
+        business={item}
+        onPress={() => navigation.navigate('BusinessDetail', { id: item.id })}
+      />
+    </View>
+  );
+
+  const renderEventItem = ({ item }: { item: Event }) => (
+    <View style={{ width: 280, marginRight: spacing.sm }}>
+      <EventCard
+        event={item}
+        onPress={() => navigation.navigate('EventDetail', { id: item.id })}
+      />
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+        }
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Venancio Conecta</Text>
+          <View style={styles.headerRight}>
+            <TouchableOpacity style={styles.headerIcon}>
+              <Ionicons name="notifications-outline" size={24} color={colors.text} />
+            </TouchableOpacity>
+            {user?.avatar ? (
+              <Image source={{ uri: user.avatar }} style={styles.avatar} />
+            ) : user ? (
+              <View style={styles.avatarPlaceholder}>
+                <Text style={styles.avatarInitials}>
+                  {user.firstName?.charAt(0)}{user.lastName?.charAt(0)}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+
+        {/* Search Bar */}
+        <TouchableOpacity
+          style={styles.searchBar}
+          activeOpacity={0.7}
+          onPress={() => {
+            // Navigate to the Search tab
+            (navigation as any).getParent()?.navigate('SearchTab');
+          }}
+        >
+          <Ionicons name="search-outline" size={20} color={colors.textMuted} />
+          <Text style={styles.searchPlaceholder}>Buscar productos, servicios...</Text>
+        </TouchableOpacity>
+
+        {/* Categories */}
+        <View style={styles.section}>
+          {renderSectionHeader('Categorías', () => navigation.navigate('Categories'))}
+          {categoriesLoading ? (
+            <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
+          ) : (
+            <FlatList
+              data={categories ?? []}
+              keyExtractor={(item) => item.id}
+              renderItem={renderCategoryItem}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoriesList}
+            />
+          )}
+        </View>
+
+        {/* Destacados */}
+        <View style={styles.section}>
+          {renderSectionHeader('Destacados', () => navigation.navigate('Listings', { categoryId: undefined }))}
+          {featuredLoading ? (
+            <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
+          ) : featuredListings.length === 0 ? (
+            <Text style={styles.emptyText}>No hay publicaciones destacadas</Text>
+          ) : (
+            <FlatList
+              data={featuredListings}
+              keyExtractor={(item) => item.id}
+              renderItem={renderFeaturedItem}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: spacing.md }}
+            />
+          )}
+        </View>
+
+        {/* Publicaciones recientes */}
+        <View style={styles.section}>
+          {renderSectionHeader('Publicaciones recientes', () => navigation.navigate('Listings', { categoryId: undefined }))}
+          {recentLoading ? (
+            <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
+          ) : recentListings.length === 0 ? (
+            <Text style={styles.emptyText}>No hay publicaciones recientes</Text>
+          ) : (
+            <View style={styles.recentGrid}>
+              {recentListings.map((item) => (
+                <View key={item.id} style={styles.recentGridItem}>
+                  <ListingCard
+                    listing={item}
+                    onPress={() => navigation.navigate('ListingDetail', { id: item.id })}
+                  />
+                </View>
+              ))}
+              <TouchableOpacity
+                style={styles.seeMoreButton}
+                onPress={() => navigation.navigate('Listings', { categoryId: undefined })}
+              >
+                <Text style={styles.seeMoreText}>Ver más</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+
+        {/* Negocios */}
+        <View style={styles.section}>
+          {renderSectionHeader('Negocios', () => navigation.navigate('Businesses'))}
+          {businessesLoading ? (
+            <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
+          ) : businesses.length === 0 ? (
+            <Text style={styles.emptyText}>No hay negocios disponibles</Text>
+          ) : (
+            <FlatList
+              data={businesses}
+              keyExtractor={(item) => item.id}
+              renderItem={renderBusinessItem}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: spacing.md }}
+            />
+          )}
+        </View>
+
+        {/* Eventos */}
+        <View style={styles.section}>
+          {renderSectionHeader('Eventos', () => navigation.navigate('Events'))}
+          {eventsLoading ? (
+            <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
+          ) : events.length === 0 ? (
+            <Text style={styles.emptyText}>No hay eventos disponibles</Text>
+          ) : (
+            <FlatList
+              data={events}
+              keyExtractor={(item) => item.id}
+              renderItem={renderEventItem}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: spacing.md }}
+            />
+          )}
+        </View>
+
+        {/* Empleos */}
+        <View style={styles.section}>
+          {renderSectionHeader('Empleos', () => navigation.navigate('Jobs'))}
+          {jobsLoading ? (
+            <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
+          ) : jobs.length === 0 ? (
+            <Text style={styles.emptyText}>No hay empleos disponibles</Text>
+          ) : (
+            <View style={styles.jobsList}>
+              {jobs.map((item) => (
+                <JobCard
+                  key={item.id}
+                  job={item}
+                  onPress={() => navigation.navigate('JobDetail', { id: item.id })}
+                />
+              ))}
+            </View>
+          )}
+        </View>
+
+        <View style={{ height: spacing.xl }} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  headerTitle: {
+    ...typography.h2,
+    color: colors.primary,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  headerIcon: {
+    padding: spacing.xs,
+  },
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: borderRadius.full,
+  },
+  avatarPlaceholder: {
+    width: 32,
+    height: 32,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarInitials: {
+    ...typography.caption,
+    color: colors.white,
+    fontWeight: 'bold',
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.backgroundSecondary,
+    marginHorizontal: spacing.md,
+    marginVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: borderRadius.lg,
+    gap: spacing.sm,
+  },
+  searchPlaceholder: {
+    ...typography.body,
+    color: colors.textMuted,
+    flex: 1,
+  },
+  section: {
+    marginTop: spacing.md,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  sectionTitle: {
+    ...typography.h3,
+    color: colors.text,
+  },
+  seeAllText: {
+    ...typography.bodySmall,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  categoriesList: {
+    paddingHorizontal: spacing.md,
+  },
+  categoryItem: {
+    alignItems: 'center',
+    marginRight: spacing.md,
+    width: 72,
+  },
+  categoryIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: borderRadius.full,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  categoryName: {
+    ...typography.caption,
+    color: colors.text,
+    textAlign: 'center',
+  },
+  recentGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: spacing.md,
+    gap: COLUMN_GAP,
+  },
+  recentGridItem: {
+    width: LISTING_CARD_WIDTH,
+  },
+  seeMoreButton: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  seeMoreText: {
+    ...typography.body,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  jobsList: {
+    paddingHorizontal: spacing.md,
+    gap: spacing.sm,
+  },
+  emptyText: {
+    ...typography.bodySmall,
+    color: colors.textMuted,
+    textAlign: 'center',
+    paddingVertical: spacing.lg,
+  },
+});
+
+export default HomeScreen;

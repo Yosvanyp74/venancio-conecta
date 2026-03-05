@@ -1,0 +1,660 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  Dimensions,
+  ActivityIndicator,
+  Linking,
+  Share,
+  Alert,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { StackScreenProps } from '@react-navigation/stack';
+import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import { businessesApi } from '@/api/businesses';
+import { formatNumber } from '@/utils/format';
+import type { HomeStackParamList, BusinessType } from '@/types';
+
+type Props = StackScreenProps<HomeStackParamList, 'BusinessDetail'>;
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const COVER_HEIGHT = 220;
+const LOGO_SIZE = 80;
+
+const BUSINESS_TYPE_LABELS: Record<string, string> = {
+  RESTAURANT: 'Restaurante',
+  RETAIL: 'Comercio',
+  SERVICE: 'Servicio',
+  PROFESSIONAL: 'Profesional',
+  ENTERTAINMENT: 'Entretenimiento',
+  HEALTH: 'Salud',
+  EDUCATION: 'Educación',
+  OTHER: 'Otro',
+};
+
+const DAY_LABELS: Record<string, string> = {
+  monday: 'Lunes',
+  tuesday: 'Martes',
+  wednesday: 'Miércoles',
+  thursday: 'Jueves',
+  friday: 'Viernes',
+  saturday: 'Sábado',
+  sunday: 'Domingo',
+};
+
+type TabKey = 'info' | 'posts' | 'reviews';
+
+const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { id } = route.params;
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState<TabKey>('info');
+  const [isFollowing, setIsFollowing] = useState(false);
+
+  const { data: business, isLoading } = useQuery({
+    queryKey: ['business', id],
+    queryFn: () => businessesApi.getById(id),
+  });
+
+  const followMutation = useMutation({
+    mutationFn: () => businessesApi.follow(id),
+    onSuccess: () => {
+      setIsFollowing(true);
+      queryClient.invalidateQueries({ queryKey: ['business', id] });
+    },
+  });
+
+  const unfollowMutation = useMutation({
+    mutationFn: () => businessesApi.unfollow(id),
+    onSuccess: () => {
+      setIsFollowing(false);
+      queryClient.invalidateQueries({ queryKey: ['business', id] });
+    },
+  });
+
+  const handleFollowToggle = () => {
+    if (isFollowing) {
+      unfollowMutation.mutate();
+    } else {
+      followMutation.mutate();
+    }
+  };
+
+  const handleShare = async () => {
+    if (!business) return;
+    try {
+      await Share.share({
+        message: `Mira este negocio: ${business.name}\n${business.address}, ${business.city}`,
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleContact = () => {
+    if (!business) return;
+    if (business.whatsapp) {
+      const url = `https://wa.me/${business.whatsapp.replace(/[^0-9]/g, '')}`;
+      Linking.openURL(url).catch(() =>
+        Alert.alert('Error', 'No se pudo abrir WhatsApp'),
+      );
+    } else if (business.phone) {
+      Linking.openURL(`tel:${business.phone}`).catch(() =>
+        Alert.alert('Error', 'No se pudo realizar la llamada'),
+      );
+    }
+  };
+
+  const openLink = (url: string) => {
+    const fullUrl = url.startsWith('http') ? url : `https://${url}`;
+    Linking.openURL(fullUrl).catch(() => Alert.alert('Error', 'No se pudo abrir el enlace'));
+  };
+
+  if (isLoading || !business) {
+    return (
+      <View style={styles.loaderContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  const tabs: { key: TabKey; label: string }[] = [
+    { key: 'info', label: 'Info' },
+    { key: 'posts', label: 'Publicaciones' },
+    { key: 'reviews', label: 'Reseñas' },
+  ];
+
+  const renderInfoTab = () => (
+    <View style={styles.tabContent}>
+      {/* Description */}
+      {business.description && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Descripción</Text>
+          <Text style={styles.sectionText}>{business.description}</Text>
+        </View>
+      )}
+
+      {/* Address */}
+      <TouchableOpacity
+        style={styles.infoRow}
+        onPress={() => {
+          const url = `https://maps.google.com/?q=${business.latitude},${business.longitude}`;
+          Linking.openURL(url);
+        }}
+      >
+        <Ionicons name="location-outline" size={20} color={colors.primary} />
+        <Text style={styles.infoText}>{business.address}, {business.city}, {business.state}</Text>
+        <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+      </TouchableOpacity>
+
+      {/* Phone */}
+      {business.phone && (
+        <TouchableOpacity
+          style={styles.infoRow}
+          onPress={() => Linking.openURL(`tel:${business.phone}`)}
+        >
+          <Ionicons name="call-outline" size={20} color={colors.primary} />
+          <Text style={styles.infoText}>{business.phone}</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* WhatsApp */}
+      {business.whatsapp && (
+        <TouchableOpacity
+          style={styles.infoRow}
+          onPress={() =>
+            Linking.openURL(`https://wa.me/${business.whatsapp!.replace(/[^0-9]/g, '')}`)
+          }
+        >
+          <Ionicons name="logo-whatsapp" size={20} color="#25D366" />
+          <Text style={styles.infoText}>{business.whatsapp}</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Email */}
+      {business.email && (
+        <TouchableOpacity
+          style={styles.infoRow}
+          onPress={() => Linking.openURL(`mailto:${business.email}`)}
+        >
+          <Ionicons name="mail-outline" size={20} color={colors.primary} />
+          <Text style={styles.infoText}>{business.email}</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Website */}
+      {business.website && (
+        <TouchableOpacity style={styles.infoRow} onPress={() => openLink(business.website!)}>
+          <Ionicons name="globe-outline" size={20} color={colors.primary} />
+          <Text style={styles.infoText}>{business.website}</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Opening Hours */}
+      {business.openingHours && Object.keys(business.openingHours).length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Horarios</Text>
+          {Object.entries(business.openingHours).map(([day, hours]) => (
+            <View key={day} style={styles.hoursRow}>
+              <Text style={styles.hoursDay}>{DAY_LABELS[day] || day}</Text>
+              <Text style={styles.hoursTime}>{hours.open} - {hours.close}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {/* Social Links */}
+      <View style={styles.socialRow}>
+        {business.facebook && (
+          <TouchableOpacity style={styles.socialButton} onPress={() => openLink(business.facebook!)}>
+            <Ionicons name="logo-facebook" size={24} color="#1877F2" />
+          </TouchableOpacity>
+        )}
+        {business.instagram && (
+          <TouchableOpacity style={styles.socialButton} onPress={() => openLink(business.instagram!)}>
+            <Ionicons name="logo-instagram" size={24} color="#E4405F" />
+          </TouchableOpacity>
+        )}
+        {business.twitter && (
+          <TouchableOpacity style={styles.socialButton} onPress={() => openLink(business.twitter!)}>
+            <Ionicons name="logo-twitter" size={24} color="#1DA1F2" />
+          </TouchableOpacity>
+        )}
+        {business.tiktok && (
+          <TouchableOpacity style={styles.socialButton} onPress={() => openLink(business.tiktok!)}>
+            <Ionicons name="logo-tiktok" size={24} color={colors.text} />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Categories */}
+      {business.categories && business.categories.length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Categorías</Text>
+          <View style={styles.tagsContainer}>
+            {business.categories.map((cat) => (
+              <View key={cat.id} style={styles.tag}>
+                <Text style={styles.tagText}>{cat.name}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+    </View>
+  );
+
+  const renderPostsTab = () => (
+    <View style={styles.tabContent}>
+      <View style={styles.emptyTabContainer}>
+        <Ionicons name="newspaper-outline" size={48} color={colors.textMuted} />
+        <Text style={styles.emptyTabText}>No hay publicaciones aún</Text>
+      </View>
+    </View>
+  );
+
+  const renderReviewsTab = () => (
+    <View style={styles.tabContent}>
+      <View style={styles.emptyTabContainer}>
+        <Ionicons name="chatbubbles-outline" size={48} color={colors.textMuted} />
+        <Text style={styles.emptyTabText}>No hay reseñas aún</Text>
+      </View>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Cover Image */}
+        <View style={styles.coverContainer}>
+          {business.coverImage ? (
+            <Image source={{ uri: business.coverImage }} style={styles.coverImage} resizeMode="cover" />
+          ) : (
+            <View style={[styles.coverImage, styles.coverPlaceholder]}>
+              <Ionicons name="image-outline" size={48} color={colors.textMuted} />
+            </View>
+          )}
+
+          {/* Overlay buttons */}
+          <TouchableOpacity
+            style={[styles.overlayButton, styles.overlayBackButton]}
+            onPress={() => navigation.goBack()}
+          >
+            <Ionicons name="arrow-back" size={24} color={colors.white} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.overlayButton, styles.overlayShareButton]}
+            onPress={handleShare}
+          >
+            <Ionicons name="share-outline" size={24} color={colors.white} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Logo + Name */}
+        <View style={styles.profileSection}>
+          <View style={styles.logoContainer}>
+            {business.logo ? (
+              <Image source={{ uri: business.logo }} style={styles.logo} resizeMode="cover" />
+            ) : (
+              <View style={[styles.logo, styles.logoPlaceholder]}>
+                <Ionicons name="business-outline" size={36} color={colors.textMuted} />
+              </View>
+            )}
+          </View>
+
+          <View style={styles.nameSection}>
+            <View style={styles.nameRow}>
+              <Text style={styles.businessName} numberOfLines={2}>{business.name}</Text>
+              {business.verifiedAt && (
+                <Ionicons name="checkmark-circle" size={20} color={colors.primary} style={{ marginLeft: spacing.xs }} />
+              )}
+            </View>
+            <Text style={styles.businessType}>
+              {BUSINESS_TYPE_LABELS[business.businessType] || business.businessType}
+            </Text>
+          </View>
+        </View>
+
+        {/* Stats Row */}
+        <View style={styles.statsRow}>
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>{formatNumber(business.totalFollowers)}</Text>
+            <Text style={styles.statLabel}>Seguidores</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>{formatNumber(business._count?.listings ?? 0)}</Text>
+            <Text style={styles.statLabel}>Publicaciones</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>{formatNumber(business.totalReviews)}</Text>
+            <Text style={styles.statLabel}>Reseñas</Text>
+          </View>
+        </View>
+
+        {/* Follow Button */}
+        <View style={styles.followContainer}>
+          <TouchableOpacity
+            style={[styles.followButton, isFollowing && styles.followButtonActive]}
+            onPress={handleFollowToggle}
+            disabled={followMutation.isPending || unfollowMutation.isPending}
+          >
+            <Ionicons
+              name={isFollowing ? 'heart' : 'heart-outline'}
+              size={18}
+              color={isFollowing ? colors.white : colors.primary}
+            />
+            <Text style={[styles.followButtonText, isFollowing && styles.followButtonTextActive]}>
+              {isFollowing ? 'Siguiendo' : 'Seguir'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Tabs */}
+        <View style={styles.tabsContainer}>
+          {tabs.map((tab) => (
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.tab, activeTab === tab.key && styles.tabActive]}
+              onPress={() => setActiveTab(tab.key)}
+            >
+              <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Tab Content */}
+        {activeTab === 'info' && renderInfoTab()}
+        {activeTab === 'posts' && renderPostsTab()}
+        {activeTab === 'reviews' && renderReviewsTab()}
+
+        <View style={{ height: 100 }} />
+      </ScrollView>
+
+      {/* Bottom Contact Button */}
+      <View style={styles.bottomBar}>
+        <TouchableOpacity style={styles.contactButton} onPress={handleContact}>
+          <Ionicons
+            name={business.whatsapp ? 'logo-whatsapp' : 'call-outline'}
+            size={20}
+            color={colors.white}
+          />
+          <Text style={styles.contactButtonText}>Contactar</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  loaderContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+  coverContainer: {
+    position: 'relative',
+  },
+  coverImage: {
+    width: SCREEN_WIDTH,
+    height: COVER_HEIGHT,
+  },
+  coverPlaceholder: {
+    backgroundColor: colors.backgroundSecondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  overlayButton: {
+    position: 'absolute',
+    top: spacing.xxl,
+    width: 40,
+    height: 40,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.overlay,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  overlayBackButton: {
+    left: spacing.md,
+  },
+  overlayShareButton: {
+    right: spacing.md,
+  },
+  profileSection: {
+    flexDirection: 'row',
+    paddingHorizontal: spacing.md,
+    marginTop: -LOGO_SIZE / 2,
+    alignItems: 'flex-end',
+  },
+  logoContainer: {
+    ...shadows.md,
+  },
+  logo: {
+    width: LOGO_SIZE,
+    height: LOGO_SIZE,
+    borderRadius: borderRadius.lg,
+    borderWidth: 3,
+    borderColor: colors.white,
+  },
+  logoPlaceholder: {
+    backgroundColor: colors.backgroundSecondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nameSection: {
+    flex: 1,
+    marginLeft: spacing.md,
+    paddingBottom: spacing.xs,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  businessName: {
+    ...typography.h3,
+    color: colors.text,
+    flexShrink: 1,
+  },
+  businessType: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.lg,
+    marginHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.backgroundSecondary,
+    borderRadius: borderRadius.lg,
+  },
+  statItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statValue: {
+    ...typography.h3,
+    color: colors.text,
+  },
+  statLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  statDivider: {
+    width: 1,
+    height: 32,
+    backgroundColor: colors.border,
+  },
+  followContainer: {
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.md,
+  },
+  followButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.sm + 2,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+  },
+  followButtonActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  followButtonText: {
+    ...typography.body,
+    fontWeight: '600',
+    color: colors.primary,
+    marginLeft: spacing.sm,
+  },
+  followButtonTextActive: {
+    color: colors.white,
+  },
+  tabsContainer: {
+    flexDirection: 'row',
+    marginTop: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+  },
+  tabActive: {
+    borderBottomWidth: 2,
+    borderBottomColor: colors.primary,
+  },
+  tabText: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
+  tabTextActive: {
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  tabContent: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+  },
+  section: {
+    marginBottom: spacing.lg,
+  },
+  sectionTitle: {
+    ...typography.h3,
+    color: colors.text,
+    marginBottom: spacing.sm,
+  },
+  sectionText: {
+    ...typography.body,
+    color: colors.textSecondary,
+    lineHeight: 24,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.sm + 2,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderLight,
+  },
+  infoText: {
+    ...typography.body,
+    color: colors.text,
+    flex: 1,
+    marginLeft: spacing.md,
+  },
+  hoursRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.xs + 2,
+  },
+  hoursDay: {
+    ...typography.body,
+    color: colors.text,
+  },
+  hoursTime: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
+  socialRow: {
+    flexDirection: 'row',
+    marginBottom: spacing.lg,
+    gap: spacing.md,
+  },
+  socialButton: {
+    width: 44,
+    height: 44,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.backgroundSecondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  tag: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    backgroundColor: colors.primaryLight + '30',
+    borderRadius: borderRadius.full,
+  },
+  tagText: {
+    ...typography.bodySmall,
+    color: colors.primary,
+  },
+  emptyTabContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: spacing.xxl * 2,
+  },
+  emptyTabText: {
+    ...typography.body,
+    color: colors.textMuted,
+    marginTop: spacing.md,
+  },
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    paddingBottom: spacing.lg,
+    backgroundColor: colors.background,
+    ...shadows.lg,
+  },
+  contactButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.lg,
+    gap: spacing.sm,
+  },
+  contactButtonText: {
+    ...typography.body,
+    fontWeight: '600',
+    color: colors.white,
+  },
+});
+
+export default BusinessDetailScreen;

@@ -1,0 +1,318 @@
+import React, { useCallback } from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
+} from 'react-native';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+
+import { notificationsApi } from '@/api/notifications';
+import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import { formatRelativeDate } from '@/utils/format';
+import type { Notification } from '@/types';
+
+const getNotificationIcon = (type: string): keyof typeof Ionicons.glyphMap => {
+  switch (type) {
+    case 'MESSAGE':
+      return 'chatbubble-outline';
+    case 'LISTING':
+      return 'pricetag-outline';
+    case 'REVIEW':
+      return 'star-outline';
+    case 'ORDER':
+      return 'cart-outline';
+    case 'PAYMENT':
+      return 'wallet-outline';
+    case 'SYSTEM':
+      return 'information-circle-outline';
+    case 'PROMOTION':
+      return 'megaphone-outline';
+    default:
+      return 'notifications-outline';
+  }
+};
+
+function NotificationsScreen() {
+  const navigation = useNavigation();
+  const queryClient = useQueryClient();
+
+  const {
+    data,
+    isLoading,
+    refetch,
+    isRefetching,
+  } = useQuery({
+    queryKey: ['notifications'],
+    queryFn: () => notificationsApi.getAll({ limit: 50 }),
+  });
+
+  const notifications: Notification[] = data ?? [];
+
+  const markAllReadMutation = useMutation({
+    mutationFn: () => notificationsApi.markAllAsRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => notificationsApi.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const markAsReadMutation = useMutation({
+    mutationFn: (id: string) => notificationsApi.markAsRead(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const handleLongPress = useCallback(
+    (notification: Notification) => {
+      Alert.alert(
+        'Opciones',
+        notification.title,
+        [
+          {
+            text: 'Marcar como leída',
+            onPress: () => markAsReadMutation.mutate(notification.id),
+          },
+          {
+            text: 'Eliminar',
+            style: 'destructive',
+            onPress: () => deleteMutation.mutate(notification.id),
+          },
+          { text: 'Cancelar', style: 'cancel' },
+        ],
+      );
+    },
+    [markAsReadMutation, deleteMutation],
+  );
+
+  const renderItem = ({ item }: { item: Notification }) => {
+    const iconName = getNotificationIcon(item.type);
+
+    return (
+      <TouchableOpacity
+        style={[styles.notificationItem, !item.isRead && styles.unreadItem]}
+        onPress={() => {
+          if (!item.isRead) {
+            markAsReadMutation.mutate(item.id);
+          }
+        }}
+        onLongPress={() => handleLongPress(item)}
+        activeOpacity={0.7}
+      >
+        <View style={[styles.iconContainer, !item.isRead && styles.unreadIconContainer]}>
+          <Ionicons
+            name={iconName}
+            size={22}
+            color={item.isRead ? colors.textMuted : colors.primary}
+          />
+        </View>
+
+        <View style={styles.contentContainer}>
+          <Text style={[styles.title, !item.isRead && styles.unreadText]} numberOfLines={1}>
+            {item.title}
+          </Text>
+          <Text style={styles.message} numberOfLines={2}>
+            {item.message}
+          </Text>
+          <Text style={styles.time}>{formatRelativeDate(item.createdAt)}</Text>
+        </View>
+
+        {!item.isRead && <View style={styles.unreadDot} />}
+      </TouchableOpacity>
+    );
+  };
+
+  const renderEmpty = () => {
+    if (isLoading) return null;
+    return (
+      <View style={styles.emptyContainer}>
+        <Ionicons name="notifications-off-outline" size={64} color={colors.textMuted} />
+        <Text style={styles.emptyTitle}>Sin notificaciones</Text>
+        <Text style={styles.emptySubtitle}>
+          Aquí aparecerán tus notificaciones cuando recibas alguna.
+        </Text>
+      </View>
+    );
+  };
+
+  const hasUnread = notifications.some((n) => !n.isRead);
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Notificaciones</Text>
+        {hasUnread ? (
+          <TouchableOpacity
+            onPress={() => markAllReadMutation.mutate()}
+            style={styles.markAllButton}
+            disabled={markAllReadMutation.isPending}
+          >
+            {markAllReadMutation.isPending ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Text style={styles.markAllText}>Marcar todas</Text>
+            )}
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.backButton} />
+        )}
+      </View>
+
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      ) : (
+        <FlatList
+          data={notifications}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          ListEmptyComponent={renderEmpty}
+          contentContainerStyle={
+            notifications.length === 0 ? styles.emptyList : undefined
+          }
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={refetch}
+              tintColor={colors.primary}
+            />
+          }
+          showsVerticalScrollIndicator={false}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
+    backgroundColor: colors.white,
+    ...shadows.sm,
+  },
+  backButton: {
+    padding: spacing.xs,
+    width: 40,
+  },
+  headerTitle: {
+    ...typography.h3,
+    color: colors.text,
+  },
+  markAllButton: {
+    padding: spacing.xs,
+  },
+  markAllText: {
+    ...typography.caption,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  notificationItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderLight,
+  },
+  unreadItem: {
+    backgroundColor: `${colors.primary}08`,
+  },
+  iconContainer: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: colors.borderLight,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: spacing.md,
+  },
+  unreadIconContainer: {
+    backgroundColor: `${colors.primary}15`,
+  },
+  contentContainer: {
+    flex: 1,
+  },
+  title: {
+    ...typography.body,
+    fontWeight: '500',
+    color: colors.text,
+    marginBottom: 2,
+  },
+  unreadText: {
+    fontWeight: '700',
+  },
+  message: {
+    ...typography.caption,
+    color: colors.textMuted,
+    lineHeight: 18,
+  },
+  time: {
+    ...typography.caption,
+    color: colors.textMuted,
+    fontSize: 11,
+    marginTop: 4,
+  },
+  unreadDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.primary,
+    marginTop: 6,
+    marginLeft: spacing.sm,
+  },
+  emptyList: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+  },
+  emptyTitle: {
+    ...typography.h3,
+    color: colors.text,
+    marginTop: spacing.md,
+  },
+  emptySubtitle: {
+    ...typography.body,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+  },
+});
+
+export default NotificationsScreen;

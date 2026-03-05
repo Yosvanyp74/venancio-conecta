@@ -1,0 +1,33 @@
+import apiClient from './client';
+import type {
+  Listing, PaginatedResponse, CreateListingRequest,
+} from '../types';
+
+export const listingsApi = {
+  getAll: (params?: Record<string, unknown>) =>
+    apiClient.get<PaginatedResponse<Listing>>('/listings', { params }).then((r) => r.data),
+
+  getById: (id: string) =>
+    apiClient.get<Listing>(`/listings/${id}`).then((r) => r.data),
+
+  create: (data: CreateListingRequest) =>
+    apiClient.post<Listing>('/listings', data).then((r) => r.data),
+
+  update: (id: string, data: Partial<CreateListingRequest>) =>
+    apiClient.patch<Listing>(`/listings/${id}`, data).then((r) => r.data),
+
+  delete: (id: string) =>
+    apiClient.delete(`/listings/${id}`).then((r) => r.data),
+
+  favorite: (id: string) =>
+    apiClient.post(`/listings/${id}/favorite`).then((r) => r.data),
+
+  unfavorite: (id: string) =>
+    apiClient.delete(`/listings/${id}/favorite`).then((r) => r.data),
+
+  getFavorites: (params?: Record<string, unknown>) =>
+    apiClient.get<PaginatedResponse<Listing>>('/listings/favorites', { params }).then((r) => r.data),
+
+  boost: (id: string) =>
+    apiClient.post(`/listings/${id}/boost`).then((r) => r.data),
+};
