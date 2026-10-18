@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ImagePlus, X, Upload } from 'lucide-react';
 import { makeCreateListingSchema, type CreateListingFormData } from '@/lib/validations/listing.schema';
 import { listingsApi } from '@/lib/api/listings';
+import { settingsApi, DEFAULT_MAX_IMAGES } from '@/lib/api/settings';
 import { categoriesApi, uploadsApi } from '@/lib/api/search';
 import { useAuthStore } from '@/lib/store/authStore';
 import { LISTING_TYPES, CONDITIONS } from '@/lib/utils/constants';
@@ -21,6 +22,7 @@ export default function CreateListingPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [maxImages, setMaxImages] = useState(DEFAULT_MAX_IMAGES);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -37,6 +39,8 @@ export default function CreateListingPage() {
       router.push('/login');
       return;
     }
+    // Si falla, se queda el valor por defecto; el backend valida igualmente.
+    settingsApi.getPublic().then((s) => setMaxImages(s.maxImagesPerListing)).catch(() => {});
     categoriesApi
       .getAll()
       .then((res) => setCategories(res || []))
@@ -46,8 +50,8 @@ export default function CreateListingPage() {
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
-    if (images.length + files.length > 10) {
-      setError(t('web.createListing.maxImagesError'));
+    if (images.length + files.length > maxImages) {
+      setError(t('web.createListing.maxImagesError', { count: maxImages }));
       return;
     }
 
@@ -100,7 +104,7 @@ export default function CreateListingPage() {
         {/* Images */}
         <div>
           <label className="mb-2 block text-sm font-medium text-gray-700">
-            {t('web.createListing.images')} <span className="text-gray-400">{t('web.createListing.maxImages')}</span>
+            {t('web.createListing.images')} <span className="text-gray-400">{t('web.createListing.maxImages', { count: maxImages })}</span>
           </label>
           <div className="flex flex-wrap gap-3">
             {images.map((img, i) => (
@@ -117,7 +121,7 @@ export default function CreateListingPage() {
                 </button>
               </div>
             ))}
-            {images.length < 10 && (
+            {images.length < maxImages && (
               <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-gray-400 hover:border-primary-400 hover:text-primary-500">
                 {uploading ? (
                   <Upload className="h-6 w-6 animate-pulse" />

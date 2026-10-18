@@ -28,6 +28,7 @@ import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { uploadsApi } from '@/api/uploads';
 import { categoriesApi } from '@/api/categories';
+import { settingsApi, DEFAULT_MAX_IMAGES } from '@/api/settings';
 import { useTranslation } from 'react-i18next';
 import type { HomeStackParamList } from '@/types';
 
@@ -77,6 +78,13 @@ const CreateListingScreen: React.FC = () => {
   const listingSchema = useMemo(() => makeListingSchema(t), [t]);
   const [selectedImages, setSelectedImages] = useState<SelectedImage[]>([]);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+
+  const { data: publicSettings } = useQuery({
+    queryKey: ['settings', 'public'],
+    queryFn: () => settingsApi.getPublic(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const maxImages = publicSettings?.maxImagesPerListing ?? DEFAULT_MAX_IMAGES;
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
@@ -177,7 +185,7 @@ const CreateListingScreen: React.FC = () => {
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
       quality: 0.8,
-      selectionLimit: 10 - selectedImages.length,
+      selectionLimit: Math.max(maxImages - selectedImages.length, 1),
     });
 
     if (!result.canceled && result.assets) {
@@ -222,7 +230,7 @@ const CreateListingScreen: React.FC = () => {
         >
           {/* Image Picker */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('mobile.createListing.photos')}</Text>
+            <Text style={styles.sectionTitle}>{t('mobile.createListing.photos')} ({selectedImages.length}/{maxImages})</Text>
             <View style={styles.imagesGrid}>
               {selectedImages.map((image, index) => (
                 <View key={index} style={styles.imageItem}>
@@ -235,7 +243,7 @@ const CreateListingScreen: React.FC = () => {
                   </TouchableOpacity>
                 </View>
               ))}
-              {selectedImages.length < 10 && (
+              {selectedImages.length < maxImages && (
                 <TouchableOpacity style={styles.addImageButton} onPress={pickImages}>
                   <Ionicons name="camera-outline" size={28} color={colors.textMuted} />
                   <Text style={styles.addImageText}>{t('mobile.createListing.add')}</Text>
