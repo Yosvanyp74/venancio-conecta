@@ -10,6 +10,7 @@ import apiClient from '@/lib/api/client';
 import { formatDate } from '@/lib/utils/format';
 import type { PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 interface Coupon {
   id: string;
@@ -66,7 +67,7 @@ export default function CouponsPage() {
         setTotal(res.data.meta.total);
         setTotalPages(res.data.meta.totalPages);
       } catch (error) {
-        console.error('Error fetching coupons:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }
@@ -102,7 +103,7 @@ export default function CouponsPage() {
                 updateParam('search', value);
               }
             }}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           />
         </div>
 
@@ -146,8 +147,8 @@ export default function CouponsPage() {
                     <tr key={coupon.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="h-10 w-10 flex-shrink-0 rounded-lg bg-purple-100 flex items-center justify-center">
-                            <Ticket className="h-5 w-5 text-purple-600" />
+                          <div className="h-10 w-10 flex-shrink-0 rounded-lg bg-accent-100 flex items-center justify-center">
+                            <Ticket className="h-5 w-5 text-accent-600" />
                           </div>
                           <div className="ml-4">
                             <div className="text-sm font-medium text-gray-900">
@@ -187,7 +188,7 @@ export default function CouponsPage() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           onClick={() => router.push(`/coupons/${coupon.id}`)}
-                          className="text-blue-600 hover:text-blue-800 transition-colors"
+                          className="text-primary-600 hover:text-primary-800 transition-colors"
                           title={t('common.admin.coupons.viewDetail')}
                         >
                           <Eye className="h-5 w-5" />

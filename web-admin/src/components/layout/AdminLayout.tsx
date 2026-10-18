@@ -3,6 +3,7 @@
 import { useAdminStore } from '@/lib/store/adminStore';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { ToastHost } from '@/components/common/ToastHost';
 import { cn } from '@/lib/utils';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         <Header />
         <main className="p-6">{children}</main>
       </div>
+      <ToastHost />
     </div>
   );
 }

@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAdminStore } from '@/lib/store/adminStore';
-import { Lock, Mail, Shield } from 'lucide-react';
+import Image from 'next/image';
+import { Lock, Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export default function LoginPage() {
@@ -31,12 +32,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-600">
-            <Shield className="h-8 w-8 text-white" />
-          </div>
+          <Image src="/logo.svg" alt="" width={64} height={64} className="mx-auto mb-4" priority />
           <h1 className="text-2xl font-bold text-white">{t('common.appName')}</h1>
           <p className="mt-1 text-sm text-gray-400">{t('auth.adminPanel')}</p>
         </div>

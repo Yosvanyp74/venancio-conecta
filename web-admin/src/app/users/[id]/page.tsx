@@ -10,6 +10,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate, formatDateTime } from '@/lib/utils/format';
 import type { User } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function UserDetailPage() {
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ export default function UserDetailPage() {
         const data = await adminApi.getUser(id);
         setUser(data);
       } catch (error) {
-        console.error('Error fetching user:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }
@@ -44,7 +45,7 @@ export default function UserDetailPage() {
       await adminApi.suspendUser(user.id, t('common.admin.userDetail.suspendReason'));
       setUser({ ...user, isActive: false });
     } catch (error) {
-      console.error('Error suspending user:', error);
+      notifyError('action', error);
     } finally {
       setActionLoading(false);
     }
@@ -57,7 +58,7 @@ export default function UserDetailPage() {
       await adminApi.activateUser(user.id);
       setUser({ ...user, isActive: true });
     } catch (error) {
-      console.error('Error activating user:', error);
+      notifyError('action', error);
     } finally {
       setActionLoading(false);
     }

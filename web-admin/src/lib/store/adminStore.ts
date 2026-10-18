@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { create } from 'zustand';
 import { authApi } from '@/lib/api/auth';
 import type { User, LoginRequest } from '@/types';
@@ -20,7 +21,7 @@ export const useAdminStore = create<AdminStore>((set) => ({
   login: async (data) => {
     const res = await authApi.login(data);
     if (!['ADMIN', 'MODERATOR'].includes(res.user.role)) {
-      throw new Error('Acceso no autorizado');
+      throw new Error(i18n.t('web.admin.unauthorized'));
     }
     localStorage.setItem('admin-token', res.accessToken);
     localStorage.setItem('admin-refresh-token', res.refreshToken);

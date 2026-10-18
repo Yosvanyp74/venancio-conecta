@@ -10,6 +10,7 @@ import { formatDate } from '@/lib/utils/format';
 import { ArrowLeft, Save, FolderTree, Building2, List } from 'lucide-react';
 import type { Category } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 interface CategoryDetail extends Omit<Category, '_count'> {
   parent?: Category | null;
@@ -58,7 +59,7 @@ export default function CategoryDetailPage() {
         parentId: data.parentId || '',
       });
     } catch (error) {
-      console.error('Error fetching category:', error);
+      notifyError('load', error);
     } finally {
       setLoading(false);
     }
@@ -69,7 +70,7 @@ export default function CategoryDetailPage() {
       const data = await adminApi.getCategories({ lang: i18n.language });
       setCategories(data);
     } catch (error) {
-      console.error('Error fetching categories:', error);
+      notifyError('load', error);
     }
   };
 
@@ -104,7 +105,7 @@ export default function CategoryDetailPage() {
       await fetchCategory();
       setIsEditing(false);
     } catch (error) {
-      console.error('Error updating category:', error);
+      notifyError('action', error);
     } finally {
       setSaving(false);
     }
@@ -129,7 +130,7 @@ export default function CategoryDetailPage() {
           <p className="text-gray-500">{t('common.admin.categoryDetail.notFound')}</p>
           <button
             onClick={() => router.push('/categories')}
-            className="mt-4 text-sm text-blue-600 hover:underline"
+            className="mt-4 text-sm text-primary-600 hover:underline"
           >
             {t('common.admin.categoryDetail.back')}
           </button>
@@ -169,7 +170,7 @@ export default function CategoryDetailPage() {
           <button
             onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 disabled:opacity-50"
           >
             {isEditing ? (
               <>
@@ -207,7 +208,7 @@ export default function CategoryDetailPage() {
                       type="text"
                       value={formData.nameEs}
                       onChange={(e) => handleNameEsChange(e.target.value)}
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                       required
                       title={t('common.admin.categories.modal.nameLabel')}
                       placeholder={t('common.admin.categories.modal.namePlaceholder')}
@@ -225,7 +226,7 @@ export default function CategoryDetailPage() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, namePt: e.target.value }))
                       }
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                       required
                       title={t('common.admin.categories.modal.nameLabel')}
                       placeholder={t('common.admin.categories.modal.namePlaceholder')}
@@ -243,7 +244,7 @@ export default function CategoryDetailPage() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, slug: e.target.value }))
                       }
-                      className="w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-600 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                       title={t('common.admin.categories.modal.slugLabel')}
                       placeholder={t('common.admin.categories.modal.slugPlaceholder')}
                     />
@@ -263,7 +264,7 @@ export default function CategoryDetailPage() {
                         }))
                       }
                       rows={4}
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                       title={t('common.admin.categories.modal.descriptionLabel')}
                       placeholder={t('common.admin.categories.modal.descriptionPlaceholder')}
                     />
@@ -280,7 +281,7 @@ export default function CategoryDetailPage() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, icon: e.target.value }))
                       }
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                       placeholder="🏠"
                       title={t('common.admin.categories.modal.iconLabel')}
                     />
@@ -299,7 +300,7 @@ export default function CategoryDetailPage() {
                           parentId: e.target.value,
                         }))
                       }
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                       title={t('common.admin.categories.modal.parentLabel')}
                     >
                       <option value="">{t('common.admin.categories.modal.parentNone')}</option>
@@ -318,7 +319,8 @@ export default function CategoryDetailPage() {
                       onClick={() => {
                         setIsEditing(false);
                         setFormData({
-                          name: category.name,
+                          nameEs: category.nameEs || category.name,
+                          namePt: category.namePt || category.name,
                           slug: category.slug || '',
                           description: category.description || '',
                           icon: category.icon || '',
@@ -332,7 +334,7 @@ export default function CategoryDetailPage() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                      className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50"
                     >
                       {saving ? t('common.admin.categoryDetail.saving') : t('common.admin.categoryDetail.saveChanges')}
                     </button>

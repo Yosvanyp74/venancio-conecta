@@ -9,7 +9,7 @@ const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Venancio Conecta - Admin',
-  description: 'Panel de administración de Venancio Conecta',
+  description: 'Painel de administração do Venancio Conecta',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -41,8 +41,8 @@ function Toggle({
       aria-label={enabled ? labelOff : labelOn}
       title={enabled ? labelOff : labelOn}
       onClick={() => onChange(!enabled)}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-        enabled ? 'bg-blue-600' : 'bg-gray-200'
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
+        enabled ? 'bg-primary-600' : 'bg-gray-200'
       }`}
     >
       <span className="sr-only">
@@ -145,7 +145,7 @@ export default function SettingsPage() {
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 disabled:opacity-50"
                 >
                   {saving ? <LoadingSpinner size="sm" /> : <Save className="h-4 w-4" />}
                   {saving ? t('common.admin.settings.saving') : t('common.admin.settings.save')}
@@ -169,7 +169,7 @@ export default function SettingsPage() {
                 value={settings.platformName}
                 onChange={(e) => updateSetting('platformName', e.target.value)}
                 disabled={!editing}
-                className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+                className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
                 title={t('common.admin.settings.general.platformName')}
                 placeholder={t('common.admin.settings.general.platformName')}
               />
@@ -181,7 +181,7 @@ export default function SettingsPage() {
                 onChange={(e) => updateSetting('platformDescription', e.target.value)}
                 disabled={!editing}
                 rows={3}
-                className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+                className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
                 title={t('common.admin.settings.general.platformDescription')}
                 placeholder={t('common.admin.settings.general.platformDescriptionPlaceholder')}
               />
@@ -194,7 +194,7 @@ export default function SettingsPage() {
                   value={settings.contactEmail}
                   onChange={(e) => updateSetting('contactEmail', e.target.value)}
                   disabled={!editing}
-                  className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+                  className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
                   title={t('common.admin.settings.general.contactEmail')}
                   placeholder={t('common.admin.settings.general.contactEmail')}
                 />
@@ -206,7 +206,7 @@ export default function SettingsPage() {
                   value={settings.supportPhone}
                   onChange={(e) => updateSetting('supportPhone', e.target.value)}
                   disabled={!editing}
-                  className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+                  className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
                   title={t('common.admin.settings.general.supportPhone')}
                   placeholder={t('common.admin.settings.general.supportPhone')}
                 />
@@ -262,7 +262,7 @@ export default function SettingsPage() {
                 value={settings.maxImagesPerListing}
                 onChange={(e) => updateSetting('maxImagesPerListing', parseInt(e.target.value) || 1)}
                 disabled={!editing}
-                className="w-20 rounded-lg border border-gray-300 px-3 py-1.5 text-center text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50"
+                className="w-20 rounded-lg border border-gray-300 px-3 py-1.5 text-center text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50"
                 title={t('common.admin.settings.moderation.maxImages')}
                 placeholder={t('common.admin.settings.moderation.maxImages')}
               />
@@ -327,7 +327,7 @@ export default function SettingsPage() {
                 value={settings.adminAlertEmail}
                 onChange={(e) => updateSetting('adminAlertEmail', e.target.value)}
                 disabled={!editing}
-                className="block w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+                className="block w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
                 title={t('common.admin.settings.notifications.adminAlertEmail')}
                 placeholder={t('common.admin.settings.notifications.adminAlertEmail')}
               />

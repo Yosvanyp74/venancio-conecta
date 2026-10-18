@@ -10,6 +10,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate, formatPrice } from '@/lib/utils/format';
 import type { Listing, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function ListingsPage() {
   const { t } = useTranslation();
@@ -63,7 +64,7 @@ export default function ListingsPage() {
         setTotal(res.meta.total);
         setTotalPages(res.meta.totalPages);
       } catch (error) {
-        console.error('Error fetching listings:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }
@@ -80,7 +81,7 @@ export default function ListingsPage() {
         prev.map((l) => (l.id === id ? { ...l, status: 'ACTIVE' } : l)),
       );
     } catch (error) {
-      console.error('Error approving listing:', error);
+      notifyError('action', error);
     } finally {
       setActionLoadingId('');
     }
@@ -96,7 +97,7 @@ export default function ListingsPage() {
         prev.map((l) => (l.id === id ? { ...l, status: 'REJECTED' } : l)),
       );
     } catch (error) {
-      console.error('Error rejecting listing:', error);
+      notifyError('action', error);
     } finally {
       setActionLoadingId('');
     }
@@ -119,7 +120,7 @@ export default function ListingsPage() {
               onClick={() => updateParam('status', tab.value)}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 status === tab.value
-                  ? 'border-blue-500 text-blue-600'
+                  ? 'border-primary-500 text-primary-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
@@ -141,7 +142,7 @@ export default function ListingsPage() {
                 updateParam('search', value);
               }
             }}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           />
         </div>
 
@@ -250,7 +251,7 @@ export default function ListingsPage() {
                           )}
                           <button
                             onClick={() => router.push(`/listings/${listing.id}`)}
-                            className="text-blue-600 hover:text-blue-800 transition-colors"
+                            className="text-primary-600 hover:text-primary-800 transition-colors"
                             title={t('common.admin.listings.viewDetail')}
                           >
                             <Eye className="h-5 w-5" />

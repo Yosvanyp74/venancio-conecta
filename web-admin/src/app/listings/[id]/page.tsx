@@ -19,6 +19,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate, formatPrice } from '@/lib/utils/format';
 import type { Listing } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function ListingDetailPage() {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export default function ListingDetailPage() {
         const data = await adminApi.getListing(id);
         setListing(data);
       } catch (error) {
-        console.error('Error fetching listing:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }
@@ -55,7 +56,7 @@ export default function ListingDetailPage() {
       await adminApi.approveListing(listing.id);
       setListing((prev) => (prev ? { ...prev, status: 'ACTIVE' } : prev));
     } catch (error) {
-      console.error('Error approving listing:', error);
+      notifyError('action', error);
     } finally {
       setActionLoading(false);
     }
@@ -70,7 +71,7 @@ export default function ListingDetailPage() {
       await adminApi.rejectListing(listing.id, reason);
       setListing((prev) => (prev ? { ...prev, status: 'REJECTED' } : prev));
     } catch (error) {
-      console.error('Error rejecting listing:', error);
+      notifyError('action', error);
     } finally {
       setActionLoading(false);
     }
@@ -91,7 +92,7 @@ export default function ListingDetailPage() {
           <p className="text-gray-500">{t('common.admin.listingDetail.notFound')}</p>
           <button
             onClick={() => router.push('/listings')}
-            className="mt-4 text-blue-600 hover:text-blue-800"
+            className="mt-4 text-primary-600 hover:text-primary-800"
           >
             {t('common.admin.listingDetail.back')}
           </button>
@@ -120,7 +121,7 @@ export default function ListingDetailPage() {
                 <h1 className="text-2xl font-bold text-gray-900">{listing.title}</h1>
                 <StatusBadge status={listing.status} />
               </div>
-              <p className="text-lg font-semibold text-blue-600 mt-1">
+              <p className="text-lg font-semibold text-primary-600 mt-1">
                 {formatPrice(listing.price)}
               </p>
             </div>

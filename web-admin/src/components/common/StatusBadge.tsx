@@ -18,7 +18,7 @@ const statusColors: Record<string, string> = {
   BANNED: 'bg-red-100 text-red-700',
   REJECTED: 'bg-red-100 text-red-700',
   DRAFT: 'bg-gray-100 text-gray-600',
-  SOLD: 'bg-blue-100 text-blue-700',
+  SOLD: 'bg-primary-100 text-primary-700',
   DISMISSED: 'bg-gray-100 text-gray-600',
 };
 

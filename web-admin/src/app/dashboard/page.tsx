@@ -92,12 +92,12 @@ export default function DashboardPage() {
           <StatsCard
             title={t('common.admin.dashboard.stats.events')}
             value={stats?.totalEvents || 0}
-            icon={<Calendar className="h-6 w-6 text-purple-600" />}
+            icon={<Calendar className="h-6 w-6 text-accent-600" />}
           />
           <StatsCard
             title={t('common.admin.dashboard.stats.jobs')}
             value={stats?.totalJobs || 0}
-            icon={<Briefcase className="h-6 w-6 text-blue-600" />}
+            icon={<Briefcase className="h-6 w-6 text-primary-600" />}
           />
         </div>
 
@@ -117,10 +117,10 @@ export default function DashboardPage() {
                 )}
               </a>
               <a href="/listings?status=PENDING_APPROVAL" className="rounded-lg border border-gray-200 p-4 text-center hover:bg-gray-50">
-                <ShoppingBag className="mx-auto h-6 w-6 text-blue-600" />
+                <ShoppingBag className="mx-auto h-6 w-6 text-primary-600" />
                 <p className="mt-2 text-sm font-medium text-gray-700">{t('common.admin.dashboard.quickActions.moderateListings')}</p>
                 {(stats?.pendingListings || 0) > 0 && (
-                  <span className="mt-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700">
+                  <span className="mt-1 inline-block rounded-full bg-primary-100 px-2 py-0.5 text-xs text-primary-700">
                     {stats?.pendingListings}
                   </span>
                 )}

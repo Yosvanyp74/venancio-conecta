@@ -10,12 +10,12 @@ import { useAdminStore } from '@/lib/store/adminStore';
 import type { User } from '@/types';
 import { useTranslation } from 'react-i18next';
 
-const ROLE_BADGES: Record<string, { label: string; color: string }> = {
-  ADMIN: { label: 'Admin', color: 'bg-purple-100 text-purple-700' },
-  MODERATOR: { label: 'Moderador', color: 'bg-blue-100 text-blue-700' },
+const ROLE_BADGES: Record<string, { labelKey: string; color: string }> = {
+  ADMIN: { labelKey: 'web.admin.team.roleAdmin', color: 'bg-accent-100 text-accent-700' },
+  MODERATOR: { labelKey: 'web.admin.team.roleModerator', color: 'bg-primary-100 text-primary-700' },
 };
 
-const AVATAR_COLORS = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-amber-500', 'bg-rose-500', 'bg-teal-500'];
+const AVATAR_COLORS = ['bg-primary-500', 'bg-green-500', 'bg-accent-500', 'bg-amber-500', 'bg-rose-500', 'bg-teal-500'];
 
 function getInitials(firstName: string, lastName: string) {
   return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
@@ -61,9 +61,9 @@ export default function TeamPage() {
     try {
       await apiClient.patch(`/admin/users/${userId}`, { role: newRole });
       setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, role: newRole } : m)));
-      toast('Rol actualizado');
+      toast(t('web.admin.team.roleUpdated'));
     } catch {
-      toast('Error al cambiar rol');
+      toast(t('web.admin.team.roleFailed'));
     }
     setActionMenuId(null);
   };
@@ -71,16 +71,16 @@ export default function TeamPage() {
   const handleToggleStatus = async (userId: string, isActive: boolean) => {
     try {
       if (isActive) {
-        await apiClient.post(`/admin/users/${userId}/suspend`, { reason: 'Suspendido por administrador' });
+        await apiClient.post(`/admin/users/${userId}/suspend`, { reason: t('web.admin.team.suspendReason') });
         setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, isActive: false } : m)));
-        toast('Usuario suspendido');
+        toast(t('web.admin.team.userSuspended'));
       } else {
         await apiClient.post(`/admin/users/${userId}/activate`);
         setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, isActive: true } : m)));
-        toast('Usuario activado');
+        toast(t('web.admin.team.userActivated'));
       }
     } catch {
-      toast('Error al actualizar estado');
+      toast(t('web.admin.team.statusFailed'));
     }
     setActionMenuId(null);
   };
@@ -94,7 +94,7 @@ export default function TeamPage() {
     setShowInviteModal(false);
     setInviteEmail('');
     setInviteRole('MODERATOR');
-    toast(`Invitación enviada a ${inviteEmail}`);
+    toast(t('web.admin.team.inviteSent', { email: inviteEmail }));
   };
 
   const toast = (message: string) => {
@@ -128,7 +128,7 @@ export default function TeamPage() {
           </div>
           <button
             onClick={() => setShowInviteModal(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700"
           >
             <UserPlus className="h-4 w-4" />
             {t('common.admin.team.invite')}
@@ -139,23 +139,23 @@ export default function TeamPage() {
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-purple-50 p-2">
-                <ShieldCheck className="h-5 w-5 text-purple-600" />
+              <div className="rounded-lg bg-accent-50 p-2">
+                <ShieldCheck className="h-5 w-5 text-accent-600" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">{team.filter((m) => m.role === 'ADMIN').length}</p>
-                <p className="text-sm text-gray-500">Administradores</p>
+                <p className="text-sm text-gray-500">{t('web.admin.team.administrators')}</p>
               </div>
             </div>
           </div>
           <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-blue-50 p-2">
-                <Shield className="h-5 w-5 text-blue-600" />
+              <div className="rounded-lg bg-primary-50 p-2">
+                <Shield className="h-5 w-5 text-primary-600" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">{team.filter((m) => m.role === 'MODERATOR').length}</p>
-                <p className="text-sm text-gray-500">Moderadores</p>
+                <p className="text-sm text-gray-500">{t('web.admin.team.moderators')}</p>
               </div>
             </div>
           </div>
@@ -166,7 +166,7 @@ export default function TeamPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">{team.length}</p>
-                <p className="text-sm text-gray-500">Total Miembros</p>
+                <p className="text-sm text-gray-500">{t('web.admin.team.totalMembers')}</p>
               </div>
             </div>
           </div>
@@ -177,22 +177,22 @@ export default function TeamPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Miembro</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Email</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Rol</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Estado</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Registro</th>
-                <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Acciones</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.member')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.email')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.role')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.status')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.registered')}</th>
+                <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {team.map((member) => {
                 const isCurrentUser = currentUser?.id === member.id;
-                const roleBadge = ROLE_BADGES[member.role] || { label: member.role, color: 'bg-gray-100 text-gray-700' };
+                const roleBadge = ROLE_BADGES[member.role] || { labelKey: '', color: 'bg-gray-100 text-gray-700' };
                 return (
                   <tr
                     key={member.id}
-                    className={`hover:bg-gray-50 ${isCurrentUser ? 'bg-blue-50/40' : ''}`}
+                    className={`hover:bg-gray-50 ${isCurrentUser ? 'bg-primary-50/40' : ''}`}
                   >
                     <td className="whitespace-nowrap px-6 py-4">
                       <div className="flex items-center gap-3">
@@ -206,7 +206,7 @@ export default function TeamPage() {
                         <div>
                           <p className="text-sm font-medium text-gray-900">
                             {member.firstName} {member.lastName}
-                            {isCurrentUser && <span className="ml-2 text-xs text-blue-600">(Tú)</span>}
+                            {isCurrentUser && <span className="ml-2 text-xs text-primary-600">(Tú)</span>}
                           </p>
                         </div>
                       </div>
@@ -214,19 +214,19 @@ export default function TeamPage() {
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{member.email}</td>
                     <td className="whitespace-nowrap px-6 py-4">
                       <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${roleBadge.color}`}>
-                        {roleBadge.label}
+                        {roleBadge.labelKey ? t(roleBadge.labelKey) : member.role}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
                       {member.isActive ? (
                         <span className="inline-flex items-center gap-1.5 text-sm text-green-600">
                           <span className="h-2 w-2 rounded-full bg-green-500" />
-                          Activo
+                          {t('web.admin.team.active')}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-sm text-red-600">
                           <span className="h-2 w-2 rounded-full bg-red-500" />
-                          Suspendido
+                          {t('web.admin.team.suspended')}
                         </span>
                       )}
                     </td>
@@ -239,8 +239,8 @@ export default function TeamPage() {
                           <button
                             onClick={() => setActionMenuId(actionMenuId === member.id ? null : member.id)}
                             className="rounded p-1 hover:bg-gray-100"
-                            aria-label="Acciones del miembro"
-                            title="Acciones del miembro"
+                            aria-label={t('web.admin.team.memberActions')}
+                            title={t('web.admin.team.memberActions')}
                           >
                             <MoreVertical className="h-4 w-4 text-gray-500" />
                           </button>
@@ -250,13 +250,13 @@ export default function TeamPage() {
                                 onClick={() => handleChangeRole(member.id, member.role === 'ADMIN' ? 'MODERATOR' : 'ADMIN')}
                                 className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
                               >
-                                Cambiar a {member.role === 'ADMIN' ? 'Moderador' : 'Admin'}
+                                {t('web.admin.team.changeTo', { role: member.role === 'ADMIN' ? t('web.admin.team.roleModerator') : t('web.admin.team.roleAdmin') })}
                               </button>
                               <button
                                 onClick={() => handleToggleStatus(member.id, member.isActive)}
                                 className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
                               >
-                                {member.isActive ? 'Suspender' : 'Activar'}
+                                {member.isActive ? t('web.admin.team.suspend') : t('web.admin.team.activate')}
                               </button>
                             </div>
                           )}
@@ -269,7 +269,7 @@ export default function TeamPage() {
               {team.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-sm text-gray-500">
-                    No se encontraron miembros del equipo
+                    {t('web.admin.team.empty')}
                   </td>
                 </tr>
               )}
@@ -282,41 +282,41 @@ export default function TeamPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <div className="mx-4 w-full max-w-md rounded-lg bg-white shadow-xl">
               <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-                <h3 className="text-lg font-semibold text-gray-900">Invitar Miembro</h3>
+                <h3 className="text-lg font-semibold text-gray-900">{t('web.admin.team.inviteTitle')}</h3>
                 <button
                   onClick={() => setShowInviteModal(false)}
                   className="rounded p-1 hover:bg-gray-100"
-                  aria-label="Cerrar"
-                  title="Cerrar"
+                  aria-label={t('web.admin.team.close')}
+                  title={t('web.admin.team.close')}
                 >
                   <X className="h-5 w-5 text-gray-500" />
                 </button>
               </div>
               <div className="space-y-4 p-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Email</label>
+                  <label className="block text-sm font-medium text-gray-700">{t('web.admin.team.email')}</label>
                   <div className="relative mt-1">
                     <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                     <input
                       type="email"
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
-                      placeholder="correo@ejemplo.com"
-                      className="block w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      placeholder={t('web.admin.team.emailPlaceholder')}
+                      className="block w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                     />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="invite-role" className="block text-sm font-medium text-gray-700">Rol</label>
+                  <label htmlFor="invite-role" className="block text-sm font-medium text-gray-700">{t('web.admin.team.role')}</label>
                   <select
                     id="invite-role"
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value as 'ADMIN' | 'MODERATOR')}
-                    className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    title="Rol"
+                    className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                    title={t('web.admin.team.role')}
                   >
-                    <option value="MODERATOR">Moderador</option>
-                    <option value="ADMIN">Administrador</option>
+                    <option value="MODERATOR">{t('web.admin.team.roleModerator')}</option>
+                    <option value="ADMIN">{t('web.admin.team.roleAdminFull')}</option>
                   </select>
                 </div>
               </div>
@@ -325,15 +325,15 @@ export default function TeamPage() {
                   onClick={() => setShowInviteModal(false)}
                   className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
-                  Cancelar
+                  {t('web.admin.team.cancel')}
                 </button>
                 <button
                   onClick={handleInvite}
                   disabled={inviting || !inviteEmail.trim()}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50"
                 >
                   {inviting ? <LoadingSpinner size="sm" /> : <Mail className="h-4 w-4" />}
-                  Enviar Invitación
+                  {t('web.admin.team.sendInvite')}
                 </button>
               </div>
             </div>

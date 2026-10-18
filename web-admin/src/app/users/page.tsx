@@ -10,6 +10,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
 import type { User, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function UsersPage() {
   const { t } = useTranslation();
@@ -56,7 +57,7 @@ export default function UsersPage() {
         setTotalPages(res.meta.totalPages);
         setTotal(res.meta.total);
       } catch (error) {
-        console.error('Error fetching users:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }

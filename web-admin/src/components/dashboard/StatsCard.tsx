@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/utils/format';
 
@@ -12,6 +13,7 @@ interface StatsCardProps {
 }
 
 export function StatsCard({ title, value, icon, change, badge, badgeLabel, className }: StatsCardProps) {
+  const { t } = useTranslation();
   return (
     <div className={cn('rounded-xl bg-white p-6 shadow-sm', className)}>
       <div className="flex items-center justify-between">
@@ -31,7 +33,7 @@ export function StatsCard({ title, value, icon, change, badge, badgeLabel, class
           <span className={cn('text-xs font-medium', change >= 0 ? 'text-green-600' : 'text-red-600')}>
             {change >= 0 ? '+' : ''}{change}%
           </span>
-          <span className="text-xs text-gray-500">vs mes anterior</span>
+          <span className="text-xs text-gray-500">{t('web.admin.vsLastMonth')}</span>
         </div>
       )}
     </div>

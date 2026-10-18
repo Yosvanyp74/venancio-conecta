@@ -20,6 +20,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
 import type { Business } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function BusinessDetailPage() {
   const { t } = useTranslation();
@@ -38,7 +39,7 @@ export default function BusinessDetailPage() {
         const data = await adminApi.getBusiness(id);
         setBusiness(data);
       } catch (error) {
-        console.error('Error fetching business:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }
@@ -56,7 +57,7 @@ export default function BusinessDetailPage() {
       await adminApi.verifyBusiness(business.id);
       setBusiness((prev) => (prev ? { ...prev, status: 'VERIFIED', isVerified: true } : prev));
     } catch (error) {
-      console.error('Error verifying business:', error);
+      notifyError('action', error);
     } finally {
       setActionLoading(false);
     }
@@ -71,7 +72,7 @@ export default function BusinessDetailPage() {
       await adminApi.rejectBusiness(business.id, reason);
       setBusiness((prev) => (prev ? { ...prev, status: 'REJECTED' } : prev));
     } catch (error) {
-      console.error('Error rejecting business:', error);
+      notifyError('action', error);
     } finally {
       setActionLoading(false);
     }
@@ -92,7 +93,7 @@ export default function BusinessDetailPage() {
           <p className="text-gray-500">{t('common.admin.businessDetail.notFound')}</p>
           <button
             onClick={() => router.push('/businesses')}
-            className="mt-4 text-blue-600 hover:text-blue-800"
+            className="mt-4 text-primary-600 hover:text-primary-800"
           >
             {t('common.admin.businessDetail.back')}
           </button>
@@ -185,7 +186,7 @@ export default function BusinessDetailPage() {
                     href={business.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-600 hover:text-blue-800"
+                    className="text-sm text-primary-600 hover:text-primary-800"
                   >
                     {business.website}
                   </a>

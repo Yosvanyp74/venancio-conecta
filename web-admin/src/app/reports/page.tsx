@@ -10,6 +10,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
 import type { Report, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 type StatusFilter = 'all' | 'PENDING' | 'RESOLVED' | 'DISMISSED';
 
@@ -61,7 +62,7 @@ export default function ReportsPage() {
       setTotalPages(res.meta.totalPages);
       setTotal(res.meta.total);
     } catch (error) {
-      console.error('Error fetching reports:', error);
+      notifyError('load', error);
     } finally {
       setLoading(false);
     }
@@ -80,7 +81,7 @@ export default function ReportsPage() {
       await adminApi.resolveReport(id, { resolution, action: 'RESOLVED' });
       await fetchReports();
     } catch (error) {
-      console.error('Error resolving report:', error);
+      notifyError('action', error);
     } finally {
       setActionLoadingId(null);
     }
@@ -95,7 +96,7 @@ export default function ReportsPage() {
       await adminApi.dismissReport(id);
       await fetchReports();
     } catch (error) {
-      console.error('Error dismissing report:', error);
+      notifyError('action', error);
     } finally {
       setActionLoadingId(null);
     }

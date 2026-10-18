@@ -10,6 +10,7 @@ import apiClient from '@/lib/api/client';
 import { formatDate } from '@/lib/utils/format';
 import type { PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 interface Event {
   id: string;
@@ -65,7 +66,7 @@ export default function EventsPage() {
         setTotal(res.data.meta.total);
         setTotalPages(res.data.meta.totalPages);
       } catch (error) {
-        console.error('Error fetching events:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }
@@ -96,7 +97,7 @@ export default function EventsPage() {
                 updateParam('search', value);
               }
             }}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           />
         </div>
 
@@ -137,8 +138,8 @@ export default function EventsPage() {
                     <tr key={event.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="h-10 w-10 flex-shrink-0 rounded-lg bg-blue-100 flex items-center justify-center">
-                            <Calendar className="h-5 w-5 text-blue-600" />
+                          <div className="h-10 w-10 flex-shrink-0 rounded-lg bg-primary-100 flex items-center justify-center">
+                            <Calendar className="h-5 w-5 text-primary-600" />
                           </div>
                           <div className="ml-4">
                             <div className="text-sm font-medium text-gray-900">
@@ -168,7 +169,7 @@ export default function EventsPage() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           onClick={() => router.push(`/events/${event.id}`)}
-                          className="text-blue-600 hover:text-blue-800 transition-colors"
+                          className="text-primary-600 hover:text-primary-800 transition-colors"
                           title={t('common.admin.events.viewDetail')}
                         >
                           <Eye className="h-5 w-5" />

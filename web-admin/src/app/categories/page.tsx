@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/utils/format';
 import { Plus, Pencil, Trash2, X, FolderTree } from 'lucide-react';
 import type { Category } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 function generateSlug(name: string): string {
   return name
@@ -96,7 +97,7 @@ function CategoryModal({
               type="text"
               value={formData.nameEs}
               onChange={(e) => handleNameEsChange(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
               placeholder={t('common.admin.categories.modal.namePlaceholder')}
               required
             />
@@ -112,7 +113,7 @@ function CategoryModal({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, namePt: e.target.value }))
               }
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
               placeholder={t('common.admin.categories.modal.namePlaceholder')}
               required
             />
@@ -128,7 +129,7 @@ function CategoryModal({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, slug: e.target.value }))
               }
-              className="w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-600 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
               placeholder={t('common.admin.categories.modal.slugPlaceholder')}
             />
           </div>
@@ -143,7 +144,7 @@ function CategoryModal({
                 setFormData((prev) => ({ ...prev, description: e.target.value }))
               }
               rows={3}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
               placeholder={t('common.admin.categories.modal.descriptionPlaceholder')}
             />
           </div>
@@ -158,7 +159,7 @@ function CategoryModal({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, icon: e.target.value }))
               }
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
               placeholder="🏠"
             />
           </div>
@@ -173,7 +174,7 @@ function CategoryModal({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, parentId: e.target.value }))
               }
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
               title={t('common.admin.categories.modal.parentLabel')}
             >
               <option value="">{t('common.admin.categories.modal.parentNone')}</option>
@@ -198,7 +199,7 @@ function CategoryModal({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50"
             >
               {saving
                 ? t('common.admin.categories.modal.saving')
@@ -229,7 +230,7 @@ export default function CategoriesPage() {
       const data = await adminApi.getCategories({ lang: i18n.language });
       setCategories(data);
     } catch (error) {
-      console.error('Error fetching categories:', error);
+      notifyError('load', error);
     } finally {
       setLoading(false);
     }
@@ -281,7 +282,7 @@ export default function CategoriesPage() {
       closeModal();
       await fetchCategories();
     } catch (error) {
-      console.error('Error saving category:', error);
+      notifyError('action', error);
     } finally {
       setSavingForm(false);
     }
@@ -297,7 +298,7 @@ export default function CategoriesPage() {
       await adminApi.deleteCategory(id);
       await fetchCategories();
     } catch (error) {
-      console.error('Error deleting category:', error);
+      notifyError('action', error);
     } finally {
       setDeletingId(null);
     }
@@ -319,7 +320,7 @@ export default function CategoriesPage() {
           </div>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+            className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700"
           >
             <Plus className="h-4 w-4" />
             {t('common.admin.categories.create')}
@@ -341,7 +342,7 @@ export default function CategoriesPage() {
             </p>
             <button
               onClick={openCreateModal}
-              className="mt-4 inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
             >
               <Plus className="h-4 w-4" />
               {t('common.admin.categories.create')}
@@ -367,7 +368,7 @@ export default function CategoriesPage() {
                     <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                       <button
                         onClick={() => openEditModal(category)}
-                        className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-blue-600"
+                        className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-primary-600"
                         title={t('common.admin.categories.edit')}
                       >
                         <Pencil className="h-4 w-4" />

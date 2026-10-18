@@ -10,6 +10,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
 import type { Business, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function BusinessesPage() {
   const { t } = useTranslation();
@@ -62,7 +63,7 @@ export default function BusinessesPage() {
         setTotal(res.meta.total);
         setTotalPages(res.meta.totalPages);
       } catch (error) {
-        console.error('Error fetching businesses:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }
@@ -87,7 +88,7 @@ export default function BusinessesPage() {
               onClick={() => updateParam('status', tab.value)}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 status === tab.value
-                  ? 'border-blue-500 text-blue-600'
+                  ? 'border-primary-500 text-primary-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
@@ -109,7 +110,7 @@ export default function BusinessesPage() {
                 updateParam('search', value);
               }
             }}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           />
         </div>
 
@@ -193,7 +194,7 @@ export default function BusinessesPage() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           onClick={() => router.push(`/businesses/${business.id}`)}
-                          className="text-blue-600 hover:text-blue-800 transition-colors"
+                          className="text-primary-600 hover:text-primary-800 transition-colors"
                           title={t('common.admin.businesses.viewDetail')}
                         >
                           <Eye className="h-5 w-5" />

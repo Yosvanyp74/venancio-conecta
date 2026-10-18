@@ -12,8 +12,9 @@ import { adminApi } from '@/lib/api/admin';
 import { formatNumber } from '@/lib/utils/format';
 import type { DashboardStats } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { erva, cuia, neutral, semantic } from '../../../../shared/brand/tokens';
 
-const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+const COLORS = [erva[600], cuia[500], semantic.info, semantic.error, erva[300], cuia[800]];
 
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
@@ -142,8 +143,8 @@ export default function AnalyticsPage() {
 
   const summaryCards = [
     { title: t('common.admin.analytics.summary.revenue'), value: `RD$${formatNumber(stats.totalListings * 250)}`, icon: CreditCard, color: 'text-green-600', bg: 'bg-green-50' },
-    { title: t('common.admin.analytics.summary.activeUsers'), value: formatNumber(stats.activeUsers), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { title: t('common.admin.analytics.summary.transactions'), value: formatNumber(stats.totalListings + stats.totalEvents), icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { title: t('common.admin.analytics.summary.activeUsers'), value: formatNumber(stats.activeUsers), icon: Users, color: 'text-primary-600', bg: 'bg-primary-50' },
+    { title: t('common.admin.analytics.summary.transactions'), value: formatNumber(stats.totalListings + stats.totalEvents), icon: TrendingUp, color: 'text-accent-600', bg: 'bg-accent-50' },
     { title: t('common.admin.analytics.summary.growth'), value: `+${((stats.newUsersThisMonth / Math.max(stats.totalUsers, 1)) * 100).toFixed(1)}%`, icon: ArrowUpRight, color: 'text-amber-600', bg: 'bg-amber-50' },
   ];
 
@@ -180,14 +181,14 @@ export default function AnalyticsPage() {
             <h2 className="mb-4 text-lg font-semibold text-gray-900">{t('common.admin.analytics.charts.userGrowth')}</h2>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={userGrowthData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                <CartesianGrid strokeDasharray="3 3" stroke={neutral[200]} />
                 <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip />
                 <Line
                   type="monotone"
                   dataKey="usuarios"
-                  stroke="#3B82F6"
+                  stroke={erva[600]}
                   strokeWidth={2}
                   dot={{ r: 4 }}
                   activeDot={{ r: 6 }}
@@ -229,11 +230,11 @@ export default function AnalyticsPage() {
             <h2 className="mb-4 text-lg font-semibold text-gray-900">{t('common.admin.analytics.charts.activityByMonth')}</h2>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={activityData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                <CartesianGrid strokeDasharray="3 3" stroke={neutral[200]} />
                 <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="contenido" fill="#8B5CF6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="contenido" fill={cuia[500]} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

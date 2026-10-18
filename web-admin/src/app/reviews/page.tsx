@@ -9,6 +9,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
 import type { Review, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -63,7 +64,7 @@ export default function ReviewsPage() {
       setTotalPages(res.meta.totalPages);
       setTotal(res.meta.total);
     } catch (error) {
-      console.error('Error fetching reviews:', error);
+      notifyError('load', error);
     } finally {
       setLoading(false);
     }
@@ -83,7 +84,7 @@ export default function ReviewsPage() {
       setReviews((prev) => prev.filter((r) => r.id !== id));
       setTotal((prev) => prev - 1);
     } catch (error) {
-      console.error('Error deleting review:', error);
+      notifyError('action', error);
     } finally {
       setDeletingId(null);
     }

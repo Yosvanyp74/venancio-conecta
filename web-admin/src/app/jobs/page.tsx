@@ -10,6 +10,7 @@ import apiClient from '@/lib/api/client';
 import { formatDate, formatPrice } from '@/lib/utils/format';
 import type { PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 interface Job {
   id: string;
@@ -65,7 +66,7 @@ export default function JobsPage() {
         setTotal(res.data.meta.total);
         setTotalPages(res.data.meta.totalPages);
       } catch (error) {
-        console.error('Error fetching jobs:', error);
+        notifyError('load', error);
       } finally {
         setLoading(false);
       }
@@ -103,7 +104,7 @@ export default function JobsPage() {
                 updateParam('search', value);
               }
             }}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           />
         </div>
 
@@ -181,7 +182,7 @@ export default function JobsPage() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           onClick={() => router.push(`/jobs/${job.id}`)}
-                          className="text-blue-600 hover:text-blue-800 transition-colors"
+                          className="text-primary-600 hover:text-primary-800 transition-colors"
                           title={t('common.admin.jobs.viewDetail')}
                         >
                           <Eye className="h-5 w-5" />
