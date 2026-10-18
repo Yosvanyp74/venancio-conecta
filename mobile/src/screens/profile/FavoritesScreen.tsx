@@ -1,4 +1,6 @@
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -17,11 +19,14 @@ import ListingCard from '@/components/cards/ListingCard';
 import type { Listing, PaginatedResponse } from '@/types';
 
 function FavoritesScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
 
   const {
     data,
     isLoading,
+    isError,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -58,9 +63,9 @@ function FavoritesScreen() {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="heart-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyTitle}>No tienes favoritos aún</Text>
+        <Text style={styles.emptyTitle}>{t('mobile.favorites.emptyTitle')}</Text>
         <Text style={styles.emptySubtitle}>
-          Guarda publicaciones que te interesen para verlas aquí.
+          {t('mobile.favorites.emptySubtitle')}
         </Text>
       </View>
     );
@@ -73,7 +78,7 @@ function FavoritesScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Favoritos</Text>
+        <Text style={styles.headerTitle}>{t('mobile.favorites.title')}</Text>
         <View style={styles.backButton} />
       </View>
 
@@ -81,6 +86,8 @@ function FavoritesScreen() {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={listings}

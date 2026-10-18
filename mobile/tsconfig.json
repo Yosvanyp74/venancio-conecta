@@ -9,5 +9,6 @@
       "@i18n/*": ["../packages/i18n/*"]
     },
     "module": "ESNext"
-  }
+  },
+  "exclude": ["node_modules"]
 }

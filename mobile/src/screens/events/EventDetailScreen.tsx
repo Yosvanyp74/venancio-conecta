@@ -17,6 +17,8 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { eventsApi } from '@/api/events';
 import { formatDateTime, formatPrice } from '@/utils/format';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import type { HomeStackParamList } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'EventDetail'>;
@@ -24,18 +26,13 @@ type Props = StackScreenProps<HomeStackParamList, 'EventDetail'>;
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const COVER_HEIGHT = 240;
 
-const EVENT_TYPE_LABELS: Record<string, string> = {
-  PUBLIC: 'Público',
-  PRIVATE: 'Privado',
-  BUSINESS: 'Empresarial',
-};
-
 const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { t } = useTranslation();
   const { id } = route.params;
   const queryClient = useQueryClient();
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
-  const { data: event, isLoading } = useQuery({
+  const { data: event, isLoading, isError, refetch } = useQuery({
     queryKey: ['event', id],
     queryFn: () => eventsApi.getById(id),
   });
@@ -46,7 +43,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       queryClient.invalidateQueries({ queryKey: ['event', id] });
     },
     onError: () => {
-      Alert.alert('Error', 'No se pudo confirmar la asistencia');
+      Alert.alert(t('mobile.common.error'), t('mobile.eventDetail.rsvpFailed'));
     },
   });
 
@@ -56,7 +53,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       queryClient.invalidateQueries({ queryKey: ['event', id] });
     },
     onError: () => {
-      Alert.alert('Error', 'No se pudo cancelar la asistencia');
+      Alert.alert(t('mobile.common.error'), t('mobile.eventDetail.cancelFailed'));
     },
   });
 
@@ -70,10 +67,18 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     }
   };
 
-  if (isLoading || !event) {
+  if (isLoading) {
     return (
       <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (isError || !event) {
+    return (
+      <View style={styles.loaderContainer}>
+        <ErrorState onRetry={refetch} />
       </View>
     );
   }
@@ -107,7 +112,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           <View style={styles.infoRow}>
             <Ionicons name="calendar-outline" size={20} color={colors.primary} />
             <View style={styles.infoTextContainer}>
-              <Text style={styles.infoLabel}>Fecha y hora</Text>
+              <Text style={styles.infoLabel}>{t('mobile.eventDetail.dateTime')}</Text>
               <Text style={styles.infoValue}>
                 {formatDateTime(event.startDate)} — {formatDateTime(event.endDate)}
               </Text>
@@ -130,10 +135,10 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             />
             <View style={styles.infoTextContainer}>
               <Text style={styles.infoLabel}>
-                {event.isOnline ? 'Evento en línea' : 'Ubicación'}
+                {event.isOnline ? t('mobile.eventDetail.onlineEvent') : t('mobile.eventDetail.location')}
               </Text>
               <Text style={styles.infoValue}>
-                {event.isOnline ? 'Virtual' : event.location}
+                {event.isOnline ? t('mobile.eventDetail.virtual') : event.location}
                 {event.address ? ` · ${event.address}` : ''}
               </Text>
             </View>
@@ -153,7 +158,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 </View>
               )}
               <View style={{ flex: 1 }}>
-                <Text style={styles.organizerLabel}>Organizado por</Text>
+                <Text style={styles.organizerLabel}>{t('mobile.eventDetail.organizedBy')}</Text>
                 <Text style={styles.organizerName}>{event.business.name}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -162,7 +167,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {/* Description */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Descripción</Text>
+            <Text style={styles.sectionTitle}>{t('mobile.eventDetail.description')}</Text>
             <Text
               style={styles.descriptionText}
               numberOfLines={descriptionExpanded ? undefined : 5}
@@ -172,7 +177,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             {event.description.length > 200 && (
               <TouchableOpacity onPress={() => setDescriptionExpanded(!descriptionExpanded)}>
                 <Text style={styles.readMore}>
-                  {descriptionExpanded ? 'Ver menos' : 'Ver más'}
+                  {descriptionExpanded ? t('mobile.eventDetail.seeLess') : t('mobile.eventDetail.seeMore')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -180,14 +185,14 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {/* Details */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Detalles</Text>
+            <Text style={styles.sectionTitle}>{t('mobile.eventDetail.details')}</Text>
 
             <View style={styles.detailsGrid}>
               {/* Type Badge */}
               <View style={styles.detailBadge}>
                 <Ionicons name="pricetag-outline" size={16} color={colors.primary} />
                 <Text style={styles.detailBadgeText}>
-                  {EVENT_TYPE_LABELS[event.type] || event.type}
+                  {t(`mobile.enums.eventType.${event.type}`, { defaultValue: event.type })}
                 </Text>
               </View>
 
@@ -199,7 +204,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                   color={colors.primary}
                 />
                 <Text style={styles.detailBadgeText}>
-                  {event.isOnline ? 'En línea' : 'Presencial'}
+                  {event.isOnline ? t('mobile.eventDetail.online') : t('mobile.eventDetail.inPerson')}
                 </Text>
               </View>
 
@@ -207,7 +212,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               <View style={styles.detailBadge}>
                 <Ionicons name="ticket-outline" size={16} color={colors.primary} />
                 <Text style={styles.detailBadgeText}>
-                  {event.isFree ? 'Gratis' : formatPrice(event.price ?? 0)}
+                  {event.isFree ? t('mobile.eventDetail.free') : formatPrice(event.price ?? 0)}
                 </Text>
               </View>
             </View>
@@ -217,7 +222,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               <Ionicons name="people-outline" size={20} color={colors.textSecondary} />
               <Text style={styles.attendeesText}>
                 {event.currentAttendees}
-                {event.maxAttendees ? ` / ${event.maxAttendees}` : ''} asistentes
+                {event.maxAttendees ? ` / ${event.maxAttendees}` : ''} {t('mobile.eventDetail.attendees')}
               </Text>
             </View>
           </View>
@@ -229,7 +234,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               onPress={() => Linking.openURL(event.onlineLink!)}
             >
               <Ionicons name="link-outline" size={20} color={colors.primary} />
-              <Text style={styles.linkText}>Enlace del evento</Text>
+              <Text style={styles.linkText}>{t('mobile.eventDetail.eventLink')}</Text>
               <Ionicons name="open-outline" size={16} color={colors.primary} />
             </TouchableOpacity>
           )}
@@ -255,7 +260,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 color={colors.white}
               />
               <Text style={styles.rsvpButtonText}>
-                {isGoing ? 'Cancelar asistencia' : 'Asistiré'}
+                {isGoing ? t('mobile.eventDetail.cancelRsvp') : t('mobile.eventDetail.rsvp')}
               </Text>
             </>
           )}

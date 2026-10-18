@@ -1,4 +1,6 @@
 import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -22,13 +24,14 @@ const LIMIT = 20;
 
 type FilterKey = 'upcoming' | 'week' | 'free';
 
-const FILTERS: { key: FilterKey; label: string }[] = [
-  { key: 'upcoming', label: 'Próximos' },
-  { key: 'week', label: 'Esta semana' },
-  { key: 'free', label: 'Gratis' },
+const FILTERS: { key: FilterKey; labelKey: string }[] = [
+  { key: 'upcoming', labelKey: 'mobile.events.filterUpcoming' },
+  { key: 'week', labelKey: 'mobile.events.filterWeek' },
+  { key: 'free', labelKey: 'mobile.events.filterFree' },
 ];
 
 const EventsScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('upcoming');
 
   const getFilterParams = (filter: FilterKey): Record<string, unknown> => {
@@ -53,6 +56,7 @@ const EventsScreen: React.FC<Props> = ({ navigation }) => {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    isError,
     isRefetching,
     refetch,
   } = useInfiniteQuery({
@@ -100,7 +104,7 @@ const EventsScreen: React.FC<Props> = ({ navigation }) => {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="calendar-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyText}>No se encontraron eventos</Text>
+        <Text style={styles.emptyText}>{t('mobile.events.empty')}</Text>
       </View>
     );
   };
@@ -112,7 +116,7 @@ const EventsScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Eventos</Text>
+        <Text style={styles.headerTitle}>{t('mobile.events.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -130,7 +134,7 @@ const EventsScreen: React.FC<Props> = ({ navigation }) => {
                 activeFilter === filter.key && styles.filterChipTextActive,
               ]}
             >
-              {filter.label}
+              {t(filter.labelKey)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -141,6 +145,8 @@ const EventsScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={events}

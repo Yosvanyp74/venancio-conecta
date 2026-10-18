@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -20,28 +20,32 @@ import { colors, spacing, typography } from '@/theme';
 import { useAuthStore } from '@/store/authStore';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
+import { useTranslation } from 'react-i18next';
 import type { AuthStackParamList } from '@/types';
 
 type RegisterNav = StackNavigationProp<AuthStackParamList, 'Register'>;
 
-const registerSchema = z
-  .object({
-    firstName: z.string().min(2, 'Mínimo 2 caracteres'),
-    lastName: z.string().min(2, 'Mínimo 2 caracteres'),
-    email: z.string().email('Email inválido'),
-    phone: z.string().optional(),
-    password: z.string().min(6, 'Mínimo 6 caracteres'),
-    confirmPassword: z.string().min(6, 'Mínimo 6 caracteres'),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Las contraseñas no coinciden',
-    path: ['confirmPassword'],
-  });
+const makeRegisterSchema = (t: (key: string) => string) =>
+  z
+    .object({
+      firstName: z.string().min(2, t('mobile.validation.min2')),
+      lastName: z.string().min(2, t('mobile.validation.min2')),
+      email: z.string().email(t('mobile.validation.emailInvalid')),
+      phone: z.string().optional(),
+      password: z.string().min(8, t('mobile.validation.min8')),
+      confirmPassword: z.string().min(8, t('mobile.validation.min8')),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t('mobile.validation.passwordMismatch'),
+      path: ['confirmPassword'],
+    });
 
-type RegisterFormData = z.infer<typeof registerSchema>;
+type RegisterFormData = z.infer<ReturnType<typeof makeRegisterSchema>>;
 
 export default function RegisterScreen() {
   const navigation = useNavigation<RegisterNav>();
+  const { t } = useTranslation();
+  const registerSchema = useMemo(() => makeRegisterSchema(t), [t]);
   const { register: registerUser, isLoading } = useAuthStore();
   const [secureText, setSecureText] = useState(true);
 
@@ -65,8 +69,8 @@ export default function RegisterScreen() {
       });
     } catch (error: any) {
       Alert.alert(
-        'Error',
-        error?.response?.data?.message || 'No se pudo crear la cuenta. Intenta de nuevo.',
+        t('mobile.common.error'),
+        error?.response?.data?.message || t('mobile.register.failed'),
       );
     }
   };
@@ -89,8 +93,8 @@ export default function RegisterScreen() {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.title}>Crear cuenta</Text>
-          <Text style={styles.subtitle}>Únete a Venancio Conecta</Text>
+          <Text style={styles.title}>{t('mobile.register.title')}</Text>
+          <Text style={styles.subtitle}>{t('mobile.register.subtitle')}</Text>
 
           {/* Form */}
           <View style={styles.formContainer}>
@@ -101,8 +105,8 @@ export default function RegisterScreen() {
                   name="firstName"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      label="Nombre"
-                      placeholder="Nombre"
+                      label={t('mobile.register.firstName')}
+                      placeholder={t('mobile.register.firstName')}
                       leftIcon="person-outline"
                       onChangeText={onChange}
                       onBlur={onBlur}
@@ -118,8 +122,8 @@ export default function RegisterScreen() {
                   name="lastName"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      label="Apellido"
-                      placeholder="Apellido"
+                      label={t('mobile.register.lastName')}
+                      placeholder={t('mobile.register.lastName')}
                       leftIcon="person-outline"
                       onChangeText={onChange}
                       onBlur={onBlur}
@@ -136,8 +140,8 @@ export default function RegisterScreen() {
               name="email"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  label="Email"
-                  placeholder="tu@email.com"
+                  label={t('mobile.common.email')}
+                  placeholder={t('mobile.common.emailPlaceholder')}
                   leftIcon="mail-outline"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -155,7 +159,7 @@ export default function RegisterScreen() {
               name="phone"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  label="Teléfono (opcional)"
+                  label={t('mobile.register.phone')}
                   placeholder="+55 11 99999-9999"
                   leftIcon="call-outline"
                   keyboardType="phone-pad"
@@ -173,7 +177,7 @@ export default function RegisterScreen() {
               render={({ field: { onChange, onBlur, value } }) => (
                 <View>
                   <Input
-                    label="Contraseña"
+                    label={t('mobile.common.password')}
                     placeholder="••••••••"
                     leftIcon="lock-closed-outline"
                     secureTextEntry={secureText}
@@ -201,7 +205,7 @@ export default function RegisterScreen() {
               name="confirmPassword"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  label="Confirmar contraseña"
+                  label={t('mobile.register.confirmPassword')}
                   placeholder="••••••••"
                   leftIcon="lock-closed-outline"
                   secureTextEntry={secureText}
@@ -214,7 +218,7 @@ export default function RegisterScreen() {
             />
 
             <Button
-              title="Crear cuenta"
+              title={t('mobile.register.title')}
               onPress={handleSubmit(onSubmit)}
               loading={isLoading}
             />
@@ -222,9 +226,9 @@ export default function RegisterScreen() {
 
           {/* Bottom link */}
           <View style={styles.bottomContainer}>
-            <Text style={styles.bottomText}>¿Ya tienes cuenta? </Text>
+            <Text style={styles.bottomText}>{t('mobile.register.haveAccount')}</Text>
             <TouchableOpacity onPress={() => navigation.goBack()}>
-              <Text style={styles.bottomLink}>Inicia sesión</Text>
+              <Text style={styles.bottomLink}>{t('mobile.register.login')}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

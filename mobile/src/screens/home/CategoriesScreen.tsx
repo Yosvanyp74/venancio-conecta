@@ -12,11 +12,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { categoriesApi } from '@/api/categories';
 import type { HomeStackParamList, Category } from '@/types';
 import { formatNumber } from '@/utils/format';
+import { getCategoryIconSource } from '@/utils/categoryIcons';
 
 type NavigationProp = StackNavigationProp<HomeStackParamList, 'Categories'>;
 
@@ -26,8 +29,9 @@ const PADDING = spacing.md;
 
 const CategoriesScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
+  const { t } = useTranslation();
 
-  const { data: categories, isLoading } = useQuery({
+  const { data: categories, isLoading, isError, refetch } = useQuery({
     queryKey: ['categories'],
     queryFn: () => categoriesApi.getAll(),
   });
@@ -43,17 +47,13 @@ const CategoriesScreen: React.FC = () => {
       }
       activeOpacity={0.7}
     >
-      {item.image ? (
-        <Image source={{ uri: item.image }} style={styles.categoryImage} resizeMode="cover" />
-      ) : (
-        <View style={[styles.iconContainer, { backgroundColor: item.color || colors.primaryLight }]}>
-          <Ionicons
-            name={(item.icon as any) || 'grid-outline'}
-            size={32}
-            color={colors.white}
-          />
-        </View>
-      )}
+      <View style={[styles.iconContainer, { backgroundColor: item.color || colors.primaryLight }]}>
+        <Image
+          source={getCategoryIconSource(item.icon, item.slug)}
+          style={styles.categoryIconImage}
+          resizeMode="contain"
+        />
+      </View>
       <Text style={styles.categoryName} numberOfLines={2}>
         {item.name}
       </Text>
@@ -70,7 +70,7 @@ const CategoriesScreen: React.FC = () => {
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
             <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Categorías</Text>
+          <Text style={styles.headerTitle}>{t('mobile.categories.title')}</Text>
           <View style={{ width: 40 }} />
         </View>
         <View style={styles.loadingContainer}>
@@ -87,10 +87,11 @@ const CategoriesScreen: React.FC = () => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Categorías</Text>
+        <Text style={styles.headerTitle}>{t('mobile.categories.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
+      {isError && <ErrorState onRetry={refetch} />}
       <FlatList
         data={categories ?? []}
         keyExtractor={(item) => item.id}
@@ -102,7 +103,7 @@ const CategoriesScreen: React.FC = () => {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Ionicons name="folder-open-outline" size={48} color={colors.textMuted} />
-            <Text style={styles.emptyText}>No hay categorías disponibles</Text>
+            <Text style={styles.emptyText}>{t('mobile.categories.empty')}</Text>
           </View>
         }
       />
@@ -164,6 +165,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: spacing.sm,
+  },
+  categoryIconImage: {
+    width: 52,
+    height: 52,
   },
   categoryName: {
     ...typography.bodySmall,

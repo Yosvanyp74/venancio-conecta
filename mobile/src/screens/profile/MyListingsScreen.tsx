@@ -1,4 +1,6 @@
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -21,12 +23,15 @@ import type { Listing, PaginatedResponse, ProfileStackParamList } from '@/types'
 type NavigationProp = StackNavigationProp<ProfileStackParamList, 'MyListings'>;
 
 function MyListingsScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuthStore();
 
   const {
     data,
     isLoading,
+    isError,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -63,9 +68,9 @@ function MyListingsScreen() {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="albums-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyTitle}>No tienes publicaciones aún</Text>
+        <Text style={styles.emptyTitle}>{t('mobile.myListings.emptyTitle')}</Text>
         <Text style={styles.emptySubtitle}>
-          Crea tu primera publicación para empezar a vender.
+          {t('mobile.myListings.emptySubtitle')}
         </Text>
       </View>
     );
@@ -78,7 +83,7 @@ function MyListingsScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Mis publicaciones</Text>
+        <Text style={styles.headerTitle}>{t('mobile.myListings.title')}</Text>
         <View style={styles.backButton} />
       </View>
 
@@ -86,6 +91,8 @@ function MyListingsScreen() {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={listings}

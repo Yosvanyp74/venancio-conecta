@@ -12,9 +12,7 @@ export const usersApi = {
     apiClient.patch<User>('/users/profile', data).then((r) => r.data),
 
   updateAvatar: (formData: FormData) =>
-    apiClient.patch('/users/avatar', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }).then((r) => r.data),
+    apiClient.patch('/users/avatar', formData).then((r) => r.data),
 
   changePassword: (data: { currentPassword: string; newPassword: string }) =>
     apiClient.patch('/users/password', data).then((r) => r.data),

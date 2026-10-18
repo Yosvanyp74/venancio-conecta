@@ -1,4 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -23,10 +25,10 @@ import type { SearchStackParamList, Listing, Business } from '@/types';
 type NavigationProp = StackNavigationProp<SearchStackParamList, 'Search'>;
 
 const TABS = [
-  { key: 'all', label: 'Todos' },
-  { key: 'PRODUCT', label: 'Productos' },
-  { key: 'SERVICE', label: 'Servicios' },
-  { key: 'business', label: 'Negocios' },
+  { key: 'all', labelKey: 'mobile.search.tabAll' },
+  { key: 'PRODUCT', labelKey: 'mobile.search.tabListings' },
+  { key: 'SERVICE', labelKey: 'mobile.search.tabServices' },
+  { key: 'business', labelKey: 'mobile.search.tabBusinesses' },
 ];
 
 const useDebounce = (value: string, delay: number) => {
@@ -39,6 +41,7 @@ const useDebounce = (value: string, delay: number) => {
 };
 
 const SearchScreen: React.FC = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const inputRef = useRef<TextInput>(null);
   const [query, setQuery] = useState('');
@@ -77,6 +80,8 @@ const SearchScreen: React.FC = () => {
   const {
     data: searchResults,
     isLoading: resultsLoading,
+    isError: resultsError,
+    refetch: refetchResults,
   } = useQuery({
     queryKey: ['search', 'results', submittedQuery, activeTab],
     queryFn: () =>
@@ -124,7 +129,7 @@ const SearchScreen: React.FC = () => {
         <TextInput
           ref={inputRef}
           style={styles.searchInput}
-          placeholder="Buscar en Venancio Conecta..."
+          placeholder={t('mobile.search.placeholder')}
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={(text) => {
@@ -152,7 +157,7 @@ const SearchScreen: React.FC = () => {
         <View style={styles.idleSection}>
           <View style={styles.idleSectionHeader}>
             <Ionicons name="trending-up-outline" size={18} color={colors.primary} />
-            <Text style={styles.idleSectionTitle}>Tendencias</Text>
+            <Text style={styles.idleSectionTitle}>{t('mobile.search.trending')}</Text>
           </View>
           <View style={styles.chipsContainer}>
             {trending.map((term: string, index: number) => (
@@ -173,9 +178,9 @@ const SearchScreen: React.FC = () => {
         <View style={styles.idleSection}>
           <View style={styles.idleSectionHeader}>
             <Ionicons name="time-outline" size={18} color={colors.textSecondary} />
-            <Text style={styles.idleSectionTitle}>Búsquedas recientes</Text>
+            <Text style={styles.idleSectionTitle}>{t('mobile.search.recent')}</Text>
             <TouchableOpacity onPress={clearHistory} style={{ marginLeft: 'auto' }}>
-              <Text style={styles.clearText}>Borrar</Text>
+              <Text style={styles.clearText}>{t('mobile.search.clear')}</Text>
             </TouchableOpacity>
           </View>
           {recent.map((term: string, index: number) => (
@@ -223,7 +228,7 @@ const SearchScreen: React.FC = () => {
             <Text
               style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}
             >
-              {tab.label}
+              {t(tab.labelKey)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -235,12 +240,14 @@ const SearchScreen: React.FC = () => {
           size="large"
           style={{ paddingVertical: spacing.xxl }}
         />
+      ) : resultsError ? (
+        <ErrorState onRetry={refetchResults} />
       ) : showEmpty ? (
         <View style={styles.emptyContainer}>
           <Ionicons name="search-outline" size={48} color={colors.textMuted} />
-          <Text style={styles.emptyTitle}>Sin resultados</Text>
+          <Text style={styles.emptyTitle}>{t('mobile.search.noResultsTitle')}</Text>
           <Text style={styles.emptySubtitle}>
-            No se encontraron resultados para "{submittedQuery}"
+            {t('mobile.search.noResultsFor', { query: submittedQuery })}
           </Text>
         </View>
       ) : (

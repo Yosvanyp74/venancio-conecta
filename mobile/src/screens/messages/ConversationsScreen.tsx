@@ -1,4 +1,6 @@
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -22,11 +24,13 @@ import type { Conversation, MessagesStackParamList } from '@/types';
 type NavigationProp = StackNavigationProp<MessagesStackParamList, 'Conversations'>;
 
 function ConversationsScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
 
   const {
     data: conversations,
     isLoading,
+    isError,
     refetch,
     isRefetching,
   } = useQuery({
@@ -104,9 +108,9 @@ function ConversationsScreen() {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="chatbubbles-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyTitle}>Sin conversaciones</Text>
+        <Text style={styles.emptyTitle}>{t('mobile.messages.emptyTitle')}</Text>
         <Text style={styles.emptySubtitle}>
-          Tus mensajes aparecerán aquí cuando inicies una conversación.
+          {t('mobile.messages.emptySubtitle')}
         </Text>
       </View>
     );
@@ -115,13 +119,15 @@ function ConversationsScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Mensajes</Text>
+        <Text style={styles.headerTitle}>{t('mobile.messages.title')}</Text>
       </View>
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={conversations}

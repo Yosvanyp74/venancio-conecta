@@ -2,18 +2,8 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
-import { Business, BusinessType } from '@/types';
-
-const BUSINESS_TYPE_LABELS: Record<BusinessType, string> = {
-  [BusinessType.RESTAURANT]: 'Restaurante',
-  [BusinessType.RETAIL]: 'Comercio',
-  [BusinessType.SERVICE]: 'Servicio',
-  [BusinessType.PROFESSIONAL]: 'Profesional',
-  [BusinessType.ENTERTAINMENT]: 'Entretenimiento',
-  [BusinessType.HEALTH]: 'Salud',
-  [BusinessType.EDUCATION]: 'Educación',
-  [BusinessType.OTHER]: 'Otro',
-};
+import { useTranslation } from 'react-i18next';
+import { Business } from '@/types';
 
 interface BusinessCardProps {
   business: Business;
@@ -38,6 +28,7 @@ const renderStars = (rating: number) => {
 };
 
 const BusinessCard: React.FC<BusinessCardProps> = ({ business, onPress }) => {
+  const { t } = useTranslation();
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
       {business.logo ? (
@@ -64,7 +55,7 @@ const BusinessCard: React.FC<BusinessCardProps> = ({ business, onPress }) => {
         </View>
 
         <Text style={styles.typeLabel}>
-          {BUSINESS_TYPE_LABELS[business.businessType] || business.businessType}
+          {t(`mobile.enums.businessType.${business.businessType}`, { defaultValue: business.businessType })}
         </Text>
 
         <View style={styles.cityRow}>

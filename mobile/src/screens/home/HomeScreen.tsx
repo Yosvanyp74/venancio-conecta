@@ -22,12 +22,15 @@ import { categoriesApi } from '@/api/categories';
 import { businessesApi } from '@/api/businesses';
 import { eventsApi } from '@/api/events';
 import { jobsApi } from '@/api/jobs';
+import ErrorState from '@/components/common/ErrorState';
+import { useTranslation } from 'react-i18next';
 import { ListingCard } from '@/components/cards';
 import { BusinessCard } from '@/components/cards';
 import { EventCard } from '@/components/cards';
 import { JobCard } from '@/components/cards';
 import { useAuthStore } from '@/store/authStore';
 import type { HomeStackParamList, Category, Listing, Business, Event, Job } from '@/types';
+import { getCategoryIconSource } from '@/utils/categoryIcons';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const COLUMN_GAP = spacing.sm;
@@ -35,23 +38,16 @@ const LISTING_CARD_WIDTH = (SCREEN_WIDTH - spacing.md * 2 - COLUMN_GAP) / 2;
 
 type NavigationProp = StackNavigationProp<HomeStackParamList, 'Home'>;
 
-const CATEGORY_ICONS: Record<string, string> = {
-  default: 'grid-outline',
-};
-
-const getCategoryIcon = (category: Category): string => {
-  if (category.icon) return category.icon;
-  return CATEGORY_ICONS.default;
-};
-
 const HomeScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const { t } = useTranslation();
 
   const {
     data: categories,
     isLoading: categoriesLoading,
+    isError: categoriesLoadingErr,
   } = useQuery({
     queryKey: ['categories'],
     queryFn: () => categoriesApi.getAll(),
@@ -60,6 +56,7 @@ const HomeScreen: React.FC = () => {
   const {
     data: featuredData,
     isLoading: featuredLoading,
+    isError: featuredLoadingErr,
   } = useQuery({
     queryKey: ['listings', 'featured'],
     queryFn: () => listingsApi.getAll({ isFeatured: true, limit: 6 }),
@@ -68,6 +65,7 @@ const HomeScreen: React.FC = () => {
   const {
     data: recentData,
     isLoading: recentLoading,
+    isError: recentLoadingErr,
   } = useQuery({
     queryKey: ['listings', 'recent'],
     queryFn: () => listingsApi.getAll({ limit: 6 }),
@@ -76,6 +74,7 @@ const HomeScreen: React.FC = () => {
   const {
     data: businessesData,
     isLoading: businessesLoading,
+    isError: businessesLoadingErr,
   } = useQuery({
     queryKey: ['businesses'],
     queryFn: () => businessesApi.getAll({ limit: 5 }),
@@ -84,6 +83,7 @@ const HomeScreen: React.FC = () => {
   const {
     data: eventsData,
     isLoading: eventsLoading,
+    isError: eventsLoadingErr,
   } = useQuery({
     queryKey: ['events'],
     queryFn: () => eventsApi.getAll({ limit: 5 }),
@@ -92,10 +92,13 @@ const HomeScreen: React.FC = () => {
   const {
     data: jobsData,
     isLoading: jobsLoading,
+    isError: jobsLoadingErr,
   } = useQuery({
     queryKey: ['jobs'],
     queryFn: () => jobsApi.getAll({ limit: 5 }),
   });
+
+  const hasError = categoriesLoadingErr || featuredLoadingErr || recentLoadingErr || businessesLoadingErr || eventsLoadingErr || jobsLoadingErr;
 
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -116,7 +119,7 @@ const HomeScreen: React.FC = () => {
       <Text style={styles.sectionTitle}>{title}</Text>
       {onSeeAll && (
         <TouchableOpacity onPress={onSeeAll}>
-          <Text style={styles.seeAllText}>Ver todo &gt;</Text>
+          <Text style={styles.seeAllText}>{t('mobile.home.seeAll')} &gt;</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -129,7 +132,11 @@ const HomeScreen: React.FC = () => {
       activeOpacity={0.7}
     >
       <View style={[styles.categoryIcon, { backgroundColor: item.color || colors.primaryLight }]}>
-        <Ionicons name={(getCategoryIcon(item) as any)} size={24} color={colors.white} />
+        <Image
+          source={getCategoryIconSource(item.icon, item.slug)}
+          style={styles.categoryIconImage}
+          resizeMode="contain"
+        />
       </View>
       <Text style={styles.categoryName} numberOfLines={2}>
         {item.name}
@@ -175,7 +182,7 @@ const HomeScreen: React.FC = () => {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Venancio Conecta</Text>
+          <Text style={styles.headerTitle}>{t('mobile.login.title')}</Text>
           <View style={styles.headerRight}>
             <TouchableOpacity style={styles.headerIcon}>
               <Ionicons name="notifications-outline" size={24} color={colors.text} />
@@ -192,6 +199,8 @@ const HomeScreen: React.FC = () => {
           </View>
         </View>
 
+        {hasError && <ErrorState compact onRetry={onRefresh} />}
+
         {/* Search Bar */}
         <TouchableOpacity
           style={styles.searchBar}
@@ -202,12 +211,12 @@ const HomeScreen: React.FC = () => {
           }}
         >
           <Ionicons name="search-outline" size={20} color={colors.textMuted} />
-          <Text style={styles.searchPlaceholder}>Buscar productos, servicios...</Text>
+          <Text style={styles.searchPlaceholder}>{t('mobile.home.searchPlaceholder')}</Text>
         </TouchableOpacity>
 
         {/* Categories */}
         <View style={styles.section}>
-          {renderSectionHeader('Categorías', () => navigation.navigate('Categories'))}
+          {renderSectionHeader(t('mobile.home.categories'), () => navigation.navigate('Categories'))}
           {categoriesLoading ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
           ) : (
@@ -224,11 +233,11 @@ const HomeScreen: React.FC = () => {
 
         {/* Destacados */}
         <View style={styles.section}>
-          {renderSectionHeader('Destacados', () => navigation.navigate('Listings', { categoryId: undefined }))}
+          {renderSectionHeader(t('mobile.home.featured'), () => navigation.navigate('Listings', { categoryId: undefined }))}
           {featuredLoading ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
           ) : featuredListings.length === 0 ? (
-            <Text style={styles.emptyText}>No hay publicaciones destacadas</Text>
+            <Text style={styles.emptyText}>{t('mobile.home.noFeatured')}</Text>
           ) : (
             <FlatList
               data={featuredListings}
@@ -243,11 +252,11 @@ const HomeScreen: React.FC = () => {
 
         {/* Publicaciones recientes */}
         <View style={styles.section}>
-          {renderSectionHeader('Publicaciones recientes', () => navigation.navigate('Listings', { categoryId: undefined }))}
+          {renderSectionHeader(t('mobile.home.recent'), () => navigation.navigate('Listings', { categoryId: undefined }))}
           {recentLoading ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
           ) : recentListings.length === 0 ? (
-            <Text style={styles.emptyText}>No hay publicaciones recientes</Text>
+            <Text style={styles.emptyText}>{t('mobile.home.noRecent')}</Text>
           ) : (
             <View style={styles.recentGrid}>
               {recentListings.map((item) => (
@@ -262,7 +271,7 @@ const HomeScreen: React.FC = () => {
                 style={styles.seeMoreButton}
                 onPress={() => navigation.navigate('Listings', { categoryId: undefined })}
               >
-                <Text style={styles.seeMoreText}>Ver más</Text>
+                <Text style={styles.seeMoreText}>{t('mobile.home.seeMore')}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -270,11 +279,11 @@ const HomeScreen: React.FC = () => {
 
         {/* Negocios */}
         <View style={styles.section}>
-          {renderSectionHeader('Negocios', () => navigation.navigate('Businesses'))}
+          {renderSectionHeader(t('mobile.home.businesses'), () => navigation.navigate('Businesses'))}
           {businessesLoading ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
           ) : businesses.length === 0 ? (
-            <Text style={styles.emptyText}>No hay negocios disponibles</Text>
+            <Text style={styles.emptyText}>{t('mobile.home.noBusinesses')}</Text>
           ) : (
             <FlatList
               data={businesses}
@@ -289,11 +298,11 @@ const HomeScreen: React.FC = () => {
 
         {/* Eventos */}
         <View style={styles.section}>
-          {renderSectionHeader('Eventos', () => navigation.navigate('Events'))}
+          {renderSectionHeader(t('mobile.home.events'), () => navigation.navigate('Events'))}
           {eventsLoading ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
           ) : events.length === 0 ? (
-            <Text style={styles.emptyText}>No hay eventos disponibles</Text>
+            <Text style={styles.emptyText}>{t('mobile.home.noEvents')}</Text>
           ) : (
             <FlatList
               data={events}
@@ -308,11 +317,11 @@ const HomeScreen: React.FC = () => {
 
         {/* Empleos */}
         <View style={styles.section}>
-          {renderSectionHeader('Empleos', () => navigation.navigate('Jobs'))}
+          {renderSectionHeader(t('mobile.home.jobs'), () => navigation.navigate('Jobs'))}
           {jobsLoading ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
           ) : jobs.length === 0 ? (
-            <Text style={styles.emptyText}>No hay empleos disponibles</Text>
+            <Text style={styles.emptyText}>{t('mobile.home.noJobs')}</Text>
           ) : (
             <View style={styles.jobsList}>
               {jobs.map((item) => (
@@ -424,6 +433,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: spacing.xs,
+  },
+  categoryIconImage: {
+    width: 46,
+    height: 46,
   },
   categoryName: {
     ...typography.caption,

@@ -1,4 +1,6 @@
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -21,12 +23,14 @@ type Props = StackScreenProps<HomeStackParamList, 'Coupons'>;
 const LIMIT = 20;
 
 const CouponsScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation();
   const {
     data,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    isError,
     isRefetching,
     refetch,
   } = useInfiniteQuery({
@@ -74,7 +78,7 @@ const CouponsScreen: React.FC<Props> = ({ navigation }) => {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="pricetag-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyText}>No se encontraron cupones</Text>
+        <Text style={styles.emptyText}>{t('mobile.coupons.empty')}</Text>
       </View>
     );
   };
@@ -86,7 +90,7 @@ const CouponsScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Cupones</Text>
+        <Text style={styles.headerTitle}>{t('mobile.coupons.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -95,6 +99,8 @@ const CouponsScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={coupons}

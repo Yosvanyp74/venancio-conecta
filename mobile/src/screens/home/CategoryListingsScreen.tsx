@@ -1,4 +1,6 @@
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -32,10 +34,12 @@ const CategoryListingsScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteType>();
   const { categoryId, categoryName } = route.params;
+  const { t } = useTranslation();
 
   const {
     data,
     isLoading,
+    isError,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -96,6 +100,8 @@ const CategoryListingsScreen: React.FC = () => {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={listings}
@@ -118,9 +124,9 @@ const CategoryListingsScreen: React.FC = () => {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Ionicons name="document-text-outline" size={48} color={colors.textMuted} />
-              <Text style={styles.emptyTitle}>Sin publicaciones</Text>
+              <Text style={styles.emptyTitle}>{t('mobile.categoryListings.emptyTitle')}</Text>
               <Text style={styles.emptySubtitle}>
-                No hay publicaciones en esta categoría todavía
+                {t('mobile.categoryListings.emptyMessage')}
               </Text>
             </View>
           }

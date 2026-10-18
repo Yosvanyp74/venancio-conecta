@@ -18,7 +18,9 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { businessesApi } from '@/api/businesses';
 import { formatNumber } from '@/utils/format';
-import type { HomeStackParamList, BusinessType } from '@/types';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
+import type { HomeStackParamList } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'BusinessDetail'>;
 
@@ -26,36 +28,16 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const COVER_HEIGHT = 220;
 const LOGO_SIZE = 80;
 
-const BUSINESS_TYPE_LABELS: Record<string, string> = {
-  RESTAURANT: 'Restaurante',
-  RETAIL: 'Comercio',
-  SERVICE: 'Servicio',
-  PROFESSIONAL: 'Profesional',
-  ENTERTAINMENT: 'Entretenimiento',
-  HEALTH: 'Salud',
-  EDUCATION: 'Educación',
-  OTHER: 'Otro',
-};
-
-const DAY_LABELS: Record<string, string> = {
-  monday: 'Lunes',
-  tuesday: 'Martes',
-  wednesday: 'Miércoles',
-  thursday: 'Jueves',
-  friday: 'Viernes',
-  saturday: 'Sábado',
-  sunday: 'Domingo',
-};
-
 type TabKey = 'info' | 'posts' | 'reviews';
 
 const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { t } = useTranslation();
   const { id } = route.params;
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabKey>('info');
   const [isFollowing, setIsFollowing] = useState(false);
 
-  const { data: business, isLoading } = useQuery({
+  const { data: business, isLoading, isError, refetch } = useQuery({
     queryKey: ['business', id],
     queryFn: () => businessesApi.getById(id),
   });
@@ -66,6 +48,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       setIsFollowing(true);
       queryClient.invalidateQueries({ queryKey: ['business', id] });
     },
+    onError: () => Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.followFailed')),
   });
 
   const unfollowMutation = useMutation({
@@ -74,6 +57,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       setIsFollowing(false);
       queryClient.invalidateQueries({ queryKey: ['business', id] });
     },
+    onError: () => Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.followFailed')),
   });
 
   const handleFollowToggle = () => {
@@ -88,7 +72,11 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     if (!business) return;
     try {
       await Share.share({
-        message: `Mira este negocio: ${business.name}\n${business.address}, ${business.city}`,
+        message: t('mobile.businessDetail.shareMessage', {
+          name: business.name,
+          address: business.address,
+          city: business.city,
+        }),
       });
     } catch {
       // ignore
@@ -100,21 +88,21 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     if (business.whatsapp) {
       const url = `https://wa.me/${business.whatsapp.replace(/[^0-9]/g, '')}`;
       Linking.openURL(url).catch(() =>
-        Alert.alert('Error', 'No se pudo abrir WhatsApp'),
+        Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.whatsappFailed')),
       );
     } else if (business.phone) {
       Linking.openURL(`tel:${business.phone}`).catch(() =>
-        Alert.alert('Error', 'No se pudo realizar la llamada'),
+        Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.callFailed')),
       );
     }
   };
 
   const openLink = (url: string) => {
     const fullUrl = url.startsWith('http') ? url : `https://${url}`;
-    Linking.openURL(fullUrl).catch(() => Alert.alert('Error', 'No se pudo abrir el enlace'));
+    Linking.openURL(fullUrl).catch(() => Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.linkFailed')));
   };
 
-  if (isLoading || !business) {
+  if (isLoading) {
     return (
       <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -122,10 +110,18 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     );
   }
 
+  if (isError || !business) {
+    return (
+      <View style={styles.loaderContainer}>
+        <ErrorState onRetry={refetch} />
+      </View>
+    );
+  }
+
   const tabs: { key: TabKey; label: string }[] = [
-    { key: 'info', label: 'Info' },
-    { key: 'posts', label: 'Publicaciones' },
-    { key: 'reviews', label: 'Reseñas' },
+    { key: 'info', label: t('mobile.businessDetail.tabInfo') },
+    { key: 'posts', label: t('mobile.businessDetail.tabPosts') },
+    { key: 'reviews', label: t('mobile.businessDetail.tabReviews') },
   ];
 
   const renderInfoTab = () => (
@@ -133,7 +129,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       {/* Description */}
       {business.description && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Descripción</Text>
+          <Text style={styles.sectionTitle}>{t('mobile.businessDetail.description')}</Text>
           <Text style={styles.sectionText}>{business.description}</Text>
         </View>
       )}
@@ -197,10 +193,10 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       {/* Opening Hours */}
       {business.openingHours && Object.keys(business.openingHours).length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Horarios</Text>
+          <Text style={styles.sectionTitle}>{t('mobile.businessDetail.hours')}</Text>
           {Object.entries(business.openingHours).map(([day, hours]) => (
             <View key={day} style={styles.hoursRow}>
-              <Text style={styles.hoursDay}>{DAY_LABELS[day] || day}</Text>
+              <Text style={styles.hoursDay}>{t(`mobile.enums.day.${day}`, { defaultValue: day })}</Text>
               <Text style={styles.hoursTime}>{hours.open} - {hours.close}</Text>
             </View>
           ))}
@@ -234,7 +230,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       {/* Categories */}
       {business.categories && business.categories.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Categorías</Text>
+          <Text style={styles.sectionTitle}>{t('mobile.businessDetail.categories')}</Text>
           <View style={styles.tagsContainer}>
             {business.categories.map((cat) => (
               <View key={cat.id} style={styles.tag}>
@@ -251,7 +247,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     <View style={styles.tabContent}>
       <View style={styles.emptyTabContainer}>
         <Ionicons name="newspaper-outline" size={48} color={colors.textMuted} />
-        <Text style={styles.emptyTabText}>No hay publicaciones aún</Text>
+        <Text style={styles.emptyTabText}>{t('mobile.businessDetail.noPosts')}</Text>
       </View>
     </View>
   );
@@ -260,7 +256,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     <View style={styles.tabContent}>
       <View style={styles.emptyTabContainer}>
         <Ionicons name="chatbubbles-outline" size={48} color={colors.textMuted} />
-        <Text style={styles.emptyTabText}>No hay reseñas aún</Text>
+        <Text style={styles.emptyTabText}>{t('mobile.businessDetail.noReviews')}</Text>
       </View>
     </View>
   );
@@ -314,7 +310,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               )}
             </View>
             <Text style={styles.businessType}>
-              {BUSINESS_TYPE_LABELS[business.businessType] || business.businessType}
+              {t(`mobile.enums.businessType.${business.businessType}`, { defaultValue: business.businessType })}
             </Text>
           </View>
         </View>
@@ -323,17 +319,17 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Text style={styles.statValue}>{formatNumber(business.totalFollowers)}</Text>
-            <Text style={styles.statLabel}>Seguidores</Text>
+            <Text style={styles.statLabel}>{t('mobile.businessDetail.followers')}</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <Text style={styles.statValue}>{formatNumber(business._count?.listings ?? 0)}</Text>
-            <Text style={styles.statLabel}>Publicaciones</Text>
+            <Text style={styles.statLabel}>{t('mobile.businessDetail.tabPosts')}</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <Text style={styles.statValue}>{formatNumber(business.totalReviews)}</Text>
-            <Text style={styles.statLabel}>Reseñas</Text>
+            <Text style={styles.statLabel}>{t('mobile.businessDetail.tabReviews')}</Text>
           </View>
         </View>
 
@@ -350,7 +346,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               color={isFollowing ? colors.white : colors.primary}
             />
             <Text style={[styles.followButtonText, isFollowing && styles.followButtonTextActive]}>
-              {isFollowing ? 'Siguiendo' : 'Seguir'}
+              {isFollowing ? t('mobile.businessDetail.following') : t('mobile.businessDetail.follow')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -386,7 +382,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             size={20}
             color={colors.white}
           />
-          <Text style={styles.contactButtonText}>Contactar</Text>
+          <Text style={styles.contactButtonText}>{t('mobile.businessDetail.contact')}</Text>
         </TouchableOpacity>
       </View>
     </View>

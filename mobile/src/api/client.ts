@@ -1,17 +1,29 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { storage } from '../utils/storage';
 import { API_URL } from '../utils/constants';
+import { useAuthStore } from '../store/authStore';
 
 const apiClient = axios.create({
   baseURL: API_URL,
   timeout: 15000,
-  headers: { 'Content-Type': 'application/json' },
 });
 
 // Request interceptor — attach JWT
 apiClient.interceptors.request.use(async (config) => {
   const token = await storage.getItem<string>('accessToken');
-  const language = (await storage.getItem<string>('vc-lang')) || 'pt';
+  const language = (await AsyncStorage.getItem('vc-lang')) || 'pt';
+
+  // For FormData, let the adapter set multipart boundary automatically.
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    if (config.headers && typeof (config.headers as any).set === 'function') {
+      (config.headers as any).set('Content-Type', undefined);
+    } else if (config.headers) {
+      delete (config.headers as any)['Content-Type'];
+      delete (config.headers as any)['content-type'];
+    }
+  }
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -40,6 +52,8 @@ apiClient.interceptors.response.use(
       } catch {
         await storage.removeItem('accessToken');
         await storage.removeItem('refreshToken');
+        // Limpiar estado de auth para redirigir al login sin llamar la API
+        useAuthStore.setState({ user: null, isAuthenticated: false });
         return Promise.reject(error);
       }
     }

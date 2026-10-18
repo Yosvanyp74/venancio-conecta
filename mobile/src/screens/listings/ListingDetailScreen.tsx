@@ -11,6 +11,7 @@ import {
   Share,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -20,6 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { formatPrice, formatRelativeDate, fullName } from '@/utils/format';
+import { useTranslation } from 'react-i18next';
 import type { HomeStackParamList, Listing } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -27,16 +29,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 type NavigationProp = StackNavigationProp<HomeStackParamList, 'ListingDetail'>;
 type RouteType = RouteProp<HomeStackParamList, 'ListingDetail'>;
 
-const CONDITION_LABELS: Record<string, string> = {
-  new: 'Nuevo',
-  used: 'Usado',
-  refurbished: 'Reacondicionado',
-  NEW: 'Nuevo',
-  USED: 'Usado',
-  REFURBISHED: 'Reacondicionado',
-};
-
 const ListingDetailScreen: React.FC = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteType>();
   const { id } = route.params;
@@ -55,6 +49,9 @@ const ListingDetailScreen: React.FC = () => {
       listing?.isFavorited ? listingsApi.unfavorite(id) : listingsApi.favorite(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['listing', id] });
+    },
+    onError: () => {
+      Alert.alert(t('mobile.common.error'), t('mobile.listingDetail.favoriteFailed'));
     },
   });
 
@@ -110,9 +107,9 @@ const ListingDetailScreen: React.FC = () => {
         </View>
         <View style={styles.errorContainer}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
-          <Text style={styles.errorText}>Error al cargar la publicación</Text>
+          <Text style={styles.errorText}>{t('mobile.listingDetail.loadError')}</Text>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={styles.errorLink}>Volver</Text>
+            <Text style={styles.errorLink}>{t('mobile.listingDetail.back')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -123,7 +120,7 @@ const ListingDetailScreen: React.FC = () => {
   const hasImages = images.length > 0;
   const sellerName = listing.user
     ? fullName(listing.user.firstName, listing.user.lastName)
-    : 'Vendedor';
+    : t('mobile.listingDetail.seller');
   const descriptionText = listing.description ?? '';
   const shouldTruncate = descriptionText.length > 250;
   const displayDescription =
@@ -208,14 +205,14 @@ const ListingDetailScreen: React.FC = () => {
             {formatPrice(listing.price, listing.currency)}
           </Text>
           {listing.isNegotiable && (
-            <Text style={styles.negotiable}>Precio negociable</Text>
+            <Text style={styles.negotiable}>{t('mobile.listingDetail.negotiable')}</Text>
           )}
 
           {/* Condition Badge */}
           {listing.condition && (
             <View style={styles.conditionBadge}>
               <Text style={styles.conditionText}>
-                {CONDITION_LABELS[listing.condition] || listing.condition}
+                {t(`mobile.enums.condition.${listing.condition.toLowerCase()}`, { defaultValue: listing.condition })}
               </Text>
             </View>
           )}
@@ -236,18 +233,18 @@ const ListingDetailScreen: React.FC = () => {
                   {renderStars(listing.user.averageRating ?? 0)}
                 </View>
               </View>
-              <Text style={styles.viewProfile}>Ver perfil</Text>
+              <Text style={styles.viewProfile}>{t('mobile.listingDetail.viewProfile')}</Text>
             </TouchableOpacity>
           )}
 
           {/* Description */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Descripción</Text>
+            <Text style={styles.sectionTitle}>{t('mobile.listingDetail.description')}</Text>
             <Text style={styles.descriptionText}>{displayDescription}</Text>
             {shouldTruncate && (
               <TouchableOpacity onPress={() => setDescriptionExpanded(!descriptionExpanded)}>
                 <Text style={styles.expandText}>
-                  {descriptionExpanded ? 'Ver menos' : 'Ver más'}
+                  {descriptionExpanded ? t('mobile.listingDetail.seeLess') : t('mobile.listingDetail.seeMore')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -255,31 +252,31 @@ const ListingDetailScreen: React.FC = () => {
 
           {/* Details */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Detalles</Text>
+            <Text style={styles.sectionTitle}>{t('mobile.listingDetail.details')}</Text>
             <View style={styles.detailsGrid}>
               {listing.category?.name && (
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Categoría</Text>
+                  <Text style={styles.detailLabel}>{t('mobile.listingDetail.category')}</Text>
                   <Text style={styles.detailValue}>{listing.category.name}</Text>
                 </View>
               )}
               {listing.condition && (
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Condición</Text>
+                  <Text style={styles.detailLabel}>{t('mobile.listingDetail.condition')}</Text>
                   <Text style={styles.detailValue}>
-                    {CONDITION_LABELS[listing.condition] || listing.condition}
+                    {t(`mobile.enums.condition.${listing.condition.toLowerCase()}`, { defaultValue: listing.condition })}
                   </Text>
                 </View>
               )}
               {listing.type && (
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Tipo</Text>
-                  <Text style={styles.detailValue}>{listing.type}</Text>
+                  <Text style={styles.detailLabel}>{t('mobile.listingDetail.type')}</Text>
+                  <Text style={styles.detailValue}>{t(`mobile.enums.listingType.${listing.type}`, { defaultValue: listing.type })}</Text>
                 </View>
               )}
               {listing.publishedAt && (
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Publicado</Text>
+                  <Text style={styles.detailLabel}>{t('mobile.listingDetail.published')}</Text>
                   <Text style={styles.detailValue}>
                     {formatRelativeDate(listing.publishedAt)}
                   </Text>
@@ -291,7 +288,7 @@ const ListingDetailScreen: React.FC = () => {
           {/* Location */}
           {(listing.city || listing.state) && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Ubicación</Text>
+              <Text style={styles.sectionTitle}>{t('mobile.listingDetail.location')}</Text>
               <View style={styles.locationRow}>
                 <Ionicons name="location-outline" size={18} color={colors.textSecondary} />
                 <Text style={styles.locationText}>
@@ -322,7 +319,7 @@ const ListingDetailScreen: React.FC = () => {
               )}
               <View style={{ flex: 1 }}>
                 <Text style={styles.businessName}>{listing.business.name}</Text>
-                <Text style={styles.businessSlug}>Negocio verificado</Text>
+                <Text style={styles.businessSlug}>{t('mobile.listingDetail.business')}</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </TouchableOpacity>
@@ -351,7 +348,7 @@ const ListingDetailScreen: React.FC = () => {
           }}
         >
           <Ionicons name="chatbubble-outline" size={20} color={colors.white} />
-          <Text style={styles.contactButtonText}>Contactar vendedor</Text>
+          <Text style={styles.contactButtonText}>{t('mobile.listingDetail.contactSeller')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.favoriteButton}

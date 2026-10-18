@@ -5,23 +5,24 @@ import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { Event } from '@/types';
 import { formatDate, formatPrice } from '@/utils/format';
 import { format, parseISO } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
+import { getDateLocale } from '@/utils/dateLocale';
 
 interface EventCardProps {
   event: Event;
   onPress: () => void;
 }
 
-const MONTH_ABBR = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
 const EventCard: React.FC<EventCardProps> = ({ event, onPress }) => {
+  const { t } = useTranslation();
+  const locale = getDateLocale();
   const startDate = parseISO(event.startDate);
   const endDate = parseISO(event.endDate);
   const dayNumber = startDate.getDate();
-  const monthAbbr = MONTH_ABBR[startDate.getMonth()];
+  const monthAbbr = format(startDate, 'MMM', { locale }).replace('.', '');
 
-  const timeRange = `${format(startDate, 'HH:mm', { locale: es })} - ${format(endDate, 'HH:mm', { locale: es })}`;
-  const dateFormatted = format(startDate, "EEEE, d 'de' MMMM", { locale: es });
+  const timeRange = `${format(startDate, 'HH:mm', { locale })} - ${format(endDate, 'HH:mm', { locale })}`;
+  const dateFormatted = format(startDate, "EEEE, d 'de' MMMM", { locale });
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
@@ -64,13 +65,13 @@ const EventCard: React.FC<EventCardProps> = ({ event, onPress }) => {
             <Ionicons name="people-outline" size={14} color={colors.textSecondary} />
             <Text style={styles.attendeesText}>
               {event.currentAttendees}
-              {event.maxAttendees ? ` / ${event.maxAttendees}` : ''} asistentes
+              {event.maxAttendees ? ` / ${event.maxAttendees}` : ''} {t('mobile.cards.attendees')}
             </Text>
           </View>
 
           {event.isFree ? (
             <View style={styles.freeBadge}>
-              <Text style={styles.freeBadgeText}>Gratis</Text>
+              <Text style={styles.freeBadgeText}>{t('mobile.cards.free')}</Text>
             </View>
           ) : event.price ? (
             <Text style={styles.priceText}>{formatPrice(event.price)}</Text>

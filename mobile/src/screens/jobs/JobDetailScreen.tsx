@@ -19,24 +19,19 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { jobsApi } from '@/api/jobs';
 import { formatPrice } from '@/utils/format';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import type { HomeStackParamList } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'JobDetail'>;
 
-const JOB_TYPE_LABELS: Record<string, string> = {
-  FULL_TIME: 'Tiempo completo',
-  PART_TIME: 'Medio tiempo',
-  CONTRACT: 'Contrato',
-  FREELANCE: 'Freelance',
-  INTERNSHIP: 'Pasantía',
-};
-
 const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { t } = useTranslation();
   const { id } = route.params;
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [coverLetter, setCoverLetter] = useState('');
 
-  const { data: job, isLoading } = useQuery({
+  const { data: job, isLoading, isError, refetch } = useQuery({
     queryKey: ['job', id],
     queryFn: () => jobsApi.getById(id),
   });
@@ -47,10 +42,10 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     onSuccess: () => {
       setShowApplyModal(false);
       setCoverLetter('');
-      Alert.alert('¡Listo!', 'Tu aplicación ha sido enviada correctamente');
+      Alert.alert(t('mobile.common.success'), t('mobile.jobDetail.applySuccess'));
     },
     onError: () => {
-      Alert.alert('Error', 'No se pudo enviar la aplicación');
+      Alert.alert(t('mobile.common.error'), t('mobile.jobDetail.applyFailed'));
     },
   });
 
@@ -60,10 +55,18 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     });
   };
 
-  if (isLoading || !job) {
+  if (isLoading) {
     return (
       <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (isError || !job) {
+    return (
+      <View style={styles.loaderContainer}>
+        <ErrorState onRetry={refetch} />
       </View>
     );
   }
@@ -73,8 +76,8 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       ? job.salaryMin && job.salaryMax
         ? `${formatPrice(job.salaryMin, job.salaryCurrency)} - ${formatPrice(job.salaryMax, job.salaryCurrency)}`
         : job.salaryMin
-          ? `Desde ${formatPrice(job.salaryMin, job.salaryCurrency)}`
-          : `Hasta ${formatPrice(job.salaryMax!, job.salaryCurrency)}`
+          ? t('mobile.jobDetail.from', { amount: formatPrice(job.salaryMin, job.salaryCurrency) })
+          : t('mobile.jobDetail.upTo', { amount: formatPrice(job.salaryMax!, job.salaryCurrency) })
       : null;
 
   return (
@@ -114,14 +117,14 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           <View style={styles.tagsRow}>
             <View style={styles.tagBadge}>
               <Text style={styles.tagBadgeText}>
-                {JOB_TYPE_LABELS[job.type] || job.type}
+                {t(`mobile.enums.jobType.${job.type}`, { defaultValue: job.type })}
               </Text>
             </View>
 
             {job.isRemote && (
               <View style={[styles.tagBadge, styles.remoteBadge]}>
                 <Ionicons name="globe-outline" size={14} color={colors.success} />
-                <Text style={[styles.tagBadgeText, styles.remoteBadgeText]}>Remoto</Text>
+                <Text style={[styles.tagBadgeText, styles.remoteBadgeText]}>{t('mobile.cards.remote')}</Text>
               </View>
             )}
 
@@ -142,28 +145,28 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <Ionicons name="eye-outline" size={18} color={colors.textMuted} />
-              <Text style={styles.statText}>{job.views} visualizaciones</Text>
+              <Text style={styles.statText}>{t('mobile.jobDetail.views', { count: job.views })}</Text>
             </View>
             <View style={styles.statItem}>
               <Ionicons name="people-outline" size={18} color={colors.textMuted} />
-              <Text style={styles.statText}>{job.applicationsCount} aplicaciones</Text>
+              <Text style={styles.statText}>{t('mobile.jobDetail.applications', { count: job.applicationsCount })}</Text>
             </View>
             <View style={styles.statItem}>
               <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-              <Text style={styles.statText}>{job.positions} posiciones</Text>
+              <Text style={styles.statText}>{t('mobile.jobDetail.positions', { count: job.positions })}</Text>
             </View>
           </View>
 
           {/* Description */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Descripción</Text>
+            <Text style={styles.sectionTitle}>{t('mobile.jobDetail.description')}</Text>
             <Text style={styles.sectionText}>{job.description}</Text>
           </View>
 
           {/* Requirements */}
           {job.requirements.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Requisitos</Text>
+              <Text style={styles.sectionTitle}>{t('mobile.jobDetail.requirements')}</Text>
               {job.requirements.map((req, index) => (
                 <View key={index} style={styles.listItem}>
                   <Text style={styles.bullet}>•</Text>
@@ -176,7 +179,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           {/* Responsibilities */}
           {job.responsibilities.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Responsabilidades</Text>
+              <Text style={styles.sectionTitle}>{t('mobile.jobDetail.responsibilities')}</Text>
               {job.responsibilities.map((resp, index) => (
                 <View key={index} style={styles.listItem}>
                   <Text style={styles.bullet}>•</Text>
@@ -189,7 +192,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           {/* Benefits */}
           {job.benefits.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Beneficios</Text>
+              <Text style={styles.sectionTitle}>{t('mobile.jobDetail.benefits')}</Text>
               {job.benefits.map((benefit, index) => (
                 <View key={index} style={styles.listItem}>
                   <Ionicons name="checkmark-circle" size={18} color={colors.success} />
@@ -210,7 +213,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           onPress={() => setShowApplyModal(true)}
         >
           <Ionicons name="send-outline" size={20} color={colors.white} />
-          <Text style={styles.applyButtonText}>Aplicar</Text>
+          <Text style={styles.applyButtonText}>{t('mobile.jobDetail.apply')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -227,7 +230,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         >
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Aplicar al empleo</Text>
+              <Text style={styles.modalTitle}>{t('mobile.jobDetail.applyTitle')}</Text>
               <TouchableOpacity onPress={() => setShowApplyModal(false)}>
                 <Ionicons name="close" size={24} color={colors.text} />
               </TouchableOpacity>
@@ -238,10 +241,10 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               <Text style={styles.modalBusinessName}>{job.business.name}</Text>
             )}
 
-            <Text style={styles.inputLabel}>Carta de presentación (opcional)</Text>
+            <Text style={styles.inputLabel}>{t('mobile.jobDetail.coverLetter')}</Text>
             <TextInput
               style={styles.textArea}
-              placeholder="Escribe por qué eres el candidato ideal..."
+              placeholder={t('mobile.jobDetail.coverLetterPlaceholder')}
               placeholderTextColor={colors.textMuted}
               value={coverLetter}
               onChangeText={setCoverLetter}
@@ -258,7 +261,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               {applyMutation.isPending ? (
                 <ActivityIndicator size="small" color={colors.white} />
               ) : (
-                <Text style={styles.submitButtonText}>Enviar aplicación</Text>
+                <Text style={styles.submitButtonText}>{t('mobile.jobDetail.submit')}</Text>
               )}
             </TouchableOpacity>
           </View>

@@ -6,6 +6,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { colors, spacing, typography, borderRadius } from '@/theme';
 
 interface SearchBarProps {
@@ -19,10 +20,11 @@ interface SearchBarProps {
 const SearchBar: React.FC<SearchBarProps> = ({
   value,
   onChangeText,
-  placeholder = 'Buscar...',
+  placeholder,
   onSubmit,
   autoFocus = false,
 }) => {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
       <Ionicons
@@ -35,7 +37,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         style={styles.input}
         value={value}
         onChangeText={onChangeText}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('mobile.common.searchPlaceholder')}
         placeholderTextColor={colors.textMuted}
         onSubmitEditing={onSubmit}
         returnKeyType="search"

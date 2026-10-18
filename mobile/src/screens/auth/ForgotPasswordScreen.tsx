@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -20,18 +20,22 @@ import { colors, spacing, typography } from '@/theme';
 import { authApi } from '@/api/auth';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
+import { useTranslation } from 'react-i18next';
 import type { AuthStackParamList } from '@/types';
 
 type ForgotNav = StackNavigationProp<AuthStackParamList, 'ForgotPassword'>;
 
-const schema = z.object({
-  email: z.string().email('Email inválido'),
-});
+const makeSchema = (t: (key: string) => string) =>
+  z.object({
+    email: z.string().email(t('mobile.validation.emailInvalid')),
+  });
 
-type ForgotFormData = z.infer<typeof schema>;
+type ForgotFormData = z.infer<ReturnType<typeof makeSchema>>;
 
 export default function ForgotPasswordScreen() {
   const navigation = useNavigation<ForgotNav>();
+  const { t } = useTranslation();
+  const schema = useMemo(() => makeSchema(t), [t]);
   const [loading, setLoading] = useState(false);
 
   const {
@@ -48,14 +52,14 @@ export default function ForgotPasswordScreen() {
     try {
       await authApi.forgotPassword(data.email);
       Alert.alert(
-        'Correo enviado',
-        'Te hemos enviado instrucciones para recuperar tu contraseña.',
+        t('mobile.forgot.sentTitle'),
+        t('mobile.forgot.sentMessage'),
         [{ text: 'OK', onPress: () => navigation.goBack() }],
       );
     } catch (error: any) {
       Alert.alert(
-        'Error',
-        error?.response?.data?.message || 'No se pudo enviar el correo. Intenta de nuevo.',
+        t('mobile.common.error'),
+        error?.response?.data?.message || t('mobile.forgot.failed'),
       );
     } finally {
       setLoading(false);
@@ -78,9 +82,9 @@ export default function ForgotPasswordScreen() {
             <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
 
-          <Text style={styles.title}>Recuperar contraseña</Text>
+          <Text style={styles.title}>{t('mobile.forgot.title')}</Text>
           <Text style={styles.description}>
-            Ingresa tu email y te enviaremos instrucciones para restablecer tu contraseña.
+            {t('mobile.forgot.description')}
           </Text>
 
           {/* Form */}
@@ -90,8 +94,8 @@ export default function ForgotPasswordScreen() {
               name="email"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  label="Email"
-                  placeholder="tu@email.com"
+                  label={t('mobile.common.email')}
+                  placeholder={t('mobile.common.emailPlaceholder')}
                   leftIcon="mail-outline"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -105,7 +109,7 @@ export default function ForgotPasswordScreen() {
             />
 
             <Button
-              title="Enviar instrucciones"
+              title={t('mobile.forgot.submit')}
               onPress={handleSubmit(onSubmit)}
               loading={loading}
             />
@@ -114,7 +118,7 @@ export default function ForgotPasswordScreen() {
           {/* Back to login */}
           <TouchableOpacity style={styles.loginLink} onPress={() => navigation.goBack()}>
             <Ionicons name="arrow-back" size={16} color={colors.primary} />
-            <Text style={styles.loginLinkText}>Volver al inicio de sesión</Text>
+            <Text style={styles.loginLinkText}>{t('mobile.forgot.back')}</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>

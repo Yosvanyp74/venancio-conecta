@@ -1,4 +1,6 @@
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -41,11 +43,13 @@ const getNotificationIcon = (type: string): keyof typeof Ionicons.glyphMap => {
 
 function NotificationsScreen() {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const {
     data,
     isLoading,
+    isError,
     refetch,
     isRefetching,
   } = useQuery({
@@ -60,6 +64,7 @@ function NotificationsScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
+    onError: () => Alert.alert(t('mobile.common.error'), t('mobile.notifications.actionFailed')),
   });
 
   const deleteMutation = useMutation({
@@ -67,6 +72,7 @@ function NotificationsScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
+    onError: () => Alert.alert(t('mobile.common.error'), t('mobile.notifications.actionFailed')),
   });
 
   const markAsReadMutation = useMutation({
@@ -74,28 +80,29 @@ function NotificationsScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
+    onError: () => Alert.alert(t('mobile.common.error'), t('mobile.notifications.actionFailed')),
   });
 
   const handleLongPress = useCallback(
     (notification: Notification) => {
       Alert.alert(
-        'Opciones',
+        t('mobile.notifications.options'),
         notification.title,
         [
           {
-            text: 'Marcar como leída',
+            text: t('mobile.notifications.markRead'),
             onPress: () => markAsReadMutation.mutate(notification.id),
           },
           {
-            text: 'Eliminar',
+            text: t('mobile.notifications.delete'),
             style: 'destructive',
             onPress: () => deleteMutation.mutate(notification.id),
           },
-          { text: 'Cancelar', style: 'cancel' },
+          { text: t('mobile.common.cancel'), style: 'cancel' },
         ],
       );
     },
-    [markAsReadMutation, deleteMutation],
+    [markAsReadMutation, deleteMutation, t],
   );
 
   const renderItem = ({ item }: { item: Notification }) => {
@@ -140,9 +147,9 @@ function NotificationsScreen() {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="notifications-off-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyTitle}>Sin notificaciones</Text>
+        <Text style={styles.emptyTitle}>{t('mobile.notifications.emptyTitle')}</Text>
         <Text style={styles.emptySubtitle}>
-          Aquí aparecerán tus notificaciones cuando recibas alguna.
+          {t('mobile.notifications.emptySubtitle')}
         </Text>
       </View>
     );
@@ -157,7 +164,7 @@ function NotificationsScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Notificaciones</Text>
+        <Text style={styles.headerTitle}>{t('mobile.notifications.title')}</Text>
         {hasUnread ? (
           <TouchableOpacity
             onPress={() => markAllReadMutation.mutate()}
@@ -167,7 +174,7 @@ function NotificationsScreen() {
             {markAllReadMutation.isPending ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <Text style={styles.markAllText}>Marcar todas</Text>
+              <Text style={styles.markAllText}>{t('mobile.notifications.markAll')}</Text>
             )}
           </TouchableOpacity>
         ) : (
@@ -179,6 +186,8 @@ function NotificationsScreen() {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={notifications}

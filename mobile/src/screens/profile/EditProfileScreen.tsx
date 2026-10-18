@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -24,20 +24,24 @@ import { usersApi } from '@/api/users';
 import { useAuthStore } from '@/store/authStore';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { fullName, getInitials } from '@/utils/format';
+import { useTranslation } from 'react-i18next';
 
-const editProfileSchema = z.object({
-  firstName: z.string().min(1, 'El nombre es obligatorio'),
-  lastName: z.string().min(1, 'El apellido es obligatorio'),
-  phone: z.string().optional(),
-  bio: z.string().optional(),
-  city: z.string().optional(),
-  state: z.string().optional(),
-});
+const makeEditProfileSchema = (t: (key: string) => string) =>
+  z.object({
+    firstName: z.string().min(1, t('mobile.editProfile.validation.firstName')),
+    lastName: z.string().min(1, t('mobile.editProfile.validation.lastName')),
+    phone: z.string().optional(),
+    bio: z.string().optional(),
+    city: z.string().optional(),
+    state: z.string().optional(),
+  });
 
-type EditProfileFormData = z.infer<typeof editProfileSchema>;
+type EditProfileFormData = z.infer<ReturnType<typeof makeEditProfileSchema>>;
 
 function EditProfileScreen() {
   const navigation = useNavigation();
+  const { t } = useTranslation();
+  const editProfileSchema = useMemo(() => makeEditProfileSchema(t), [t]);
   const { user, setUser } = useAuthStore();
   const [avatarUploading, setAvatarUploading] = useState(false);
 
@@ -61,23 +65,23 @@ function EditProfileScreen() {
     mutationFn: (data: EditProfileFormData) => usersApi.updateProfile(data),
     onSuccess: (updatedUser) => {
       setUser(updatedUser);
-      Alert.alert('Éxito', 'Perfil actualizado correctamente');
+      Alert.alert(t('mobile.common.success'), t('mobile.editProfile.updated'));
       navigation.goBack();
     },
     onError: () => {
-      Alert.alert('Error', 'No se pudo actualizar el perfil. Intenta de nuevo.');
+      Alert.alert(t('mobile.common.error'), t('mobile.editProfile.updateFailed'));
     },
   });
 
   const handlePickAvatar = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permissionResult.granted) {
-      Alert.alert('Permiso requerido', 'Se necesita acceso a la galería para cambiar tu foto.');
+      Alert.alert(t('mobile.editProfile.permissionTitle'), t('mobile.editProfile.permissionMessage'));
       return;
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
@@ -98,7 +102,7 @@ function EditProfileScreen() {
       const updatedUser = await usersApi.updateAvatar(formData);
       setUser(updatedUser);
     } catch {
-      Alert.alert('Error', 'No se pudo subir la imagen.');
+      Alert.alert(t('mobile.common.error'), t('mobile.editProfile.uploadFailed'));
     } finally {
       setAvatarUploading(false);
     }
@@ -154,7 +158,7 @@ function EditProfileScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Editar perfil</Text>
+        <Text style={styles.headerTitle}>{t('mobile.editProfile.title')}</Text>
         <TouchableOpacity
           onPress={handleSubmit(onSubmit)}
           style={styles.headerButton}
@@ -163,7 +167,7 @@ function EditProfileScreen() {
           {updateMutation.isPending ? (
             <ActivityIndicator size="small" color={colors.primary} />
           ) : (
-            <Text style={styles.saveText}>Guardar</Text>
+            <Text style={styles.saveText}>{t('mobile.editProfile.save')}</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -194,16 +198,16 @@ function EditProfileScreen() {
               <Ionicons name="camera" size={18} color={colors.white} />
             )}
           </View>
-          <Text style={styles.changePhotoText}>Cambiar foto</Text>
+          <Text style={styles.changePhotoText}>{t('mobile.editProfile.changePhoto')}</Text>
         </TouchableOpacity>
 
         {/* Fields */}
-        {renderField('firstName', 'Nombre')}
-        {renderField('lastName', 'Apellido')}
-        {renderField('phone', 'Teléfono', { keyboardType: 'phone-pad' })}
-        {renderField('bio', 'Biografía', { multiline: true })}
-        {renderField('city', 'Ciudad')}
-        {renderField('state', 'Estado')}
+        {renderField('firstName', t('mobile.editProfile.firstName'))}
+        {renderField('lastName', t('mobile.editProfile.lastName'))}
+        {renderField('phone', t('mobile.editProfile.phone'), { keyboardType: 'phone-pad' })}
+        {renderField('bio', t('mobile.editProfile.bio'), { multiline: true })}
+        {renderField('city', t('mobile.editProfile.city'))}
+        {renderField('state', t('mobile.editProfile.state'))}
       </ScrollView>
     </KeyboardAvoidingView>
   );

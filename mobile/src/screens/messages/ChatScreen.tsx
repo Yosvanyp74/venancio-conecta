@@ -1,4 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -10,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,6 +31,7 @@ type ChatRouteProp = RouteProp<MessagesStackParamList, 'Chat'>;
 type ChatNavigationProp = StackNavigationProp<MessagesStackParamList, 'Chat'>;
 
 function ChatScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<ChatNavigationProp>();
   const route = useRoute<ChatRouteProp>();
   const { userId, userName, userAvatar } = route.params;
@@ -39,6 +43,8 @@ function ChatScreen() {
   const {
     data: messages,
     isLoading,
+    isError,
+    refetch,
   } = useQuery({
     queryKey: ['conversation', userId],
     queryFn: () => messagesApi.getConversation(userId),
@@ -78,7 +84,9 @@ function ChatScreen() {
 
       return { previous };
     },
-    onError: (_err, _content, context) => {
+    onError: (_err, content, context) => {
+      Alert.alert(t('mobile.common.error'), t('mobile.messages.sendFailed'));
+      setText((current) => current || content);
       if (context?.previous) {
         queryClient.setQueryData(['conversation', userId], context.previous);
       }
@@ -128,7 +136,7 @@ function ChatScreen() {
     if (isLoading) return null;
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>No hay mensajes aún. ¡Envía el primero!</Text>
+        <Text style={styles.emptyText}>{t('mobile.messages.chatEmpty')}</Text>
       </View>
     );
   };
@@ -155,6 +163,8 @@ function ChatScreen() {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           ref={flatListRef}
@@ -174,7 +184,7 @@ function ChatScreen() {
           style={styles.textInput}
           value={text}
           onChangeText={setText}
-          placeholder="Escribe un mensaje..."
+          placeholder={t('mobile.messages.inputPlaceholder')}
           placeholderTextColor={colors.textMuted}
           multiline
           maxLength={2000}

@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
-import { Job, JobType } from '@/types';
+import { useTranslation } from 'react-i18next';
+import { Job } from '@/types';
 import { formatPrice } from '@/utils/format';
 
 interface JobCardProps {
@@ -10,15 +11,8 @@ interface JobCardProps {
   onPress: () => void;
 }
 
-const JOB_TYPE_LABELS: Record<JobType, string> = {
-  [JobType.FULL_TIME]: 'Tiempo completo',
-  [JobType.PART_TIME]: 'Medio tiempo',
-  [JobType.CONTRACT]: 'Contrato',
-  [JobType.FREELANCE]: 'Freelance',
-  [JobType.INTERNSHIP]: 'Pasantía',
-};
-
 const JobCard: React.FC<JobCardProps> = ({ job, onPress }) => {
+  const { t } = useTranslation();
   const salaryRange =
     job.showSalary && (job.salaryMin || job.salaryMax)
       ? job.salaryMin && job.salaryMax
@@ -51,12 +45,12 @@ const JobCard: React.FC<JobCardProps> = ({ job, onPress }) => {
 
         <View style={styles.tagsRow}>
           <View style={styles.tag}>
-            <Text style={styles.tagText}>{JOB_TYPE_LABELS[job.type]}</Text>
+            <Text style={styles.tagText}>{t(`mobile.enums.jobType.${job.type}`, { defaultValue: job.type })}</Text>
           </View>
           {job.isRemote && (
             <View style={[styles.tag, styles.remoteTag]}>
               <Ionicons name="globe-outline" size={10} color={colors.success} />
-              <Text style={[styles.tagText, styles.remoteTagText]}>Remoto</Text>
+              <Text style={[styles.tagText, styles.remoteTagText]}>{t('mobile.cards.remote')}</Text>
             </View>
           )}
         </View>

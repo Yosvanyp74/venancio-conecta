@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import { useTranslation } from 'react-i18next';
 import { Listing } from '@/types';
 import { formatPrice, formatRelativeDate } from '@/utils/format';
 
@@ -12,6 +13,7 @@ interface ListingCardProps {
 }
 
 const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal = false }) => {
+  const { t } = useTranslation();
   const hasImage = listing.images && listing.images.length > 0;
   const imageUri = hasImage ? listing.images![0].thumbnail || listing.images![0].url : null;
   const locationText = listing.city || listing.location || '';
@@ -76,7 +78,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
         {listing.isFeatured && (
           <View style={styles.featuredBadge}>
             <Ionicons name="star" size={10} color={colors.white} />
-            <Text style={styles.featuredText}>Destacado</Text>
+            <Text style={styles.featuredText}>{t('mobile.cards.featured')}</Text>
           </View>
         )}
 

@@ -15,37 +15,40 @@ import type { StackNavigationProp } from '@react-navigation/stack';
 import { useAuthStore } from '@/store/authStore';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { fullName, getInitials } from '@/utils/format';
+import { useTranslation } from 'react-i18next';
 import type { ProfileStackParamList } from '@/types';
 
 type NavigationProp = StackNavigationProp<ProfileStackParamList, 'Profile'>;
 
 interface MenuItem {
   icon: keyof typeof Ionicons.glyphMap;
-  label: string;
+  labelKey: string;
   screen: keyof ProfileStackParamList;
 }
 
 const menuItems: MenuItem[] = [
-  { icon: 'list-outline', label: 'Mis publicaciones', screen: 'MyListings' },
-  { icon: 'heart-outline', label: 'Favoritos', screen: 'Favorites' },
-  { icon: 'add-circle-outline', label: 'Crear publicación', screen: 'CreateListing' },
-  { icon: 'notifications-outline', label: 'Notificaciones', screen: 'Notifications' },
-  { icon: 'settings-outline', label: 'Configuración', screen: 'Settings' },
-  { icon: 'create-outline', label: 'Editar perfil', screen: 'EditProfile' },
+  { icon: 'list-outline', labelKey: 'mobile.profile.myListings', screen: 'MyListings' },
+  { icon: 'heart-outline', labelKey: 'mobile.profile.favorites', screen: 'Favorites' },
+  { icon: 'add-circle-outline', labelKey: 'mobile.profile.createListing', screen: 'CreateListing' },
+  { icon: 'storefront-outline', labelKey: 'mobile.profile.createBusiness', screen: 'CreateBusiness' },
+  { icon: 'notifications-outline', labelKey: 'mobile.profile.notifications', screen: 'Notifications' },
+  { icon: 'settings-outline', labelKey: 'mobile.profile.settings', screen: 'Settings' },
+  { icon: 'create-outline', labelKey: 'mobile.profile.editProfile', screen: 'EditProfile' },
 ];
 
 function ProfileScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { user, logout } = useAuthStore();
 
   const handleLogout = () => {
     Alert.alert(
-      'Cerrar sesión',
-      '¿Estás seguro de que deseas cerrar sesión?',
+      t('mobile.profile.logout'),
+      t('mobile.profile.logoutConfirm'),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('mobile.common.cancel'), style: 'cancel' },
         {
-          text: 'Cerrar sesión',
+          text: t('mobile.profile.logout'),
           style: 'destructive',
           onPress: () => logout(),
         },
@@ -86,22 +89,22 @@ function ProfileScreen() {
       <View style={styles.statsRow}>
         <View style={styles.statItem}>
           <Text style={styles.statValue}>{user?.totalListings ?? 0}</Text>
-          <Text style={styles.statLabel}>Publicaciones</Text>
+          <Text style={styles.statLabel}>{t('mobile.profile.statListings')}</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statItem}>
           <Text style={styles.statValue}>{user?.totalSales ?? 0}</Text>
-          <Text style={styles.statLabel}>Ventas</Text>
+          <Text style={styles.statLabel}>{t('mobile.profile.statSales')}</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statItem}>
           <Text style={styles.statValue}>{user?.averageRating?.toFixed(1) ?? '0.0'}</Text>
-          <Text style={styles.statLabel}>Calificación</Text>
+          <Text style={styles.statLabel}>{t('mobile.profile.statRating')}</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statItem}>
           <Text style={styles.statValue}>{user?.totalReviews ?? 0}</Text>
-          <Text style={styles.statLabel}>Reseñas</Text>
+          <Text style={styles.statLabel}>{t('mobile.profile.statReviews')}</Text>
         </View>
       </View>
 
@@ -117,7 +120,7 @@ function ProfileScreen() {
             <View style={styles.menuIconContainer}>
               <Ionicons name={item.icon} size={22} color={colors.primary} />
             </View>
-            <Text style={styles.menuLabel}>{item.label}</Text>
+            <Text style={styles.menuLabel}>{t(item.labelKey)}</Text>
             <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         ))}
@@ -126,7 +129,7 @@ function ProfileScreen() {
       {/* Logout */}
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
         <Ionicons name="log-out-outline" size={22} color={colors.error} />
-        <Text style={styles.logoutText}>Cerrar sesión</Text>
+        <Text style={styles.logoutText}>{t('mobile.profile.logout')}</Text>
       </TouchableOpacity>
 
       <View style={styles.bottomSpacer} />

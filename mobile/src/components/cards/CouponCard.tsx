@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import { useTranslation } from 'react-i18next';
 import { Coupon, CouponType } from '@/types';
 import { formatDate, formatPrice } from '@/utils/format';
 
@@ -10,16 +11,16 @@ interface CouponCardProps {
   onPress: () => void;
 }
 
-const getDiscountDisplay = (coupon: Coupon): string => {
+const getDiscountDisplay = (coupon: Coupon, t: (key: string) => string): string => {
   switch (coupon.type) {
     case CouponType.PERCENTAGE:
       return `-${coupon.discountValue}%`;
     case CouponType.FIXED_AMOUNT:
       return formatPrice(coupon.discountValue);
     case CouponType.FREE_SHIPPING:
-      return 'Envío gratis';
+      return t('mobile.cards.freeShipping');
     case CouponType.BUY_X_GET_Y:
-      return 'Promo';
+      return t('mobile.cards.promo');
     default:
       return `-${coupon.discountValue}`;
   }
@@ -41,7 +42,8 @@ const getDiscountColor = (type: CouponType): string => {
 };
 
 const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPress }) => {
-  const discountDisplay = getDiscountDisplay(coupon);
+  const { t } = useTranslation();
+  const discountDisplay = getDiscountDisplay(coupon, t);
   const discountBgColor = getDiscountColor(coupon.type);
 
   return (
@@ -51,7 +53,7 @@ const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPress }) => {
           {discountDisplay}
         </Text>
         {coupon.type === CouponType.PERCENTAGE && (
-          <Text style={styles.discountLabel}>DESC.</Text>
+          <Text style={styles.discountLabel}>{t('mobile.cards.discountShort')}</Text>
         )}
       </View>
 

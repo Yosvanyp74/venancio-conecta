@@ -1,4 +1,6 @@
 import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -23,14 +25,15 @@ const LIMIT = 20;
 
 type FilterKey = 'all' | 'full_time' | 'part_time' | 'remote';
 
-const FILTERS: { key: FilterKey; label: string }[] = [
-  { key: 'all', label: 'Todos' },
-  { key: 'full_time', label: 'Tiempo completo' },
-  { key: 'part_time', label: 'Medio tiempo' },
-  { key: 'remote', label: 'Remoto' },
+const FILTERS: { key: FilterKey; labelKey: string }[] = [
+  { key: 'all', labelKey: 'mobile.jobs.filterAll' },
+  { key: 'full_time', labelKey: 'mobile.jobs.filterFullTime' },
+  { key: 'part_time', labelKey: 'mobile.jobs.filterPartTime' },
+  { key: 'remote', labelKey: 'mobile.jobs.filterRemote' },
 ];
 
 const JobsScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
 
   const getFilterParams = (filter: FilterKey): Record<string, unknown> => {
@@ -52,6 +55,7 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    isError,
     isRefetching,
     refetch,
   } = useInfiniteQuery({
@@ -99,7 +103,7 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="briefcase-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyText}>No se encontraron empleos</Text>
+        <Text style={styles.emptyText}>{t('mobile.jobs.empty')}</Text>
       </View>
     );
   };
@@ -111,7 +115,7 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Empleos</Text>
+        <Text style={styles.headerTitle}>{t('mobile.jobs.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -133,7 +137,7 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
                 activeFilter === filter.key && styles.filterChipTextActive,
               ]}
             >
-              {filter.label}
+              {t(filter.labelKey)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -144,6 +148,8 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={jobs}

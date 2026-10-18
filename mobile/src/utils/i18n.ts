@@ -5,7 +5,7 @@ import { resources, defaultLanguage, supportedLanguages, namespaces } from '@i18
 
 const STORAGE_KEY = 'vc-lang';
 
-const languageDetector = {
+const languageDetector: any = {
   type: 'languageDetector',
   async: true,
   detect: (callback: (lang: string) => void) => {
@@ -29,6 +29,7 @@ if (!i18n.isInitialized) {
       supportedLngs: supportedLanguages,
       ns: namespaces,
       defaultNS: 'common',
+      nsSeparator: '.',
       interpolation: { escapeValue: false },
       returnNull: false,
     });

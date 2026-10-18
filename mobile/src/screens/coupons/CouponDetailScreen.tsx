@@ -15,22 +15,18 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { couponsApi } from '@/api/coupons';
 import { formatDate, formatPrice } from '@/utils/format';
-import type { HomeStackParamList, CouponType } from '@/types';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
+import type { HomeStackParamList } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'CouponDetail'>;
 
-const COUPON_TYPE_LABELS: Record<string, string> = {
-  PERCENTAGE: 'Porcentaje',
-  FIXED_AMOUNT: 'Monto fijo',
-  FREE_SHIPPING: 'Envío gratis',
-  BUY_X_GET_Y: 'Compra X lleva Y',
-};
-
 const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { t } = useTranslation();
   const { id } = route.params;
   const queryClient = useQueryClient();
 
-  const { data: coupon, isLoading } = useQuery({
+  const { data: coupon, isLoading, isError, refetch } = useQuery({
     queryKey: ['coupon', id],
     queryFn: () => couponsApi.getById(id),
   });
@@ -39,33 +35,41 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     mutationFn: () => couponsApi.redeem(coupon!.code),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['coupon', id] });
-      Alert.alert('¡Éxito!', 'El cupón ha sido canjeado correctamente');
+      Alert.alert(t('mobile.common.success'), t('mobile.couponDetail.redeemSuccess'));
     },
     onError: () => {
-      Alert.alert('Error', 'No se pudo canjear el cupón');
+      Alert.alert(t('mobile.common.error'), t('mobile.couponDetail.redeemFailed'));
     },
   });
 
   const handleCopyCode = () => {
     if (!coupon) return;
-    Alert.alert('Código del cupón', coupon.code);
+    Alert.alert(t('mobile.couponDetail.code'), coupon.code);
   };
 
   const handleRedeem = () => {
     Alert.alert(
-      'Canjear cupón',
-      '¿Estás seguro de que deseas canjear este cupón?',
+      t('mobile.couponDetail.redeem'),
+      t('mobile.couponDetail.redeemConfirm'),
       [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Canjear', onPress: () => redeemMutation.mutate() },
+        { text: t('mobile.common.cancel'), style: 'cancel' },
+        { text: t('mobile.couponDetail.redeemAction'), onPress: () => redeemMutation.mutate() },
       ],
     );
   };
 
-  if (isLoading || !coupon) {
+  if (isLoading) {
     return (
       <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (isError || !coupon) {
+    return (
+      <View style={styles.loaderContainer}>
+        <ErrorState onRetry={refetch} />
       </View>
     );
   }
@@ -74,7 +78,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     coupon.type === 'PERCENTAGE'
       ? `${coupon.discountValue}%`
       : coupon.type === 'FREE_SHIPPING'
-        ? 'Envío Gratis'
+        ? t('mobile.enums.couponType.FREE_SHIPPING')
         : formatPrice(coupon.discountValue);
 
   return (
@@ -85,7 +89,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
             <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Detalle del cupón</Text>
+          <Text style={styles.headerTitle}>{t('mobile.couponDetail.title')}</Text>
           <View style={{ width: 40 }} />
         </View>
 
@@ -94,7 +98,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           <View style={styles.discountCircle}>
             <Text style={styles.discountValue}>{discountDisplay}</Text>
             <Text style={styles.discountLabel}>
-              {COUPON_TYPE_LABELS[coupon.type] || 'Descuento'}
+              {t(`mobile.enums.couponType.${coupon.type}`, { defaultValue: t('mobile.couponDetail.discount') })}
             </Text>
           </View>
         </View>
@@ -126,36 +130,36 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {/* Code Box */}
           <View style={styles.codeSection}>
-            <Text style={styles.codeSectionLabel}>Código del cupón</Text>
+            <Text style={styles.codeSectionLabel}>{t('mobile.couponDetail.code')}</Text>
             <View style={styles.codeBox}>
               <Text style={styles.codeText}>{coupon.code}</Text>
               <TouchableOpacity style={styles.copyButton} onPress={handleCopyCode}>
                 <Ionicons name="copy-outline" size={18} color={colors.primary} />
-                <Text style={styles.copyButtonText}>Copiar</Text>
+                <Text style={styles.copyButtonText}>{t('mobile.couponDetail.copy')}</Text>
               </TouchableOpacity>
             </View>
           </View>
 
           {/* Details */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Detalles</Text>
+            <Text style={styles.sectionTitle}>{t('mobile.couponDetail.details')}</Text>
 
             <View style={styles.detailRow}>
               <Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />
-              <Text style={styles.detailLabel}>Válido desde</Text>
+              <Text style={styles.detailLabel}>{t('mobile.couponDetail.validFrom')}</Text>
               <Text style={styles.detailValue}>{formatDate(coupon.startDate)}</Text>
             </View>
 
             <View style={styles.detailRow}>
               <Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />
-              <Text style={styles.detailLabel}>Válido hasta</Text>
+              <Text style={styles.detailLabel}>{t('mobile.couponDetail.validUntil')}</Text>
               <Text style={styles.detailValue}>{formatDate(coupon.endDate)}</Text>
             </View>
 
             {coupon.minPurchase != null && coupon.minPurchase > 0 && (
               <View style={styles.detailRow}>
                 <Ionicons name="cart-outline" size={18} color={colors.textSecondary} />
-                <Text style={styles.detailLabel}>Compra mínima</Text>
+                <Text style={styles.detailLabel}>{t('mobile.couponDetail.minPurchase')}</Text>
                 <Text style={styles.detailValue}>{formatPrice(coupon.minPurchase)}</Text>
               </View>
             )}
@@ -163,7 +167,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             {coupon.maxDiscount != null && coupon.maxDiscount > 0 && (
               <View style={styles.detailRow}>
                 <Ionicons name="trending-down-outline" size={18} color={colors.textSecondary} />
-                <Text style={styles.detailLabel}>Descuento máximo</Text>
+                <Text style={styles.detailLabel}>{t('mobile.couponDetail.maxDiscount')}</Text>
                 <Text style={styles.detailValue}>{formatPrice(coupon.maxDiscount)}</Text>
               </View>
             )}
@@ -171,7 +175,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {/* Usage */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Uso</Text>
+            <Text style={styles.sectionTitle}>{t('mobile.couponDetail.usage')}</Text>
             <View style={styles.usageBar}>
               <View style={styles.usageTrack}>
                 <View
@@ -187,7 +191,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               </View>
               <Text style={styles.usageText}>
                 {coupon.currentUsage}
-                {coupon.maxUsage ? ` / ${coupon.maxUsage}` : ''} usos
+                {coupon.maxUsage ? ` / ${coupon.maxUsage}` : ''} {t('mobile.couponDetail.uses')}
               </Text>
             </View>
           </View>
@@ -195,7 +199,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           {/* Terms */}
           {coupon.terms && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Términos y condiciones</Text>
+              <Text style={styles.sectionTitle}>{t('mobile.couponDetail.terms')}</Text>
               <Text style={styles.termsText}>{coupon.terms}</Text>
             </View>
           )}
@@ -216,7 +220,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           ) : (
             <>
               <Ionicons name="gift-outline" size={20} color={colors.white} />
-              <Text style={styles.redeemButtonText}>Canjear cupón</Text>
+              <Text style={styles.redeemButtonText}>{t('mobile.couponDetail.redeem')}</Text>
             </>
           )}
         </TouchableOpacity>

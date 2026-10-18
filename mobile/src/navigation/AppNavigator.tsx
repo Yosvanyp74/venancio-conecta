@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { colors } from '@/theme';
 import type {
   AppTabParamList,
@@ -36,13 +36,7 @@ import MyListingsScreen from '@/screens/profile/MyListingsScreen';
 import FavoritesScreen from '@/screens/profile/FavoritesScreen';
 import SettingsScreen from '@/screens/profile/SettingsScreen';
 import NotificationsScreen from '@/screens/profile/NotificationsScreen';
-
-// Placeholder for screens not yet created
-const PlaceholderScreen: React.FC = () => (
-  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-    <Text>Próximamente</Text>
-  </View>
-);
+import CreateBusinessScreen from '@/screens/profile/CreateBusinessScreen';
 
 // ============================================
 // Home Stack
@@ -121,7 +115,7 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="Settings" component={SettingsScreen} />
     <ProfileStack.Screen name="Notifications" component={NotificationsScreen} />
     <ProfileStack.Screen name="CreateListing" component={CreateListingScreen} />
-    <ProfileStack.Screen name="CreateBusiness" component={PlaceholderScreen} />
+    <ProfileStack.Screen name="CreateBusiness" component={CreateBusinessScreen} />
   </ProfileStack.Navigator>
 );
 
@@ -141,22 +135,24 @@ const TAB_ICONS: Record<
   ProfileTab: { focused: 'person', unfocused: 'person-outline' },
 };
 
-const TAB_LABELS: Record<keyof AppTabParamList, string> = {
-  HomeTab: 'Inicio',
-  SearchTab: 'Buscar',
-  CreateTab: 'Publicar',
-  MessagesTab: 'Mensajes',
-  ProfileTab: 'Perfil',
+const TAB_LABEL_KEYS: Record<keyof AppTabParamList, string> = {
+  HomeTab: 'mobile.tabs.home',
+  SearchTab: 'mobile.tabs.search',
+  CreateTab: 'mobile.tabs.create',
+  MessagesTab: 'mobile.tabs.messages',
+  ProfileTab: 'mobile.tabs.profile',
 };
 
 const AppNavigator: React.FC = () => {
+  const { t } = useTranslation();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabel: TAB_LABELS[route.name],
+        tabBarLabel: t(TAB_LABEL_KEYS[route.name]),
+        tabBarStyle: { borderTopColor: colors.border },
         tabBarIcon: ({ focused, color, size }) => {
           const icons = TAB_ICONS[route.name];
           const iconName = focused ? icons.focused : icons.unfocused;

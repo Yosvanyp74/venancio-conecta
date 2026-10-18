@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -20,19 +20,24 @@ import { colors, spacing, typography } from '@/theme';
 import { useAuthStore } from '@/store/authStore';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
+import BrandLogo from '@/components/common/BrandLogo';
+import { useTranslation } from 'react-i18next';
 import type { AuthStackParamList } from '@/types';
 
 type LoginNav = StackNavigationProp<AuthStackParamList, 'Login'>;
 
-const loginSchema = z.object({
-  email: z.string().email('Email inválido'),
-  password: z.string().min(6, 'Mínimo 6 caracteres'),
-});
+const makeLoginSchema = (t: (key: string) => string) =>
+  z.object({
+    email: z.string().email(t('mobile.validation.emailInvalid')),
+    password: z.string().min(8, t('mobile.validation.min8')),
+  });
 
-type LoginFormData = z.infer<typeof loginSchema>;
+type LoginFormData = z.infer<ReturnType<typeof makeLoginSchema>>;
 
 export default function LoginScreen() {
   const navigation = useNavigation<LoginNav>();
+  const { t } = useTranslation();
+  const loginSchema = useMemo(() => makeLoginSchema(t), [t]);
   const { login, isLoading } = useAuthStore();
   const [secureText, setSecureText] = useState(true);
 
@@ -50,8 +55,8 @@ export default function LoginScreen() {
       await login(data);
     } catch (error: any) {
       Alert.alert(
-        'Error',
-        error?.response?.data?.message || 'No se pudo iniciar sesión. Intenta de nuevo.',
+        t('mobile.common.error'),
+        error?.response?.data?.message || t('mobile.login.failed'),
       );
     }
   };
@@ -69,9 +74,9 @@ export default function LoginScreen() {
         >
           {/* Branding */}
           <View style={styles.brandingContainer}>
-            <Ionicons name="globe-outline" size={64} color={colors.primary} />
-            <Text style={styles.title}>Venancio Conecta</Text>
-            <Text style={styles.subtitle}>Tu super app local</Text>
+            <BrandLogo size={96} showName={false} />
+            <Text style={styles.title}>{t('mobile.login.title')}</Text>
+            <Text style={styles.subtitle}>{t('mobile.login.subtitle')}</Text>
           </View>
 
           {/* Form */}
@@ -81,8 +86,8 @@ export default function LoginScreen() {
               name="email"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  label="Email"
-                  placeholder="tu@email.com"
+                  label={t('mobile.common.email')}
+                  placeholder={t('mobile.common.emailPlaceholder')}
                   leftIcon="mail-outline"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -101,7 +106,7 @@ export default function LoginScreen() {
               render={({ field: { onChange, onBlur, value } }) => (
                 <View>
                   <Input
-                    label="Contraseña"
+                    label={t('mobile.common.password')}
                     placeholder="••••••••"
                     leftIcon="lock-closed-outline"
                     secureTextEntry={secureText}
@@ -126,7 +131,7 @@ export default function LoginScreen() {
             />
 
             <Button
-              title="Iniciar sesión"
+              title={t('mobile.login.submit')}
               onPress={handleSubmit(onSubmit)}
               loading={isLoading}
             />
@@ -135,15 +140,15 @@ export default function LoginScreen() {
               style={styles.forgotLink}
               onPress={() => navigation.navigate('ForgotPassword')}
             >
-              <Text style={styles.forgotText}>¿Olvidaste tu contraseña?</Text>
+              <Text style={styles.forgotText}>{t('mobile.login.forgot')}</Text>
             </TouchableOpacity>
           </View>
 
           {/* Bottom link */}
           <View style={styles.bottomContainer}>
-            <Text style={styles.bottomText}>¿No tienes cuenta? </Text>
+            <Text style={styles.bottomText}>{t('mobile.login.noAccount')}</Text>
             <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-              <Text style={styles.bottomLink}>Regístrate</Text>
+              <Text style={styles.bottomLink}>{t('mobile.login.register')}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

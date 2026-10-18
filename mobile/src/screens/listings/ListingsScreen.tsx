@@ -1,4 +1,6 @@
 import React, { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -31,12 +33,13 @@ type RouteType = RouteProp<HomeStackParamList, 'Listings'>;
 const PAGE_LIMIT = 20;
 
 const SORT_OPTIONS = [
-  { label: 'Más reciente', value: 'createdAt:desc' },
-  { label: 'Precio menor', value: 'price:asc' },
-  { label: 'Precio mayor', value: 'price:desc' },
+  { labelKey: 'mobile.listings.sortRecent', value: 'createdAt:desc' },
+  { labelKey: 'mobile.listings.sortPriceAsc', value: 'price:asc' },
+  { labelKey: 'mobile.listings.sortPriceDesc', value: 'price:desc' },
 ];
 
 const ListingsScreen: React.FC = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteType>();
   const initialCategoryId = route.params?.categoryId;
@@ -56,6 +59,7 @@ const ListingsScreen: React.FC = () => {
   const {
     data,
     isLoading,
+    isError,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -80,7 +84,7 @@ const ListingsScreen: React.FC = () => {
 
   const listings: Listing[] = data?.pages.flatMap((page) => page.data) ?? [];
   const selectedCategory = categories?.find((c) => c.id === selectedCategoryId);
-  const selectedSortLabel = SORT_OPTIONS.find((o) => o.value === sortBy)?.label ?? '';
+  const selectedSortLabel = t(SORT_OPTIONS.find((o) => o.value === sortBy)?.labelKey ?? SORT_OPTIONS[0].labelKey);
 
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -114,7 +118,7 @@ const ListingsScreen: React.FC = () => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Publicaciones</Text>
+        <Text style={styles.headerTitle}>{t('mobile.listings.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -138,7 +142,7 @@ const ListingsScreen: React.FC = () => {
         >
           <Ionicons name="funnel-outline" size={16} color={selectedCategoryId ? colors.white : colors.primary} />
           <Text style={[styles.filterChipText, selectedCategoryId && styles.filterChipTextActive]}>
-            {selectedCategory?.name ?? 'Categoría'}
+            {selectedCategory?.name ?? t('mobile.listings.category')}
           </Text>
           <Ionicons name="chevron-down" size={14} color={selectedCategoryId ? colors.white : colors.textSecondary} />
         </TouchableOpacity>
@@ -158,6 +162,8 @@ const ListingsScreen: React.FC = () => {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={listings}
@@ -180,9 +186,9 @@ const ListingsScreen: React.FC = () => {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Ionicons name="document-text-outline" size={48} color={colors.textMuted} />
-              <Text style={styles.emptyTitle}>Sin publicaciones</Text>
+              <Text style={styles.emptyTitle}>{t('mobile.listings.emptyTitle')}</Text>
               <Text style={styles.emptySubtitle}>
-                No se encontraron publicaciones con los filtros seleccionados
+                {t('mobile.listings.emptyFiltered')}
               </Text>
             </View>
           }
@@ -197,7 +203,7 @@ const ListingsScreen: React.FC = () => {
           onPress={() => setShowSortModal(false)}
         >
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Ordenar por</Text>
+            <Text style={styles.modalTitle}>{t('mobile.listings.sortBy')}</Text>
             {SORT_OPTIONS.map((option) => (
               <TouchableOpacity
                 key={option.value}
@@ -213,7 +219,7 @@ const ListingsScreen: React.FC = () => {
                     sortBy === option.value && styles.modalOptionTextActive,
                   ]}
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                 </Text>
                 {sortBy === option.value && (
                   <Ionicons name="checkmark" size={20} color={colors.primary} />
@@ -232,7 +238,7 @@ const ListingsScreen: React.FC = () => {
           onPress={() => setShowCategoryModal(false)}
         >
           <View style={[styles.modalContent, { maxHeight: '60%' }]}>
-            <Text style={styles.modalTitle}>Categoría</Text>
+            <Text style={styles.modalTitle}>{t('mobile.listings.category')}</Text>
             <FlatList
               data={categories ?? []}
               keyExtractor={(item) => item.id}

@@ -1,4 +1,6 @@
 import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import ErrorState from '@/components/common/ErrorState';
 import {
   View,
   Text,
@@ -22,6 +24,7 @@ type Props = StackScreenProps<HomeStackParamList, 'Businesses'>;
 const LIMIT = 20;
 
 const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
 
   const {
@@ -30,6 +33,7 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    isError,
     isRefetching,
     refetch,
   } = useInfiniteQuery({
@@ -77,7 +81,7 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="business-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyText}>No se encontraron negocios</Text>
+        <Text style={styles.emptyText}>{t('mobile.businesses.empty')}</Text>
       </View>
     );
   };
@@ -89,7 +93,7 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Negocios</Text>
+        <Text style={styles.headerTitle}>{t('mobile.businesses.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -98,7 +102,7 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
         <Ionicons name="search-outline" size={20} color={colors.textMuted} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Buscar negocios..."
+          placeholder={t('mobile.businesses.searchPlaceholder')}
           placeholderTextColor={colors.textMuted}
           value={search}
           onChangeText={setSearch}
@@ -116,6 +120,8 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : (
         <FlatList
           data={businesses}
