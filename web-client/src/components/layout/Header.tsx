@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useAuthStore } from '@/lib/store/authStore';
 import {
   Search,
@@ -38,9 +39,7 @@ export function Header() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">VC</span>
-            </div>
+            <Image src="/logo.svg" alt="" width={32} height={32} priority />
             <span className="text-xl font-bold text-gray-900 hidden sm:block">
               {t('common.appName')}
             </span>

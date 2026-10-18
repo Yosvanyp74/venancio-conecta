@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { CategoryIcon } from '@/components/categories/CategoryIcon';
 import type { Listing, Category } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function CategoryPage() {
   const params = useParams();
@@ -35,7 +36,7 @@ export default function CategoryPage() {
         const found = cats.find((c: Category) => c.slug === slug);
         if (found) setCategory(found);
       })
-      .catch(() => {});
+      .catch((e) => notifyError('load', e));
   }, [slug, i18n.language]);
 
   const fetchListings = useCallback(async () => {
@@ -45,7 +46,8 @@ export default function CategoryPage() {
       const res = await listingsApi.getAll({ categoryId: category.id, page, limit: 20 });
       setListings(res.data || []);
       setTotalPages(res.meta?.totalPages || 1);
-    } catch {
+    } catch (e) {
+      notifyError('load', e);
       setListings([]);
     } finally {
       setLoading(false);
@@ -66,7 +68,7 @@ export default function CategoryPage() {
       </button>
 
       <div className="flex items-center gap-3">
-        <CategoryIcon iconName={category?.icon} className="h-8 w-8 text-primary-600" />
+        <CategoryIcon iconName={category?.icon} slug={category?.slug} className="h-8 w-8" />
         <h1 className="text-3xl font-bold text-gray-900">
           {category?.name || slug}
         </h1>

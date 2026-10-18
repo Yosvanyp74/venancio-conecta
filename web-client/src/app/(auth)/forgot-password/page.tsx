@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, ArrowLeft, CheckCircle } from 'lucide-react';
-import { forgotPasswordSchema, type ForgotPasswordFormData } from '@/lib/validations/auth.schema';
+import { makeForgotPasswordSchema, type ForgotPasswordFormData } from '@/lib/validations/auth.schema';
 import { authApi } from '@/lib/api/auth';
 import { useTranslation } from 'react-i18next';
 
@@ -14,6 +14,7 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { t } = useTranslation();
+  const forgotPasswordSchema = useMemo(() => makeForgotPasswordSchema(t), [t]);
 
   const {
     register,

@@ -10,6 +10,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import type { Listing } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function FavoritesPage() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function FavoritesPage() {
     usersApi
       .getFavorites()
       .then((res) => setListings(res.data || res || []))
-      .catch(() => {})
+      .catch((e) => notifyError('load', e))
       .finally(() => setLoading(false));
   }, [user, router]);
 

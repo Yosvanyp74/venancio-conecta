@@ -9,8 +9,10 @@ import { BusinessCard } from '@/components/businesses/BusinessCard';
 import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import type { Business, Category } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function BusinessesPage() {
   const router = useRouter();
@@ -19,6 +21,7 @@ export default function BusinessesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const { t } = useTranslation();
 
   const page = Number(searchParams.get('page')) || 1;
@@ -27,6 +30,7 @@ export default function BusinessesPage() {
 
   const fetchBusinesses = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const params: Record<string, any> = { page, limit: 12 };
       if (categoryId) params.categoryId = categoryId;
@@ -36,6 +40,7 @@ export default function BusinessesPage() {
       setTotalPages(res.meta?.totalPages || 1);
     } catch {
       setBusinesses([]);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -44,7 +49,7 @@ export default function BusinessesPage() {
   useEffect(() => { fetchBusinesses(); }, [fetchBusinesses]);
 
   useEffect(() => {
-    categoriesApi.getAll().then((res) => setCategories(res || [])).catch(() => {});
+    categoriesApi.getAll().then((res) => setCategories(res || [])).catch((e) => notifyError('load', e));
   }, []);
 
   const updateParam = (key: string, value: string) => {
@@ -96,6 +101,8 @@ export default function BusinessesPage() {
         <div className="flex justify-center py-20">
           <LoadingSpinner size="lg" />
         </div>
+      ) : loadFailed ? (
+        <ErrorMessage onRetry={fetchBusinesses} />
       ) : businesses.length > 0 ? (
         <>
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

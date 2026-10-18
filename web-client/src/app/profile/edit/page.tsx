@@ -63,7 +63,9 @@ export default function EditProfilePage() {
       const res = await uploadsApi.uploadImage(file);
       await usersApi.updateProfile({ avatar: res.url });
       await loadUser();
-    } catch {}
+    } catch {
+      setError(t('web.editProfile.avatarFailed'));
+    }
   };
 
   if (!user) {
@@ -94,8 +96,8 @@ export default function EditProfilePage() {
           <label
             htmlFor="avatar-upload"
             className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary-600 text-white hover:bg-primary-700"
-            aria-label="Cambiar foto de perfil"
-            title="Cambiar foto de perfil"
+            aria-label={t('web.editProfile.changeAvatar')}
+            title={t('web.editProfile.changeAvatar')}
           >
             <Camera className="h-4 w-4" />
             <input
@@ -104,8 +106,8 @@ export default function EditProfilePage() {
               accept="image/*"
               onChange={handleAvatarUpload}
               className="hidden"
-              aria-label="Subir foto de perfil"
-              title="Subir foto de perfil"
+              aria-label={t('web.editProfile.uploadAvatar')}
+              title={t('web.editProfile.uploadAvatar')}
             />
           </label>
         </div>
@@ -168,7 +170,7 @@ export default function EditProfilePage() {
             onChange={(e) => setForm({ ...form, bio: e.target.value })}
             className="input-field resize-none"
             placeholder={t('users.bioPlaceholder')}
-            title="Bio"
+            title={t('web.editProfile.bio')}
           />
         </div>
 
@@ -193,7 +195,7 @@ export default function EditProfilePage() {
               value={form.state}
               onChange={(e) => setForm({ ...form, state: e.target.value })}
               className="input-field"
-              title="Provincia"
+              title={t('web.editProfile.state')}
               placeholder={t('users.state')}
             />
           </div>

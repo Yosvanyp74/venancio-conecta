@@ -11,6 +11,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import type { Listing } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function MyListingsPage() {
   const router = useRouter();
@@ -24,7 +25,7 @@ export default function MyListingsPage() {
     usersApi
       .getMyListings()
       .then((res) => setListings(res.data || res || []))
-      .catch(() => {})
+      .catch((e) => notifyError('load', e))
       .finally(() => setLoading(false));
   }, [user, router]);
 

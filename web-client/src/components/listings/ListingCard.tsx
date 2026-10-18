@@ -44,8 +44,8 @@ export function ListingCard({ listing, onFavorite }: ListingCardProps) {
                 onFavorite(listing.id);
               }}
               className="absolute top-2 right-2 p-1.5 bg-white/90 rounded-full hover:bg-white transition"
-              aria-label="Guardar en favoritos"
-              title="Guardar en favoritos"
+              aria-label={t('web.listingCard.favorite')}
+              title={t('web.listingCard.favorite')}
             >
               <Heart className="h-4 w-4 text-gray-600" />
             </button>

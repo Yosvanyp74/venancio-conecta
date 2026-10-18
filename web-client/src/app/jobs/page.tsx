@@ -9,6 +9,8 @@ import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { JOB_TYPES } from '@/lib/utils/constants';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { useTranslation } from 'react-i18next';
 import type { Job } from '@/types';
 
 export default function JobsPage() {
@@ -16,7 +18,9 @@ export default function JobsPage() {
   const searchParams = useSearchParams();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [totalPages, setTotalPages] = useState(1);
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('q') || '';
@@ -24,6 +28,7 @@ export default function JobsPage() {
 
   const fetchJobs = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const params: Record<string, any> = { page, limit: 12 };
       if (search) params.search = search;
@@ -33,6 +38,7 @@ export default function JobsPage() {
       setTotalPages(res.meta?.totalPages || 1);
     } catch {
       setJobs([]);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -50,8 +56,8 @@ export default function JobsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Empleos</h1>
-        <p className="mt-1 text-sm text-gray-500">Encuentra oportunidades laborales en tu comunidad</p>
+        <h1 className="text-3xl font-bold text-gray-900">{t('web.jobs.title')}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t('web.jobs.subtitle')}</p>
       </div>
 
       {/* Filters */}
@@ -65,19 +71,19 @@ export default function JobsPage() {
               if (e.key === 'Enter') updateParam('q', (e.target as HTMLInputElement).value);
             }}
             className="input-field pl-10"
-            placeholder="Buscar empleos..."
+            placeholder={t('web.jobs.searchPlaceholder')}
           />
         </div>
         <select
           value={type}
           onChange={(e) => updateParam('type', e.target.value)}
           className="input-field sm:w-48"
-          aria-label="Filtrar por tipo"
-          title="Filtrar por tipo"
+          aria-label={t('web.jobs.filterByType')}
+          title={t('web.jobs.filterByType')}
         >
-          <option value="">Todos los tipos</option>
-          {JOB_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>{t.label}</option>
+          <option value="">{t('web.jobs.allTypes')}</option>
+          {JOB_TYPES.map((jt) => (
+            <option key={jt.value} value={jt.value}>{t(`web.enums.jobType.${jt.value}`)}</option>
           ))}
         </select>
       </div>
@@ -85,6 +91,10 @@ export default function JobsPage() {
       {loading ? (
         <div className="flex justify-center py-20">
           <LoadingSpinner size="lg" />
+        </div>
+      ) : loadFailed ? (
+        <div className="mt-8">
+          <ErrorMessage onRetry={fetchJobs} />
         </div>
       ) : jobs.length > 0 ? (
         <>
@@ -110,8 +120,8 @@ export default function JobsPage() {
       ) : (
         <EmptyState
           icon={<Briefcase className="h-8 w-8 text-gray-400" />}
-          title="No hay empleos disponibles"
-          description="Vuelve pronto para ver nuevas oportunidades"
+          title={t('web.jobs.emptyTitle')}
+          description={t('web.jobs.emptyDescription')}
         />
       )}
     </div>

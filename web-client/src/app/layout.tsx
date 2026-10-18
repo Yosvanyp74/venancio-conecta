@@ -4,31 +4,33 @@ import { AuthProvider } from '@/components/providers/AuthProvider';
 import { I18nProvider } from '@/components/providers/I18nProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { ToastHost } from '@/components/common/ToastHost';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Venancio Conecta - Tu Super App Local',
+    default: 'Venancio Conecta — Sua cidade, conectada',
     template: '%s | Venancio Conecta',
   },
   description:
-    'Descubre negocios, productos, empleos, eventos y más en tu comunidad local. Venancio Conecta es tu plataforma todo en uno.',
+    'Descubra negócios, produtos, vagas, eventos e muito mais na sua cidade. O Venancio Conecta reúne tudo em um só lugar.',
   keywords: [
     'venancio conecta',
     'marketplace local',
-    'negocios',
-    'empleos',
+    'negócios',
+    'empregos',
     'eventos',
-    'cupones',
-    'comunidad',
+    'cupons',
+    'comunidade',
+    'Venâncio Aires',
   ],
   openGraph: {
     type: 'website',
-    locale: 'es_DO',
+    locale: 'pt_BR',
     siteName: 'Venancio Conecta',
-    title: 'Venancio Conecta - Tu Super App Local',
+    title: 'Venancio Conecta — Sua cidade, conectada',
     description:
-      'Descubre negocios, productos, empleos, eventos y más en tu comunidad local.',
+      'Descubra negócios, produtos, vagas, eventos e muito mais na sua cidade.',
   },
 };
 
@@ -47,6 +49,7 @@ export default function RootLayout({
                 <Header />
                 <main className="flex-1">{children}</main>
                 <Footer />
+                <ToastHost />
               </div>
             </I18nProvider>
           </AuthProvider>

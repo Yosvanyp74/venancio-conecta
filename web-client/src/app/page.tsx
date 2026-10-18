@@ -13,6 +13,7 @@ import { BusinessCard } from '@/components/businesses/BusinessCard';
 import { EventCard } from '@/components/events/EventCard';
 import { CategoryIcon } from '@/components/categories/CategoryIcon';
 import type { Listing, Business, Event, Category } from '@/types';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 
 export default function HomePage() {
@@ -24,6 +25,7 @@ export default function HomePage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -35,12 +37,15 @@ export default function HomePage() {
           categoriesApi.getAll({ lang: i18n.language }),
         ]);
 
+        setLoadFailed(
+          [listingsRes, businessesRes, eventsRes, categoriesRes].some((r) => r.status === 'rejected'),
+        );
         if (listingsRes.status === 'fulfilled') setListings(listingsRes.value.data || []);
         if (businessesRes.status === 'fulfilled') setBusinesses(businessesRes.value.data || []);
         if (eventsRes.status === 'fulfilled') setEvents(eventsRes.value.data || []);
         if (categoriesRes.status === 'fulfilled') setCategories(categoriesRes.value?.slice(0, 8) || []);
       } catch {
-        // silently fail
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
@@ -114,6 +119,12 @@ export default function HomePage() {
         </div>
       </section>
 
+      {loadFailed && !loading && (
+        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+          <ErrorMessage onRetry={() => window.location.reload()} />
+        </div>
+      )}
+
       {/* Categories Section */}
       {categories.length > 0 && (
         <section className="py-12">
@@ -134,7 +145,7 @@ export default function HomePage() {
                   href={`/categories/${cat.slug}`}
                   className="flex flex-col items-center gap-2 rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md"
                 >
-                  <CategoryIcon iconName={cat.icon} className="h-8 w-8 text-primary-600" />
+                  <CategoryIcon iconName={cat.icon} slug={cat.slug} className="h-8 w-8" />
                   <span className="text-center text-sm font-medium text-gray-700">
                     {cat.name}
                   </span>

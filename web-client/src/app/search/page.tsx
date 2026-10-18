@@ -10,7 +10,10 @@ import { EventCard } from '@/components/events/EventCard';
 import { JobCard } from '@/components/jobs/JobCard';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { useTranslation } from 'react-i18next';
 import type { Listing, Business, Event, Job } from '@/types';
+import { notifyError } from '@/lib/notify';
 
 interface SearchResults {
   listings?: Listing[];
@@ -20,6 +23,7 @@ interface SearchResults {
 }
 
 export default function SearchPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get('q') || '';
@@ -28,11 +32,13 @@ export default function SearchPage() {
   const [results, setResults] = useState<SearchResults>({});
   const [trending, setTrending] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchInput, setSearchInput] = useState(query);
 
   const fetchResults = useCallback(async () => {
     if (!query) return;
     setLoading(true);
+    setLoadFailed(false);
     try {
       const params: Record<string, any> = { query };
       if (entity) params.entity = entity;
@@ -46,6 +52,7 @@ export default function SearchPage() {
       });
     } catch {
       setResults({});
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -56,7 +63,7 @@ export default function SearchPage() {
   }, [fetchResults]);
 
   useEffect(() => {
-    searchApi.trending().then(setTrending).catch(() => {});
+    searchApi.trending().then(setTrending).catch((e) => notifyError('load', e));
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -79,11 +86,11 @@ export default function SearchPage() {
     (results.jobs?.length || 0);
 
   const entityTabs = [
-    { key: '', label: 'Todo' },
-    { key: 'listings', label: 'Publicaciones' },
-    { key: 'businesses', label: 'Negocios' },
-    { key: 'events', label: 'Eventos' },
-    { key: 'jobs', label: 'Empleos' },
+    { key: '', label: t('web.search.all') },
+    { key: 'listings', label: t('web.search.listings') },
+    { key: 'businesses', label: t('web.search.businesses') },
+    { key: 'events', label: t('web.search.events') },
+    { key: 'jobs', label: t('web.search.jobs') },
   ];
 
   return (
@@ -97,7 +104,7 @@ export default function SearchPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-12 pr-4 text-lg focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-200"
-            placeholder="¿Qué estás buscando?"
+            placeholder={t('web.search.placeholder')}
           />
         </div>
       </form>
@@ -154,13 +161,15 @@ export default function SearchPage() {
             <div className="flex justify-center py-20">
               <LoadingSpinner size="lg" />
             </div>
+          ) : loadFailed ? (
+            <ErrorMessage onRetry={fetchResults} />
           ) : totalResults > 0 ? (
             <div className="mt-8 space-y-10">
               {/* Listings */}
               {results.listings && results.listings.length > 0 && (!entity || entity === 'listings') && (
                 <div>
                   <h2 className="mb-4 text-lg font-semibold text-gray-900">
-                    Publicaciones ({results.listings.length})
+                    {t('web.search.listings')} ({results.listings.length})
                   </h2>
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                     {results.listings.map((listing) => (
@@ -174,7 +183,7 @@ export default function SearchPage() {
               {results.businesses && results.businesses.length > 0 && (!entity || entity === 'businesses') && (
                 <div>
                   <h2 className="mb-4 text-lg font-semibold text-gray-900">
-                    Negocios ({results.businesses.length})
+                    {t('web.search.businesses')} ({results.businesses.length})
                   </h2>
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {results.businesses.map((biz) => (
@@ -188,7 +197,7 @@ export default function SearchPage() {
               {results.events && results.events.length > 0 && (!entity || entity === 'events') && (
                 <div>
                   <h2 className="mb-4 text-lg font-semibold text-gray-900">
-                    Eventos ({results.events.length})
+                    {t('web.search.events')} ({results.events.length})
                   </h2>
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     {results.events.map((event) => (
@@ -202,7 +211,7 @@ export default function SearchPage() {
               {results.jobs && results.jobs.length > 0 && (!entity || entity === 'jobs') && (
                 <div>
                   <h2 className="mb-4 text-lg font-semibold text-gray-900">
-                    Empleos ({results.jobs.length})
+                    {t('web.search.jobs')} ({results.jobs.length})
                   </h2>
                   <div className="space-y-4">
                     {results.jobs.map((job) => (
@@ -215,8 +224,8 @@ export default function SearchPage() {
           ) : (
             <EmptyState
               icon={<SearchIcon className="h-8 w-8 text-gray-400" />}
-              title={`Sin resultados para "${query}"`}
-              description="Intenta con otros términos de búsqueda"
+              title={t('web.search.noResults', { query })}
+              description={t('web.search.noResultsHint')}
             />
           )}
         </>

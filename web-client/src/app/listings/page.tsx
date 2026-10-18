@@ -9,16 +9,21 @@ import { ListingCard } from '@/components/listings/ListingCard';
 import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { useTranslation } from 'react-i18next';
 import type { Listing, Category } from '@/types';
 import { LISTING_TYPES, CONDITIONS } from '@/lib/utils/constants';
+import { notifyError } from '@/lib/notify';
 
 export default function ListingsPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [listings, setListings] = useState<Listing[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
   const page = Number(searchParams.get('page')) || 1;
@@ -31,6 +36,7 @@ export default function ListingsPage() {
 
   const fetchListings = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const params: Record<string, any> = { page, limit: 20 };
       if (categoryId) params.categoryId = categoryId;
@@ -45,6 +51,7 @@ export default function ListingsPage() {
       setTotalPages(res.meta?.totalPages || 1);
     } catch {
       setListings([]);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -55,7 +62,7 @@ export default function ListingsPage() {
   }, [fetchListings]);
 
   useEffect(() => {
-    categoriesApi.getAll().then((res) => setCategories(res || [])).catch(() => {});
+    categoriesApi.getAll().then((res) => setCategories(res || [])).catch((e) => notifyError('load', e));
   }, []);
 
   const updateFilter = (key: string, value: string) => {
@@ -82,7 +89,7 @@ export default function ListingsPage() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">{t('common.listings.title')}</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Encuentra lo que necesitas en tu comunidad
+            {t('web.listings.subtitle')}
           </p>
         </div>
         <button
@@ -99,17 +106,17 @@ export default function ListingsPage() {
         <aside className={`${showFilters ? 'block' : 'hidden'} w-full lg:block lg:w-64 lg:flex-shrink-0`}>
           <div className="space-y-6 rounded-xl bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Filtros</h3>
+              <h3 className="font-semibold text-gray-900">{t('web.listings.filters')}</h3>
               {hasActiveFilters && (
                 <button onClick={clearFilters} className="text-xs text-primary-600 hover:text-primary-700">
-                  Limpiar todo
+                  {t('web.listings.clearAll')}
                 </button>
               )}
             </div>
 
             {/* Search */}
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Buscar</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700">{t('web.listings.search')}</label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
@@ -119,7 +126,7 @@ export default function ListingsPage() {
                     if (e.key === 'Enter') updateFilter('q', (e.target as HTMLInputElement).value);
                   }}
                   className="input-field pl-10"
-                  placeholder="Buscar..."
+                  placeholder={t('web.listings.searchPlaceholder')}
                 />
               </div>
             </div>
@@ -131,10 +138,10 @@ export default function ListingsPage() {
                 value={categoryId}
                 onChange={(e) => updateFilter('category', e.target.value)}
                 className="input-field"
-                aria-label="Filtrar por categoría"
-                title="Filtrar por categoría"
+                aria-label={t('web.listings.filterByCategory')}
+                title={t('web.listings.filterByCategory')}
               >
-                <option value="">Todas</option>
+                <option value="">{t('web.listings.all')}</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>{cat.name}</option>
                 ))}
@@ -143,55 +150,55 @@ export default function ListingsPage() {
 
             {/* Type */}
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Tipo</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700">{t('web.listings.type')}</label>
               <select
                 value={type}
                 onChange={(e) => updateFilter('type', e.target.value)}
                 className="input-field"
-                aria-label="Filtrar por tipo"
-                title="Filtrar por tipo"
+                aria-label={t('web.listings.filterByType')}
+                title={t('web.listings.filterByType')}
               >
-                <option value="">Todos</option>
-                {LISTING_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
+                <option value="">{t('web.listings.allMasc')}</option>
+                {LISTING_TYPES.map((lt) => (
+                  <option key={lt.value} value={lt.value}>{t(`web.enums.listingType.${lt.value}`)}</option>
                 ))}
               </select>
             </div>
 
             {/* Condition */}
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Condición</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700">{t('web.listings.condition')}</label>
               <select
                 value={condition}
                 onChange={(e) => updateFilter('condition', e.target.value)}
                 className="input-field"
-                aria-label="Filtrar por condición"
-                title="Filtrar por condición"
+                aria-label={t('web.listings.filterByCondition')}
+                title={t('web.listings.filterByCondition')}
               >
-                <option value="">Todas</option>
+                <option value="">{t('web.listings.all')}</option>
                 {CONDITIONS.map((c) => (
-                  <option key={c.value} value={c.value}>{c.label}</option>
+                  <option key={c.value} value={c.value}>{t(`web.enums.condition.${c.value}`)}</option>
                 ))}
               </select>
             </div>
 
             {/* Price Range */}
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Precio</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700">{t('web.listings.price')}</label>
               <div className="flex gap-2">
                 <input
                   type="number"
                   defaultValue={minPrice}
                   onBlur={(e) => updateFilter('minPrice', e.target.value)}
                   className="input-field"
-                  placeholder="Min"
+                  placeholder={t('web.listings.min')}
                 />
                 <input
                   type="number"
                   defaultValue={maxPrice}
                   onBlur={(e) => updateFilter('maxPrice', e.target.value)}
                   className="input-field"
-                  placeholder="Max"
+                  placeholder={t('web.listings.max')}
                 />
               </div>
             </div>
@@ -205,11 +212,11 @@ export default function ListingsPage() {
             <div className="mb-4 flex flex-wrap gap-2">
               {categoryId && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
-                  Categoría
+                  {t('web.listings.categoryChip')}
                   <button
                     onClick={() => updateFilter('category', '')}
-                    aria-label="Quitar filtro de categoría"
-                    title="Quitar filtro de categoría"
+                    aria-label={t('web.listings.removeCategory')}
+                    title={t('web.listings.removeCategory')}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -217,11 +224,11 @@ export default function ListingsPage() {
               )}
               {type && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
-                  {LISTING_TYPES.find((t) => t.value === type)?.label || type}
+                  {LISTING_TYPES.some((lt) => lt.value === type) ? t(`web.enums.listingType.${type}`) : type}
                   <button
                     onClick={() => updateFilter('type', '')}
-                    aria-label="Quitar filtro de tipo"
-                    title="Quitar filtro de tipo"
+                    aria-label={t('web.listings.removeType')}
+                    title={t('web.listings.removeType')}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -229,11 +236,11 @@ export default function ListingsPage() {
               )}
               {condition && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
-                  {CONDITIONS.find((c) => c.value === condition)?.label || condition}
+                  {CONDITIONS.some((c) => c.value === condition) ? t(`web.enums.condition.${condition}`) : condition}
                   <button
                     onClick={() => updateFilter('condition', '')}
-                    aria-label="Quitar filtro de condición"
-                    title="Quitar filtro de condición"
+                    aria-label={t('web.listings.removeCondition')}
+                    title={t('web.listings.removeCondition')}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -246,6 +253,8 @@ export default function ListingsPage() {
             <div className="flex justify-center py-20">
               <LoadingSpinner size="lg" />
             </div>
+          ) : loadFailed ? (
+            <ErrorMessage onRetry={fetchListings} />
           ) : listings.length > 0 ? (
             <>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -269,9 +278,9 @@ export default function ListingsPage() {
             </>
           ) : (
             <EmptyState
-              title="No se encontraron publicaciones"
-              description="Intenta ajustar tus filtros o busca algo diferente"
-              actionLabel="Limpiar filtros"
+              title={t('web.listings.emptyTitle')}
+              description={t('web.listings.emptyDescription')}
+              actionLabel={t('web.listings.clearFilters')}
               onAction={clearFilters}
             />
           )}

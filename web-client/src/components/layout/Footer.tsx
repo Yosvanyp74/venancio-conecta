@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 
 export function Footer() {
@@ -13,9 +14,7 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">VC</span>
-              </div>
+              <Image src="/logo.svg" alt="" width={32} height={32} />
               <span className="text-white font-bold text-lg">{t('common.appName')}</span>
             </div>
             <p className="text-sm text-gray-400">

@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Mail, Lock, User, Phone } from 'lucide-react';
-import { registerSchema, type RegisterFormData } from '@/lib/validations/auth.schema';
+import { makeRegisterSchema, type RegisterFormData } from '@/lib/validations/auth.schema';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useTranslation } from 'react-i18next';
 
@@ -15,6 +15,7 @@ export default function RegisterPage() {
   const { register: registerUser, isLoading, error, clearError } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
   const { t } = useTranslation();
+  const registerSchema = useMemo(() => makeRegisterSchema(t), [t]);
 
   const {
     register,

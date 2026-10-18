@@ -8,6 +8,7 @@ import { EventCard } from '@/components/events/EventCard';
 import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import type { Event } from '@/types';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +18,7 @@ export default function EventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const { t } = useTranslation();
 
   const page = Number(searchParams.get('page')) || 1;
@@ -24,6 +26,7 @@ export default function EventsPage() {
 
   const fetchEvents = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const params: Record<string, any> = { page, limit: 12 };
       if (search) params.search = search;
@@ -32,6 +35,7 @@ export default function EventsPage() {
       setTotalPages(res.meta?.totalPages || 1);
     } catch {
       setEvents([]);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -74,6 +78,8 @@ export default function EventsPage() {
         <div className="flex justify-center py-20">
           <LoadingSpinner size="lg" />
         </div>
+      ) : loadFailed ? (
+        <ErrorMessage onRetry={fetchEvents} />
       ) : events.length > 0 ? (
         <>
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

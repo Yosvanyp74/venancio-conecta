@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
-import { loginSchema, type LoginFormData } from '@/lib/validations/auth.schema';
+import { makeLoginSchema, type LoginFormData } from '@/lib/validations/auth.schema';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useTranslation } from 'react-i18next';
 
@@ -15,6 +15,7 @@ export default function LoginPage() {
   const { login, isLoading, error, clearError } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
   const { t } = useTranslation();
+  const loginSchema = useMemo(() => makeLoginSchema(t), [t]);
 
   const {
     register,

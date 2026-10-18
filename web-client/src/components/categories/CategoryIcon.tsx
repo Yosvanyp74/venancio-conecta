@@ -1,44 +1,22 @@
 'use client';
 
-import {
-  Briefcase,
-  Car,
-  Dumbbell,
-  Home,
-  MoreHorizontal,
-  PawPrint,
-  Shirt,
-  Smartphone,
-  Sofa,
-  Wrench,
-} from 'lucide-react';
-
-const ICON_MAP = {
-  car: Car,
-  home: Home,
-  smartphone: Smartphone,
-  sofa: Sofa,
-  shirt: Shirt,
-  wrench: Wrench,
-  briefcase: Briefcase,
-  'paw-print': PawPrint,
-  dumbbell: Dumbbell,
-  'more-horizontal': MoreHorizontal,
-} as const;
-
-type IconKey = keyof typeof ICON_MAP;
+import Image from 'next/image';
+import { getCategoryIconSource } from './categoryIconMap';
 
 type CategoryIconProps = {
   iconName?: string | null;
+  slug?: string | null;
   className?: string;
+  alt?: string;
 };
 
-export function CategoryIcon({ iconName, className }: CategoryIconProps) {
-  if (!iconName) return null;
-  const key = iconName.toLowerCase() as IconKey;
-  const Icon = ICON_MAP[key];
+export function CategoryIcon({ iconName, slug, className, alt = '' }: CategoryIconProps) {
+  const iconSrc = getCategoryIconSource(iconName, slug);
+  const wrapperClassName = className ? `relative inline-block ${className}` : 'relative inline-block';
 
-  if (!Icon) return null;
-
-  return <Icon className={className} />;
+  return (
+    <span className={wrapperClassName}>
+      <Image src={iconSrc} alt={alt} fill sizes="100%" className="object-contain" />
+    </span>
+  );
 }

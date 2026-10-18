@@ -14,6 +14,7 @@ import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Listing } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function ListingDetailPage() {
   const params = useParams();
@@ -48,7 +49,9 @@ export default function ListingDetailPage() {
         await listingsApi.favorite(listing!.id);
       }
       setIsFavorited(!isFavorited);
-    } catch {}
+    } catch (e) {
+      notifyError('action', e);
+    }
   };
 
   if (loading) {

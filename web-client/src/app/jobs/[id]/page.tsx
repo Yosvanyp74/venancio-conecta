@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -11,38 +11,49 @@ import { jobsApi } from '@/lib/api/jobs';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatRelativeDate, formatPrice } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { useTranslation } from 'react-i18next';
 import type { Job } from '@/types';
 
 export default function JobDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { user } = useAuthStore();
+  const { t } = useTranslation();
   const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
   const [applied, setApplied] = useState(false);
   const [applyLoading, setApplyLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [applyFailed, setApplyFailed] = useState(false);
+
+  const fetchJob = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    try {
+      const data = await jobsApi.getById(params.id as string);
+      setJob(data);
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [params.id]);
 
   useEffect(() => {
-    async function fetchJob() {
-      try {
-        const data = await jobsApi.getById(params.id as string);
-        setJob(data);
-      } catch {
-        router.push('/jobs');
-      } finally {
-        setLoading(false);
-      }
-    }
     fetchJob();
-  }, [params.id, router]);
+  }, [fetchJob]);
 
   const handleApply = async () => {
     if (!user) return router.push('/login');
     setApplyLoading(true);
+    setApplyFailed(false);
     try {
       await jobsApi.apply(job!.id, {});
       setApplied(true);
-    } catch {}
+    } catch {
+      setApplyFailed(true);
+    }
     setApplyLoading(false);
   };
 
@@ -50,16 +61,13 @@ export default function JobDetailPage() {
     return <div className="flex justify-center py-20"><LoadingSpinner size="lg" /></div>;
   }
 
-  if (!job) return null;
-
-  const jobTypeLabels: Record<string, string> = {
-    FULL_TIME: 'Tiempo completo',
-    PART_TIME: 'Medio tiempo',
-    CONTRACT: 'Contrato',
-    FREELANCE: 'Freelance',
-    INTERNSHIP: 'Pasantía',
-    TEMPORARY: 'Temporal',
-  };
+  if (loadFailed || !job) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <ErrorMessage onRetry={fetchJob} />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
@@ -67,7 +75,7 @@ export default function JobDetailPage() {
         onClick={() => router.back()}
         className="mb-4 flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
       >
-        <ArrowLeft className="h-4 w-4" /> Volver
+        <ArrowLeft className="h-4 w-4" /> {t('web.common.back')}
       </button>
 
       <div className="grid gap-8 lg:grid-cols-3">
@@ -90,12 +98,12 @@ export default function JobDetailPage() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {job.type && (
                     <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
-                      {jobTypeLabels[job.type] || job.type}
+                      {t(`web.enums.jobType.${job.type}`, { defaultValue: job.type })}
                     </span>
                   )}
                   {job.isRemote && (
                     <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
-                      Remoto
+                      {t('web.common.remote')}
                     </span>
                   )}
                 </div>
@@ -115,14 +123,14 @@ export default function JobDetailPage() {
 
           {/* Description */}
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">Descripción del puesto</h2>
+            <h2 className="text-lg font-semibold text-gray-900">{t('web.jobDetail.description')}</h2>
             <div className="mt-3 whitespace-pre-line text-gray-600">{job.description}</div>
           </div>
 
           {/* Additional Info */}
           {job.salary && (
             <div className="rounded-xl bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-900">Información salarial</h2>
+              <h2 className="text-lg font-semibold text-gray-900">{t('web.jobDetail.salaryInfo')}</h2>
               <div className="mt-3 whitespace-pre-line text-gray-600">{job.salary}</div>
             </div>
           )}
@@ -132,15 +140,15 @@ export default function JobDetailPage() {
         <div className="space-y-4">
           {/* Salary */}
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900">Salario</h3>
+            <h3 className="font-semibold text-gray-900">{t('web.jobDetail.salary')}</h3>
             <div className="mt-2 flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-gray-400" />
               <span className="text-xl font-bold text-primary-600">
                 {job.salaryMin && job.salaryMax
                   ? `${formatPrice(job.salaryMin)} - ${formatPrice(job.salaryMax)}`
                   : job.salaryMin
-                  ? `Desde ${formatPrice(job.salaryMin)}`
-                  : 'A convenir'}
+                  ? t('web.jobDetail.from', { amount: formatPrice(job.salaryMin) })
+                  : t('web.jobDetail.negotiable')}
               </span>
             </div>
           </div>
@@ -149,7 +157,7 @@ export default function JobDetailPage() {
           <div className="rounded-xl bg-white p-6 shadow-sm">
             {applied ? (
               <div className="flex items-center justify-center gap-2 rounded-lg bg-green-50 py-3 text-sm font-medium text-green-700">
-                <CheckCircle className="h-4 w-4" /> Aplicación enviada
+                <CheckCircle className="h-4 w-4" /> {t('web.jobDetail.applied')}
               </div>
             ) : (
               <button
@@ -157,18 +165,21 @@ export default function JobDetailPage() {
                 disabled={applyLoading}
                 className="btn-primary w-full py-2.5"
               >
-                {applyLoading ? 'Enviando...' : 'Aplicar ahora'}
+                {applyLoading ? t('web.jobDetail.sending') : t('web.jobDetail.apply')}
               </button>
             )}
+            {applyFailed && !applied && (
+              <p role="alert" className="mt-2 text-sm text-red-600">{t('web.jobDetail.applyFailed')}</p>
+            )}
             <button className="btn-secondary mt-3 w-full flex items-center justify-center gap-2">
-              <Share2 className="h-4 w-4" /> Compartir
+              <Share2 className="h-4 w-4" /> {t('web.common.share')}
             </button>
           </div>
 
           {/* Company */}
           {job.business && (
             <div className="rounded-xl bg-white p-6 shadow-sm">
-              <h3 className="text-sm font-medium text-gray-500">Empresa</h3>
+              <h3 className="text-sm font-medium text-gray-500">{t('web.jobDetail.company')}</h3>
               <div className="mt-3">
                 <Link
                   href={`/businesses/${job.business.id}`}

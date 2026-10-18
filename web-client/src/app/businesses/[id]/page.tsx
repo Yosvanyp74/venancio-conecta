@@ -16,6 +16,7 @@ import { RatingStars } from '@/components/common/RatingStars';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Business, Listing } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function BusinessDetailPage() {
   const { t } = useTranslation();
@@ -55,7 +56,9 @@ export default function BusinessDetailPage() {
         await businessesApi.follow(business!.id);
       }
       setIsFollowing(!isFollowing);
-    } catch {}
+    } catch (e) {
+      notifyError('action', e);
+    }
   };
 
   if (loading) {

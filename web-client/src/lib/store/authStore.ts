@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { create } from 'zustand';
 import type { User, LoginRequest, RegisterRequest } from '@/types';
 import { authApi } from '../api/auth';
@@ -29,7 +30,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.setItem('refreshToken', response.refreshToken);
       set({ user: response.user, isAuthenticated: true, isLoading: false });
     } catch (err: any) {
-      const message = err.response?.data?.message || 'Error al iniciar sesión';
+      const message = err.response?.data?.message || i18n.t('web.auth.loginFailed');
       set({ error: message, isLoading: false });
       throw err;
     }
@@ -43,7 +44,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.setItem('refreshToken', response.refreshToken);
       set({ user: response.user, isAuthenticated: true, isLoading: false });
     } catch (err: any) {
-      const message = err.response?.data?.message || 'Error al registrarse';
+      const message = err.response?.data?.message || i18n.t('web.auth.registerFailed');
       set({ error: message, isLoading: false });
       throw err;
     }

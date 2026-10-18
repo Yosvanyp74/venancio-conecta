@@ -12,6 +12,7 @@ import { formatDate, formatPrice } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Event } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function EventDetailPage() {
   const params = useParams();
@@ -43,7 +44,9 @@ export default function EventDetailPage() {
     try {
       await eventsApi.rsvp(event!.id, status);
       setRsvpStatus(status);
-    } catch {}
+    } catch (e) {
+      notifyError('action', e);
+    }
     setRsvpLoading(false);
   };
 

@@ -10,6 +10,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatRelativeDate } from '@/lib/utils/format';
 import type { Message } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function ChatPage() {
   const params = useParams();
@@ -25,6 +26,8 @@ export default function ChatPage() {
 
   const receiverId = params.userId as string;
 
+  const pollFailed = useRef(false);
+
   const fetchMessages = useCallback(async () => {
     try {
       const data = await messagesApi.getConversation(receiverId);
@@ -35,7 +38,12 @@ export default function ChatPage() {
         setOtherUser({ firstName: otherMsg.sender.firstName, lastName: otherMsg.sender.lastName, avatar: otherMsg.sender.avatar });
       }
       await messagesApi.markAsRead(receiverId);
-    } catch {}
+      pollFailed.current = false;
+    } catch (e) {
+      // El sondeo corre cada 5 s: avisamos solo la primera vez que falla.
+      if (!pollFailed.current) notifyError('load', e);
+      pollFailed.current = true;
+    }
     setLoading(false);
   }, [receiverId, user?.id]);
 
@@ -65,7 +73,9 @@ export default function ChatPage() {
       });
       setMessages((prev) => [...prev, msg]);
       setNewMessage('');
-    } catch {}
+    } catch (e) {
+      notifyError('action', e);
+    }
     setSending(false);
   };
 

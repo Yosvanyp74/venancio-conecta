@@ -7,6 +7,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { CategoryIcon } from '@/components/categories/CategoryIcon';
 import type { Category } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -17,7 +18,7 @@ export default function CategoriesPage() {
     categoriesApi
       .getAll({ lang: i18n.language })
       .then((res) => setCategories(res || []))
-      .catch(() => {})
+      .catch((e) => notifyError('load', e))
       .finally(() => setLoading(false));
   }, [i18n.language]);
 
@@ -37,7 +38,7 @@ export default function CategoriesPage() {
             href={`/categories/${cat.slug}`}
             className="flex flex-col items-center gap-3 rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md hover:-translate-y-0.5"
           >
-            <CategoryIcon iconName={cat.icon} className="h-10 w-10 text-primary-600" />
+            <CategoryIcon iconName={cat.icon} slug={cat.slug} className="h-10 w-10" />
             <span className="text-center text-sm font-medium text-gray-700">
               {cat.name}
             </span>

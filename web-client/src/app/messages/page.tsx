@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { formatRelativeDate } from '@/lib/utils/format';
 import type { Conversation } from '@/types';
 import { useTranslation } from 'react-i18next';
+import { notifyError } from '@/lib/notify';
 
 export default function MessagesPage() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function MessagesPage() {
     messagesApi
       .getConversations()
       .then((data) => setConversations(data || []))
-      .catch(() => {})
+      .catch((e) => notifyError('load', e))
       .finally(() => setLoading(false));
   }, [user, router]);
 
