@@ -1,0 +1,418 @@
+{
+  "login": {
+    "title": "Venancio Conecta",
+    "subtitle": "Tu ciudad, conectada",
+    "submit": "Iniciar sesión",
+    "failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿No tienes cuenta? ",
+    "register": "Regístrate"
+  },
+  "common": {
+    "error": "Error",
+    "success": "Éxito",
+    "email": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "password": "Contraseña",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "loadError": "No pudimos cargar los datos. Revisa tu conexión e inténtalo de nuevo.",
+    "searchPlaceholder": "Buscar..."
+  },
+  "validation": {
+    "emailInvalid": "Email inválido",
+    "min8": "Mínimo 8 caracteres",
+    "min2": "Mínimo 2 caracteres",
+    "passwordMismatch": "Las contraseñas no coinciden"
+  },
+  "register": {
+    "title": "Crear cuenta",
+    "subtitle": "Únete a Venancio Conecta",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "phone": "Teléfono (opcional)",
+    "confirmPassword": "Confirmar contraseña",
+    "failed": "No se pudo crear la cuenta. Inténtalo de nuevo.",
+    "haveAccount": "¿Ya tienes cuenta? ",
+    "login": "Inicia sesión"
+  },
+  "forgot": {
+    "title": "Recuperar contraseña",
+    "description": "Ingresa tu email y te enviaremos instrucciones para restablecer tu contraseña.",
+    "submit": "Enviar instrucciones",
+    "sentTitle": "Correo enviado",
+    "sentMessage": "Te enviamos instrucciones para recuperar tu contraseña.",
+    "failed": "No se pudo enviar el correo. Inténtalo de nuevo.",
+    "back": "Volver al inicio de sesión"
+  },
+  "tabs": {
+    "home": "Inicio",
+    "search": "Buscar",
+    "create": "Publicar",
+    "messages": "Mensajes",
+    "profile": "Perfil"
+  },
+  "home": {
+    "seeAll": "Ver todo",
+    "searchPlaceholder": "Buscar productos, servicios...",
+    "categories": "Categorías",
+    "featured": "Destacados",
+    "noFeatured": "No hay publicaciones destacadas",
+    "recent": "Publicaciones recientes",
+    "noRecent": "No hay publicaciones recientes",
+    "seeMore": "Ver más",
+    "businesses": "Negocios",
+    "noBusinesses": "No hay negocios disponibles",
+    "events": "Eventos",
+    "noEvents": "No hay eventos disponibles",
+    "jobs": "Empleos",
+    "noJobs": "No hay empleos disponibles"
+  },
+  "categories": {
+    "title": "Categorías",
+    "empty": "No hay categorías disponibles"
+  },
+  "categoryListings": {
+    "emptyTitle": "Sin publicaciones",
+    "emptyMessage": "Todavía no hay publicaciones en esta categoría"
+  },
+  "nav": {
+    "comingSoon": "Próximamente"
+  },
+  "enums": {
+    "businessType": {
+      "RESTAURANT": "Restaurante",
+      "RETAIL": "Comercio",
+      "SERVICE": "Servicio",
+      "PROFESSIONAL": "Profesional",
+      "ENTERTAINMENT": "Entretenimiento",
+      "HEALTH": "Salud",
+      "EDUCATION": "Educación",
+      "OTHER": "Otro"
+    },
+    "jobType": {
+      "FULL_TIME": "Tiempo completo",
+      "PART_TIME": "Medio tiempo",
+      "CONTRACT": "Contrato",
+      "FREELANCE": "Freelance",
+      "INTERNSHIP": "Pasantía"
+    },
+    "condition": {
+      "new": "Nuevo",
+      "used": "Usado",
+      "refurbished": "Reacondicionado",
+      "like_new": "Como nuevo",
+      "good": "Bueno",
+      "fair": "Regular",
+      "poor": "Para reparar"
+    },
+    "listingType": {
+      "PRODUCT": "Producto",
+      "SERVICE": "Servicio",
+      "VEHICLE": "Vehículo",
+      "PROPERTY": "Inmueble",
+      "JOB": "Empleo"
+    },
+    "day": {
+      "monday": "Lunes",
+      "tuesday": "Martes",
+      "wednesday": "Miércoles",
+      "thursday": "Jueves",
+      "friday": "Viernes",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    },
+    "couponType": {
+      "PERCENTAGE": "Porcentaje",
+      "FIXED_AMOUNT": "Monto fijo",
+      "FREE_SHIPPING": "Envío gratis",
+      "BUY_X_GET_Y": "Compra X, lleva Y"
+    },
+    "eventType": {
+      "PUBLIC": "Público",
+      "PRIVATE": "Privado",
+      "BUSINESS": "Empresarial"
+    }
+  },
+  "cards": {
+    "freeShipping": "Envío gratis",
+    "promo": "Promo",
+    "discountShort": "DESC.",
+    "free": "Gratis",
+    "remote": "Remoto",
+    "featured": "Destacado",
+    "attendees": "asistentes"
+  },
+  "businesses": {
+    "title": "Negocios",
+    "searchPlaceholder": "Buscar negocios...",
+    "empty": "No se encontraron negocios"
+  },
+  "events": {
+    "title": "Eventos",
+    "empty": "No se encontraron eventos",
+    "filterUpcoming": "Próximos",
+    "filterWeek": "Esta semana",
+    "filterFree": "Gratis"
+  },
+  "jobs": {
+    "title": "Empleos",
+    "empty": "No se encontraron empleos",
+    "filterAll": "Todos",
+    "filterFullTime": "Tiempo completo",
+    "filterPartTime": "Medio tiempo",
+    "filterRemote": "Remoto"
+  },
+  "coupons": {
+    "title": "Cupones",
+    "empty": "No se encontraron cupones"
+  },
+  "listings": {
+    "title": "Publicaciones",
+    "sortRecent": "Más reciente",
+    "sortPriceAsc": "Precio menor",
+    "sortPriceDesc": "Precio mayor",
+    "sortBy": "Ordenar por",
+    "category": "Categoría",
+    "emptyTitle": "Sin publicaciones",
+    "emptyFiltered": "No se encontraron publicaciones con los filtros seleccionados"
+  },
+  "search": {
+    "placeholder": "Buscar en Venancio Conecta...",
+    "tabAll": "Todo",
+    "tabListings": "Productos",
+    "tabServices": "Servicios",
+    "tabBusinesses": "Negocios",
+    "trending": "Tendencias",
+    "recent": "Búsquedas recientes",
+    "clear": "Borrar",
+    "noResultsTitle": "Sin resultados",
+    "noResultsFor": "No se encontraron resultados para \"{{query}}\""
+  },
+  "messages": {
+    "title": "Mensajes",
+    "emptyTitle": "Sin conversaciones",
+    "emptySubtitle": "Tus mensajes aparecerán aquí cuando inicies una conversación.",
+    "chatEmpty": "Todavía no hay mensajes. ¡Envía el primero!",
+    "inputPlaceholder": "Escribe un mensaje...",
+    "sendFailed": "No se pudo enviar el mensaje. Inténtalo de nuevo."
+  },
+  "profile": {
+    "myListings": "Mis publicaciones",
+    "favorites": "Favoritos",
+    "createListing": "Crear publicación",
+    "createBusiness": "Registrar negocio",
+    "notifications": "Notificaciones",
+    "settings": "Configuración",
+    "editProfile": "Editar perfil",
+    "logout": "Cerrar sesión",
+    "logoutConfirm": "¿Seguro que quieres cerrar sesión?",
+    "statListings": "Publicaciones",
+    "statSales": "Ventas",
+    "statRating": "Calificación",
+    "statReviews": "Reseñas"
+  },
+  "myListings": {
+    "title": "Mis publicaciones",
+    "emptyTitle": "Todavía no tienes publicaciones",
+    "emptySubtitle": "Crea tu primera publicación para empezar a vender."
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "emptyTitle": "Todavía no tienes favoritos",
+    "emptySubtitle": "Guarda las publicaciones que te interesen para verlas aquí."
+  },
+  "listingDetail": {
+    "loadError": "No se pudo cargar la publicación",
+    "back": "Volver",
+    "seller": "Vendedor",
+    "negotiable": "Precio negociable",
+    "viewProfile": "Ver perfil",
+    "description": "Descripción",
+    "seeLess": "Ver menos",
+    "seeMore": "Ver más",
+    "details": "Detalles",
+    "category": "Categoría",
+    "condition": "Condición",
+    "type": "Tipo",
+    "published": "Publicado",
+    "location": "Ubicación",
+    "business": "Ver negocio",
+    "contactSeller": "Contactar al vendedor",
+    "favoriteFailed": "No se pudo actualizar tus favoritos. Inténtalo de nuevo."
+  },
+  "businessDetail": {
+    "tabInfo": "Info",
+    "tabPosts": "Publicaciones",
+    "tabReviews": "Reseñas",
+    "description": "Descripción",
+    "hours": "Horarios",
+    "categories": "Categorías",
+    "noPosts": "Todavía no hay publicaciones",
+    "noReviews": "Todavía no hay reseñas",
+    "followers": "Seguidores",
+    "following": "Siguiendo",
+    "follow": "Seguir",
+    "contact": "Contactar",
+    "shareMessage": "Mira este negocio: {{name}}\n{{address}}, {{city}}",
+    "whatsappFailed": "No se pudo abrir WhatsApp",
+    "callFailed": "No se pudo realizar la llamada",
+    "linkFailed": "No se pudo abrir el enlace",
+    "followFailed": "No se pudo actualizar el seguimiento. Inténtalo de nuevo."
+  },
+  "couponDetail": {
+    "title": "Detalle del cupón",
+    "discount": "Descuento",
+    "code": "Código del cupón",
+    "copy": "Copiar",
+    "details": "Detalles",
+    "validFrom": "Válido desde",
+    "validUntil": "Válido hasta",
+    "minPurchase": "Compra mínima",
+    "maxDiscount": "Descuento máximo",
+    "usage": "Uso",
+    "uses": "usos",
+    "terms": "Términos y condiciones",
+    "redeem": "Canjear cupón",
+    "redeemConfirm": "¿Seguro que quieres canjear este cupón?",
+    "redeemAction": "Canjear",
+    "redeemSuccess": "El cupón se canjeó correctamente.",
+    "redeemFailed": "No se pudo canjear el cupón."
+  },
+  "eventDetail": {
+    "dateTime": "Fecha y hora",
+    "onlineEvent": "Evento en línea",
+    "location": "Ubicación",
+    "virtual": "Virtual",
+    "organizedBy": "Organizado por",
+    "description": "Descripción",
+    "seeLess": "Ver menos",
+    "seeMore": "Ver más",
+    "details": "Detalles",
+    "online": "En línea",
+    "inPerson": "Presencial",
+    "free": "Gratis",
+    "attendees": "asistentes",
+    "eventLink": "Enlace del evento",
+    "cancelRsvp": "Cancelar asistencia",
+    "rsvp": "Asistiré",
+    "rsvpFailed": "No se pudo confirmar la asistencia",
+    "cancelFailed": "No se pudo cancelar la asistencia"
+  },
+  "jobDetail": {
+    "from": "Desde {{amount}}",
+    "upTo": "Hasta {{amount}}",
+    "views": "{{count}} visualizaciones",
+    "applications": "{{count}} postulaciones",
+    "positions": "{{count}} vacantes",
+    "description": "Descripción",
+    "requirements": "Requisitos",
+    "responsibilities": "Responsabilidades",
+    "benefits": "Beneficios",
+    "apply": "Postularme",
+    "applyTitle": "Postularme al empleo",
+    "coverLetter": "Carta de presentación (opcional)",
+    "coverLetterPlaceholder": "Cuéntanos por qué eres la persona ideal...",
+    "submit": "Enviar postulación",
+    "applySuccess": "Tu postulación se envió correctamente.",
+    "applyFailed": "No se pudo enviar la postulación."
+  },
+  "createListing": {
+    "validation": {
+      "title": "El título debe tener al menos 3 caracteres",
+      "description": "La descripción debe tener al menos 10 caracteres",
+      "category": "Selecciona una categoría",
+      "price": "El precio debe ser mayor o igual a 0"
+    },
+    "title": "Nueva publicación",
+    "photos": "Fotos",
+    "add": "Agregar",
+    "titleLabel": "Título *",
+    "titlePlaceholder": "¿Qué estás publicando?",
+    "descriptionLabel": "Descripción *",
+    "descriptionPlaceholder": "Describe tu producto o servicio en detalle...",
+    "categoryLabel": "Categoría *",
+    "categoryPlaceholder": "Seleccionar categoría",
+    "typeLabel": "Tipo",
+    "priceLabel": "Precio",
+    "negotiable": "Precio negociable",
+    "conditionLabel": "Condición",
+    "locationLabel": "Ubicación",
+    "city": "Ciudad",
+    "state": "Estado",
+    "submit": "Publicar",
+    "selectCategory": "Seleccionar categoría",
+    "successTitle": "¡Publicado!",
+    "successMessage": "Tu publicación se creó correctamente.",
+    "createFailed": "No se pudo crear la publicación. {{detail}}",
+    "uploadFailed": "No se pudieron subir las imágenes: {{detail}}",
+    "tryAgain": "Inténtalo de nuevo.",
+    "unknownError": "Error desconocido",
+    "permissionTitle": "Permisos",
+    "permissionMessage": "Necesitamos permiso para acceder a tu galería."
+  },
+  "editProfile": {
+    "validation": {
+      "firstName": "El nombre es obligatorio",
+      "lastName": "El apellido es obligatorio"
+    },
+    "title": "Editar perfil",
+    "save": "Guardar",
+    "changePhoto": "Cambiar foto",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "phone": "Teléfono",
+    "bio": "Biografía",
+    "city": "Ciudad",
+    "state": "Estado",
+    "updated": "Perfil actualizado correctamente.",
+    "updateFailed": "No se pudo actualizar el perfil. Inténtalo de nuevo.",
+    "permissionTitle": "Permiso necesario",
+    "permissionMessage": "Necesitamos acceso a tu galería para cambiar la foto.",
+    "uploadFailed": "No se pudo subir la imagen."
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "markAll": "Marcar todas",
+    "options": "Opciones",
+    "markRead": "Marcar como leída",
+    "delete": "Eliminar",
+    "emptyTitle": "Sin notificaciones",
+    "emptySubtitle": "Aquí aparecerán tus notificaciones cuando recibas alguna.",
+    "actionFailed": "No se pudo completar la acción. Inténtalo de nuevo."
+  },
+  "createBusiness": {
+    "title": "Registrar negocio",
+    "intro": "Cuéntanos sobre tu negocio. Lo revisaremos antes de publicarlo en el directorio.",
+    "name": "Nombre del negocio *",
+    "namePlaceholder": "Ej.: Panadería Central",
+    "type": "Tipo de negocio *",
+    "description": "Descripción",
+    "descriptionPlaceholder": "¿Qué ofrece tu negocio?",
+    "categories": "Categorías",
+    "contact": "Contacto",
+    "phone": "Teléfono *",
+    "whatsapp": "WhatsApp",
+    "emailLabel": "Email",
+    "location": "Ubicación",
+    "address": "Dirección *",
+    "addressPlaceholder": "Calle y número",
+    "city": "Ciudad *",
+    "state": "Estado *",
+    "useMyLocation": "Usar mi ubicación actual",
+    "locationSaved": "Ubicación guardada",
+    "locationDenied": "No pudimos acceder a tu ubicación. Usaremos el centro de la ciudad.",
+    "submit": "Registrar negocio",
+    "successTitle": "¡Negocio registrado!",
+    "successMessage": "Tu negocio quedó pendiente de verificación. Te avisaremos cuando esté publicado.",
+    "failed": "No se pudo registrar el negocio. {{detail}}",
+    "validation": {
+      "name": "Escribe el nombre del negocio",
+      "phone": "Escribe un teléfono de contacto",
+      "address": "Escribe la dirección",
+      "city": "Escribe la ciudad",
+      "state": "Escribe el estado",
+      "email": "Email inválido"
+    }
+  }
+}

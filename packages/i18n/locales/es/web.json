@@ -1,0 +1,183 @@
+{
+  "common": {
+    "error": "Error",
+    "retry": "Reintentar",
+    "loadError": "No pudimos cargar los datos. Revisa tu conexión e inténtalo de nuevo.",
+    "back": "Volver",
+    "share": "Compartir",
+    "remote": "Remoto",
+    "actionError": "No se pudo completar la acción. Inténtalo de nuevo."
+  },
+  "enums": {
+    "listingType": {
+      "PRODUCT": "Producto",
+      "SERVICE": "Servicio",
+      "VEHICLE": "Vehículo",
+      "PROPERTY": "Inmueble"
+    },
+    "jobType": {
+      "FULL_TIME": "Tiempo completo",
+      "PART_TIME": "Medio tiempo",
+      "FREELANCE": "Freelance",
+      "INTERNSHIP": "Pasantía",
+      "TEMPORARY": "Temporal",
+      "CONTRACT": "Contrato"
+    },
+    "condition": {
+      "NEW": "Nuevo",
+      "LIKE_NEW": "Como nuevo",
+      "GOOD": "Bueno",
+      "FAIR": "Regular",
+      "POOR": "Para reparar",
+      "USED": "Usado",
+      "REFURBISHED": "Reacondicionado"
+    }
+  },
+  "listings": {
+    "subtitle": "Encuentra lo que necesitas en tu comunidad",
+    "filters": "Filtros",
+    "clearAll": "Limpiar todo",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar...",
+    "filterByCategory": "Filtrar por categoría",
+    "filterByType": "Filtrar por tipo",
+    "filterByCondition": "Filtrar por condición",
+    "all": "Todas",
+    "allMasc": "Todos",
+    "type": "Tipo",
+    "condition": "Condición",
+    "price": "Precio",
+    "min": "Mín.",
+    "max": "Máx.",
+    "categoryChip": "Categoría",
+    "removeCategory": "Quitar filtro de categoría",
+    "removeType": "Quitar filtro de tipo",
+    "removeCondition": "Quitar filtro de condición",
+    "emptyTitle": "No se encontraron publicaciones",
+    "emptyDescription": "Prueba ajustar los filtros o busca otra cosa",
+    "clearFilters": "Limpiar filtros"
+  },
+  "validation": {
+    "emailInvalid": "Email inválido",
+    "min2": "Mínimo 2 caracteres",
+    "min5": "Mínimo 5 caracteres",
+    "min6": "Mínimo 6 caracteres",
+    "min8": "Mínimo 8 caracteres",
+    "min20": "Mínimo 20 caracteres",
+    "max100": "Máximo 100 caracteres",
+    "passwordMismatch": "Las contraseñas no coinciden",
+    "selectCategory": "Selecciona una categoría",
+    "pricePositive": "El precio debe ser positivo"
+  },
+  "createListing": {
+    "title": "Nueva publicación",
+    "subtitle": "Completa los detalles de lo que quieres publicar",
+    "images": "Imágenes",
+    "maxImages": "(máximo 10)",
+    "maxImagesError": "Máximo 10 imágenes",
+    "uploadError": "No se pudieron subir las imágenes",
+    "createError": "No se pudo crear la publicación",
+    "uploading": "Subiendo...",
+    "add": "Agregar",
+    "titleLabel": "Título *",
+    "titlePlaceholder": "¿Qué estás vendiendo?",
+    "descriptionLabel": "Descripción *",
+    "descriptionPlaceholder": "Describe tu producto o servicio con detalle...",
+    "priceLabel": "Precio (R$)",
+    "categoryLabel": "Categoría *",
+    "typeLabel": "Tipo *",
+    "conditionLabel": "Condición",
+    "select": "Seleccionar...",
+    "locationLabel": "Ubicación",
+    "locationPlaceholder": "Ciudad, barrio...",
+    "negotiable": "Precio negociable",
+    "publishing": "Publicando...",
+    "publish": "Publicar"
+  },
+  "jobs": {
+    "title": "Empleos",
+    "subtitle": "Encuentra oportunidades laborales en tu comunidad",
+    "searchPlaceholder": "Buscar empleos...",
+    "filterByType": "Filtrar por tipo",
+    "allTypes": "Todos los tipos",
+    "emptyTitle": "No hay empleos disponibles",
+    "emptyDescription": "Vuelve pronto para ver nuevas oportunidades"
+  },
+  "jobDetail": {
+    "description": "Descripción del puesto",
+    "salaryInfo": "Información salarial",
+    "salary": "Salario",
+    "from": "Desde {{amount}}",
+    "negotiable": "A convenir",
+    "applied": "Postulación enviada",
+    "sending": "Enviando...",
+    "apply": "Postularme ahora",
+    "applyFailed": "No se pudo enviar la postulación. Inténtalo de nuevo.",
+    "company": "Empresa"
+  },
+  "search": {
+    "all": "Todo",
+    "listings": "Publicaciones",
+    "businesses": "Negocios",
+    "events": "Eventos",
+    "jobs": "Empleos",
+    "placeholder": "¿Qué estás buscando?",
+    "noResults": "Sin resultados para \"{{query}}\"",
+    "noResultsHint": "Prueba con otros términos de búsqueda"
+  },
+  "editProfile": {
+    "changeAvatar": "Cambiar foto de perfil",
+    "uploadAvatar": "Subir foto de perfil",
+    "avatarFailed": "No se pudo subir la foto. Inténtalo de nuevo.",
+    "bio": "Biografía",
+    "state": "Estado"
+  },
+  "listingCard": {
+    "favorite": "Guardar en favoritos"
+  },
+  "auth": {
+    "loginFailed": "No se pudo iniciar sesión",
+    "registerFailed": "No se pudo completar el registro"
+  },
+  "admin": {
+    "errors": {
+      "load": "No se pudieron cargar los datos. Inténtalo de nuevo.",
+      "action": "No se pudo completar la acción. Inténtalo de nuevo."
+    },
+    "unauthorized": "Acceso no autorizado",
+    "vsLastMonth": "vs mes anterior",
+    "team": {
+      "roleAdmin": "Admin",
+      "roleModerator": "Moderador",
+      "roleAdminFull": "Administrador",
+      "moderators": "Moderadores",
+      "totalMembers": "Total de miembros",
+      "role": "Rol",
+      "memberActions": "Acciones del miembro",
+      "changeTo": "Cambiar a {{role}}",
+      "suspend": "Suspender",
+      "activate": "Activar",
+      "empty": "No se encontraron miembros del equipo",
+      "inviteTitle": "Invitar miembro",
+      "close": "Cerrar",
+      "emailPlaceholder": "correo@ejemplo.com",
+      "cancel": "Cancelar",
+      "sendInvite": "Enviar invitación",
+      "roleUpdated": "Rol actualizado",
+      "roleFailed": "No se pudo cambiar el rol",
+      "suspendReason": "Suspendido por un administrador",
+      "userSuspended": "Usuario suspendido",
+      "userActivated": "Usuario activado",
+      "statusFailed": "No se pudo actualizar el estado",
+      "inviteSent": "Invitación enviada a {{email}}",
+      "administrators": "Administradores",
+      "member": "Miembro",
+      "email": "Email",
+      "status": "Estado",
+      "registered": "Registro",
+      "actions": "Acciones",
+      "active": "Activo",
+      "suspended": "Suspendido"
+    }
+  }
+}
