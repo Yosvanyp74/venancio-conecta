@@ -11,6 +11,28 @@ function normalizeUser(u: any): User {
   };
 }
 
+function normalizeBusiness(b: any): Business {
+  return {
+    ...b,
+    ownerId: b.userId,
+    owner: b.user,
+    isActive: b.status !== 'SUSPENDED' && b.status !== 'REJECTED',
+  };
+}
+
+// El backend guarda un id por tipo de entidad; la UI espera (entityType, entityId).
+function normalizeReport(r: any): Report {
+  const entity: [string, string | null | undefined][] = [
+    ['LISTING', r.listingId],
+    ['USER', r.userId],
+    ['BUSINESS', r.businessId],
+    ['REVIEW', r.reviewId],
+    ['MESSAGE', r.messageId],
+  ];
+  const [entityType, entityId] = entity.find(([, id]) => !!id) ?? ['', ''];
+  return { ...r, entityType, entityId: entityId ?? '', resolvedById: r.resolvedBy };
+}
+
 export const adminApi = {
   // Dashboard
   getStats: async (): Promise<DashboardStats> => {
@@ -92,17 +114,17 @@ export const adminApi = {
   // Businesses
   getBusinesses: async (params?: Record<string, unknown>): Promise<PaginatedResponse<Business>> => {
     const res = await apiClient.get('/admin/businesses', { params });
-    return res.data;
+    return { ...res.data, data: (res.data.data ?? []).map(normalizeBusiness) };
   },
   getBusiness: async (id: string): Promise<Business> => {
     const res = await apiClient.get(`/admin/businesses/${id}`);
-    return res.data;
+    return normalizeBusiness(res.data);
   },
   verifyBusiness: async (id: string): Promise<void> => {
-    await apiClient.post(`/admin/businesses/${id}/verify`);
+    await apiClient.patch(`/businesses/${id}/verify`, { status: 'VERIFIED' });
   },
   rejectBusiness: async (id: string, reason: string): Promise<void> => {
-    await apiClient.post(`/admin/businesses/${id}/reject`, { reason });
+    await apiClient.patch(`/businesses/${id}/verify`, { status: 'REJECTED', rejectionReason: reason });
   },
 
   // Listings
@@ -123,14 +145,14 @@ export const adminApi = {
 
   // Reports
   getReports: async (params?: Record<string, unknown>): Promise<PaginatedResponse<Report>> => {
-    const res = await apiClient.get('/admin/reports', { params });
-    return res.data;
+    const res = await apiClient.get('/reports', { params });
+    return { ...res.data, data: (res.data.data ?? []).map(normalizeReport) };
   },
-  resolveReport: async (id: string, data: { resolution: string; action: string }): Promise<void> => {
-    await apiClient.post(`/admin/reports/${id}/resolve`, data);
+  resolveReport: async (id: string, data: { resolution: string }): Promise<void> => {
+    await apiClient.patch(`/reports/${id}/resolve`, { resolution: data.resolution });
   },
   dismissReport: async (id: string): Promise<void> => {
-    await apiClient.post(`/admin/reports/${id}/dismiss`);
+    await apiClient.patch(`/reports/${id}/dismiss`);
   },
 
   // Reviews
@@ -139,7 +161,7 @@ export const adminApi = {
     return res.data;
   },
   deleteReview: async (id: string): Promise<void> => {
-    await apiClient.delete(`/admin/reviews/${id}`);
+    await apiClient.delete(`/reviews/${id}`);
   },
 
   // Categories

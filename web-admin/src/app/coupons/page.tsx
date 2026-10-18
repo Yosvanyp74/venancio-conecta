@@ -166,7 +166,7 @@ export default function CouponsPage() {
                         {formatDiscount(coupon.discountType, coupon.discountValue)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {coupon.business?.name || t('common.notAvailable')}
+                        {coupon.business?.name || t('common.status.notAvailable')}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {formatDate(coupon.startDate)} - {formatDate(coupon.endDate)}

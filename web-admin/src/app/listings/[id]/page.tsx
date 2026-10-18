@@ -185,7 +185,7 @@ export default function ListingDetailPage() {
               <Tag className="h-5 w-5 text-gray-400 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-gray-500">{t('common.admin.listingDetail.category')}</p>
-                <p className="text-sm text-gray-900">{listing.category?.name || t('common.notAvailable')}</p>
+                <p className="text-sm text-gray-900">{listing.category?.name || t('common.status.notAvailable')}</p>
               </div>
             </div>
 
@@ -193,7 +193,7 @@ export default function ListingDetailPage() {
               <MapPin className="h-5 w-5 text-gray-400 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-gray-500">{t('common.admin.listingDetail.location')}</p>
-                <p className="text-sm text-gray-900">{listing.location || t('common.notAvailable')}</p>
+                <p className="text-sm text-gray-900">{listing.location || t('common.status.notAvailable')}</p>
                 {listing.city && <p className="text-sm text-gray-500">{listing.city}</p>}
               </div>
             </div>
@@ -224,7 +224,7 @@ export default function ListingDetailPage() {
             <p className="text-sm text-gray-900">
               {listing.user
                 ? `${listing.user.firstName} ${listing.user.lastName}`
-                : t('common.notAvailable')}
+                : t('common.status.notAvailable')}
             </p>
           </div>
         </div>

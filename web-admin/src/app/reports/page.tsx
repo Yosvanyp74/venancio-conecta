@@ -10,7 +10,7 @@ import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
 import type { Report, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
-import { notifyError } from '@/lib/notify';
+import { notifyError, notifyMessage } from '@/lib/notify';
 
 type StatusFilter = 'all' | 'PENDING' | 'RESOLVED' | 'DISMISSED';
 
@@ -75,10 +75,14 @@ export default function ReportsPage() {
   const handleResolve = async (id: string) => {
     const resolution = window.prompt(t('common.admin.reports.resolvePrompt'));
     if (!resolution) return;
+    if (resolution.trim().length < 10) {
+      notifyMessage(t('web.admin.reports.resolutionTooShort'));
+      return;
+    }
 
     setActionLoadingId(id);
     try {
-      await adminApi.resolveReport(id, { resolution, action: 'RESOLVED' });
+      await adminApi.resolveReport(id, { resolution: resolution.trim() });
       await fetchReports();
     } catch (error) {
       notifyError('action', error);
@@ -180,7 +184,7 @@ export default function ReportsPage() {
                       </span>
                     </td>
                     <td className="max-w-xs px-6 py-4 text-sm text-gray-500">
-                      {report.description ? truncate(report.description, 60) : t('common.notAvailable')}
+                      {report.description ? truncate(report.description, 60) : t('common.status.notAvailable')}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                       <span className="font-medium">{report.entityType}</span>

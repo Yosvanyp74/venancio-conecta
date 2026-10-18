@@ -203,7 +203,7 @@ export default function ListingsPage() {
                               {listing.title}
                             </div>
                             <div className="text-sm text-gray-500">
-                              {listing.category?.name || t('common.notAvailable')}
+                              {listing.category?.name || t('common.status.notAvailable')}
                             </div>
                           </div>
                         </div>
@@ -211,7 +211,7 @@ export default function ListingsPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {listing.user
                           ? `${listing.user.firstName} ${listing.user.lastName}`
-                          : t('common.notAvailable')}
+                          : t('common.status.notAvailable')}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {formatPrice(listing.price)}

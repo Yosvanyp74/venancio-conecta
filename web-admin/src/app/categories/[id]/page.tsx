@@ -357,12 +357,12 @@ export default function CategoryDetailPage() {
                   <div>
                     <dt className="text-sm font-medium text-gray-500">{t('common.admin.categoryDetail.description')}</dt>
                     <dd className="mt-1 text-sm text-gray-900">
-                      {category.description || t('common.notAvailable')}
+                      {category.description || t('common.status.notAvailable')}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-sm font-medium text-gray-500">{t('common.admin.categoryDetail.icon')}</dt>
-                    <dd className="mt-1 text-2xl">{category.icon || t('common.notAvailable')}</dd>
+                    <dd className="mt-1 text-2xl">{category.icon || t('common.status.notAvailable')}</dd>
                   </div>
                   {category.parent && (
                     <div>

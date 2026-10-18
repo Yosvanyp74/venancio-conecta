@@ -136,7 +136,7 @@ export default function UserDetailPage() {
               <Phone className="h-5 w-5" />
               <span className="text-sm font-medium">{t('common.admin.userDetail.phone')}</span>
             </div>
-            <p className="mt-2 text-sm text-gray-900">{user.phone || t('common.notAvailable')}</p>
+            <p className="mt-2 text-sm text-gray-900">{user.phone || t('common.status.notAvailable')}</p>
           </div>
 
           <div className="rounded-lg bg-white p-5 shadow-sm">

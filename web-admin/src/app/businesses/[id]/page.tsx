@@ -156,8 +156,8 @@ export default function BusinessDetailPage() {
               <Building2 className="h-5 w-5 text-gray-400 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-gray-500">{t('common.admin.businessDetail.owner')}</p>
-                <p className="text-sm text-gray-900">{business.owner ? `${business.owner.firstName} ${business.owner.lastName}` : t('common.notAvailable')}</p>
-                <p className="text-sm text-gray-500">{business.owner?.email || t('common.notAvailable')}</p>
+                <p className="text-sm text-gray-900">{business.owner ? `${business.owner.firstName} ${business.owner.lastName}` : t('common.status.notAvailable')}</p>
+                <p className="text-sm text-gray-500">{business.owner?.email || t('common.status.notAvailable')}</p>
               </div>
             </div>
 
@@ -165,7 +165,7 @@ export default function BusinessDetailPage() {
               <Mail className="h-5 w-5 text-gray-400 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-gray-500">{t('common.admin.businessDetail.email')}</p>
-                <p className="text-sm text-gray-900">{business.email || t('common.notAvailable')}</p>
+                <p className="text-sm text-gray-900">{business.email || t('common.status.notAvailable')}</p>
               </div>
             </div>
 
@@ -173,7 +173,7 @@ export default function BusinessDetailPage() {
               <Phone className="h-5 w-5 text-gray-400 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-gray-500">{t('common.admin.businessDetail.phone')}</p>
-                <p className="text-sm text-gray-900">{business.phone || t('common.notAvailable')}</p>
+                <p className="text-sm text-gray-900">{business.phone || t('common.status.notAvailable')}</p>
               </div>
             </div>
 
@@ -191,7 +191,7 @@ export default function BusinessDetailPage() {
                     {business.website}
                   </a>
                 ) : (
-                  <p className="text-sm text-gray-900">{t('common.notAvailable')}</p>
+                  <p className="text-sm text-gray-900">{t('common.status.notAvailable')}</p>
                 )}
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function BusinessDetailPage() {
               <MapPin className="h-5 w-5 text-gray-400 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-gray-500">{t('common.admin.businessDetail.address')}</p>
-                <p className="text-sm text-gray-900">{business.address || t('common.notAvailable')}</p>
+                <p className="text-sm text-gray-900">{business.address || t('common.status.notAvailable')}</p>
                 {business.city && <p className="text-sm text-gray-500">{business.city}</p>}
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function BusinessDetailPage() {
               <Star className="h-5 w-5 text-yellow-400" />
             </div>
             <p className="text-2xl font-bold text-gray-900">
-              {business.averageRating?.toFixed(1) || t('common.notAvailable')}
+              {business.averageRating?.toFixed(1) || t('common.status.notAvailable')}
             </p>
             <p className="text-xs text-gray-500">{t('common.admin.businessDetail.rating')}</p>
           </div>

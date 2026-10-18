@@ -261,7 +261,7 @@ export default function CreateBusinessScreen() {
             <Text style={styles.locationButtonText}>
               {locationShared
                 ? t('mobile.createBusiness.locationSaved')
-                : t('mobile.createBusiness.shareLocation')}
+                : t('mobile.createBusiness.useMyLocation')}
             </Text>
           </TouchableOpacity>
 

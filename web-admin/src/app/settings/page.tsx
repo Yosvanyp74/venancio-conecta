@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Settings, Shield, Bell, Database, Save, RefreshCw } from 'lucide-react';
+import { Settings, Shield, Database, Save, RefreshCw } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useTranslation } from 'react-i18next';
@@ -17,12 +17,7 @@ interface SystemSettings {
   contactEmail: string;
   supportPhone: string;
   autoApproveListings: boolean;
-  autoApproveReviews: boolean;
   maxImagesPerListing: number;
-  profanityFilter: boolean;
-  emailNotifications: boolean;
-  pushNotifications: boolean;
-  adminAlertEmail: string;
 }
 
 function Toggle({
@@ -75,13 +70,8 @@ export default function SettingsPage() {
     platformDescription: '',
     contactEmail: '',
     supportPhone: '',
-    autoApproveListings: false,
-    autoApproveReviews: false,
+    autoApproveListings: true,
     maxImagesPerListing: 10,
-    profanityFilter: true,
-    emailNotifications: true,
-    pushNotifications: true,
-    adminAlertEmail: '',
   });
 
   useEffect(() => {
@@ -269,20 +259,6 @@ export default function SettingsPage() {
             </div>
             <div className="flex items-center justify-between py-4">
               <div>
-                <p className="text-sm font-medium text-gray-900">{t('common.admin.settings.moderation.autoApproveReviews')}</p>
-                <p className="text-sm text-gray-500">{t('common.admin.settings.moderation.autoApproveReviewsDesc')}</p>
-              </div>
-              <Toggle
-                enabled={settings.autoApproveReviews}
-                onChange={(v) => updateSetting('autoApproveReviews', v)}
-                labelOn={t('common.admin.settings.toggle.activate')}
-                labelOff={t('common.admin.settings.toggle.deactivate')}
-                statusOn={t('common.admin.settings.toggle.enabled')}
-                statusOff={t('common.admin.settings.toggle.disabled')}
-              />
-            </div>
-            <div className="flex items-center justify-between py-4">
-              <div>
                 <p className="text-sm font-medium text-gray-900">{t('common.admin.settings.moderation.maxImages')}</p>
                 <p className="text-sm text-gray-500">{t('common.admin.settings.moderation.maxImagesDesc')}</p>
               </div>
@@ -296,71 +272,6 @@ export default function SettingsPage() {
                 className="w-20 rounded-lg border border-gray-300 px-3 py-1.5 text-center text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50"
                 title={t('common.admin.settings.moderation.maxImages')}
                 placeholder={t('common.admin.settings.moderation.maxImages')}
-              />
-            </div>
-            <div className="flex items-center justify-between py-4 last:pb-0">
-              <div>
-                <p className="text-sm font-medium text-gray-900">{t('common.admin.settings.moderation.profanityFilter')}</p>
-                <p className="text-sm text-gray-500">{t('common.admin.settings.moderation.profanityFilterDesc')}</p>
-              </div>
-              <Toggle
-                enabled={settings.profanityFilter}
-                onChange={(v) => updateSetting('profanityFilter', v)}
-                labelOn={t('common.admin.settings.toggle.activate')}
-                labelOff={t('common.admin.settings.toggle.deactivate')}
-                statusOn={t('common.admin.settings.toggle.enabled')}
-                statusOff={t('common.admin.settings.toggle.disabled')}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Notifications */}
-        <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-          <div className="flex items-center gap-3 border-b border-gray-200 px-6 py-4">
-            <Bell className="h-5 w-5 text-gray-600" />
-            <h2 className="text-lg font-semibold text-gray-900">{t('common.admin.settings.notifications.title')}</h2>
-          </div>
-          <div className="divide-y divide-gray-100 p-6">
-            <div className="flex items-center justify-between py-4 first:pt-0">
-              <div>
-                <p className="text-sm font-medium text-gray-900">{t('common.admin.settings.notifications.email')}</p>
-                <p className="text-sm text-gray-500">{t('common.admin.settings.notifications.emailDesc')}</p>
-              </div>
-              <Toggle
-                enabled={settings.emailNotifications}
-                onChange={(v) => updateSetting('emailNotifications', v)}
-                labelOn={t('common.admin.settings.toggle.activate')}
-                labelOff={t('common.admin.settings.toggle.deactivate')}
-                statusOn={t('common.admin.settings.toggle.enabled')}
-                statusOff={t('common.admin.settings.toggle.disabled')}
-              />
-            </div>
-            <div className="flex items-center justify-between py-4">
-              <div>
-                <p className="text-sm font-medium text-gray-900">{t('common.admin.settings.notifications.push')}</p>
-                <p className="text-sm text-gray-500">{t('common.admin.settings.notifications.pushDesc')}</p>
-              </div>
-              <Toggle
-                enabled={settings.pushNotifications}
-                onChange={(v) => updateSetting('pushNotifications', v)}
-                labelOn={t('common.admin.settings.toggle.activate')}
-                labelOff={t('common.admin.settings.toggle.deactivate')}
-                statusOn={t('common.admin.settings.toggle.enabled')}
-                statusOff={t('common.admin.settings.toggle.disabled')}
-              />
-            </div>
-            <div className="py-4 last:pb-0">
-              <label className="block text-sm font-medium text-gray-900">{t('common.admin.settings.notifications.adminAlertEmail')}</label>
-              <p className="mb-2 text-sm text-gray-500">{t('common.admin.settings.notifications.adminAlertEmailDesc')}</p>
-              <input
-                type="email"
-                value={settings.adminAlertEmail}
-                onChange={(e) => updateSetting('adminAlertEmail', e.target.value)}
-                disabled={!editing}
-                className="block w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
-                title={t('common.admin.settings.notifications.adminAlertEmail')}
-                placeholder={t('common.admin.settings.notifications.adminAlertEmail')}
               />
             </div>
           </div>

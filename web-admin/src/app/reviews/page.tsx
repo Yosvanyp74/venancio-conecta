@@ -153,14 +153,14 @@ export default function ReviewsPage() {
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
                       <div className="text-sm text-gray-900">
-                        {review.business?.name || t('common.notAvailable')}
+                        {review.business?.name || t('common.status.notAvailable')}
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
                       <StarRating rating={review.rating} />
                     </td>
                     <td className="max-w-xs truncate px-6 py-4 text-sm text-gray-500">
-                      {review.comment || t('common.notAvailable')}
+                      {review.comment || t('common.status.notAvailable')}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                       {formatDate(review.createdAt)}

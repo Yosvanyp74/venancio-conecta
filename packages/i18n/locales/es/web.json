@@ -198,6 +198,9 @@
     },
     "analytics": {
       "activeListings": "Publicaciones activas"
+    },
+    "reports": {
+      "resolutionTooShort": "Escribe una resolución de al menos 10 caracteres."
     }
   }
 }

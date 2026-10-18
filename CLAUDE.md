@@ -66,7 +66,7 @@ Idioma por defecto `pt` (Brasil), también `es`. Traducciones en `packages/i18n/
 
 ## Equipo del admin
 
-No hay servicio de correo: `POST /admin/team/invitations` crea la invitación y devuelve un enlace (`/register?invite=TOKEN&email=…`) que el admin comparte a mano. El token solo sirve para ese email, vence a los 7 días y al registrarse con él el usuario recibe el rol. Los ajustes de plataforma viven en `system_config` (clave `platform.settings`) y todavía **no** se aplican en el backend (solo se guardan).
+No hay servicio de correo: `POST /admin/team/invitations` crea la invitación y devuelve un enlace (`/register?invite=TOKEN&email=…`) que el admin comparte a mano. El token solo sirve para ese email, vence a los 7 días y al registrarse con él el usuario recibe el rol. Los ajustes de plataforma viven en `system_config` (clave `platform.settings`) y los lee `SettingsService` (caché en Redis, se invalida al guardar). Hoy se aplican `autoApproveListings` (si es `false`, las publicaciones nuevas quedan en `PENDING_APPROVAL`) y `maxImagesPerListing`; `GET /settings/public` expone los datos públicos. Un ajuste nuevo solo debe aparecer en el panel si el backend lo aplica.
 
 ## Errores
 

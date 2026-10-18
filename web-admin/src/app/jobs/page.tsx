@@ -162,10 +162,10 @@ export default function JobsPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {job.business?.name || job.company || t('common.notAvailable')}
+                        {job.business?.name || job.company || t('common.status.notAvailable')}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {job.city || t('common.notAvailable')}
+                        {job.city || t('common.status.notAvailable')}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {job.jobType}

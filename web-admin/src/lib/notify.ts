@@ -32,3 +32,7 @@ export function notifyError(kind: 'load' | 'action', error?: unknown) {
 export function notifySuccess(message: string) {
   useToastStore.getState().show(message, 'success');
 }
+
+export function notifyMessage(message: string) {
+  useToastStore.getState().show(message, 'error');
+}

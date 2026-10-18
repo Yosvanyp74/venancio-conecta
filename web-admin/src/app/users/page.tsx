@@ -112,8 +112,8 @@ export default function UsersPage() {
             title={t('common.admin.users.statusFilter')}
           >
             <option value="">{t('common.admin.users.statusAll')}</option>
-            <option value="active">{t('common.admin.users.statusActive')}</option>
-            <option value="suspended">{t('common.admin.users.statusSuspended')}</option>
+            <option value="ACTIVE">{t('common.admin.users.statusActive')}</option>
+            <option value="SUSPENDED">{t('common.admin.users.statusSuspended')}</option>
           </select>
         </div>
 
@@ -157,7 +157,7 @@ export default function UsersPage() {
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                      {user.phone || t('common.notAvailable')}
+                      {user.phone || t('common.status.notAvailable')}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
                       <StatusBadge status={user.role} />
