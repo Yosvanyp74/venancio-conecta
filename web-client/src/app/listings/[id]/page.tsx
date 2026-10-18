@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,6 +13,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Listing } from '@/types';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
 
@@ -22,23 +23,27 @@ export default function ListingDetailPage() {
   const { user } = useAuthStore();
   const [listing, setListing] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const [isFavorited, setIsFavorited] = useState(false);
   const { t } = useTranslation();
 
-  useEffect(() => {
-    async function fetchListing() {
-      try {
-        const data = await listingsApi.getById(params.id as string);
-        setListing(data);
-      } catch {
-        router.push('/listings');
-      } finally {
-        setLoading(false);
-      }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    try {
+      const data = await listingsApi.getById(params.id as string);
+      setListing(data);
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
     }
-    fetchListing();
-  }, [params.id, router]);
+  }, [params.id]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const handleFavorite = async () => {
     if (!user) return router.push('/login');
@@ -62,7 +67,13 @@ export default function ListingDetailPage() {
     );
   }
 
-  if (!listing) return null;
+  if (loadFailed || !listing) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <ErrorMessage onRetry={load} />
+      </div>
+    );
+  }
 
   const imageUrls = listing.images && listing.images.length > 0
     ? listing.images.map((img) => img.url)

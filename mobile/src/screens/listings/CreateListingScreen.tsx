@@ -62,7 +62,14 @@ const TYPE_OPTIONS: { value: ListingFormData['type'] }[] = [
   { value: 'PROPERTY' },
 ];
 
-const CONDITION_OPTIONS = [{ value: 'NEW' }, { value: 'USED' }, { value: 'REFURBISHED' }];
+// Mismo conjunto que la web (CONDITIONS en web-client/src/lib/utils/constants.ts).
+const CONDITION_OPTIONS = [
+  { value: 'NEW' },
+  { value: 'LIKE_NEW' },
+  { value: 'GOOD' },
+  { value: 'FAIR' },
+  { value: 'POOR' },
+];
 
 const CreateListingScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();

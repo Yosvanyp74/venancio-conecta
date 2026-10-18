@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,6 +15,7 @@ import { ListingCard } from '@/components/listings/ListingCard';
 import { RatingStars } from '@/components/common/RatingStars';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Business, Listing } from '@/types';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
 
@@ -26,26 +27,30 @@ export default function BusinessDetailPage() {
   const [business, setBusiness] = useState<Business | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
   const [activeTab, setActiveTab] = useState<'about' | 'listings' | 'reviews'>('about');
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const [bizData, listingsData] = await Promise.all([
-          businessesApi.getById(params.id as string),
-          listingsApi.getAll({ businessId: params.id as string, limit: 8 }),
-        ]);
-        setBusiness(bizData);
-        setListings(listingsData.data || []);
-      } catch {
-        router.push('/businesses');
-      } finally {
-        setLoading(false);
-      }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    try {
+      const [bizData, listingsData] = await Promise.all([
+        businessesApi.getById(params.id as string),
+        listingsApi.getAll({ businessId: params.id as string, limit: 8 }),
+      ]);
+      setBusiness(bizData);
+      setListings(listingsData.data || []);
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
     }
-    fetchData();
-  }, [params.id, router]);
+  }, [params.id]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const handleFollow = async () => {
     if (!user) return router.push('/login');
@@ -65,7 +70,13 @@ export default function BusinessDetailPage() {
     return <div className="flex justify-center py-20"><LoadingSpinner size="lg" /></div>;
   }
 
-  if (!business) return null;
+  if (loadFailed || !business) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <ErrorMessage onRetry={load} />
+      </div>
+    );
+  }
 
   const tabs = [
     { key: 'about', label: t('common.businessDetail.tabs.about') },

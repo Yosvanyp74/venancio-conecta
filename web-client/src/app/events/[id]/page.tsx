@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import {
@@ -11,6 +11,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatDate, formatPrice } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Event } from '@/types';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
 
@@ -20,23 +21,27 @@ export default function EventDetailPage() {
   const { user } = useAuthStore();
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [rsvpStatus, setRsvpStatus] = useState<string | null>(null);
   const [rsvpLoading, setRsvpLoading] = useState(false);
   const { t } = useTranslation();
 
-  useEffect(() => {
-    async function fetchEvent() {
-      try {
-        const data = await eventsApi.getById(params.id as string);
-        setEvent(data);
-      } catch {
-        router.push('/events');
-      } finally {
-        setLoading(false);
-      }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    try {
+      const data = await eventsApi.getById(params.id as string);
+      setEvent(data);
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
     }
-    fetchEvent();
-  }, [params.id, router]);
+  }, [params.id]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const handleRsvp = async (status: string) => {
     if (!user) return router.push('/login');
@@ -54,7 +59,13 @@ export default function EventDetailPage() {
     return <div className="flex justify-center py-20"><LoadingSpinner size="lg" /></div>;
   }
 
-  if (!event) return null;
+  if (loadFailed || !event) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <ErrorMessage onRetry={load} />
+      </div>
+    );
+  }
 
   const startDate = new Date(event.startDate);
   const endDate = event.endDate ? new Date(event.endDate) : null;
