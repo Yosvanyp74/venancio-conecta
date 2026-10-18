@@ -64,6 +64,10 @@ Logo (pin con dos hojas) en `shared/brand/logo/*.svg`; los PNG de `mobile/assets
 
 Idioma por defecto `pt` (Brasil), también `es`. Traducciones en `packages/i18n/locales/{es,pt}/*.json`; el namespace `mobile` es de la app móvil y `web` de las webs. Claves con punto: `t('mobile.login.title')`, `t('web.jobs.title')`. Toda cadena nueva va en **ambos** idiomas; los esquemas zod se construyen con `t` (ver `makeLoginSchema`).
 
+## Equipo del admin
+
+No hay servicio de correo: `POST /admin/team/invitations` crea la invitación y devuelve un enlace (`/register?invite=TOKEN&email=…`) que el admin comparte a mano. El token solo sirve para ese email, vence a los 7 días y al registrarse con él el usuario recibe el rol. Los ajustes de plataforma viven en `system_config` (clave `platform.settings`) y todavía **no** se aplican en el backend (solo se guardan).
+
 ## Errores
 
 Nunca tragar errores en silencio: en móvil usar `ErrorState` (listas/detalle) o `Alert`; en web-client `ErrorMessage` o `notifyError`; en web-admin `notifyError` (toast global).

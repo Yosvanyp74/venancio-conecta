@@ -3,7 +3,7 @@
   "order": "Pedido",
   "status": {
     "pending": "Pendente",
-    "completed": "Concluido",
+    "completed": "Concluído",
     "cancelled": "Cancelado"
   }
 }

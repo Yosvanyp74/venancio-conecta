@@ -1,31 +1,92 @@
 import apiClient from './client';
-import type { DashboardStats, User, Business, Listing, Report, Review, Category, PaginatedResponse } from '@/types';
+import type { AnalyticsData, TeamInvitation, CreatedInvitation, DashboardStats, User, Business, Listing, Report, Review, Category, PaginatedResponse } from '@/types';
+
+// El backend devuelve `status`, `emailVerified` y `phoneVerified`; la UI usa banderas booleanas.
+function normalizeUser(u: any): User {
+  return {
+    ...u,
+    isActive: u.status !== undefined ? u.status === 'ACTIVE' : u.isActive,
+    isEmailVerified: u.emailVerified ?? u.isEmailVerified,
+    isPhoneVerified: u.phoneVerified ?? u.isPhoneVerified,
+  };
+}
 
 export const adminApi = {
   // Dashboard
   getStats: async (): Promise<DashboardStats> => {
-    const res = await apiClient.get('/admin/stats');
+    const { data } = await apiClient.get('/admin/dashboard');
+    return {
+      totalUsers: data.users.total,
+      activeUsers: data.users.active,
+      totalBusinesses: data.businesses.total,
+      verifiedBusinesses: data.businesses.verified,
+      pendingBusinesses: data.businesses.pending,
+      totalListings: data.listings.total,
+      activeListings: data.listings.active,
+      pendingListings: data.listings.pending,
+      totalEvents: data.events.total,
+      totalJobs: data.jobs.total,
+      totalReports: data.reports.total,
+      pendingReports: data.reports.pending,
+      newUsersToday: data.users.newToday,
+      newUsersThisMonth: data.users.newLast30Days,
+      totalCoupons: data.coupons.total,
+      totalRevenue: Number(data.revenue.total) || 0,
+    };
+  },
+
+  getAnalytics: async (period: 'week' | 'month' | 'year' = 'year'): Promise<AnalyticsData> => {
+    const res = await apiClient.get('/admin/analytics', { params: { period } });
     return res.data;
   },
 
   // Users
   getUsers: async (params?: Record<string, unknown>): Promise<PaginatedResponse<User>> => {
     const res = await apiClient.get('/admin/users', { params });
-    return res.data;
+    return { ...res.data, data: (res.data.data ?? []).map(normalizeUser) };
   },
   getUser: async (id: string): Promise<User> => {
-    const res = await apiClient.get(`/admin/users/${id}`);
-    return res.data;
+    const res = await apiClient.get(`/users/${id}`);
+    return normalizeUser(res.data);
   },
-  updateUser: async (id: string, data: Partial<User>): Promise<User> => {
-    const res = await apiClient.patch(`/admin/users/${id}`, data);
-    return res.data;
+  updateUserRole: async (id: string, role: User['role']): Promise<void> => {
+    await apiClient.patch(`/admin/users/${id}/role`, { role });
   },
   suspendUser: async (id: string, reason: string): Promise<void> => {
-    await apiClient.post(`/admin/users/${id}/suspend`, { reason });
+    await apiClient.patch(`/admin/users/${id}/status`, { status: 'SUSPENDED', reason });
   },
   activateUser: async (id: string): Promise<void> => {
-    await apiClient.post(`/admin/users/${id}/activate`);
+    await apiClient.patch(`/admin/users/${id}/status`, { status: 'ACTIVE' });
+  },
+
+  // Equipo
+  getInvitations: async (): Promise<TeamInvitation[]> => {
+    const res = await apiClient.get('/admin/team/invitations');
+    return res.data;
+  },
+  createInvitation: async (email: string, role: 'ADMIN' | 'MODERATOR'): Promise<CreatedInvitation> => {
+    const res = await apiClient.post('/admin/team/invitations', { email, role });
+    return res.data;
+  },
+  revokeInvitation: async (id: string): Promise<void> => {
+    await apiClient.delete(`/admin/team/invitations/${id}`);
+  },
+
+  // Ajustes y caché
+  getSettings: async <T>(key: string): Promise<T | null> => {
+    try {
+      const res = await apiClient.get(`/admin/config/${key}`);
+      return res.data.value as T;
+    } catch (err: any) {
+      if (err?.response?.status === 404) return null;
+      throw err;
+    }
+  },
+  saveSettings: async (key: string, value: unknown): Promise<void> => {
+    await apiClient.post('/admin/config', { key, value });
+  },
+  clearCache: async (): Promise<void> => {
+    await apiClient.post('/admin/cache/clear');
   },
 
   // Businesses
@@ -54,10 +115,10 @@ export const adminApi = {
     return res.data;
   },
   approveListing: async (id: string): Promise<void> => {
-    await apiClient.post(`/admin/listings/${id}/approve`);
+    await apiClient.patch(`/admin/listings/${id}/approve`);
   },
   rejectListing: async (id: string, reason: string): Promise<void> => {
-    await apiClient.post(`/admin/listings/${id}/reject`, { reason });
+    await apiClient.patch(`/admin/listings/${id}/reject`, { reason });
   },
 
   // Reports

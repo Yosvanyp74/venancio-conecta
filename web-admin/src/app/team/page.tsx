@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import { UserPlus, Shield, ShieldCheck, MoreVertical, X, Mail } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import apiClient from '@/lib/api/client';
+import { adminApi } from '@/lib/api/admin';
+import { notifyError } from '@/lib/notify';
 import { formatDate } from '@/lib/utils/format';
 import { useAdminStore } from '@/lib/store/adminStore';
-import type { User } from '@/types';
+import type { User, TeamInvitation, CreatedInvitation } from '@/types';
 import { useTranslation } from 'react-i18next';
 
 const ROLE_BADGES: Record<string, { labelKey: string; color: string }> = {
@@ -38,6 +39,8 @@ export default function TeamPage() {
   const [inviteRole, setInviteRole] = useState<'ADMIN' | 'MODERATOR'>('MODERATOR');
   const [inviting, setInviting] = useState(false);
   const [showToast, setShowToast] = useState('');
+  const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
+  const [createdInvite, setCreatedInvite] = useState<CreatedInvitation | null>(null);
 
   useEffect(() => {
     fetchTeam();
@@ -46,12 +49,16 @@ export default function TeamPage() {
   const fetchTeam = async () => {
     setLoading(true);
     try {
-      const res = await apiClient.get('/admin/users', { params: { limit: 50 } });
-      const users: User[] = res.data.data || res.data;
-      const teamMembers = users.filter((u) => u.role === 'ADMIN' || u.role === 'MODERATOR');
-      setTeam(teamMembers);
-    } catch {
+      const [admins, moderators, pending] = await Promise.all([
+        adminApi.getUsers({ role: 'ADMIN', limit: 50 }),
+        adminApi.getUsers({ role: 'MODERATOR', limit: 50 }),
+        adminApi.getInvitations(),
+      ]);
+      setTeam([...admins.data, ...moderators.data]);
+      setInvitations(pending);
+    } catch (e) {
       setTeam([]);
+      notifyError('load', e);
     } finally {
       setLoading(false);
     }
@@ -59,7 +66,7 @@ export default function TeamPage() {
 
   const handleChangeRole = async (userId: string, newRole: 'ADMIN' | 'MODERATOR') => {
     try {
-      await apiClient.patch(`/admin/users/${userId}`, { role: newRole });
+      await adminApi.updateUserRole(userId, newRole);
       setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, role: newRole } : m)));
       toast(t('web.admin.team.roleUpdated'));
     } catch {
@@ -71,11 +78,11 @@ export default function TeamPage() {
   const handleToggleStatus = async (userId: string, isActive: boolean) => {
     try {
       if (isActive) {
-        await apiClient.post(`/admin/users/${userId}/suspend`, { reason: t('web.admin.team.suspendReason') });
+        await adminApi.suspendUser(userId, t('web.admin.team.suspendReason'));
         setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, isActive: false } : m)));
         toast(t('web.admin.team.userSuspended'));
       } else {
-        await apiClient.post(`/admin/users/${userId}/activate`);
+        await adminApi.activateUser(userId);
         setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, isActive: true } : m)));
         toast(t('web.admin.team.userActivated'));
       }
@@ -88,13 +95,48 @@ export default function TeamPage() {
   const handleInvite = async () => {
     if (!inviteEmail.trim()) return;
     setInviting(true);
-    // Mock invite action
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setInviting(false);
+    try {
+      const created = await adminApi.createInvitation(inviteEmail.trim(), inviteRole);
+      setCreatedInvite(created);
+      setInvitations((prev) => [
+        { id: created.id, email: created.email, role: created.role, expiresAt: created.expiresAt, createdAt: new Date().toISOString() },
+        ...prev.filter((i) => i.email !== created.email),
+      ]);
+      setInviteEmail('');
+      setInviteRole('MODERATOR');
+    } catch (e: any) {
+      // 409: el email ya tiene cuenta; el backend explica qué hacer.
+      const message = e?.response?.data?.message;
+      if (message && e?.response?.status === 409) toast(message);
+      else notifyError('action', e);
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  const closeInviteModal = () => {
     setShowInviteModal(false);
-    setInviteEmail('');
-    setInviteRole('MODERATOR');
-    toast(t('web.admin.team.inviteSent', { email: inviteEmail }));
+    setCreatedInvite(null);
+  };
+
+  const copyInviteLink = async () => {
+    if (!createdInvite) return;
+    try {
+      await navigator.clipboard.writeText(createdInvite.inviteUrl);
+      toast(t('web.admin.team.linkCopied'));
+    } catch {
+      notifyError('action');
+    }
+  };
+
+  const handleRevoke = async (id: string) => {
+    try {
+      await adminApi.revokeInvitation(id);
+      setInvitations((prev) => prev.filter((i) => i.id !== id));
+      toast(t('web.admin.team.inviteRevoked'));
+    } catch (e) {
+      notifyError('action', e);
+    }
   };
 
   const toast = (message: string) => {
@@ -277,6 +319,35 @@ export default function TeamPage() {
           </table>
         </div>
 
+        {/* Pending invitations */}
+        {invitations.length > 0 && (
+          <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div className="border-b border-gray-200 px-6 py-3">
+              <h2 className="text-sm font-semibold text-gray-900">{t('web.admin.team.pendingInvites')}</h2>
+            </div>
+            <ul className="divide-y divide-gray-100">
+              {invitations.map((inv) => (
+                <li key={inv.id} className="flex items-center justify-between px-6 py-3 text-sm">
+                  <div>
+                    <p className="font-medium text-gray-900">{inv.email}</p>
+                    <p className="text-xs text-gray-500">
+                      {t(inv.role === 'ADMIN' ? 'web.admin.team.roleAdmin' : 'web.admin.team.roleModerator')} · {t('web.admin.team.expires', { date: formatDate(inv.expiresAt) })}
+                    </p>
+                  </div>
+                  {currentUser?.role === 'ADMIN' && (
+                    <button
+                      onClick={() => handleRevoke(inv.id)}
+                      className="text-sm font-medium text-red-600 hover:text-red-700"
+                    >
+                      {t('web.admin.team.revoke')}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Invite Modal */}
         {showInviteModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
@@ -284,7 +355,7 @@ export default function TeamPage() {
               <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
                 <h3 className="text-lg font-semibold text-gray-900">{t('web.admin.team.inviteTitle')}</h3>
                 <button
-                  onClick={() => setShowInviteModal(false)}
+                  onClick={closeInviteModal}
                   className="rounded p-1 hover:bg-gray-100"
                   aria-label={t('web.admin.team.close')}
                   title={t('web.admin.team.close')}
@@ -292,6 +363,38 @@ export default function TeamPage() {
                   <X className="h-5 w-5 text-gray-500" />
                 </button>
               </div>
+              {createdInvite ? (
+              <>
+              <div className="space-y-4 p-6">
+                <p className="text-sm font-medium text-gray-900">{t('web.admin.team.inviteCreatedTitle')}</p>
+                <p className="text-sm text-gray-600">
+                  {t('web.admin.team.inviteCreatedHelp', { email: createdInvite.email, date: formatDate(createdInvite.expiresAt) })}
+                </p>
+                <input
+                  readOnly
+                  value={createdInvite.inviteUrl}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-700"
+                  title={t('web.admin.team.copyLink')}
+                />
+              </div>
+              <div className="flex justify-end gap-3 border-t border-gray-200 px-6 py-4">
+                <button
+                  onClick={copyInviteLink}
+                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  {t('web.admin.team.copyLink')}
+                </button>
+                <button
+                  onClick={closeInviteModal}
+                  className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
+                >
+                  {t('web.admin.team.done')}
+                </button>
+              </div>
+              </>
+              ) : (
+              <>
               <div className="space-y-4 p-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">{t('web.admin.team.email')}</label>
@@ -322,7 +425,7 @@ export default function TeamPage() {
               </div>
               <div className="flex justify-end gap-3 border-t border-gray-200 px-6 py-4">
                 <button
-                  onClick={() => setShowInviteModal(false)}
+                  onClick={closeInviteModal}
                   className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
                   {t('web.admin.team.cancel')}
@@ -336,6 +439,8 @@ export default function TeamPage() {
                   {t('web.admin.team.sendInvite')}
                 </button>
               </div>
+              </>
+              )}
             </div>
           </div>
         )}

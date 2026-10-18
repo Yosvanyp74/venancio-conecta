@@ -1,10 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Settings, Shield, Bell, Database, Save, RefreshCw } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useTranslation } from 'react-i18next';
+import apiClient from '@/lib/api/client';
+import { adminApi } from '@/lib/api/admin';
+import { notifyError, notifySuccess } from '@/lib/notify';
+
+const SETTINGS_KEY = 'platform.settings';
 
 interface SystemSettings {
   platformName: string;
@@ -59,25 +64,51 @@ function Toggle({
 
 export default function SettingsPage() {
   const { t } = useTranslation();
-  const [loading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [health, setHealth] = useState<{ database: string; redis: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [showToast, setShowToast] = useState(false);
   const [clearingCache, setClearingCache] = useState(false);
 
   const [settings, setSettings] = useState<SystemSettings>({
     platformName: 'Venancio Conecta',
-    platformDescription: 'Plataforma de directorio de negocios y marketplace local',
-    contactEmail: 'admin@venancioconecta.com',
-    supportPhone: '+1 (809) 555-0100',
+    platformDescription: '',
+    contactEmail: '',
+    supportPhone: '',
     autoApproveListings: false,
     autoApproveReviews: false,
     maxImagesPerListing: 10,
     profanityFilter: true,
     emailNotifications: true,
     pushNotifications: true,
-    adminAlertEmail: 'alertas@venancioconecta.com',
+    adminAlertEmail: '',
   });
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [saved, healthRes] = await Promise.all([
+          adminApi.getSettings<Partial<SystemSettings>>(SETTINGS_KEY),
+          apiClient.get('/health').then((r) => r.data.services).catch(() => null),
+        ]);
+        if (saved) setSettings((prev) => ({ ...prev, ...saved }));
+        setHealth(healthRes);
+      } catch (e) {
+        notifyError('load', e);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const statusDot = (v?: string) =>
+    v === 'connected' ? 'bg-green-500' : v ? 'bg-red-500' : 'bg-gray-300';
+  const statusLabel = (v?: string) =>
+    v === 'connected'
+      ? t('web.admin.settings.statusConnected')
+      : v
+        ? t('web.admin.settings.statusError')
+        : t('web.admin.settings.statusUnknown');
 
   const updateSetting = <K extends keyof SystemSettings>(key: K, value: SystemSettings[K]) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
@@ -85,20 +116,27 @@ export default function SettingsPage() {
 
   const handleSave = async () => {
     setSaving(true);
-    // Simulate save
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setSaving(false);
-    setEditing(false);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
+    try {
+      await adminApi.saveSettings(SETTINGS_KEY, settings);
+      setEditing(false);
+      notifySuccess(t('web.admin.settings.saved'));
+    } catch (e) {
+      notifyError('action', e);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleClearCache = async () => {
     setClearingCache(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setClearingCache(false);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
+    try {
+      await adminApi.clearCache();
+      notifySuccess(t('web.admin.settings.cacheCleared'));
+    } catch (e) {
+      notifyError('action', e);
+    } finally {
+      setClearingCache(false);
+    }
   };
 
   if (loading) {
@@ -112,13 +150,6 @@ export default function SettingsPage() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        {/* Toast */}
-        {showToast && (
-          <div className="fixed right-4 top-4 z-50 rounded-lg bg-green-500 px-4 py-3 text-white shadow-lg transition-all">
-            {t('common.admin.settings.toastSaved')}
-          </div>
-        )}
-
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -342,27 +373,20 @@ export default function SettingsPage() {
             <h2 className="text-lg font-semibold text-gray-900">{t('common.admin.settings.maintenance.title')}</h2>
           </div>
           <div className="space-y-4 p-6">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
+                  <span className={`h-2.5 w-2.5 rounded-full ${statusDot(health?.database)}`} />
                   <span className="text-sm font-medium text-gray-700">{t('common.admin.settings.maintenance.database')}</span>
                 </div>
-                <p className="mt-1 text-xs text-gray-500">{t('common.admin.settings.maintenance.databaseStatus')}</p>
+                <p className="mt-1 text-xs text-gray-500">{statusLabel(health?.database)}</p>
               </div>
               <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
+                  <span className={`h-2.5 w-2.5 rounded-full ${statusDot(health?.redis)}`} />
                   <span className="text-sm font-medium text-gray-700">{t('common.admin.settings.maintenance.cache')}</span>
                 </div>
-                <p className="mt-1 text-xs text-gray-500">{t('common.admin.settings.maintenance.cacheStatus')}</p>
-              </div>
-              <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
-                  <span className="text-sm font-medium text-gray-700">{t('common.admin.settings.maintenance.lastBackup')}</span>
-                </div>
-                <p className="mt-1 text-xs text-gray-500">{t('common.admin.settings.maintenance.lastBackupValue')}</p>
+                <p className="mt-1 text-xs text-gray-500">{statusLabel(health?.redis)}</p>
               </div>
             </div>
             <div>

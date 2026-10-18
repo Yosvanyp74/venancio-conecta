@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   LineChart, Line, PieChart, Pie, Cell, Legend,
@@ -9,131 +9,76 @@ import { TrendingUp, Users, CreditCard, ArrowUpRight } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
-import { formatNumber } from '@/lib/utils/format';
-import type { DashboardStats } from '@/types';
+import { formatNumber, formatPrice } from '@/lib/utils/format';
+import type { AnalyticsData, DashboardStats } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { erva, cuia, neutral, semantic } from '../../../../shared/brand/tokens';
 
 const COLORS = [erva[600], cuia[500], semantic.info, semantic.error, erva[300], cuia[800]];
 
-const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
-function generateUserGrowthData(totalUsers: number, months: string[]) {
-  const base = Math.max(Math.floor(totalUsers * 0.4), 10);
-  return months.map((month, i) => ({
-    month,
-    usuarios: Math.floor(base + (totalUsers - base) * ((i + 1) / 12) + Math.random() * (totalUsers * 0.05)),
-  }));
-}
-
-function generateActivityData(stats: DashboardStats, months: string[]) {
-  const total = stats.totalListings + stats.totalEvents + stats.totalJobs;
-  const avg = Math.max(Math.floor(total / 12), 5);
-  return months.map((month) => ({
-    month,
-    contenido: Math.floor(avg * (0.6 + Math.random() * 0.8)),
-  }));
-}
-
-function generateDistributionData(stats: DashboardStats, labels: {
-  listings: string;
-  businesses: string;
-  events: string;
-  jobs: string;
-  coupons: string;
-}) {
-  return [
-    { name: labels.listings, value: stats.totalListings || 12 },
-    { name: labels.businesses, value: stats.totalBusinesses || 8 },
-    { name: labels.events, value: stats.totalEvents || 5 },
-    { name: labels.jobs, value: stats.totalJobs || 3 },
-    { name: labels.coupons, value: Math.floor((stats.totalBusinesses || 4) * 0.6) || 2 },
-  ];
-}
-
-function generateTopCategories(stats: DashboardStats, labels: {
-  professional: string;
-  restaurants: string;
-  technology: string;
-  homeGarden: string;
-  healthBeauty: string;
-  education: string;
-  vehicles: string;
-  fashion: string;
-}) {
-  const categories = [
-    { name: labels.professional, items: Math.floor((stats.totalListings || 30) * 0.22) },
-    { name: labels.restaurants, items: Math.floor((stats.totalListings || 30) * 0.18) },
-    { name: labels.technology, items: Math.floor((stats.totalListings || 30) * 0.15) },
-    { name: labels.homeGarden, items: Math.floor((stats.totalListings || 30) * 0.12) },
-    { name: labels.healthBeauty, items: Math.floor((stats.totalListings || 30) * 0.10) },
-    { name: labels.education, items: Math.floor((stats.totalListings || 30) * 0.08) },
-    { name: labels.vehicles, items: Math.floor((stats.totalListings || 30) * 0.07) },
-    { name: labels.fashion, items: Math.floor((stats.totalListings || 30) * 0.05) },
-  ];
-  return categories.sort((a, b) => b.items - a.items);
-}
-
 export default function AnalyticsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [userGrowthData, setUserGrowthData] = useState<{ month: string; usuarios: number }[]>([]);
-  const [activityData, setActivityData] = useState<{ month: string; contenido: number }[]>([]);
-  const [distributionData, setDistributionData] = useState<{ name: string; value: number }[]>([]);
-  const [topCategories, setTopCategories] = useState<{ name: string; items: number }[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
 
-  const monthLabels = useMemo(() => {
-    const translated = t('common.admin.analytics.months', { returnObjects: true }) as string[] | string;
-    if (Array.isArray(translated) && translated.length) return translated;
-    return MONTHS;
-  }, [t]);
-
-  const distributionLabels = useMemo(() => ({
-    listings: t('common.admin.analytics.distribution.listings'),
-    businesses: t('common.admin.analytics.distribution.businesses'),
-    events: t('common.admin.analytics.distribution.events'),
-    jobs: t('common.admin.analytics.distribution.jobs'),
-    coupons: t('common.admin.analytics.distribution.coupons'),
-  }), [t]);
-
-  const topCategoryLabels = useMemo(() => ({
-    professional: t('common.admin.analytics.topCategoryNames.professional'),
-    restaurants: t('common.admin.analytics.topCategoryNames.restaurants'),
-    technology: t('common.admin.analytics.topCategoryNames.technology'),
-    homeGarden: t('common.admin.analytics.topCategoryNames.homeGarden'),
-    healthBeauty: t('common.admin.analytics.topCategoryNames.healthBeauty'),
-    education: t('common.admin.analytics.topCategoryNames.education'),
-    vehicles: t('common.admin.analytics.topCategoryNames.vehicles'),
-    fashion: t('common.admin.analytics.topCategoryNames.fashion'),
-  }), [t]);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const [statsData, analyticsData] = await Promise.all([
+        adminApi.getStats(),
+        adminApi.getAnalytics('year'),
+      ]);
+      setStats(statsData);
+      setAnalytics(analyticsData);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    adminApi.getStats()
-      .then((data) => {
-        setStats(data);
-        setUserGrowthData(generateUserGrowthData(data.totalUsers, monthLabels));
-        setActivityData(generateActivityData(data, monthLabels));
-        setDistributionData(generateDistributionData(data, distributionLabels));
-        setTopCategories(generateTopCategories(data, topCategoryLabels));
-      })
-      .catch(() => {
-        const fallback: DashboardStats = {
-          totalUsers: 150, activeUsers: 98, totalBusinesses: 42, verifiedBusinesses: 30,
-          pendingBusinesses: 5, totalListings: 210, activeListings: 180, pendingListings: 12,
-          totalEvents: 25, totalJobs: 18, totalReports: 8, pendingReports: 3,
-          newUsersToday: 5, newUsersThisMonth: 45,
-        };
-        setStats(fallback);
-          setUserGrowthData(generateUserGrowthData(fallback.totalUsers, monthLabels));
-          setActivityData(generateActivityData(fallback, monthLabels));
-          setDistributionData(generateDistributionData(fallback, distributionLabels));
-          setTopCategories(generateTopCategories(fallback, topCategoryLabels));
-      })
-      .finally(() => setLoading(false));
-        }, [monthLabels, distributionLabels, topCategoryLabels]);
+    load();
+  }, [load]);
 
-  if (loading || !stats) {
+  const monthLabel = useCallback(
+    (m: { month: number; year: number }) => {
+      const label = new Date(m.year, m.month, 1).toLocaleDateString(i18n.language, { month: 'short' });
+      return label.charAt(0).toUpperCase() + label.slice(1).replace('.', '');
+    },
+    [i18n.language],
+  );
+
+  const userGrowthData = useMemo(
+    () => (analytics?.userGrowth ?? []).map((m) => ({ month: monthLabel(m), usuarios: m.count })),
+    [analytics, monthLabel],
+  );
+  const activityData = useMemo(
+    () => (analytics?.contentActivity ?? []).map((m) => ({ month: monthLabel(m), contenido: m.count })),
+    [analytics, monthLabel],
+  );
+  const topCategories = useMemo(
+    () => (analytics?.topCategories ?? []).map((c) => ({ name: c.category?.name ?? '—', items: c.count })),
+    [analytics],
+  );
+  const distributionData = useMemo(
+    () =>
+      stats
+        ? [
+            { name: t('common.admin.analytics.distribution.listings'), value: stats.totalListings },
+            { name: t('common.admin.analytics.distribution.businesses'), value: stats.totalBusinesses },
+            { name: t('common.admin.analytics.distribution.events'), value: stats.totalEvents },
+            { name: t('common.admin.analytics.distribution.jobs'), value: stats.totalJobs },
+            { name: t('common.admin.analytics.distribution.coupons'), value: stats.totalCoupons },
+          ].filter((d) => d.value > 0)
+        : [],
+    [stats, t],
+  );
+
+  if (loading) {
     return (
       <AdminLayout>
         <div className="flex h-64 items-center justify-center"><LoadingSpinner size="lg" /></div>
@@ -141,10 +86,21 @@ export default function AnalyticsPage() {
     );
   }
 
+  if (failed || !stats || !analytics) {
+    return (
+      <AdminLayout>
+        <div role="alert" className="mx-auto mt-16 max-w-md rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+          <p className="text-sm text-gray-700">{t('web.admin.errors.load')}</p>
+          <button onClick={load} className="btn-secondary mt-4">{t('web.common.retry')}</button>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   const summaryCards = [
-    { title: t('common.admin.analytics.summary.revenue'), value: `RD$${formatNumber(stats.totalListings * 250)}`, icon: CreditCard, color: 'text-green-600', bg: 'bg-green-50' },
+    { title: t('common.admin.analytics.summary.revenue'), value: formatPrice(stats.totalRevenue), icon: CreditCard, color: 'text-green-600', bg: 'bg-green-50' },
     { title: t('common.admin.analytics.summary.activeUsers'), value: formatNumber(stats.activeUsers), icon: Users, color: 'text-primary-600', bg: 'bg-primary-50' },
-    { title: t('common.admin.analytics.summary.transactions'), value: formatNumber(stats.totalListings + stats.totalEvents), icon: TrendingUp, color: 'text-accent-600', bg: 'bg-accent-50' },
+    { title: t('web.admin.analytics.activeListings'), value: formatNumber(stats.activeListings), icon: TrendingUp, color: 'text-accent-600', bg: 'bg-accent-50' },
     { title: t('common.admin.analytics.summary.growth'), value: `+${((stats.newUsersThisMonth / Math.max(stats.totalUsers, 1)) * 100).toFixed(1)}%`, icon: ArrowUpRight, color: 'text-amber-600', bg: 'bg-amber-50' },
   ];
 

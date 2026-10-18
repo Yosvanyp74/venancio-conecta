@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Mail, Lock, User, Phone } from 'lucide-react';
@@ -15,6 +15,9 @@ export default function RegisterPage() {
   const { register: registerUser, isLoading, error, clearError } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
   const { t } = useTranslation();
+  const searchParams = useSearchParams();
+  const inviteToken = searchParams.get('invite') || undefined;
+  const inviteEmail = searchParams.get('email') || '';
   const registerSchema = useMemo(() => makeRegisterSchema(t), [t]);
 
   const {
@@ -23,6 +26,7 @@ export default function RegisterPage() {
     formState: { errors },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
+    defaultValues: { email: inviteEmail },
   });
 
   const onSubmit = async (data: RegisterFormData) => {
@@ -34,6 +38,7 @@ export default function RegisterPage() {
         email: data.email,
         password: data.password,
         phone: data.phone || undefined,
+        inviteToken,
       });
       router.push('/');
     } catch {
@@ -47,6 +52,12 @@ export default function RegisterPage() {
       <p className="mt-2 text-center text-sm text-gray-500">
         {t('auth.registerSubtitle')}
       </p>
+
+      {inviteToken && (
+        <div className="mt-4 rounded-lg bg-primary-50 p-3 text-center text-sm text-primary-800">
+          {t('web.auth.inviteBanner')}
+        </div>
+      )}
 
       {error && (
         <div className="mt-4 rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">

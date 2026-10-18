@@ -3,7 +3,7 @@
     "error": "Erro",
     "retry": "Tentar novamente",
     "loadError": "Não foi possível carregar os dados. Verifique sua conexão e tente novamente.",
-    "back": "Volver",
+    "back": "Voltar",
     "share": "Compartilhar",
     "remote": "Remoto",
     "actionError": "Não foi possível concluir a ação. Tente novamente."
@@ -137,7 +137,8 @@
   },
   "auth": {
     "loginFailed": "Não foi possível entrar",
-    "registerFailed": "Não foi possível concluir o cadastro"
+    "registerFailed": "Não foi possível concluir o cadastro",
+    "inviteBanner": "Você foi convidado para a equipe do Venancio Conecta. Conclua seu cadastro com este e-mail."
   },
   "admin": {
     "errors": {
@@ -162,7 +163,7 @@
       "close": "Fechar",
       "emailPlaceholder": "email@exemplo.com",
       "cancel": "Cancelar",
-      "sendInvite": "Enviar convite",
+      "sendInvite": "Criar convite",
       "roleUpdated": "Papel atualizado",
       "roleFailed": "Não foi possível alterar o papel",
       "suspendReason": "Suspenso por um administrador",
@@ -177,7 +178,26 @@
       "registered": "Cadastro",
       "actions": "Ações",
       "active": "Ativo",
-      "suspended": "Suspenso"
+      "suspended": "Suspenso",
+      "linkCopied": "Link copiado",
+      "inviteRevoked": "Convite revogado",
+      "inviteCreatedTitle": "Convite criado",
+      "inviteCreatedHelp": "Ainda não enviamos e-mails: compartilhe este link com {{email}}. Vence em {{date}} e só funciona para esse e-mail.",
+      "copyLink": "Copiar link",
+      "done": "Concluir",
+      "pendingInvites": "Convites pendentes",
+      "expires": "Vence em {{date}}",
+      "revoke": "Revogar"
+    },
+    "settings": {
+      "saved": "Configurações salvas",
+      "cacheCleared": "Cache limpo",
+      "statusConnected": "Conectado",
+      "statusError": "Sem conexão",
+      "statusUnknown": "Verificando…"
+    },
+    "analytics": {
+      "activeListings": "Anúncios ativos"
     }
   }
 }

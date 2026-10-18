@@ -1,20 +1,23 @@
 import { format, formatDistanceToNow, parseISO } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { es, ptBR } from 'date-fns/locale';
+import i18n from 'i18next';
+
+const dateLocale = () => (i18n.language?.startsWith('es') ? es : ptBR);
 
 export function formatDate(date: string): string {
-  return format(parseISO(date), 'dd/MM/yyyy', { locale: es });
+  return format(parseISO(date), 'dd/MM/yyyy', { locale: dateLocale() });
 }
 
 export function formatDateTime(date: string): string {
-  return format(parseISO(date), 'dd/MM/yyyy HH:mm', { locale: es });
+  return format(parseISO(date), 'dd/MM/yyyy HH:mm', { locale: dateLocale() });
 }
 
 export function formatRelativeDate(date: string): string {
-  return formatDistanceToNow(parseISO(date), { addSuffix: true, locale: es });
+  return formatDistanceToNow(parseISO(date), { addSuffix: true, locale: dateLocale() });
 }
 
-export function formatPrice(amount: number): string {
-  return new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(amount);
+export function formatPrice(amount: number, currency = 'BRL'): string {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(amount);
 }
 
 export function formatNumber(n: number): string {

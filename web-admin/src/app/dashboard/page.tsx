@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Users, Building2, ShoppingBag, Flag, TrendingUp, Calendar, Briefcase, AlertTriangle } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
@@ -14,25 +14,36 @@ export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setFailed(false);
     adminApi.getStats()
       .then(setStats)
-      .catch(() => {
-        // Use placeholder stats if API fails
-        setStats({
-          totalUsers: 0, activeUsers: 0, totalBusinesses: 0, verifiedBusinesses: 0,
-          pendingBusinesses: 0, totalListings: 0, activeListings: 0, pendingListings: 0,
-          totalEvents: 0, totalJobs: 0, totalReports: 0, pendingReports: 0,
-          newUsersToday: 0, newUsersThisMonth: 0,
-        });
-      })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   if (loading) {
     return (
       <AdminLayout>
         <div className="flex h-64 items-center justify-center"><LoadingSpinner size="lg" /></div>
+      </AdminLayout>
+    );
+  }
+
+  if (failed) {
+    return (
+      <AdminLayout>
+        <div role="alert" className="mx-auto mt-16 max-w-md rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+          <p className="text-sm text-gray-700">{t('web.admin.errors.load')}</p>
+          <button onClick={load} className="btn-secondary mt-4">{t('web.common.retry')}</button>
+        </div>
       </AdminLayout>
     );
   }
@@ -52,7 +63,6 @@ export default function DashboardPage() {
             title={t('common.admin.dashboard.stats.totalUsers')}
             value={stats?.totalUsers || 0}
             icon={<Users className="h-6 w-6 text-primary-600" />}
-            change={12}
           />
           <StatsCard
             title={t('common.admin.dashboard.stats.businesses')}

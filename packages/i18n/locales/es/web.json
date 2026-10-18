@@ -137,7 +137,8 @@
   },
   "auth": {
     "loginFailed": "No se pudo iniciar sesión",
-    "registerFailed": "No se pudo completar el registro"
+    "registerFailed": "No se pudo completar el registro",
+    "inviteBanner": "Fuiste invitado al equipo de Venancio Conecta. Completa tu registro con este email."
   },
   "admin": {
     "errors": {
@@ -162,7 +163,7 @@
       "close": "Cerrar",
       "emailPlaceholder": "correo@ejemplo.com",
       "cancel": "Cancelar",
-      "sendInvite": "Enviar invitación",
+      "sendInvite": "Crear invitación",
       "roleUpdated": "Rol actualizado",
       "roleFailed": "No se pudo cambiar el rol",
       "suspendReason": "Suspendido por un administrador",
@@ -177,7 +178,26 @@
       "registered": "Registro",
       "actions": "Acciones",
       "active": "Activo",
-      "suspended": "Suspendido"
+      "suspended": "Suspendido",
+      "linkCopied": "Enlace copiado",
+      "inviteRevoked": "Invitación revocada",
+      "inviteCreatedTitle": "Invitación creada",
+      "inviteCreatedHelp": "Aún no enviamos correos: comparte este enlace con {{email}}. Vence el {{date}} y solo sirve para ese email.",
+      "copyLink": "Copiar enlace",
+      "done": "Listo",
+      "pendingInvites": "Invitaciones pendientes",
+      "expires": "Vence {{date}}",
+      "revoke": "Revocar"
+    },
+    "settings": {
+      "saved": "Configuración guardada",
+      "cacheCleared": "Caché limpiada",
+      "statusConnected": "Conectada",
+      "statusError": "Sin conexión",
+      "statusUnknown": "Verificando…"
+    },
+    "analytics": {
+      "activeListings": "Publicaciones activas"
     }
   }
 }

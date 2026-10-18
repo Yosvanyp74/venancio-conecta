@@ -11,7 +11,7 @@
     "update": "Atualizar",
     "close": "Fechar",
     "back": "Voltar",
-    "next": "Proximo",
+    "next": "Próximo",
     "previous": "Anterior",
     "search": "Pesquisar",
     "clear": "Limpar",
@@ -21,28 +21,28 @@
     "publish": "Publicar",
     "openMenu": "Abrir menu",
     "previousImage": "Imagem anterior",
-    "nextImage": "Proxima imagem",
+    "nextImage": "Próxima imagem",
     "viewImage": "Ver imagem"
   },
   "status": {
     "loading": "Carregando...",
     "saving": "Salvando...",
     "noResults": "Sem resultados",
-    "notAvailable": "Nao disponivel"
+    "notAvailable": "Não disponível"
   },
   "header": {
-    "searchPlaceholder": "Pesquisar produtos, servicos, negocios...",
+    "searchPlaceholder": "Pesquisar produtos, serviços, negócios...",
     "mobileSearchPlaceholder": "Pesquisar..."
   },
   "footer": {
-    "tagline": "Sua super app local para comprar, vender, encontrar servicos e conectar com sua comunidade.",
+    "tagline": "Sua super app local para comprar, vender, encontrar serviços e conectar com sua comunidade.",
     "explore": "Explorar",
     "support": "Suporte",
     "company": "Empresa",
     "copyright": "Todos os direitos reservados.",
     "links": {
-      "listings": "Publicacoes",
-      "businesses": "Negocios",
+      "listings": "Publicações",
+      "businesses": "Negócios",
       "events": "Eventos",
       "jobs": "Empregos",
       "coupons": "Cupons",
@@ -51,7 +51,7 @@
       "privacy": "Privacidade",
       "contact": "Contato",
       "about": "Sobre Nos",
-      "registerBusiness": "Cadastre seu Negocio",
+      "registerBusiness": "Cadastre seu Negócio",
       "advertise": "Publicidade"
     }
   },
@@ -59,8 +59,8 @@
     "search": "Pesquisar..."
   },
   "pagination": {
-    "previous": "Pagina anterior",
-    "next": "Pagina seguinte"
+    "previous": "Página anterior",
+    "next": "Página seguinte"
   },
   "errors": {
     "generic": "Ocorreu um erro"
@@ -71,45 +71,45 @@
     "message": "Mensagem",
     "tabs": {
       "about": "Sobre",
-      "listings": "Publicacoes",
-      "reviews": "Avaliacoes"
+      "listings": "Publicações",
+      "reviews": "Avaliações"
     },
-    "descriptionTitle": "Descricao",
-    "infoTitle": "Informacoes",
-    "noDescription": "Sem descricao",
-    "noListings": "Este negocio nao tem publicacoes",
-    "reviewsComingSoon": "As avaliacoes estarao disponiveis em breve",
+    "descriptionTitle": "Descrição",
+    "infoTitle": "Informações",
+    "noDescription": "Sem descrição",
+    "noListings": "Este negócio não tem publicações",
+    "reviewsComingSoon": "As avaliações estarão disponíveis em breve",
     "followers": "seguidores"
   },
   "listingCard": {
     "featured": "Destaque",
     "boost": "Boost",
-    "negotiable": "Negociavel"
+    "negotiable": "Negociável"
   },
   "listings": {
-    "title": "Publicacoes",
-    "subtitle": "Encontre o que voce precisa na sua comunidade",
+    "title": "Publicações",
+    "subtitle": "Encontre o que você precisa na sua comunidade",
     "filters": "Filtros",
     "filtersButton": "Filtros",
     "clearAll": "Limpar tudo",
     "searchLabel": "Pesquisar",
     "categoryLabel": "Categoria",
     "typeLabel": "Tipo",
-    "conditionLabel": "Condicao",
-    "priceLabel": "Preco",
+    "conditionLabel": "Condição",
+    "priceLabel": "Preço",
     "min": "Min",
     "max": "Max",
     "all": "Todas",
     "allTypes": "Todos",
-    "noResultsTitle": "Nenhuma publicacao encontrada",
+    "noResultsTitle": "Nenhuma publicação encontrada",
     "noResultsDescription": "Tente ajustar os filtros ou buscar algo diferente",
     "clearFilters": "Limpar filtros"
   },
   "businesses": {
-    "subtitle": "Descubra negocios locais verificados",
-    "searchPlaceholder": "Pesquisar negocios...",
+    "subtitle": "Descubra negócios locais verificados",
+    "searchPlaceholder": "Pesquisar negócios...",
     "allCategories": "Todas as categorias",
-    "noResultsTitle": "Nenhum negocio encontrado",
+    "noResultsTitle": "Nenhum negócio encontrado",
     "noResultsDescription": "Tente ajustar os filtros de busca"
   },
   "jobs": {
@@ -117,7 +117,7 @@
     "subtitle": "Encontre oportunidades de trabalho na sua comunidade",
     "searchPlaceholder": "Pesquisar empregos...",
     "allTypes": "Todos os tipos",
-    "noResultsTitle": "Nao ha empregos disponiveis",
+    "noResultsTitle": "Não há empregos disponíveis",
     "noResultsDescription": "Volte em breve para ver novas oportunidades",
     "remote": "Remoto"
   },
@@ -127,104 +127,104 @@
     "title": "Mensagens",
     "searchPlaceholder": "Pesquisar conversas...",
     "emptyTitle": "Sem mensagens",
-    "emptyDescription": "Suas conversas aparecerao aqui"
+    "emptyDescription": "Suas conversas aparecerão aqui"
   },
   "listingCreate": {
-    "title": "Nova Publicacao",
-    "subtitle": "Complete os detalhes do que voce deseja publicar",
+    "title": "Nova Publicação",
+    "subtitle": "Complete os detalhes do que você deseja publicar",
     "images": "Imagens",
-    "maxImages": "(maximo 10)",
+    "maxImages": "(máximo 10)",
     "uploading": "Enviando...",
     "addImage": "Adicionar",
-    "titleLabel": "Titulo",
-    "titlePlaceholder": "O que voce esta vendendo?",
-    "descriptionLabel": "Descricao",
-    "descriptionPlaceholder": "Descreva seu produto ou servico em detalhes...",
-    "priceLabel": "Preco (RD$)",
+    "titleLabel": "Título",
+    "titlePlaceholder": "O que você esta vendendo?",
+    "descriptionLabel": "Descrição",
+    "descriptionPlaceholder": "Descreva seu produto ou serviço em detalhes...",
+    "priceLabel": "Preço (RD$)",
     "categoryLabel": "Categoria",
     "typeLabel": "Tipo",
-    "conditionLabel": "Condicao",
+    "conditionLabel": "Condição",
     "selectPlaceholder": "Selecionar...",
-    "locationLabel": "Localizacao",
+    "locationLabel": "Localização",
     "locationPlaceholder": "Cidade, bairro...",
-    "negotiable": "Preco negociavel",
+    "negotiable": "Preço negociável",
     "publishing": "Publicando...",
-    "maxImagesError": "Maximo 10 imagens",
+    "maxImagesError": "Máximo 10 imagens",
     "uploadError": "Erro ao enviar imagens",
-    "createError": "Erro ao criar a publicacao"
+    "createError": "Erro ao criar a publicação"
   },
   "listingDetail": {
-    "views": "visualizacoes",
-    "description": "Descricao",
-    "free": "Gratis",
-    "negotiable": "Preco negociavel",
+    "views": "visualizações",
+    "description": "Descrição",
+    "free": "Grátis",
+    "negotiable": "Preço negociável",
     "save": "Salvar",
     "saved": "Salvo",
     "share": "Compartilhar",
     "seller": "Vendedor",
     "sendMessage": "Enviar mensagem",
-    "report": "Denunciar publicacao"
+    "report": "Denunciar publicação"
   },
   "businessCard": {
     "verified": "Verificado"
   },
   "emptyState": {
     "title": "Nenhum resultado encontrado",
-    "description": "Tente outros filtros ou criterios de busca."
+    "description": "Tente outros filtros ou critérios de busca."
   },
   "home": {
-    "heroTitleStart": "Tudo o que voce precisa,",
-    "heroTitleHighlight": "em um so lugar",
-    "heroSubtitle": "Compre, venda, encontre empregos, descubra eventos e conecte-se com negocios locais",
-    "heroSearchPlaceholder": "O que voce esta procurando?",
+    "heroTitleStart": "Tudo o que você precisa,",
+    "heroTitleHighlight": "em um só lugar",
+    "heroSubtitle": "Compre, venda, encontre empregos, descubra eventos e conecte-se com negócios locais",
+    "heroSearchPlaceholder": "O que você esta procurando?",
     "heroSearchButton": "Pesquisar",
     "quickAccess": {
       "buySell": "Compre e Venda",
-      "businesses": "Negocios",
+      "businesses": "Negócios",
       "jobs": "Empregos",
       "events": "Eventos",
       "coupons": "Cupons"
     },
     "categoriesTitle": "Categorias",
     "seeAll": "Ver todas",
-    "recentListings": "Publicacoes Recentes",
-    "noListings": "Nao ha publicacoes disponiveis",
-    "featuredBusinesses": "Negocios em Destaque",
+    "recentListings": "Publicações Recentes",
+    "noListings": "Não há publicações disponíveis",
+    "featuredBusinesses": "Negócios em Destaque",
     "seeAllBusinesses": "Ver todos",
-    "upcomingEvents": "Proximos Eventos",
-    "ctaTitle": "Tem um negocio?",
+    "upcomingEvents": "Próximos Eventos",
+    "ctaTitle": "Tem um negócio?",
     "ctaSubtitle": "Junte-se ao Venancio Conecta e alcance milhares de clientes na sua comunidade",
-    "ctaPrimary": "Cadastre seu negocio",
-    "ctaSecondary": "Publique gratis"
+    "ctaPrimary": "Cadastre seu negócio",
+    "ctaSecondary": "Publique grátis"
   },
   "categories": {
     "title": "Categorias",
-    "subtitle": "Explore todas as categorias disponiveis",
-    "emptyTitle": "Sem publicacoes nesta categoria",
-    "emptyDescription": "Ainda nao ha publicacoes nesta categoria",
-    "viewAllListings": "Ver todas as publicacoes"
+    "subtitle": "Explore todas as categorias disponíveis",
+    "emptyTitle": "Sem publicações nesta categoria",
+    "emptyDescription": "Ainda não há publicações nesta categoria",
+    "viewAllListings": "Ver todas as publicações"
   },
   "categoryNames": {
-    "vehiculos": "Veiculos",
-    "inmuebles": "Imoveis",
-    "electronica": "Eletronica",
-    "hogar-muebles": "Casa e Moveis",
-    "ropa-accesorios": "Roupas e Acessorios",
-    "servicios": "Servicos",
+    "vehiculos": "Veículos",
+    "inmuebles": "Imóveis",
+    "electronica": "Eletrônica",
+    "hogar-muebles": "Casa e Móveis",
+    "ropa-accesorios": "Roupas e Acessórios",
+    "servicios": "Serviços",
     "empleos": "Empregos",
     "mascotas": "Animais",
     "deportes": "Esportes",
     "otros": "Outros",
     "autos": "Carros",
     "motos": "Motos",
-    "camiones": "Caminhoes",
-    "repuestos-vehiculos": "Pecas",
+    "camiones": "Caminhões",
+    "repuestos-vehiculos": "Peças",
     "celulares": "Celulares",
     "computadoras": "Computadores",
     "consolas-videojuegos": "Consoles e Videogames",
-    "audio-video": "Audio e Video",
-    "accesorios-electronicos": "Acessorios Eletronicos",
-    "plomeria": "Hidraulica",
+    "audio-video": "Áudio e Vídeo",
+    "accesorios-electronicos": "Acessórios Eletrônicos",
+    "plomeria": "Hidráulica",
     "electricidad": "Eletricidade",
     "limpieza": "Limpeza",
     "reparaciones": "Reparos",
@@ -233,41 +233,41 @@
   },
   "coupons": {
     "title": "Cupons",
-    "subtitle": "Economize com os melhores cupons de negocios locais",
+    "subtitle": "Economize com os melhores cupons de negócios locais",
     "searchPlaceholder": "Pesquisar cupons...",
-    "emptyTitle": "Nao ha cupons disponiveis",
+    "emptyTitle": "Não há cupons disponíveis",
     "emptyDescription": "Volte em breve para ver novas ofertas"
   },
   "events": {
     "title": "Eventos",
-    "subtitle": "Descubra o que esta acontecendo perto de voce",
+    "subtitle": "Descubra o que esta acontecendo perto de você",
     "searchPlaceholder": "Pesquisar eventos...",
-    "emptyTitle": "Nao ha eventos disponiveis",
-    "emptyDescription": "Volte em breve para ver os proximos eventos na sua comunidade",
+    "emptyTitle": "Não há eventos disponíveis",
+    "emptyDescription": "Volte em breve para ver os próximos eventos na sua comunidade",
     "about": "Sobre o evento",
-    "noDescription": "Sem descricao disponivel",
+    "noDescription": "Sem descrição disponível",
     "organizedBy": "Organizado por",
     "dateTime": "Data e Hora",
-    "until": "Ate",
+    "until": "Até",
     "attendees": "participantes",
-    "confirmAttendance": "Confirmo presenca",
+    "confirmAttendance": "Confirmo presença",
     "confirming": "Confirmando...",
     "going": "Vou participar",
     "interested": "Tenho interesse"
   },
   "search": {
-    "placeholder": "O que voce esta procurando?",
-    "trending": "Tendencias",
+    "placeholder": "O que você esta procurando?",
+    "trending": "Tendências",
     "tabs": {
       "all": "Tudo",
-      "listings": "Publicacoes",
-      "businesses": "Negocios",
+      "listings": "Publicações",
+      "businesses": "Negócios",
       "events": "Eventos",
       "jobs": "Empregos"
     },
     "results": {
-      "listings": "Publicacoes",
-      "businesses": "Negocios",
+      "listings": "Publicações",
+      "businesses": "Negócios",
       "events": "Eventos",
       "jobs": "Empregos"
     },
@@ -277,19 +277,19 @@
   "admin": {
     "pagination": {
       "previous": "Anterior",
-      "next": "Proximo",
-      "pageOf": "Pagina {{page}} de {{totalPages}} ({{total}} resultados)"
+      "next": "Próximo",
+      "pageOf": "Página {{page}} de {{totalPages}} ({{total}} resultados)"
     },
     "dashboard": {
       "title": "Dashboard",
       "subtitle": "Resumo geral da plataforma",
       "stats": {
-        "totalUsers": "Usuarios Totais",
-        "businesses": "Negocios",
-        "listings": "Publicacoes",
-        "reports": "Relatorios",
-        "activeUsers": "Usuarios Ativos",
-        "verifiedBusinesses": "Negocios Verificados",
+        "totalUsers": "Usuários Totais",
+        "businesses": "Negócios",
+        "listings": "Publicações",
+        "reports": "Relatórios",
+        "activeUsers": "Usuários Ativos",
+        "verifiedBusinesses": "Negócios Verificados",
         "events": "Eventos",
         "jobs": "Empregos"
       },
@@ -298,22 +298,22 @@
         "toApprove": "para aprovar"
       },
       "quickActions": {
-        "title": "Acoes Rapidas",
-        "verifyBusinesses": "Verificar Negocios",
-        "moderateListings": "Moderar Anuncios",
-        "viewReports": "Ver Relatorios",
+        "title": "Ações Rápidas",
+        "verifyBusinesses": "Verificar Negócios",
+        "moderateListings": "Moderar Anúncios",
+        "viewReports": "Ver Relatórios",
         "categories": "Categorias"
       },
       "summary": {
         "title": "Resumo da Plataforma",
-        "newUsersToday": "Novos usuarios hoje",
-        "newUsersMonth": "Novos usuarios este mes",
-        "activeListings": "Publicacoes ativas",
-        "verificationRate": "Taxa de verificacao"
+        "newUsersToday": "Novos usuários hoje",
+        "newUsersMonth": "Novos usuários este mês",
+        "activeListings": "Publicações ativas",
+        "verificationRate": "Taxa de verificação"
       }
     },
     "businesses": {
-      "title": "Negocios",
+      "title": "Negócios",
       "total": "{{total}} total",
       "tabs": {
         "all": "Todos",
@@ -321,30 +321,30 @@
         "verified": "Verificados",
         "suspended": "Suspensos"
       },
-      "searchPlaceholder": "Pesquisar negocios...",
+      "searchPlaceholder": "Pesquisar negócios...",
       "table": {
-        "business": "Negocio",
+        "business": "Negócio",
         "type": "Tipo",
         "status": "Status",
         "rating": "Rating",
         "reviews": "Reviews",
         "created": "Criado",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
       "viewDetail": "Ver detalhes",
-      "empty": "Nenhum negocio encontrado"
+      "empty": "Nenhum negócio encontrado"
     },
     "users": {
-      "title": "Usuarios",
-      "total": "{{total}} usuarios no total",
+      "title": "Usuários",
+      "total": "{{total}} usuários no total",
       "searchPlaceholder": "Pesquisar por nome ou email...",
       "roleFilter": "Filtrar por cargo",
       "statusFilter": "Filtrar por status",
       "roleAll": "Todos os cargos",
-      "roleUser": "Usuario",
+      "roleUser": "Usuário",
       "roleAdmin": "Admin",
       "roleModerator": "Moderador",
-      "roleBusinessOwner": "Dono de Negocio",
+      "roleBusinessOwner": "Dono de Negócio",
       "statusAll": "Todos os status",
       "statusActive": "Ativo",
       "statusSuspended": "Suspenso",
@@ -354,29 +354,29 @@
         "role": "Cargo",
         "status": "Status",
         "created": "Criado",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
       "view": "Ver",
-      "empty": "Nenhum usuario encontrado"
+      "empty": "Nenhum usuário encontrado"
     },
     "events": {
       "title": "Eventos",
       "total": "{{total}} total",
       "searchPlaceholder": "Pesquisar eventos...",
       "table": {
-        "title": "Titulo",
+        "title": "Título",
         "type": "Tipo",
         "date": "Data",
         "location": "Local",
         "rsvps": "RSVPs",
         "status": "Status",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
       "viewDetail": "Ver detalhes",
       "empty": "Nenhum evento encontrado."
     },
     "listings": {
-      "title": "Anuncios",
+      "title": "Anúncios",
       "total": "{{total}} total",
       "tabs": {
         "all": "Todos",
@@ -384,44 +384,44 @@
         "active": "Ativos",
         "rejected": "Rejeitados"
       },
-      "searchPlaceholder": "Pesquisar anuncios...",
+      "searchPlaceholder": "Pesquisar anúncios...",
       "table": {
-        "listing": "Anuncio",
-        "user": "Usuario",
-        "price": "Preco",
+        "listing": "Anúncio",
+        "user": "Usuário",
+        "price": "Preço",
         "status": "Status",
-        "views": "Visualizacoes",
+        "views": "Visualizações",
         "created": "Criado",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
       "approve": "Aprovar",
       "reject": "Rejeitar",
       "processing": "Processando...",
       "viewDetail": "Ver detalhes",
-      "empty": "Nenhum anuncio encontrado.",
-      "rejectPrompt": "Motivo da rejeicao:"
+      "empty": "Nenhum anúncio encontrado.",
+      "rejectPrompt": "Motivo da rejeição:"
     },
     "reviews": {
-      "title": "Avaliacoes",
-      "total": "{{total}} avaliacoes no total",
-      "searchPlaceholder": "Pesquisar por usuario ou negocio...",
+      "title": "Avaliações",
+      "total": "{{total}} avaliações no total",
+      "searchPlaceholder": "Pesquisar por usuário ou negócio...",
       "table": {
-        "user": "Usuario",
-        "business": "Negocio",
-        "rating": "Avaliacao",
-        "comment": "Comentario",
+        "user": "Usuário",
+        "business": "Negócio",
+        "rating": "Avaliação",
+        "comment": "Comentário",
         "date": "Data",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
-      "unknownUser": "Usuario desconhecido",
+      "unknownUser": "Usuário desconhecido",
       "delete": "Excluir",
       "deleting": "Excluindo...",
-      "empty": "Nenhuma avaliacao encontrada",
-      "confirmDelete": "Tem certeza de que deseja excluir esta avaliacao? Esta acao nao pode ser desfeita."
+      "empty": "Nenhuma avaliação encontrada",
+      "confirmDelete": "Tem certeza de que deseja excluir esta avaliação? Esta ação não pode ser desfeita."
     },
     "reports": {
-      "title": "Relatorios",
-      "total": "{{total}} relatorios no total",
+      "title": "Relatórios",
+      "total": "{{total}} relatórios no total",
       "tabs": {
         "all": "Todos",
         "pending": "Pendentes",
@@ -431,25 +431,25 @@
       "table": {
         "reportedBy": "Reportado por",
         "reason": "Motivo",
-        "content": "Conteudo",
+        "content": "Conteúdo",
         "target": "Alvo",
         "status": "Status",
         "date": "Data",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
       "unknownReporter": "Desconhecido",
       "noDetails": "Sem detalhes",
       "resolve": "Resolver",
       "dismiss": "Descartar",
-      "empty": "Nenhum relatorio encontrado",
-      "resolvePrompt": "Informe a resolucao para este relatorio:",
-      "dismissPrompt": "Informe o motivo para descartar este relatorio:"
+      "empty": "Nenhum relatório encontrado",
+      "resolvePrompt": "Informe a resolução para este relatório:",
+      "dismissPrompt": "Informe o motivo para descartar este relatório:"
     },
     "categories": {
       "title": "Categorias",
       "subtitle": "Gerencie as categorias da plataforma",
       "create": "Criar Categoria",
-      "emptyTitle": "Nao ha categorias",
+      "emptyTitle": "Não há categorias",
       "emptySubtitle": "Comece criando sua primeira categoria.",
       "edit": "Editar",
       "delete": "Excluir",
@@ -462,9 +462,9 @@
         "namePlaceholder": "Nome da categoria",
         "slugLabel": "Slug",
         "slugPlaceholder": "slug-auto-gerado",
-        "descriptionLabel": "Descricao",
-        "descriptionPlaceholder": "Descricao da categoria",
-        "iconLabel": "Icone (emoji)",
+        "descriptionLabel": "Descrição",
+        "descriptionPlaceholder": "Descrição da categoria",
+        "iconLabel": "Ícone (emoji)",
         "parentLabel": "Categoria Pai",
         "parentNone": "Nenhuma (categoria raiz)",
         "cancel": "Cancelar",
@@ -478,7 +478,7 @@
       "listingsCount": "{{count}} listagens"
     },
     "categoryDetail": {
-      "notFound": "Categoria nao encontrada",
+      "notFound": "Categoria não encontrada",
       "back": "Voltar para categorias",
       "save": "Salvar",
       "saving": "Salvando...",
@@ -486,37 +486,37 @@
       "details": "Detalhes",
       "name": "Nome",
       "slug": "Slug",
-      "description": "Descricao",
-      "icon": "Icone",
+      "description": "Descrição",
+      "icon": "Ícone",
       "parent": "Categoria Pai",
-      "createdAt": "Data de criacao",
+      "createdAt": "Data de criação",
       "related": "Itens Relacionados",
-      "businesses": "Negocios",
+      "businesses": "Negócios",
       "listings": "Listagens",
       "subcategories": "Subcategorias",
       "subcategoriesTitle": "Subcategorias",
-      "saveChanges": "Salvar Alteracoes"
+      "saveChanges": "Salvar Alterações"
     },
     "jobs": {
       "title": "Empregos",
       "total": "{{total}} total",
       "searchPlaceholder": "Pesquisar empregos...",
       "table": {
-        "title": "Titulo",
-        "business": "Empresa / Negocio",
+        "title": "Título",
+        "business": "Empresa / Negócio",
         "location": "Local",
         "type": "Tipo",
-        "salary": "Salario",
+        "salary": "Salário",
         "status": "Status",
         "created": "Criado",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
       "viewDetail": "Ver detalhes",
       "empty": "Nenhum emprego encontrado.",
       "salary": {
         "range": "{{min}} - {{max}}",
         "from": "A partir de {{amount}}",
-        "to": "Ate {{amount}}",
+        "to": "Até {{amount}}",
         "none": "—"
       }
     },
@@ -525,14 +525,14 @@
       "total": "{{total}} total",
       "searchPlaceholder": "Pesquisar cupons...",
       "table": {
-        "title": "Titulo",
-        "code": "Codigo",
+        "title": "Título",
+        "code": "Código",
         "discount": "Desconto",
-        "business": "Negocio",
+        "business": "Negócio",
         "validity": "Validade",
         "redemptions": "Resgates",
         "active": "Ativo",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
       "active": "Ativo",
       "inactive": "Inativo",
@@ -540,18 +540,18 @@
       "empty": "Nenhum cupom encontrado."
     },
     "analytics": {
-      "title": "Analiticas",
-      "subtitle": "Estatisticas e tendencias da plataforma",
+      "title": "Análises",
+      "subtitle": "Estatísticas e tendências da plataforma",
       "summary": {
         "revenue": "Receita",
-        "activeUsers": "Usuarios Ativos",
-        "transactions": "Transacoes",
+        "activeUsers": "Usuários Ativos",
+        "transactions": "Transações",
         "growth": "Crescimento"
       },
       "charts": {
-        "userGrowth": "Crescimento de Usuarios",
-        "contentDistribution": "Distribuicao de Conteudo",
-        "activityByMonth": "Atividade por Mes",
+        "userGrowth": "Crescimento de Usuários",
+        "contentDistribution": "Distribuição de Conteúdo",
+        "activityByMonth": "Atividade por Mês",
         "topCategories": "Top Categorias"
       },
       "table": {
@@ -560,22 +560,35 @@
         "items": "Itens",
         "percent": "%"
       },
-      "months": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
+      "months": [
+        "Jan",
+        "Fev",
+        "Mar",
+        "Abr",
+        "Mai",
+        "Jun",
+        "Jul",
+        "Ago",
+        "Set",
+        "Out",
+        "Nov",
+        "Dez"
+      ],
       "distribution": {
-        "listings": "Publicacoes",
-        "businesses": "Negocios",
+        "listings": "Publicações",
+        "businesses": "Negócios",
         "events": "Eventos",
         "jobs": "Empregos",
         "coupons": "Cupons"
       },
       "topCategoryNames": {
-        "professional": "Servicos Profissionais",
+        "professional": "Serviços Profissionais",
         "restaurants": "Restaurantes e Comida",
         "technology": "Tecnologia",
         "homeGarden": "Casa e Jardim",
-        "healthBeauty": "Saude e Beleza",
-        "education": "Educacao",
-        "vehicles": "Veiculos",
+        "healthBeauty": "Saúde e Beleza",
+        "education": "Educação",
+        "vehicles": "Veículos",
         "fashion": "Moda e Roupas"
       }
     },
@@ -592,14 +605,14 @@
         "role": "Cargo",
         "status": "Status",
         "registration": "Registro",
-        "actions": "Acoes"
+        "actions": "Ações"
       },
       "statusActive": "Ativo",
       "statusSuspended": "Suspenso",
-      "you": "(Voce)",
+      "you": "(Você)",
       "roleAdmin": "Admin",
       "roleModerator": "Moderador",
-      "memberActions": "Acoes do membro",
+      "memberActions": "Ações do membro",
       "changeToModerator": "Trocar para Moderador",
       "changeToAdmin": "Trocar para Admin",
       "suspend": "Suspender",
@@ -607,8 +620,8 @@
       "toast": {
         "roleUpdated": "Cargo atualizado",
         "roleUpdateError": "Erro ao alterar cargo",
-        "userSuspended": "Usuario suspenso",
-        "userActivated": "Usuario ativado",
+        "userSuspended": "Usuário suspenso",
+        "userActivated": "Usuário ativado",
         "statusUpdateError": "Erro ao atualizar status",
         "inviteSent": "Convite enviado para {{email}}"
       },
@@ -627,48 +640,48 @@
       }
     },
     "settings": {
-      "title": "Configuracoes",
-      "subtitle": "Gerencie as configuracoes do sistema",
-      "toastSaved": "Configuracao salva",
+      "title": "Configurações",
+      "subtitle": "Gerencie as configurações do sistema",
+      "toastSaved": "Configuração salva",
       "edit": "Editar",
       "cancel": "Cancelar",
       "save": "Salvar",
       "saving": "Salvando...",
       "general": {
-        "title": "Configuracao Geral",
+        "title": "Configuração Geral",
         "platformName": "Nome da Plataforma",
-        "platformDescription": "Descricao",
-        "platformDescriptionPlaceholder": "Descricao da plataforma",
+        "platformDescription": "Descrição",
+        "platformDescriptionPlaceholder": "Descrição da plataforma",
         "contactEmail": "Email de Contato",
         "supportPhone": "Telefone de Suporte"
       },
       "moderation": {
-        "title": "Moderacao de Conteudo",
-        "autoApproveListings": "Auto-aprovar publicacoes",
-        "autoApproveListingsDesc": "As publicacoes sao aprovadas automaticamente sem revisao",
-        "autoApproveReviews": "Auto-aprovar avaliacoes",
-        "autoApproveReviewsDesc": "As avaliacoes sao publicadas sem moderacao previa",
-        "maxImages": "Maximo de imagens por publicacao",
-        "maxImagesDesc": "Quantidade maxima de imagens permitidas",
+        "title": "Moderação de Conteúdo",
+        "autoApproveListings": "Auto-aprovar publicações",
+        "autoApproveListingsDesc": "As publicações são aprovadas automaticamente sem revisão",
+        "autoApproveReviews": "Auto-aprovar avaliações",
+        "autoApproveReviewsDesc": "As avaliações são publicadas sem moderação prévia",
+        "maxImages": "Máximo de imagens por publicação",
+        "maxImagesDesc": "Quantidade máxima de imagens permitidas",
         "profanityFilter": "Filtro de linguagem",
-        "profanityFilterDesc": "Filtrar automaticamente conteudo inapropriado"
+        "profanityFilterDesc": "Filtrar automaticamente conteúdo inapropriado"
       },
       "notifications": {
-        "title": "Notificacoes",
-        "email": "Notificacoes por email",
-        "emailDesc": "Enviar notificacoes do sistema por email",
-        "push": "Notificacoes push",
-        "pushDesc": "Enviar notificacoes push para dispositivos",
+        "title": "Notificações",
+        "email": "Notificações por email",
+        "emailDesc": "Enviar notificações do sistema por email",
+        "push": "Notificações push",
+        "pushDesc": "Enviar notificações push para dispositivos",
         "adminAlertEmail": "Email para alertas do administrador",
-        "adminAlertEmailDesc": "Receba alertas criticos do sistema neste email"
+        "adminAlertEmailDesc": "Receba alertas críticos do sistema neste email"
       },
       "maintenance": {
-        "title": "Manutencao",
+        "title": "Manutenção",
         "database": "Base de Dados",
         "databaseStatus": "Conectada — PostgreSQL",
         "cache": "Cache",
         "cacheStatus": "Ativo — Redis",
-        "lastBackup": "Ultimo Backup",
+        "lastBackup": "Último Backup",
         "lastBackupValue": "04/03/2026 02:00 AM",
         "clearCache": "Limpar Cache"
       },
@@ -680,76 +693,76 @@
       }
     },
     "businessDetail": {
-      "notFound": "Negocio nao encontrado.",
-      "back": "Voltar para negocios",
-      "info": "Informacoes",
-      "owner": "Proprietario",
+      "notFound": "Negócio não encontrado.",
+      "back": "Voltar para negócios",
+      "info": "Informações",
+      "owner": "Proprietário",
       "email": "Email",
       "phone": "Telefone",
       "website": "Site",
-      "address": "Endereco",
+      "address": "Endereço",
       "created": "Criado",
-      "rating": "Avaliacao",
+      "rating": "Avaliação",
       "reviews": "Reviews",
       "followers": "Seguidores",
-      "listings": "Anuncios",
+      "listings": "Anúncios",
       "events": "Eventos",
-      "actions": "Acoes",
+      "actions": "Ações",
       "verify": "Verificar",
       "reject": "Rejeitar",
       "processing": "Processando...",
-      "rejectPrompt": "Motivo da rejeicao:"
+      "rejectPrompt": "Motivo da rejeição:"
     },
     "listingDetail": {
-      "notFound": "Anuncio nao encontrado.",
-      "back": "Voltar para anuncios",
+      "notFound": "Anúncio não encontrado.",
+      "back": "Voltar para anúncios",
       "images": "Imagens",
       "noImages": "Sem imagens",
       "details": "Detalhes",
-      "description": "Descricao",
+      "description": "Descrição",
       "type": "Tipo",
-      "condition": "Condicao",
+      "condition": "Condição",
       "category": "Categoria",
       "location": "Local",
-      "views": "Visualizacoes",
+      "views": "Visualizações",
       "favorites": "Favoritos",
       "seller": "Vendedor",
-      "actions": "Acoes",
+      "actions": "Ações",
       "approve": "Aprovar",
       "reject": "Rejeitar",
       "processing": "Processando...",
       "dates": "Datas",
       "created": "Criado",
       "updated": "Atualizado",
-      "rejectPrompt": "Motivo da rejeicao:"
+      "rejectPrompt": "Motivo da rejeição:"
     },
     "userDetail": {
-      "notFound": "Usuario nao encontrado",
-      "back": "Voltar para usuarios",
+      "notFound": "Usuário não encontrado",
+      "back": "Voltar para usuários",
       "email": "Email",
       "phone": "Telefone",
       "role": "Cargo",
       "emailVerified": "Email verificado?",
       "emailVerifiedYes": "Sim",
-      "emailVerifiedNo": "Nao",
+      "emailVerifiedNo": "Não",
       "created": "Criado",
       "updated": "Atualizado",
       "stats": {
-        "listings": "Anuncios",
+        "listings": "Anúncios",
         "reviews": "Reviews",
         "messages": "Mensagens"
       },
-      "suspend": "Suspender usuario",
-      "activate": "Ativar usuario",
+      "suspend": "Suspender usuário",
+      "activate": "Ativar usuário",
       "processing": "Processando...",
       "suspendReason": "Suspenso por admin"
     }
   },
   "mobileSettings": {
-    "title": "Configuracoes",
+    "title": "Configurações",
     "sections": {
       "account": "Conta",
-      "notifications": "Notificacoes",
+      "notifications": "Notificações",
       "danger": "Zona de risco",
       "about": "Sobre"
     },
@@ -757,36 +770,36 @@
       "changePassword": "Alterar senha",
       "language": "Idioma",
       "deleteAccount": "Excluir conta",
-      "version": "Versao",
-      "terms": "Termos e condicoes",
-      "privacy": "Politica de privacidade"
+      "version": "Versão",
+      "terms": "Termos e condições",
+      "privacy": "Política de privacidade"
     },
     "alerts": {
       "successTitle": "Sucesso",
       "errorTitle": "Erro",
       "passwordChanged": "Senha alterada com sucesso.",
-      "passwordChangeFailed": "Nao foi possivel alterar a senha. Verifique seus dados.",
+      "passwordChangeFailed": "Não foi possível alterar a senha. Verifique seus dados.",
       "deleteAccountTitle": "Excluir conta",
-      "deleteAccountConfirm": "Tem certeza de que deseja excluir sua conta? Esta acao nao pode ser desfeita.",
-      "deleteAccountFailed": "Nao foi possivel excluir a conta. Tente novamente."
+      "deleteAccountConfirm": "Tem certeza de que deseja excluir sua conta? Esta ação não pode ser desfeita.",
+      "deleteAccountFailed": "Não foi possível excluir a conta. Tente novamente."
     },
     "password": {
       "title": "Alterar senha",
       "currentPrompt": "Digite sua senha atual:",
       "newPrompt": "Digite sua nova senha:",
       "cancel": "Cancelar",
-      "next": "Avancar",
+      "next": "Avançar",
       "change": "Alterar"
     },
     "notifications": {
-      "all": "Notificacoes",
+      "all": "Notificações",
       "email": "Email",
       "push": "Push"
     },
     "language": {
       "selectTitle": "Selecione um idioma",
       "spanish": "Espanhol",
-      "portuguese": "Portugues"
+      "portuguese": "Português"
     }
   }
 }

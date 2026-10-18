@@ -101,7 +101,7 @@ export default function UsersPage() {
             <option value="USER">{t('common.admin.users.roleUser')}</option>
             <option value="ADMIN">{t('common.admin.users.roleAdmin')}</option>
             <option value="MODERATOR">{t('common.admin.users.roleModerator')}</option>
-            <option value="BUSINESS_OWNER">{t('common.admin.users.roleBusinessOwner')}</option>
+            <option value="BUSINESS">{t('common.admin.users.roleBusinessOwner')}</option>
           </select>
 
           <select

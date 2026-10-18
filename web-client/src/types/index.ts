@@ -19,7 +19,7 @@ export interface User {
   createdAt: string;
 }
 
-export type UserRole = 'USER' | 'ADMIN' | 'MODERATOR' | 'BUSINESS_OWNER';
+export type UserRole = 'USER' | 'ADMIN' | 'MODERATOR' | 'BUSINESS';
 export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'BANNED';
 
 // ===============================
@@ -36,6 +36,7 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
   phone?: string;
+  inviteToken?: string;
 }
 
 export interface AuthResponse {
