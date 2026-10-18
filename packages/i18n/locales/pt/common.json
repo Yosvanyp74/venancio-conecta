@@ -176,7 +176,7 @@
     "heroTitleStart": "Tudo o que você precisa,",
     "heroTitleHighlight": "em um só lugar",
     "heroSubtitle": "Compre, venda, encontre empregos, descubra eventos e conecte-se com negócios locais",
-    "heroSearchPlaceholder": "O que você esta procurando?",
+    "heroSearchPlaceholder": "O que você está procurando?",
     "heroSearchButton": "Pesquisar",
     "quickAccess": {
       "buySell": "Compre e Venda",
@@ -256,7 +256,7 @@
     "interested": "Tenho interesse"
   },
   "search": {
-    "placeholder": "O que você esta procurando?",
+    "placeholder": "O que você está procurando?",
     "trending": "Tendências",
     "tabs": {
       "all": "Tudo",

@@ -2,6 +2,7 @@
 
 'use client';
 
+import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { Heart, MapPin, Eye } from 'lucide-react';
 import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
@@ -22,7 +23,7 @@ export function ListingCard({ listing, onFavorite }: ListingCardProps) {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-200">
         {/* Image */}
         <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
-          <img
+          <SafeImage
             src={imageUrl}
             alt={listing.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

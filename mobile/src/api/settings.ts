@@ -3,6 +3,9 @@ import apiClient from './client';
 export interface PublicSettings {
   platformName: string;
   platformDescription: string;
+  cityName: string;
+  cityState: string;
+  citySlogan: string;
   contactEmail: string;
   supportPhone: string;
   maxImagesPerListing: number;

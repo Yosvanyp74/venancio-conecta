@@ -19,7 +19,7 @@ import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { categoriesApi } from '@/api/categories';
 import type { HomeStackParamList, Category } from '@/types';
 import { formatNumber } from '@/utils/format';
-import { getCategoryIconSource } from '@/utils/categoryIcons';
+import CategoryGlyph from '@/components/common/CategoryGlyph';
 
 type NavigationProp = StackNavigationProp<HomeStackParamList, 'Categories'>;
 
@@ -47,18 +47,14 @@ const CategoriesScreen: React.FC = () => {
       }
       activeOpacity={0.7}
     >
-      <View style={[styles.iconContainer, { backgroundColor: item.color || colors.primaryLight }]}>
-        <Image
-          source={getCategoryIconSource(item.icon, item.slug)}
-          style={styles.categoryIconImage}
-          resizeMode="contain"
-        />
+      <View style={styles.iconContainer}>
+        <CategoryGlyph icon={item.icon} slug={item.slug} size={30} />
       </View>
       <Text style={styles.categoryName} numberOfLines={2}>
         {item.name}
       </Text>
       <Text style={styles.listingsCount}>
-        {formatNumber(item.listingsCount)} publicaciones
+        {t('mobile.categories.listingsCount', { count: item.listingsCount, formatted: formatNumber(item.listingsCount) })}
       </Text>
     </TouchableOpacity>
   );
@@ -162,6 +158,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: borderRadius.full,
+    backgroundColor: colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: spacing.sm,

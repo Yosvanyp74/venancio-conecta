@@ -30,7 +30,11 @@ import { EventCard } from '@/components/cards';
 import { JobCard } from '@/components/cards';
 import { useAuthStore } from '@/store/authStore';
 import type { HomeStackParamList, Category, Listing, Business, Event, Job } from '@/types';
-import { getCategoryIconSource } from '@/utils/categoryIcons';
+import CategoryGlyph from '@/components/common/CategoryGlyph';
+import BrandLogo from '@/components/common/BrandLogo';
+import { settingsApi } from '@/api/settings';
+import { notificationsApi } from '@/api/notifications';
+import { brand } from '../../../../shared/brand/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const COLUMN_GAP = spacing.sm;
@@ -98,6 +102,22 @@ const HomeScreen: React.FC = () => {
     queryFn: () => jobsApi.getAll({ limit: 5 }),
   });
 
+  const { data: publicSettings } = useQuery({
+    queryKey: ['settings', 'public'],
+    queryFn: () => settingsApi.getPublic(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const cityName = publicSettings?.cityName ?? brand.defaultCity;
+  const cityState = publicSettings ? publicSettings.cityState : brand.defaultState;
+  const citySlogan = publicSettings?.citySlogan ?? '';
+
+  const { data: unread } = useQuery({
+    queryKey: ['notifications', 'unread'],
+    queryFn: () => notificationsApi.getUnread(),
+    staleTime: 60 * 1000,
+  });
+  const unreadCount = Array.isArray(unread) ? unread.length : 0;
+
   const hasError = categoriesLoadingErr || featuredLoadingErr || recentLoadingErr || businessesLoadingErr || eventsLoadingErr || jobsLoadingErr;
 
   const [refreshing, setRefreshing] = React.useState(false);
@@ -131,12 +151,8 @@ const HomeScreen: React.FC = () => {
       onPress={() => navigation.navigate('CategoryListings', { categoryId: item.id, categoryName: item.name })}
       activeOpacity={0.7}
     >
-      <View style={[styles.categoryIcon, { backgroundColor: item.color || colors.primaryLight }]}>
-        <Image
-          source={getCategoryIconSource(item.icon, item.slug)}
-          style={styles.categoryIconImage}
-          resizeMode="contain"
-        />
+      <View style={styles.categoryIcon}>
+        <CategoryGlyph icon={item.icon} slug={item.slug} size={26} />
       </View>
       <Text style={styles.categoryName} numberOfLines={2}>
         {item.name}
@@ -182,20 +198,49 @@ const HomeScreen: React.FC = () => {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>{t('mobile.login.title')}</Text>
-          <View style={styles.headerRight}>
-            <TouchableOpacity style={styles.headerIcon}>
-              <Ionicons name="notifications-outline" size={24} color={colors.text} />
-            </TouchableOpacity>
-            {user?.avatar ? (
-              <Image source={{ uri: user.avatar }} style={styles.avatar} />
-            ) : user ? (
-              <View style={styles.avatarPlaceholder}>
-                <Text style={styles.avatarInitials}>
-                  {user.firstName?.charAt(0)}{user.lastName?.charAt(0)}
+          <View style={styles.headerBrand}>
+            <BrandLogo size={40} showName={false} />
+            <View style={{ flexShrink: 1 }}>
+              <Text style={styles.cityName} numberOfLines={1}>
+                {cityName}
+                {cityState ? ` · ${cityState}` : ''}
+              </Text>
+              {!!citySlogan && (
+                <Text style={styles.citySlogan} numberOfLines={1}>
+                  {citySlogan}
                 </Text>
-              </View>
-            ) : null}
+              )}
+            </View>
+          </View>
+          <View style={styles.headerRight}>
+            <TouchableOpacity
+              style={styles.headerIcon}
+              accessibilityLabel={t('mobile.home.notifications')}
+              onPress={() =>
+                (navigation as any).getParent()?.navigate('ProfileTab', { screen: 'Notifications' })
+              }
+            >
+              <Ionicons name="notifications-outline" size={24} color={colors.text} />
+              {unreadCount > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityLabel={t('mobile.home.openProfile')}
+              onPress={() => (navigation as any).getParent()?.navigate('ProfileTab')}
+            >
+              {user?.avatar ? (
+                <Image source={{ uri: user.avatar }} style={styles.avatar} />
+              ) : user ? (
+                <View style={styles.avatarPlaceholder}>
+                  <Text style={styles.avatarInitials}>
+                    {user.firstName?.charAt(0)}{user.lastName?.charAt(0)}
+                  </Text>
+                </View>
+              ) : null}
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -353,9 +398,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  headerTitle: {
-    ...typography.h2,
-    color: colors.primary,
+  headerBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    flexShrink: 1,
+  },
+  cityName: {
+    ...typography.h3,
+    color: colors.primaryDark,
+  },
+  citySlogan: {
+    ...typography.caption,
+    color: colors.secondaryDark,
+    fontWeight: '600',
+  },
+  badge: {
+    position: 'absolute',
+    top: -2,
+    right: -4,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: colors.error,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  badgeText: {
+    color: colors.white,
+    fontSize: 10,
+    fontWeight: '700',
   },
   headerRight: {
     flexDirection: 'row',
@@ -430,13 +503,10 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: borderRadius.full,
+    backgroundColor: colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: spacing.xs,
-  },
-  categoryIconImage: {
-    width: 46,
-    height: 46,
   },
   categoryName: {
     ...typography.caption,

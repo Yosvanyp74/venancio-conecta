@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Settings, Shield, Database, Save, RefreshCw } from 'lucide-react';
+import { Settings, Shield, Database, Save, RefreshCw, MapPin } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,9 @@ const SETTINGS_KEY = 'platform.settings';
 interface SystemSettings {
   platformName: string;
   platformDescription: string;
+  cityName: string;
+  cityState: string;
+  citySlogan: string;
   contactEmail: string;
   supportPhone: string;
   autoApproveListings: boolean;
@@ -68,6 +71,9 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<SystemSettings>({
     platformName: 'Venancio Conecta',
     platformDescription: '',
+    cityName: 'Venâncio Aires',
+    cityState: 'RS',
+    citySlogan: 'Capital Nacional do Chimarrão',
     contactEmail: '',
     supportPhone: '',
     autoApproveListings: true,
@@ -232,6 +238,58 @@ export default function SettingsPage() {
                   placeholder={t('common.admin.settings.general.supportPhone')}
                 />
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* City identity */}
+        <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+          <div className="flex items-center gap-3 border-b border-gray-200 px-6 py-4">
+            <MapPin className="h-5 w-5 text-gray-600" />
+            <h2 className="text-lg font-semibold text-gray-900">{t('web.admin.settings.cityTitle')}</h2>
+          </div>
+          <div className="space-y-4 p-6">
+            <p className="text-sm text-gray-500">{t('web.admin.settings.cityHelp')}</p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-gray-700">{t('web.admin.settings.cityName')}</label>
+                <input
+                  type="text"
+                  value={settings.cityName}
+                  onChange={(e) => updateSetting('cityName', e.target.value)}
+                  disabled={!editing}
+                  maxLength={80}
+                  className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
+                  title={t('web.admin.settings.cityName')}
+                  placeholder={t('web.admin.settings.cityName')}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">{t('web.admin.settings.cityState')}</label>
+                <input
+                  type="text"
+                  value={settings.cityState}
+                  onChange={(e) => updateSetting('cityState', e.target.value)}
+                  disabled={!editing}
+                  maxLength={2}
+                  className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
+                  title={t('web.admin.settings.cityState')}
+                  placeholder={t('web.admin.settings.cityState')}
+                />
+              </div>
+            </div>
+            <div>
+                <label className="block text-sm font-medium text-gray-700">{t('web.admin.settings.citySlogan')}</label>
+                <input
+                  type="text"
+                  value={settings.citySlogan}
+                  onChange={(e) => updateSetting('citySlogan', e.target.value)}
+                  disabled={!editing}
+                  maxLength={80}
+                  className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500"
+                  title={t('web.admin.settings.citySlogan')}
+                  placeholder={t('web.admin.settings.citySlogan')}
+                />
             </div>
           </div>
         </div>

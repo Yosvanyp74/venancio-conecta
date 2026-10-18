@@ -194,7 +194,12 @@
       "cacheCleared": "Caché limpiada",
       "statusConnected": "Conectada",
       "statusError": "Sin conexión",
-      "statusUnknown": "Verificando…"
+      "statusUnknown": "Verificando…",
+      "cityTitle": "Identidad de la ciudad",
+      "cityName": "Ciudad",
+      "cityState": "Estado (sigla)",
+      "citySlogan": "Lema o título de la ciudad",
+      "cityHelp": "Aparece en la portada de la web y en el inicio de la app. Cámbialo al abrir otra ciudad."
     },
     "analytics": {
       "activeListings": "Publicaciones activas"
@@ -202,5 +207,9 @@
     "reports": {
       "resolutionTooShort": "Escribe una resolución de al menos 10 caracteres."
     }
+  },
+  "home": {
+    "heroCity": "{{city}} · {{state}}",
+    "heroSubtitleCity": "Compra, vende, encuentra empleo, descubre eventos y conecta con los negocios de {{city}}"
   }
 }

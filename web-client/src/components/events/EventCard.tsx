@@ -1,5 +1,6 @@
 'use client';
 
+import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { Calendar, MapPin, Users } from 'lucide-react';
 import { formatDate } from '@/lib/utils/format';
@@ -14,7 +15,7 @@ export function EventCard({ event }: { event: Event }) {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
         <div className="relative aspect-[16/9] bg-gray-100">
           {event.image ? (
-            <img src={event.image} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <SafeImage src={event.image} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center">
               <Calendar className="h-12 w-12 text-white/50" />

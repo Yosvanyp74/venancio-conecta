@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
@@ -15,7 +15,8 @@ interface ListingCardProps {
 const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal = false }) => {
   const { t } = useTranslation();
   const hasImage = listing.images && listing.images.length > 0;
-  const imageUri = hasImage ? listing.images![0].thumbnail || listing.images![0].url : null;
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageUri = hasImage && !imageFailed ? listing.images![0].thumbnail || listing.images![0].url : null;
   const locationText = listing.city || listing.location || '';
 
   if (horizontal) {
@@ -23,7 +24,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
       <TouchableOpacity style={styles.horizontalCard} onPress={onPress} activeOpacity={0.7}>
         <View style={styles.horizontalImageContainer}>
           {imageUri ? (
-            <Image source={{ uri: imageUri }} style={styles.horizontalImage} resizeMode="cover" />
+            <Image source={{ uri: imageUri }} style={styles.horizontalImage} resizeMode="cover" onError={() => setImageFailed(true)} />
           ) : (
             <View style={styles.horizontalPlaceholder}>
               <Ionicons name="image-outline" size={32} color={colors.textMuted} />
@@ -68,7 +69,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
       <View style={styles.imageContainer}>
         {imageUri ? (
-          <Image source={{ uri: imageUri }} style={styles.image} resizeMode="cover" />
+          <Image source={{ uri: imageUri }} style={styles.image} resizeMode="cover" onError={() => setImageFailed(true)} />
         ) : (
           <View style={styles.placeholder}>
             <Ionicons name="image-outline" size={48} color={colors.textMuted} />

@@ -1,5 +1,8 @@
 import { format, formatDistanceToNow, isValid, parseISO } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { es, ptBR } from 'date-fns/locale';
+import i18n from 'i18next';
+
+const dateLocale = () => (i18n.language?.startsWith('es') ? es : ptBR);
 
 export function formatPrice(price: number, currency = 'BRL'): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -11,7 +14,7 @@ export function formatPrice(price: number, currency = 'BRL'): string {
 export function formatDate(date: string | Date): string {
   const d = typeof date === 'string' ? parseISO(date) : date;
   if (!isValid(d)) return '';
-  return format(d, "d 'de' MMMM, yyyy", { locale: es });
+  return format(d, "d 'de' MMMM, yyyy", { locale: dateLocale() });
 }
 
 export function formatShortDate(date: string | Date): string {
@@ -23,7 +26,7 @@ export function formatShortDate(date: string | Date): string {
 export function formatRelativeDate(date: string | Date): string {
   const d = typeof date === 'string' ? parseISO(date) : date;
   if (!isValid(d)) return '';
-  return formatDistanceToNow(d, { addSuffix: true, locale: es });
+  return formatDistanceToNow(d, { addSuffix: true, locale: dateLocale() });
 }
 
 export function formatPhoneNumber(phone: string): string {

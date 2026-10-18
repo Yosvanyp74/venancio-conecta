@@ -1,0 +1,73 @@
+import {
+  Briefcase,
+  Car,
+  Bike,
+  Dumbbell,
+  Droplets,
+  GraduationCap,
+  Gamepad2,
+  Hammer,
+  Headphones,
+  Home,
+  Laptop,
+  MoreHorizontal,
+  PawPrint,
+  PenTool,
+  Plug,
+  Shirt,
+  Smartphone,
+  Sofa,
+  Sparkles,
+  Truck,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
+
+// Iconos de línea de un solo color, coherentes con la identidad de marca.
+// Las claves cubren slugs de categoría y los nombres de icono guardados en la base de datos.
+const LINE_ICONS: Record<string, LucideIcon> = {
+  vehiculos: Car,
+  vehiculo: Car,
+  car: Car,
+  autos: Car,
+  motos: Bike,
+  camiones: Truck,
+  repuestos: Wrench,
+  'repuestos-vehiculos': Wrench,
+  inmuebles: Home,
+  home: Home,
+  electronica: Smartphone,
+  'phone-portrait-outline': Smartphone,
+  celulares: Smartphone,
+  computadoras: Laptop,
+  'consolas-videojuegos': Gamepad2,
+  'audio-video': Headphones,
+  'accesorios-electronicos': Plug,
+  'hogar-muebles': Sofa,
+  'bed-outline': Sofa,
+  'ropa-accesorios': Shirt,
+  shirt: Shirt,
+  servicios: Wrench,
+  'construct-outline': Wrench,
+  plomeria: Droplets,
+  electricidad: Zap,
+  limpieza: Sparkles,
+  reparaciones: Hammer,
+  'clases-tutorias': GraduationCap,
+  'diseno-tecnologia': PenTool,
+  empleos: Briefcase,
+  briefcase: Briefcase,
+  mascotas: PawPrint,
+  'paw-outline': PawPrint,
+  deportes: Dumbbell,
+  'barbell-outline': Dumbbell,
+  otros: MoreHorizontal,
+  'ellipsis-horizontal-outline': MoreHorizontal,
+};
+
+const normalize = (value?: string | null) => value?.toLowerCase().trim().replace(/_/g, '-') || '';
+
+export function getCategoryLineIcon(iconName?: string | null, slug?: string | null): LucideIcon {
+  return LINE_ICONS[normalize(iconName)] ?? LINE_ICONS[normalize(slug)] ?? MoreHorizontal;
+}

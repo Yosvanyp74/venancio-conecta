@@ -14,6 +14,8 @@ import { EventCard } from '@/components/events/EventCard';
 import { CategoryIcon } from '@/components/categories/CategoryIcon';
 import type { Listing, Business, Event, Category } from '@/types';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { settingsApi, type PublicSettings } from '@/lib/api/settings';
+import { brand } from '../../../shared/brand/tokens';
 import { useTranslation } from 'react-i18next';
 
 export default function HomePage() {
@@ -26,6 +28,25 @@ export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [city, setCity] = useState<PublicSettings | null>(null);
+
+  useEffect(() => {
+    settingsApi
+      .getPublic()
+      .then(setCity)
+      .catch(() =>
+        setCity({
+          platformName: brand.name,
+          platformDescription: '',
+          cityName: brand.defaultCity,
+          cityState: brand.defaultState,
+          citySlogan: '',
+          contactEmail: '',
+          supportPhone: '',
+          maxImagesPerListing: 10,
+        }),
+      );
+  }, []);
 
   useEffect(() => {
     async function fetchData() {
@@ -74,13 +95,30 @@ export default function HomePage() {
       <section className="bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 text-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="text-center">
+            {city?.cityName && (
+              <div className="mb-6 flex flex-col items-center gap-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium backdrop-blur-sm">
+                  <MapPin className="h-4 w-4 text-accent-300" aria-hidden="true" />
+                  {city.cityState
+                    ? t('web.home.heroCity', { city: city.cityName, state: city.cityState })
+                    : city.cityName}
+                </span>
+                {city.citySlogan && (
+                  <span className="text-xs font-semibold uppercase tracking-widest text-accent-300">
+                    {city.citySlogan}
+                  </span>
+                )}
+              </div>
+            )}
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
               {t('common.home.heroTitleStart')}
               <br />
               <span className="text-accent-400">{t('common.home.heroTitleHighlight')}</span>
             </h1>
             <p className="mt-4 text-lg text-primary-100 sm:text-xl">
-              {t('common.home.heroSubtitle')}
+              {city?.cityName
+                ? t('web.home.heroSubtitleCity', { city: city.cityName })
+                : t('common.home.heroSubtitle')}
             </p>
 
             {/* Search Bar */}
@@ -145,7 +183,7 @@ export default function HomePage() {
                   href={`/categories/${cat.slug}`}
                   className="flex flex-col items-center gap-2 rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md"
                 >
-                  <CategoryIcon iconName={cat.icon} slug={cat.slug} className="h-8 w-8" />
+                  <CategoryIcon iconName={cat.icon} slug={cat.slug} className="h-12 w-12" />
                   <span className="text-center text-sm font-medium text-gray-700">
                     {cat.name}
                   </span>

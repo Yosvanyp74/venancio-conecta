@@ -66,11 +66,14 @@
     "events": "Eventos",
     "noEvents": "No hay eventos disponibles",
     "jobs": "Empleos",
-    "noJobs": "No hay empleos disponibles"
+    "noJobs": "No hay empleos disponibles",
+    "notifications": "Notificaciones",
+    "openProfile": "Abrir perfil"
   },
   "categories": {
     "title": "Categorías",
-    "empty": "No hay categorías disponibles"
+    "empty": "No hay categorías disponibles",
+    "listingsCount": "{{formatted}} publicaciones"
   },
   "categoryListings": {
     "emptyTitle": "Sin publicaciones",

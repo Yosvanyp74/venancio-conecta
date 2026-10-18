@@ -9,6 +9,9 @@ const CACHE_TTL_SECONDS = 300;
 export interface PlatformSettings {
   platformName: string;
   platformDescription: string;
+  cityName: string;
+  cityState: string;
+  citySlogan: string;
   contactEmail: string;
   supportPhone: string;
   autoApproveListings: boolean;
@@ -19,6 +22,9 @@ export interface PlatformSettings {
 export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   platformName: 'Venancio Conecta',
   platformDescription: '',
+  cityName: 'Venâncio Aires',
+  cityState: 'RS',
+  citySlogan: 'Capital Nacional do Chimarrão',
   contactEmail: '',
   supportPhone: '',
   autoApproveListings: true,

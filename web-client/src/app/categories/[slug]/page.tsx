@@ -68,7 +68,7 @@ export default function CategoryPage() {
       </button>
 
       <div className="flex items-center gap-3">
-        <CategoryIcon iconName={category?.icon} slug={category?.slug} className="h-8 w-8" />
+        <CategoryIcon iconName={category?.icon} slug={category?.slug} className="h-12 w-12" />
         <h1 className="text-3xl font-bold text-gray-900">
           {category?.name || slug}
         </h1>

@@ -1,5 +1,6 @@
 'use client';
 
+import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { MapPin, Clock, DollarSign, Briefcase } from 'lucide-react';
 import { formatRelativeDate } from '@/lib/utils/format';
@@ -16,7 +17,7 @@ export function JobCard({ job }: { job: Job }) {
           {/* Business Logo */}
           <div className="w-12 h-12 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden">
             {job.business?.logo ? (
-              <img src={job.business.logo} alt={job.business.name} className="w-full h-full object-cover" />
+              <SafeImage src={job.business.logo} alt={job.business.name} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-primary-100">
                 <Briefcase className="h-5 w-5 text-primary-600" />

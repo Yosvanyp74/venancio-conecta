@@ -17,7 +17,7 @@ import {
   Store,
 } from 'lucide-react';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 
@@ -26,6 +26,7 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const router = useRouter();
+  const isHome = usePathname() === '/';
   const { t } = useTranslation();
 
   const handleLogout = async () => {
@@ -45,18 +46,22 @@ export function Header() {
             </span>
           </Link>
 
-          {/* Search Bar - Desktop */}
-          <div className="hidden md:flex flex-1 max-w-lg mx-8">
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder={t('common.header.searchPlaceholder')}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
-                onFocus={() => router.push('/search')}
-              />
+          {/* Search Bar - Desktop (en la portada ya hay uno grande en el héroe) */}
+          {isHome ? (
+            <div className="hidden md:block flex-1" />
+          ) : (
+            <div className="hidden md:flex flex-1 max-w-lg mx-8">
+              <div className="relative w-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder={t('common.header.searchPlaceholder')}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+                  onFocus={() => router.push('/search')}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Actions - Desktop */}
           <div className="hidden md:flex items-center space-x-4">

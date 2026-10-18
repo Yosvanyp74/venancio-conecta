@@ -16,6 +16,9 @@ export class SettingsController {
     return {
       platformName: s.platformName,
       platformDescription: s.platformDescription,
+      cityName: s.cityName,
+      cityState: s.cityState,
+      citySlogan: s.citySlogan,
       contactEmail: s.contactEmail,
       supportPhone: s.supportPhone,
       maxImagesPerListing: s.maxImagesPerListing,

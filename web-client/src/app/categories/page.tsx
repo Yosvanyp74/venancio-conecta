@@ -38,7 +38,7 @@ export default function CategoriesPage() {
             href={`/categories/${cat.slug}`}
             className="flex flex-col items-center gap-3 rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md hover:-translate-y-0.5"
           >
-            <CategoryIcon iconName={cat.icon} slug={cat.slug} className="h-10 w-10" />
+            <CategoryIcon iconName={cat.icon} slug={cat.slug} className="h-14 w-14" />
             <span className="text-center text-sm font-medium text-gray-700">
               {cat.name}
             </span>

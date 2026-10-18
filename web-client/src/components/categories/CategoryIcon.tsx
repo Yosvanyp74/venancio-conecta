@@ -1,22 +1,21 @@
 'use client';
 
-import Image from 'next/image';
-import { getCategoryIconSource } from './categoryIconMap';
+import { getCategoryLineIcon } from './categoryLineIcons';
 
 type CategoryIconProps = {
   iconName?: string | null;
   slug?: string | null;
   className?: string;
-  alt?: string;
 };
 
-export function CategoryIcon({ iconName, slug, className, alt = '' }: CategoryIconProps) {
-  const iconSrc = getCategoryIconSource(iconName, slug);
-  const wrapperClassName = className ? `relative inline-block ${className}` : 'relative inline-block';
-
+// Ficha redondeada con icono de línea en verde Erva; el tamaño lo da `className` (p. ej. "h-10 w-10").
+export function CategoryIcon({ iconName, slug, className }: CategoryIconProps) {
+  const Icon = getCategoryLineIcon(iconName, slug);
   return (
-    <span className={wrapperClassName}>
-      <Image src={iconSrc} alt={alt} fill sizes="100%" className="object-contain" />
+    <span
+      className={`inline-flex items-center justify-center rounded-2xl bg-primary-50 text-primary-600 ${className ?? ''}`}
+    >
+      <Icon className="h-[55%] w-[55%]" strokeWidth={1.75} aria-hidden="true" />
     </span>
   );
 }

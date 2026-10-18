@@ -1,5 +1,6 @@
 'use client';
 
+import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { MapPin, Star, Users } from 'lucide-react';
 import type { Business } from '@/types';
@@ -14,14 +15,14 @@ export function BusinessCard({ business }: { business: Business }) {
         {/* Cover / Logo */}
         <div className="relative h-32 bg-gray-100">
           {business.coverImage ? (
-            <img src={business.coverImage} alt="" className="w-full h-full object-cover" />
+            <SafeImage src={business.coverImage} alt="" className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-primary-400 to-primary-600" />
           )}
           <div className="absolute -bottom-6 left-4">
             <div className="w-14 h-14 rounded-xl bg-white border-2 border-white shadow overflow-hidden">
               {business.logo ? (
-                <img src={business.logo} alt={business.name} className="w-full h-full object-cover" />
+                <SafeImage src={business.logo} alt={business.name} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full bg-primary-100 flex items-center justify-center">
                   <span className="text-primary-600 font-bold text-lg">{business.name[0]}</span>
