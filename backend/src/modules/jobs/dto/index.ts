@@ -5,7 +5,6 @@ import {
   IsNumber,
   IsEnum,
   IsArray,
-  IsUUID,
   IsBoolean,
   Min,
   MaxLength,
@@ -15,7 +14,7 @@ import { Type } from 'class-transformer';
 
 export class CreateJobDto {
   @ApiProperty()
-  @IsUUID()
+  @IsString()
   businessId: string;
 
   @ApiProperty()

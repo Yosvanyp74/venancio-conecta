@@ -4,7 +4,6 @@ import {
   IsOptional,
   IsNumber,
   IsEnum,
-  IsUUID,
   IsDateString,
   Min,
   Max,
@@ -15,7 +14,7 @@ import { Type } from 'class-transformer';
 
 export class CreateCouponDto {
   @ApiProperty()
-  @IsUUID()
+  @IsString()
   businessId: string;
 
   @ApiProperty()

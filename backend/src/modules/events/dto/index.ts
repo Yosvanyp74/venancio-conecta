@@ -4,7 +4,6 @@ import {
   IsOptional,
   IsNumber,
   IsEnum,
-  IsUUID,
   IsBoolean,
   IsDateString,
   Min,
@@ -16,7 +15,7 @@ import { Type } from 'class-transformer';
 export class CreateEventDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsString()
   businessId?: string;
 
   @ApiProperty()

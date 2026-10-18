@@ -3,14 +3,13 @@ import {
   IsNotEmpty,
   IsOptional,
   IsEnum,
-  IsUUID,
   IsObject,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateNotificationDto {
   @ApiProperty()
-  @IsUUID()
+  @IsString()
   userId: string;
 
   @ApiProperty({

@@ -7,12 +7,15 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+// Motivo del reporte (coincide con el enum ReportType de Prisma).
+// La entidad reportada se indica con listingId, userId, businessId, reviewId o messageId.
 export enum ReportTypeDto {
-  LISTING = 'LISTING',
-  USER = 'USER',
-  BUSINESS = 'BUSINESS',
-  REVIEW = 'REVIEW',
-  MESSAGE = 'MESSAGE',
+  SPAM = 'SPAM',
+  INAPPROPRIATE = 'INAPPROPRIATE',
+  SCAM = 'SCAM',
+  DUPLICATE = 'DUPLICATE',
+  MISLEADING = 'MISLEADING',
+  OTHER = 'OTHER',
 }
 
 export class CreateReportDto {

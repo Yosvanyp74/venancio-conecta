@@ -7,6 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
+import { PLATFORM_SETTINGS_KEY, SettingsService } from '../settings/settings.service';
 import {
   CreateBannerDto,
   UpdateBannerDto,
@@ -24,6 +25,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly config: ConfigService,
+    private readonly settings: SettingsService,
   ) {}
 
   // ========================
@@ -480,7 +482,7 @@ export class AdminService {
   }
 
   async upsertConfig(dto: UpsertConfigDto, adminId: string) {
-    return this.prisma.systemConfig.upsert({
+    const saved = await this.prisma.systemConfig.upsert({
       where: { key: dto.key },
       create: {
         key: dto.key,
@@ -494,13 +496,130 @@ export class AdminService {
         updatedBy: adminId,
       },
     });
+    if (dto.key === PLATFORM_SETTINGS_KEY) await this.settings.invalidate();
+    return saved;
   }
 
   async deleteConfig(key: string) {
     const config = await this.prisma.systemConfig.findUnique({ where: { key } });
     if (!config) throw new NotFoundException('Configuración no encontrada');
     await this.prisma.systemConfig.delete({ where: { key } });
+    if (key === PLATFORM_SETTINGS_KEY) await this.settings.invalidate();
     return { message: 'Configuración eliminada' };
+  }
+
+  // ========================
+  // Listados de moderación
+  // ========================
+
+  private paginate(page?: number, limit?: number) {
+    const take = Math.min(limit || DEFAULT_LIMIT, 100);
+    const current = page && page > 0 ? page : DEFAULT_PAGE;
+    return { take, skip: (current - 1) * take, page: current };
+  }
+
+  async listBusinesses(page?: number, limit?: number, search?: string, status?: string) {
+    const { take, skip, page: current } = this.paginate(page, limit);
+    const where: any = { deletedAt: null };
+    if (status) where.status = status;
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } },
+        { city: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+    const [data, total] = await Promise.all([
+      this.prisma.business.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { id: true, firstName: true, lastName: true, email: true } },
+          _count: { select: { listings: true, events: true, jobs: true, coupons: true, reviews: true } },
+        },
+      }),
+      this.prisma.business.count({ where }),
+    ]);
+    return { data, meta: { total, page: current, limit: take, totalPages: Math.ceil(total / take) } };
+  }
+
+  async getBusiness(id: string) {
+    const business = await this.prisma.business.findUnique({
+      where: { id },
+      include: {
+        user: { select: { id: true, firstName: true, lastName: true, email: true } },
+        _count: { select: { listings: true, events: true, jobs: true, coupons: true, reviews: true } },
+      },
+    });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+    return business;
+  }
+
+  async listListings(page?: number, limit?: number, search?: string, status?: string) {
+    const { take, skip, page: current } = this.paginate(page, limit);
+    const where: any = {};
+    if (status) where.status = status;
+    if (search) where.title = { contains: search, mode: 'insensitive' };
+    const [data, total] = await Promise.all([
+      this.prisma.listing.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
+          category: { select: { id: true, nameEs: true, namePt: true, slug: true } },
+          images: { take: 1, orderBy: { order: 'asc' } },
+        },
+      }),
+      this.prisma.listing.count({ where }),
+    ]);
+    return {
+      data: data.map((l) => ({ ...l, category: localizeCategory(l.category, 'pt') })),
+      meta: { total, page: current, limit: take, totalPages: Math.ceil(total / take) },
+    };
+  }
+
+  async getListing(id: string) {
+    const listing = await this.prisma.listing.findUnique({
+      where: { id },
+      include: {
+        user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
+        category: { select: { id: true, nameEs: true, namePt: true, slug: true } },
+        images: { orderBy: { order: 'asc' } },
+      },
+    });
+    if (!listing) throw new NotFoundException('Publicación no encontrada');
+    return { ...listing, category: localizeCategory(listing.category, 'pt') };
+  }
+
+  async listReviews(page?: number, limit?: number, search?: string) {
+    const { take, skip, page: current } = this.paginate(page, limit);
+    const where: any = {};
+    if (search) {
+      where.OR = [
+        { comment: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search, mode: 'insensitive' } },
+        { user: { firstName: { contains: search, mode: 'insensitive' } } },
+        { business: { name: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+    const [data, total] = await Promise.all([
+      this.prisma.review.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
+          business: { select: { id: true, name: true, logo: true } },
+        },
+      }),
+      this.prisma.review.count({ where }),
+    ]);
+    return { data, meta: { total, page: current, limit: take, totalPages: Math.ceil(total / take) } };
   }
 
   // ========================

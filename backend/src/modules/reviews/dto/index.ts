@@ -3,7 +3,6 @@ import {
   IsNotEmpty,
   IsOptional,
   IsNumber,
-  IsUUID,
   IsArray,
   Min,
   Max,
@@ -39,12 +38,12 @@ export class CreateReviewDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsString()
   targetUserId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsString()
   businessId?: string;
 }
 

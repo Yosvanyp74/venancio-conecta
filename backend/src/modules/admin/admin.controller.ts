@@ -131,6 +131,55 @@ export class AdminController {
     return this.adminService.rejectListing(id, adminId, reason);
   }
 
+  @Get('businesses')
+  @Roles('ADMIN', 'MODERATOR')
+  @ApiOperation({ summary: 'Listar negocios (todos los estados)' })
+  listBusinesses(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.adminService.listBusinesses(page ? +page : undefined, limit ? +limit : undefined, search, status);
+  }
+
+  @Get('businesses/:id')
+  @Roles('ADMIN', 'MODERATOR')
+  @ApiOperation({ summary: 'Detalle de negocio' })
+  getBusiness(@Param('id') id: string) {
+    return this.adminService.getBusiness(id);
+  }
+
+  @Get('listings')
+  @Roles('ADMIN', 'MODERATOR')
+  @ApiOperation({ summary: 'Listar publicaciones (todos los estados)' })
+  listListings(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.adminService.listListings(page ? +page : undefined, limit ? +limit : undefined, search, status);
+  }
+
+  @Get('listings/:id')
+  @Roles('ADMIN', 'MODERATOR')
+  @ApiOperation({ summary: 'Detalle de publicación' })
+  getListing(@Param('id') id: string) {
+    return this.adminService.getListing(id);
+  }
+
+  @Get('reviews')
+  @Roles('ADMIN', 'MODERATOR')
+  @ApiOperation({ summary: 'Listar reseñas' })
+  listReviews(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.listReviews(page ? +page : undefined, limit ? +limit : undefined, search);
+  }
+
   // ---- Banners ----
   @Get('banners')
   @ApiOperation({ summary: 'Listar banners' })

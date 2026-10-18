@@ -3,14 +3,13 @@ import {
   IsNotEmpty,
   IsOptional,
   IsEnum,
-  IsUUID,
   MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SendMessageDto {
   @ApiProperty()
-  @IsUUID()
+  @IsString()
   receiverId: string;
 
   @ApiProperty()
@@ -30,6 +29,6 @@ export class SendMessageDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsString()
   listingId?: string;
 }

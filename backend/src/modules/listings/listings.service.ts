@@ -3,10 +3,12 @@ import {
   NotFoundException,
   ForbiddenException,
   ConflictException,
+  BadRequestException,
   Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
+import { SettingsService } from '../settings/settings.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { CreateListingDto, UpdateListingDto } from './dto';
@@ -19,12 +21,24 @@ export class ListingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
+    private readonly settings: SettingsService,
   ) {}
 
   async create(userId: string, dto: CreateListingDto) {
+    const { imageUrls, ...listingData } = dto;
+
+    const platform = await this.settings.getPlatformSettings();
+    if (imageUrls && imageUrls.length > platform.maxImagesPerListing) {
+      throw new BadRequestException(
+        `Máximo ${platform.maxImagesPerListing} imágenes por publicación`,
+      );
+    }
+
     const listing = await this.prisma.listing.create({
       data: {
-        ...dto,
+        ...listingData,
+        status: platform.autoApproveListings ? 'ACTIVE' : 'PENDING_APPROVAL',
+        price: listingData.price ?? 0,
         userId,
       } as any,
       include: {
@@ -33,6 +47,23 @@ export class ListingsService {
         images: true,
       },
     });
+
+    if (imageUrls && imageUrls.length > 0) {
+      await this.prisma.listingImage.createMany({
+        data: imageUrls.map((url, index) => ({
+          listingId: listing.id,
+          url,
+          order: index,
+        })),
+      });
+
+      const updatedImages = await this.prisma.listingImage.findMany({
+        where: { listingId: listing.id },
+        orderBy: { order: 'asc' },
+      });
+      listing.images = updatedImages;
+    }
+
     return {
       ...listing,
       category: localizeCategory(listing.category, 'pt'),

@@ -13,6 +13,10 @@ export class ReportsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(reporterId: string, dto: CreateReportDto) {
+    if (!dto.listingId && !dto.userId && !dto.businessId && !dto.reviewId && !dto.messageId) {
+      throw new BadRequestException('Indica qué contenido estás reportando');
+    }
+
     // Prevent self-reporting
     if (dto.userId === reporterId) {
       throw new BadRequestException('No puedes reportarte a ti mismo');
