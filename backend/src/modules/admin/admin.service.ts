@@ -1,7 +1,10 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as crypto from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import {
@@ -10,6 +13,7 @@ import {
   UpsertConfigDto,
   UpdateUserStatusDto,
   UpdateUserRoleDto,
+  CreateTeamInvitationDto,
 } from './dto';
 import { DEFAULT_PAGE, DEFAULT_LIMIT } from '../../common/constants';
 import { localizeCategory } from '../../common/utils/language';
@@ -19,6 +23,7 @@ export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly config: ConfigService,
   ) {}
 
   // ========================
@@ -42,6 +47,10 @@ export class AdminService {
       totalReviews,
       pendingReports,
       totalRevenue,
+      pendingBusinesses,
+      pendingListings,
+      totalReports,
+      totalCoupons,
     ] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.user.count({ where: { status: 'ACTIVE' as any } }),
@@ -57,26 +66,35 @@ export class AdminService {
         _sum: { amount: true },
         where: { status: 'COMPLETED' as any },
       }),
+      this.prisma.business.count({ where: { status: 'PENDING' as any } }),
+      this.prisma.listing.count({ where: { status: 'PENDING_APPROVAL' as any } }),
+      this.prisma.report.count(),
+      this.prisma.coupon.count(),
     ]);
 
     // New users last 30 days
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const [newUsersLast30, newListingsLast30, newBusinessesLast30] = await Promise.all([
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const [newUsersLast30, newListingsLast30, newBusinessesLast30, newUsersToday] = await Promise.all([
       this.prisma.user.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
       this.prisma.listing.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
       this.prisma.business.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+      this.prisma.user.count({ where: { createdAt: { gte: startOfToday } } }),
     ]);
 
     const stats = {
-      users: { total: totalUsers, active: activeUsers, newLast30Days: newUsersLast30 },
-      businesses: { total: totalBusinesses, verified: verifiedBusinesses, newLast30Days: newBusinessesLast30 },
-      listings: { total: totalListings, active: activeListings, newLast30Days: newListingsLast30 },
+      users: { total: totalUsers, active: activeUsers, newLast30Days: newUsersLast30, newToday: newUsersToday },
+      businesses: { total: totalBusinesses, verified: verifiedBusinesses, pending: pendingBusinesses, newLast30Days: newBusinessesLast30 },
+      listings: { total: totalListings, active: activeListings, pending: pendingListings, newLast30Days: newListingsLast30 },
       jobs: { total: totalJobs },
       events: { total: totalEvents },
       reviews: { total: totalReviews },
-      reports: { pending: pendingReports },
+      coupons: { total: totalCoupons },
+      reports: { total: totalReports, pending: pendingReports },
       revenue: { total: totalRevenue._sum.amount || 0 },
     };
 
@@ -90,17 +108,18 @@ export class AdminService {
     else if (period === 'month') startDate.setMonth(startDate.getMonth() - 1);
     else startDate.setFullYear(startDate.getFullYear() - 1);
 
-    const [usersByDay, listingsByDay, recentActivity] = await Promise.all([
-      this.prisma.user.groupBy({
-        by: ['createdAt'],
-        where: { createdAt: { gte: startDate } },
-        _count: true,
-      }),
-      this.prisma.listing.groupBy({
-        by: ['createdAt'],
-        where: { createdAt: { gte: startDate } },
-        _count: true,
-      }),
+    // Serie mensual de los últimos 12 meses (mes en curso incluido)
+    const seriesStart = new Date();
+    seriesStart.setDate(1);
+    seriesStart.setHours(0, 0, 0, 0);
+    seriesStart.setMonth(seriesStart.getMonth() - 11);
+
+    const [users, listings, businesses, events, jobs, recentActivity] = await Promise.all([
+      this.prisma.user.findMany({ where: { createdAt: { gte: seriesStart } }, select: { createdAt: true } }),
+      this.prisma.listing.findMany({ where: { createdAt: { gte: seriesStart } }, select: { createdAt: true } }),
+      this.prisma.business.findMany({ where: { createdAt: { gte: seriesStart } }, select: { createdAt: true } }),
+      this.prisma.event.findMany({ where: { createdAt: { gte: seriesStart } }, select: { createdAt: true } }),
+      this.prisma.job.findMany({ where: { createdAt: { gte: seriesStart } }, select: { createdAt: true } }),
       this.prisma.activityLog.findMany({
         orderBy: { createdAt: 'desc' },
         take: 50,
@@ -109,6 +128,22 @@ export class AdminService {
         },
       }),
     ]);
+
+    const monthKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}`;
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(seriesStart);
+      d.setMonth(seriesStart.getMonth() + i);
+      return { key: monthKey(d), month: d.getMonth(), year: d.getFullYear() };
+    });
+    const bucket = (rows: { createdAt: Date }[]) => {
+      const counts = new Map<string, number>();
+      rows.forEach((r) => counts.set(monthKey(r.createdAt), (counts.get(monthKey(r.createdAt)) ?? 0) + 1));
+      return counts;
+    };
+    const usersByMonth = bucket(users);
+    const contentByMonth = bucket([...listings, ...businesses, ...events, ...jobs]);
+
+    const inPeriod = (rows: { createdAt: Date }[]) => rows.filter((r) => r.createdAt >= startDate).length;
 
     // Top categories
     const topCategories = await this.prisma.listing.groupBy({
@@ -140,8 +175,10 @@ export class AdminService {
 
     return {
       period,
-      registrations: usersByDay.length,
-      listings: listingsByDay.length,
+      registrations: inPeriod(users),
+      listings: inPeriod(listings),
+      userGrowth: months.map((m) => ({ month: m.month, year: m.year, count: usersByMonth.get(m.key) ?? 0 })),
+      contentActivity: months.map((m) => ({ month: m.month, year: m.year, count: contentByMonth.get(m.key) ?? 0 })),
       recentActivity,
       topCategories: topCategoriesWithNames,
       topCities,
@@ -464,6 +501,90 @@ export class AdminService {
     if (!config) throw new NotFoundException('Configuración no encontrada');
     await this.prisma.systemConfig.delete({ where: { key } });
     return { message: 'Configuración eliminada' };
+  }
+
+  // ========================
+  // Team invitations
+  // ========================
+
+  private static readonly INVITATION_TTL_DAYS = 7;
+
+  async createInvitation(dto: CreateTeamInvitationDto, adminId: string) {
+    const email = dto.email.toLowerCase();
+
+    const existingUser = await this.prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      throw new ConflictException(
+        'Ese email ya tiene una cuenta. Cambia su rol desde la lista del equipo.',
+      );
+    }
+
+    // Una sola invitación vigente por email
+    await this.prisma.teamInvitation.deleteMany({ where: { email, acceptedAt: null } });
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + AdminService.INVITATION_TTL_DAYS);
+
+    const invitation = await this.prisma.teamInvitation.create({
+      data: {
+        email,
+        role: dto.role as any,
+        token: crypto.randomBytes(24).toString('hex'),
+        invitedById: adminId,
+        expiresAt,
+      },
+    });
+
+    await this.prisma.activityLog.create({
+      data: {
+        userId: adminId,
+        action: `TEAM_INVITATION_CREATED_${dto.role}`,
+        entityType: 'TeamInvitation',
+        entityId: invitation.id,
+        metadata: { email } as any,
+      },
+    });
+
+    // No hay servicio de correo: el admin comparte el enlace manualmente.
+    const frontendUrl = this.config.get<string>('app.frontendUrl', 'http://localhost:3000');
+    const inviteUrl = `${frontendUrl}/register?invite=${invitation.token}&email=${encodeURIComponent(email)}`;
+
+    return {
+      id: invitation.id,
+      email: invitation.email,
+      role: invitation.role,
+      expiresAt: invitation.expiresAt,
+      inviteUrl,
+    };
+  }
+
+  async listInvitations() {
+    return this.prisma.teamInvitation.findMany({
+      where: { acceptedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, email: true, role: true, expiresAt: true, createdAt: true },
+    });
+  }
+
+  async revokeInvitation(id: string) {
+    const invitation = await this.prisma.teamInvitation.findUnique({ where: { id } });
+    if (!invitation) throw new NotFoundException('Invitación no encontrada');
+    await this.prisma.teamInvitation.delete({ where: { id } });
+    return { message: 'Invitación revocada' };
+  }
+
+  // ========================
+  // Cache
+  // ========================
+
+  async clearCache() {
+    // Solo claves de caché: nunca tokens de sesión ni de verificación.
+    await Promise.all([
+      this.redis.delPattern('admin:*'),
+      this.redis.delPattern('categories:*'),
+      this.redis.delPattern('user:*:profile'),
+    ]);
+    return { message: 'Caché limpiada' };
   }
 
   // ========================

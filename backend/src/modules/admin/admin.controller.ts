@@ -17,6 +17,7 @@ import {
   UpsertConfigDto,
   UpdateUserStatusDto,
   UpdateUserRoleDto,
+  CreateTeamInvitationDto,
 } from './dto';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards';
 import { Roles, CurrentUser } from '../../common/decorators';
@@ -174,6 +175,35 @@ export class AdminController {
   @ApiOperation({ summary: 'Registrar click en banner' })
   trackClick(@Param('id') id: string) {
     return this.adminService.trackBannerClick(id);
+  }
+
+  // ---- Team invitations ----
+  @Post('team/invitations')
+  @ApiOperation({ summary: 'Invitar a un miembro del equipo (devuelve el enlace de registro)' })
+  createInvitation(
+    @Body() dto: CreateTeamInvitationDto,
+    @CurrentUser('id') adminId: string,
+  ) {
+    return this.adminService.createInvitation(dto, adminId);
+  }
+
+  @Get('team/invitations')
+  @ApiOperation({ summary: 'Invitaciones pendientes' })
+  listInvitations() {
+    return this.adminService.listInvitations();
+  }
+
+  @Delete('team/invitations/:id')
+  @ApiOperation({ summary: 'Revocar una invitación' })
+  revokeInvitation(@Param('id') id: string) {
+    return this.adminService.revokeInvitation(id);
+  }
+
+  // ---- Cache ----
+  @Post('cache/clear')
+  @ApiOperation({ summary: 'Limpiar la caché de la aplicación' })
+  clearCache() {
+    return this.adminService.clearCache();
   }
 
   // ---- System Config ----

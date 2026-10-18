@@ -49,4 +49,9 @@ export class RegisterDto {
   @IsString()
   @IsOptional()
   state?: string;
+
+  @ApiPropertyOptional({ description: 'Token de invitación al equipo (enlace de invitación)' })
+  @IsString()
+  @IsOptional()
+  inviteToken?: string;
 }

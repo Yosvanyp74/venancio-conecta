@@ -7,6 +7,9 @@ import {
   IsEnum,
   IsDateString,
   IsJSON,
+  IsDefined,
+  IsEmail,
+  IsIn,
   Min,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -135,7 +138,8 @@ export class UpsertConfigDto {
   @IsString()
   key: string;
 
-  @ApiProperty()
+  @ApiProperty({ description: 'Valor JSON de la configuración' })
+  @IsDefined()
   value: any;
 
   @ApiPropertyOptional()
@@ -146,8 +150,8 @@ export class UpsertConfigDto {
 
 // User Management DTOs
 export class UpdateUserStatusDto {
-  @ApiProperty({ enum: ['ACTIVE', 'INACTIVE', 'SUSPENDED', 'BANNED'] })
-  @IsString()
+  @ApiProperty({ enum: ['ACTIVE', 'SUSPENDED', 'BANNED', 'PENDING_VERIFICATION'] })
+  @IsIn(['ACTIVE', 'SUSPENDED', 'BANNED', 'PENDING_VERIFICATION'])
   status: string;
 
   @ApiPropertyOptional()
@@ -157,7 +161,17 @@ export class UpdateUserStatusDto {
 }
 
 export class UpdateUserRoleDto {
-  @ApiProperty({ enum: ['USER', 'ADMIN', 'MODERATOR', 'BUSINESS_OWNER'] })
-  @IsString()
+  @ApiProperty({ enum: ['USER', 'BUSINESS', 'MODERATOR', 'ADMIN'] })
+  @IsIn(['USER', 'BUSINESS', 'MODERATOR', 'ADMIN'])
+  role: string;
+}
+
+export class CreateTeamInvitationDto {
+  @ApiProperty({ example: 'moderador@venancioconecta.com' })
+  @IsEmail({}, { message: 'El email debe ser válido' })
+  email: string;
+
+  @ApiProperty({ enum: ['ADMIN', 'MODERATOR'] })
+  @IsIn(['ADMIN', 'MODERATOR'])
   role: string;
 }

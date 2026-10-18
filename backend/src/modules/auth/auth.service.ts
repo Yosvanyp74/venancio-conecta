@@ -48,12 +48,30 @@ export class AuthService {
       throw new ConflictException('El email ya está registrado');
     }
 
+    // Invitación de equipo: el token debe existir, estar vigente y ser para este email
+    let invitation: { id: string; role: any } | null = null;
+    if (dto.inviteToken) {
+      invitation = await this.prisma.teamInvitation.findFirst({
+        where: {
+          token: dto.inviteToken,
+          email: dto.email.toLowerCase(),
+          acceptedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        select: { id: true, role: true },
+      });
+      if (!invitation) {
+        throw new BadRequestException('La invitación no es válida o ya venció');
+      }
+    }
+
     // Hash de la contraseña
     const hashedPassword = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
 
     // Crear usuario
     const user = await this.prisma.user.create({
       data: {
+        ...(invitation ? { role: invitation.role } : {}),
         email: dto.email.toLowerCase(),
         password: hashedPassword,
         firstName: dto.firstName,
@@ -73,6 +91,13 @@ export class AuthService {
         createdAt: true,
       },
     });
+
+    if (invitation) {
+      await this.prisma.teamInvitation.update({
+        where: { id: invitation.id },
+        data: { acceptedAt: new Date() },
+      });
+    }
 
     // Generar token de verificación de email
     const verificationToken = crypto.randomBytes(32).toString('hex');
@@ -474,11 +499,11 @@ export class AuthService {
       }),
     ]);
 
-    // Guardar refresh token en Redis (7 días = 604800s)
+    // Guardar refresh token en Redis (90 días = 7776000s)
     await this.redisService.set(
       `refresh_token:${payload.sub}`,
       refreshToken,
-      604800,
+      7776000,
     );
 
     return {
