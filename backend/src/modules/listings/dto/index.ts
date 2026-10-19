@@ -5,7 +5,6 @@ import {
   IsNumber,
   IsEnum,
   IsArray,
-  IsUUID,
   IsBoolean,
   Min,
   MaxLength,
@@ -27,11 +26,12 @@ export class CreateListingDto {
   description: string;
 
   @ApiProperty()
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   categoryId: string;
 
-  @ApiProperty({ enum: ['PRODUCT', 'SERVICE', 'RENTAL'] })
-  @IsEnum(['PRODUCT', 'SERVICE', 'RENTAL'])
+  @ApiProperty({ enum: ['PRODUCT', 'SERVICE', 'VEHICLE', 'PROPERTY'] })
+  @IsEnum(['PRODUCT', 'SERVICE', 'VEHICLE', 'PROPERTY'])
   type: string;
 
   @ApiPropertyOptional()
@@ -48,7 +48,12 @@ export class CreateListingDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsBoolean()
+  isNegotiable?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
   businessId?: string;
 
   @ApiPropertyOptional()
@@ -100,6 +105,12 @@ export class CreateListingDto {
   @IsArray()
   @IsString({ each: true })
   tags?: string[];
+
+  @ApiPropertyOptional({ description: 'URLs de imágenes ya subidas vía /uploads' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  imageUrls?: string[];
 }
 
 export class UpdateListingDto {
@@ -116,12 +127,12 @@ export class UpdateListingDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsString()
   categoryId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsEnum(['PRODUCT', 'SERVICE', 'RENTAL'])
+  @IsEnum(['PRODUCT', 'SERVICE', 'VEHICLE', 'PROPERTY'])
   type?: string;
 
   @ApiPropertyOptional()
@@ -135,6 +146,11 @@ export class UpdateListingDto {
   @IsOptional()
   @IsString()
   currency?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isNegotiable?: boolean;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -186,9 +202,9 @@ export class UpdateListingDto {
   @IsString({ each: true })
   tags?: string[];
 
-  @ApiPropertyOptional({ enum: ['ACTIVE', 'SOLD', 'PAUSED', 'EXPIRED'] })
+  @ApiPropertyOptional({ enum: ['ACTIVE', 'SOLD', 'INACTIVE'] })
   @IsOptional()
-  @IsEnum(['ACTIVE', 'SOLD', 'PAUSED', 'EXPIRED'])
+  @IsEnum(['ACTIVE', 'SOLD', 'INACTIVE'])
   status?: string;
 }
 
@@ -200,7 +216,7 @@ export class SearchListingsDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsString()
   categoryId?: string;
 
   @ApiPropertyOptional()

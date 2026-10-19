@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { JobStatus, JobType } from '@prisma/client';
 
 export class CreateJobDto {
   @ApiProperty()
@@ -28,8 +29,8 @@ export class CreateJobDto {
   @IsNotEmpty()
   description: string;
 
-  @ApiProperty({ enum: ['FULL_TIME', 'PART_TIME', 'CONTRACT', 'FREELANCE', 'INTERNSHIP', 'TEMPORARY'] })
-  @IsEnum(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'FREELANCE', 'INTERNSHIP', 'TEMPORARY'])
+  @ApiProperty({ enum: JobType })
+  @IsEnum(JobType)
   type: string;
 
   @ApiPropertyOptional()
@@ -106,7 +107,7 @@ export class UpdateJobDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsEnum(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'FREELANCE', 'INTERNSHIP', 'TEMPORARY'])
+  @IsEnum(JobType)
   type?: string;
 
   @ApiPropertyOptional()
@@ -170,7 +171,7 @@ export class UpdateJobDto {
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'CLOSED', 'PAUSED', 'FILLED'] })
   @IsOptional()
-  @IsEnum(['ACTIVE', 'CLOSED', 'PAUSED', 'FILLED'])
+  @IsEnum(JobStatus)
   status?: string;
 }
 

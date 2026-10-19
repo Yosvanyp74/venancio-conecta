@@ -177,6 +177,14 @@ export class ListingsService {
     if (listing.userId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenException('No tienes permisos para editar esta publicación');
     }
+    // Una publicación pendiente o rechazada solo la reactiva la moderación.
+    if (
+      dto.status === 'ACTIVE' &&
+      ['PENDING_APPROVAL', 'REJECTED'].includes(listing.status) &&
+      userRole !== 'ADMIN'
+    ) {
+      throw new ForbiddenException('La publicación todavía no fue aprobada');
+    }
 
     const updated = await this.prisma.listing.update({
       where: { id },

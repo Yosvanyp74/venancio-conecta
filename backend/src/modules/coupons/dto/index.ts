@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { CouponStatus, CouponType } from '@prisma/client';
 
 export class CreateCouponDto {
   @ApiProperty()
@@ -34,8 +35,8 @@ export class CreateCouponDto {
   @MaxLength(50)
   code: string;
 
-  @ApiProperty({ enum: ['PERCENTAGE', 'FIXED', 'BOGO', 'FREE_SHIPPING', 'FREE_ITEM'] })
-  @IsEnum(['PERCENTAGE', 'FIXED', 'BOGO', 'FREE_SHIPPING', 'FREE_ITEM'])
+  @ApiProperty({ enum: CouponType })
+  @IsEnum(CouponType)
   type: string;
 
   @ApiProperty()
@@ -150,7 +151,7 @@ export class UpdateCouponDto {
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'PAUSED', 'EXPIRED'] })
   @IsOptional()
-  @IsEnum(['ACTIVE', 'PAUSED', 'EXPIRED'])
+  @IsEnum(CouponStatus)
   status?: string;
 }
 

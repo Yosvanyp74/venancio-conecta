@@ -55,7 +55,7 @@ export class MessagesService {
         END AS conversation_partner
       FROM messages m
       WHERE (m."senderId" = ${userId} OR m."receiverId" = ${userId})
-        AND NOT (${userId} = ANY(m."deletedFor"))
+        AND NOT (${userId} = ANY(COALESCE(m."deletedFor", ARRAY[]::text[])))
       ORDER BY conversation_partner, m."createdAt" DESC
       LIMIT ${take} OFFSET ${skip}
     `;
@@ -97,7 +97,7 @@ export class MessagesService {
       END) as count
       FROM messages m
       WHERE (m."senderId" = ${userId} OR m."receiverId" = ${userId})
-        AND NOT (${userId} = ANY(m."deletedFor"))
+        AND NOT (${userId} = ANY(COALESCE(m."deletedFor", ARRAY[]::text[])))
     `;
 
     const totalCount = Number(total[0]?.count || 0);

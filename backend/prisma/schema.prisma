@@ -881,7 +881,7 @@ model Message {
   isRead     Boolean   @default(false)
   readAt     DateTime?
   isDeleted  Boolean   @default(false)
-  deletedFor String[]
+  deletedFor String[] @default([])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

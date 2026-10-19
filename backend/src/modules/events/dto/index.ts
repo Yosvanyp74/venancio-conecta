@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { EventStatus, EventType } from '@prisma/client';
 
 export class CreateEventDto {
   @ApiPropertyOptional()
@@ -29,8 +30,8 @@ export class CreateEventDto {
   @IsNotEmpty()
   description: string;
 
-  @ApiProperty({ enum: ['SOCIAL', 'CULTURAL', 'SPORTS', 'BUSINESS', 'EDUCATION', 'ENTERTAINMENT', 'COMMUNITY', 'OTHER'] })
-  @IsEnum(['SOCIAL', 'CULTURAL', 'SPORTS', 'BUSINESS', 'EDUCATION', 'ENTERTAINMENT', 'COMMUNITY', 'OTHER'])
+  @ApiProperty({ enum: EventType })
+  @IsEnum(EventType)
   type: string;
 
   @ApiPropertyOptional()
@@ -98,7 +99,7 @@ export class UpdateEventDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsEnum(['SOCIAL', 'CULTURAL', 'SPORTS', 'BUSINESS', 'EDUCATION', 'ENTERTAINMENT', 'COMMUNITY', 'OTHER'])
+  @IsEnum(EventType)
   type?: string;
 
   @ApiPropertyOptional()
@@ -152,9 +153,9 @@ export class UpdateEventDto {
   @IsBoolean()
   isFree?: boolean;
 
-  @ApiPropertyOptional({ enum: ['DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED'] })
+  @ApiPropertyOptional({ enum: EventStatus })
   @IsOptional()
-  @IsEnum(['DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED'])
+  @IsEnum(EventStatus)
   status?: string;
 }
 
