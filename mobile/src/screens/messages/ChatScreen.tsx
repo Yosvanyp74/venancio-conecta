@@ -51,7 +51,6 @@ function ChatScreen() {
   });
 
   useEffect(() => {
-    messagesApi.markAsRead(userId);
     return () => {
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     };

@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { SafeImage } from '@/components/common/SafeImage';
 import {
-  ArrowLeft, MapPin, Calendar, Clock, Users, Share2, DollarSign, CheckCircle,
+  ArrowLeft, MapPin, Calendar, Clock, Users, Share2, DollarSign, CheckCircle, Globe,
 } from 'lucide-react';
 import { eventsApi } from '@/lib/api/events';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { formatDate, formatPrice } from '@/lib/utils/format';
+import { formatDate, formatPrice, toNumber } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Event } from '@/types';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
@@ -81,9 +81,9 @@ export default function EventDetailPage() {
       </button>
 
       {/* Event Image */}
-      {event.image && (
+      {event.coverImage && (
         <div className="relative aspect-[2/1] overflow-hidden rounded-2xl bg-gray-100">
-          <Image src={event.image} alt={event.title} fill className="object-cover" />
+          <SafeImage src={event.coverImage} alt={event.title} className="absolute inset-0 h-full w-full object-cover" />
         </div>
       )}
 
@@ -139,10 +139,18 @@ export default function EventDetailPage() {
                   <span>{t('common.events.until')} {formatDate(event.endDate!)}</span>
                 </div>
               )}
-              {event.address && (
+              {(event.location || event.address) && (
                 <div className="flex items-start gap-2 text-gray-600">
                   <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400" />
-                  <span>{event.address}{event.city ? `, ${event.city}` : ''}</span>
+                  <span>{[event.location, event.address].filter(Boolean).join(' · ')}</span>
+                </div>
+              )}
+              {event.isOnline && event.onlineLink && (
+                <div className="flex items-start gap-2 text-gray-600">
+                  <Globe className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400" />
+                  <a href={event.onlineLink} target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:underline">
+                    {t('web.events.onlineLink')}
+                  </a>
                 </div>
               )}
             </div>
@@ -153,15 +161,15 @@ export default function EventDetailPage() {
             <div className="flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-gray-400" />
               <span className="text-xl font-bold text-gray-900">
-                {event.price && event.price > 0 ? formatPrice(event.price) : t('common.listingDetail.free')}
+                {!event.isFree && toNumber(event.price) > 0 ? formatPrice(toNumber(event.price)) : t('common.listingDetail.free')}
               </span>
             </div>
-            {event._count?.rsvps !== undefined && (
-              <div className="mt-2 flex items-center gap-1 text-sm text-gray-500">
-                <Users className="h-4 w-4" />
-                {event._count.rsvps} {t('common.events.attendees')}
-              </div>
-            )}
+            <div className="mt-2 flex items-center gap-1 text-sm text-gray-500">
+              <Users className="h-4 w-4" />
+              {event.maxAttendees
+                ? t('web.events.capacity', { count: event.currentAttendees ?? 0, max: event.maxAttendees })
+                : t('web.events.attendeesCount', { count: event.currentAttendees ?? 0 })}
+            </div>
           </div>
 
           {/* RSVP */}

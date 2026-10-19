@@ -18,7 +18,7 @@ export default function CreateListingPage() {
   const router = useRouter();
   const { t } = useTranslation();
   const createListingSchema = useMemo(() => makeCreateListingSchema(t), [t]);
-  const { user } = useAuthStore();
+  const { user, isInitialized } = useAuthStore();
   const [categories, setCategories] = useState<Category[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -35,6 +35,7 @@ export default function CreateListingPage() {
   });
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (!user) {
       router.push('/login');
       return;
@@ -45,7 +46,7 @@ export default function CreateListingPage() {
       .getAll()
       .then((res) => setCategories(res || []))
       .catch(() => setError(t('web.common.loadError')));
-  }, [user, router, t]);
+  }, [user, isInitialized, router, t]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;

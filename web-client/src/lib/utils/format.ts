@@ -11,6 +11,11 @@ export function formatPrice(price: number, currency = 'BRL'): string {
   }).format(price);
 }
 
+// Prisma serializa los Decimal como texto: aceptamos número o cadena.
+export function toNumber(value: number | string | null | undefined): number {
+  return Number(value ?? 0);
+}
+
 export function formatDate(date: string | Date): string {
   const d = typeof date === 'string' ? parseISO(date) : date;
   if (!isValid(d)) return '';
@@ -48,4 +53,22 @@ export function slugify(text: string): string {
     .replace(/[^\w\s-]/g, '')
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+type SalaryJob = {
+  showSalary?: boolean;
+  salaryMin?: number | string;
+  salaryMax?: number | string;
+  salaryCurrency?: string;
+};
+
+// Rango salarial legible, o cadena vacía si la vacante no lo publica.
+export function formatSalary(job: SalaryJob, t: (key: string, opts?: Record<string, unknown>) => string): string {
+  const min = job.salaryMin ? Number(job.salaryMin) : 0;
+  const max = job.salaryMax ? Number(job.salaryMax) : 0;
+  if (job.showSalary === false || (!min && !max)) return '';
+  const money = (n: number) => formatPrice(n, job.salaryCurrency || 'BRL');
+  if (min && max) return `${money(min)} - ${money(max)}`;
+  if (min) return t('web.jobs.salaryFrom', { amount: money(min) });
+  return t('web.jobs.salaryUpTo', { amount: money(max) });
 }

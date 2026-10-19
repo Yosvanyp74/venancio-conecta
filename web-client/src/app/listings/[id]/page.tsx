@@ -13,6 +13,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Listing } from '@/types';
+import { SafeImage } from '@/components/common/SafeImage';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
@@ -75,9 +76,7 @@ export default function ListingDetailPage() {
     );
   }
 
-  const imageUrls = listing.images && listing.images.length > 0
-    ? listing.images.map((img) => img.url)
-    : ['/placeholder.jpg'];
+  const imageUrls = listing.images?.map((img) => img.url) ?? [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -95,11 +94,10 @@ export default function ListingDetailPage() {
           {/* Image Gallery */}
           <div className="relative overflow-hidden rounded-2xl bg-gray-100">
             <div className="relative aspect-[4/3]">
-              <Image
+              <SafeImage
                 src={imageUrls[currentImage]}
                 alt={listing.title}
-                fill
-                className="object-cover"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
             {imageUrls.length > 1 && (
@@ -174,12 +172,12 @@ export default function ListingDetailPage() {
             <div className="mt-4 flex flex-wrap gap-2">
               {listing.condition && (
                 <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-                  {listing.condition}
+                  {t(`web.enums.condition.${listing.condition}`, { defaultValue: listing.condition })}
                 </span>
               )}
               {listing.type && (
                 <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
-                  {listing.type}
+                  {t(`web.enums.listingType.${listing.type}`, { defaultValue: listing.type })}
                 </span>
               )}
               {listing.category && (

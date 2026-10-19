@@ -14,23 +14,23 @@ import { useTranslation } from 'react-i18next';
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, isLoading } = useAuthStore();
+  const { user, isLoading, isInitialized } = useAuthStore();
   const { t } = useTranslation();
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (isInitialized && !isLoading && !user) {
       router.push('/login');
     }
-  }, [user, isLoading, router]);
+  }, [user, isLoading, isInitialized, router]);
 
-  if (isLoading || !user) {
+  if (!isInitialized || isLoading || !user) {
     return <div className="flex justify-center py-20"><LoadingSpinner size="lg" /></div>;
   }
 
   const menuItems = [
     { icon: ShoppingBag, label: t('users.myListingsTitle'), href: '/profile/listings' },
     { icon: Heart, label: t('users.favoritesTitle'), href: '/profile/favorites' },
-    { icon: Store, label: t('users.myBusiness'), href: '/profile/business' },
+    { icon: Store, label: t('web.users.registerBusiness'), href: '/businesses/create' },
     { icon: Settings, label: t('users.settingsTitle'), href: '/profile/settings' },
   ];
 

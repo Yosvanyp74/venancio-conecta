@@ -159,21 +159,23 @@ export interface Category {
 // ===============================
 export interface Event {
   id: string;
-  businessId: string;
+  businessId?: string;
   title: string;
   description: string;
   type: string;
-  image?: string;
+  coverImage?: string;
+  location: string;
+  address?: string;
+  isOnline: boolean;
+  onlineLink?: string;
   startDate: string;
   endDate: string;
-  address: string;
-  city: string;
-  maxCapacity?: number;
-  price?: number;
+  maxAttendees?: number;
+  currentAttendees: number;
+  price?: number | string;
   isFree: boolean;
-  isActive: boolean;
+  status: string;
   business?: Pick<Business, 'id' | 'name' | 'logo'>;
-  _count?: { rsvps: number };
 }
 
 // ===============================
@@ -185,13 +187,18 @@ export interface Job {
   title: string;
   description: string;
   type: string;
-  salary?: string;
-  salaryMin?: number;
-  salaryMax?: number;
-  city?: string;
+  salaryMin?: number | string;
+  salaryMax?: number | string;
+  salaryCurrency?: string;
+  salaryPeriod?: string;
+  showSalary?: boolean;
+  location: string;
   isRemote: boolean;
-  deadline?: string;
-  isActive: boolean;
+  requirements?: string[];
+  responsibilities?: string[];
+  benefits?: string[];
+  status: string;
+  positions?: number;
   createdAt: string;
   business?: Pick<Business, 'id' | 'name' | 'logo'>;
 }
@@ -206,13 +213,15 @@ export interface Coupon {
   title: string;
   description?: string;
   type: string;
-  value: number;
-  minPurchase?: number;
-  maxUses?: number;
-  currentUses: number;
+  discountValue: number | string;
+  maxDiscount?: number | string;
+  minPurchase?: number | string;
+  maxUsage?: number;
+  currentUsage: number;
   startDate: string;
   endDate: string;
-  isActive: boolean;
+  status: string;
+  terms?: string;
   business?: Pick<Business, 'id' | 'name' | 'logo'>;
 }
 

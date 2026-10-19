@@ -3,12 +3,13 @@
 import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { MapPin, Clock, DollarSign, Briefcase } from 'lucide-react';
-import { formatRelativeDate } from '@/lib/utils/format';
+import { formatRelativeDate, formatSalary } from '@/lib/utils/format';
 import type { Job } from '@/types';
 import { useTranslation } from 'react-i18next';
 
 export function JobCard({ job }: { job: Job }) {
   const { t } = useTranslation();
+  const salary = formatSalary(job, t);
 
   return (
     <Link href={`/jobs/${job.id}`} className="block">
@@ -35,19 +36,19 @@ export function JobCard({ job }: { job: Job }) {
 
             <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-500">
               <span className="px-2 py-1 bg-primary-50 text-primary-700 rounded-full font-medium">
-                {job.type}
+                {t(`web.enums.jobType.${job.type}`, { defaultValue: job.type })}
               </span>
-              {job.city && (
+              {job.location && (
                 <span className="flex items-center gap-1">
-                  <MapPin className="h-3 w-3" /> {job.city}
+                  <MapPin className="h-3 w-3" /> {job.location}
                 </span>
               )}
               {job.isRemote && (
                 <span className="px-2 py-1 bg-green-50 text-green-700 rounded-full">{t('common.jobs.remote')}</span>
               )}
-              {job.salary && (
+              {salary && (
                 <span className="flex items-center gap-1">
-                  <DollarSign className="h-3 w-3" /> {job.salary}
+                  <DollarSign className="h-3 w-3" /> {salary}
                 </span>
               )}
             </div>

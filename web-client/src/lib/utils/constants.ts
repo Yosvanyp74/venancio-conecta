@@ -13,7 +13,7 @@ export const JOB_TYPES = [
   { value: 'PART_TIME' },
   { value: 'FREELANCE' },
   { value: 'INTERNSHIP' },
-  { value: 'TEMPORARY' },
+  { value: 'CONTRACT' },
 ] as const;
 
 export const CONDITIONS = [

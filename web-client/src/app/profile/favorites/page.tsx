@@ -14,19 +14,20 @@ import { notifyError } from '@/lib/notify';
 
 export default function FavoritesPage() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, isInitialized } = useAuthStore();
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const { t } = useTranslation();
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (!user) { router.push('/login'); return; }
     usersApi
       .getFavorites()
       .then((res) => setListings(res.data || res || []))
       .catch((e) => notifyError('load', e))
       .finally(() => setLoading(false));
-  }, [user, router]);
+  }, [user, isInitialized, router]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

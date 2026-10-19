@@ -16,7 +16,8 @@ import {
   Briefcase,
   Store,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { notificationsApi } from '@/lib/api/notifications';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
@@ -26,7 +27,21 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const router = useRouter();
-  const isHome = usePathname() === '/';
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+  const [unread, setUnread] = useState(0);
+
+  // El contador se refresca al navegar; si falla, simplemente no se muestra.
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setUnread(0);
+      return;
+    }
+    notificationsApi
+      .getUnread()
+      .then((r) => setUnread(r.unreadCount ?? 0))
+      .catch(() => setUnread(0));
+  }, [isAuthenticated, pathname]);
   const { t } = useTranslation();
 
   const handleLogout = async () => {
@@ -77,8 +92,17 @@ export function Header() {
                 <Link href="/messages" className="relative text-gray-600 hover:text-gray-900">
                   <MessageSquare className="h-5 w-5" />
                 </Link>
-                <Link href="/notifications" className="relative text-gray-600 hover:text-gray-900">
+                <Link
+                  href="/notifications"
+                  className="relative text-gray-600 hover:text-gray-900"
+                  aria-label={t('web.notifications.title')}
+                >
                   <Bell className="h-5 w-5" />
+                  {unread > 0 && (
+                    <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                      {unread > 9 ? '9+' : unread}
+                    </span>
+                  )}
                 </Link>
                 <LanguageSwitcher />
                 {/* Profile Dropdown */}

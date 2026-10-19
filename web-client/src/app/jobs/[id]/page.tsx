@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { jobsApi } from '@/lib/api/jobs';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { formatRelativeDate, formatPrice } from '@/lib/utils/format';
+import { formatRelativeDate, formatSalary } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
@@ -108,9 +108,9 @@ export default function JobDetailPage() {
                   )}
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-gray-500">
-                  {job.city && (
+                  {job.location && (
                     <span className="flex items-center gap-1">
-                      <MapPin className="h-4 w-4" /> {job.city}
+                      <MapPin className="h-4 w-4" /> {job.location}
                     </span>
                   )}
                   <span className="flex items-center gap-1">
@@ -127,12 +127,22 @@ export default function JobDetailPage() {
             <div className="mt-3 whitespace-pre-line text-gray-600">{job.description}</div>
           </div>
 
-          {/* Additional Info */}
-          {job.salary && (
-            <div className="rounded-xl bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-900">{t('web.jobDetail.salaryInfo')}</h2>
-              <div className="mt-3 whitespace-pre-line text-gray-600">{job.salary}</div>
-            </div>
+          {/* Requirements, responsibilities and benefits */}
+          {([
+            ['web.jobDetail.requirements', job.requirements],
+            ['web.jobDetail.responsibilities', job.responsibilities],
+            ['web.jobDetail.benefits', job.benefits],
+          ] as const).map(([titleKey, items]) =>
+            items && items.length > 0 ? (
+              <div key={titleKey} className="rounded-xl bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-semibold text-gray-900">{t(titleKey)}</h2>
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-gray-600">
+                  {items.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null,
           )}
         </div>
 
@@ -144,11 +154,7 @@ export default function JobDetailPage() {
             <div className="mt-2 flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-gray-400" />
               <span className="text-xl font-bold text-primary-600">
-                {job.salaryMin && job.salaryMax
-                  ? `${formatPrice(job.salaryMin)} - ${formatPrice(job.salaryMax)}`
-                  : job.salaryMin
-                  ? t('web.jobDetail.from', { amount: formatPrice(job.salaryMin) })
-                  : t('web.jobDetail.negotiable')}
+                {formatSalary(job, t) || t('web.jobDetail.negotiable')}
               </span>
             </div>
           </div>

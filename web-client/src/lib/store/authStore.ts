@@ -7,6 +7,8 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  // false hasta que loadUser termina la primera vez: evita tratar una sesión sin cargar como "sin sesión".
+  isInitialized: boolean;
   error: string | null;
 
   login: (data: LoginRequest) => Promise<void>;
@@ -20,6 +22,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
   isLoading: false,
+  isInitialized: false,
   error: null,
 
   login: async (data) => {
@@ -64,17 +67,17 @@ export const useAuthStore = create<AuthState>((set) => ({
   loadUser: async () => {
     const token = localStorage.getItem('accessToken');
     if (!token) {
-      set({ isLoading: false });
+      set({ isLoading: false, isInitialized: true });
       return;
     }
     set({ isLoading: true });
     try {
       const user = await authApi.getMe();
-      set({ user, isAuthenticated: true, isLoading: false });
+      set({ user, isAuthenticated: true, isLoading: false, isInitialized: true });
     } catch {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
-      set({ user: null, isAuthenticated: false, isLoading: false });
+      set({ user: null, isAuthenticated: false, isLoading: false, isInitialized: true });
     }
   },
 

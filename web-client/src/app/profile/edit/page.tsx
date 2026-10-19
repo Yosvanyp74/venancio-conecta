@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function EditProfilePage() {
   const router = useRouter();
-  const { user, loadUser } = useAuthStore();
+  const { user, loadUser, isInitialized } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -26,6 +26,7 @@ export default function EditProfilePage() {
   });
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (!user) {
       router.push('/login');
       return;
@@ -38,7 +39,7 @@ export default function EditProfilePage() {
       city: user.city || '',
       state: user.state || '',
     });
-  }, [user, router]);
+  }, [user, isInitialized, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

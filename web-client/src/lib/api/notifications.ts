@@ -7,7 +7,7 @@ export const notificationsApi = {
     return res.data;
   },
 
-  getUnread: async (): Promise<{ notifications: Notification[]; count: number }> => {
+  getUnread: async (): Promise<{ notifications: Notification[]; unreadCount: number }> => {
     const res = await apiClient.get('/notifications/unread');
     return res.data;
   },

@@ -101,7 +101,10 @@
     "filterByType": "Filtrar por tipo",
     "allTypes": "Todos os tipos",
     "emptyTitle": "Não há vagas disponíveis",
-    "emptyDescription": "Volte em breve para ver novas oportunidades"
+    "emptyDescription": "Volte em breve para ver novas oportunidades",
+    "salaryFrom": "A partir de {{amount}}",
+    "salaryUpTo": "Até {{amount}}",
+    "perPeriod": "/ {{period}}"
   },
   "jobDetail": {
     "description": "Descrição da vaga",
@@ -113,7 +116,10 @@
     "sending": "Enviando...",
     "apply": "Candidatar-me agora",
     "applyFailed": "Não foi possível enviar a candidatura. Tente novamente.",
-    "company": "Empresa"
+    "company": "Empresa",
+    "requirements": "Requisitos",
+    "responsibilities": "Responsabilidades",
+    "benefits": "Benefícios"
   },
   "search": {
     "all": "Todos",
@@ -211,5 +217,46 @@
   "home": {
     "heroCity": "{{city}} · {{state}}",
     "heroSubtitleCity": "Compre, venda, encontre empregos, descubra eventos e conecte-se com os negócios de {{city}}"
+  },
+  "coupons": {
+    "off": "{{value}} OFF",
+    "freeShipping": "Frete grátis",
+    "promo": "Promoção",
+    "expired": "Vencido",
+    "validUntil": "Vence em {{date}}",
+    "usedOf": "{{used}}/{{max}} usados"
+  },
+  "events": {
+    "online": "Online",
+    "attendeesCount": "{{count}} participantes",
+    "capacity": "{{count}} de {{max}} participantes",
+    "onlineLink": "Link do evento"
+  },
+  "createBusiness": {
+    "viewDirectory": "Ver o diretório de negócios"
+  },
+  "users": {
+    "registerBusiness": "Cadastrar negócio"
+  },
+  "pages": {
+    "aboutTitle": "Sobre o {{name}}",
+    "aboutBody": "O {{name}} reúne em um só lugar o comércio, as vagas, os eventos e os cupons de {{city}}, para que a comunidade local se encontre e os negócios da cidade alcancem mais gente.",
+    "contactTitle": "Contato",
+    "contactIntro": "Dúvidas, sugestões ou problemas com a sua conta? Fale com a gente.",
+    "contactEmail": "E-mail",
+    "contactPhone": "Telefone",
+    "contactEmpty": "Em breve publicaremos aqui os dados de contato.",
+    "helpTitle": "Central de ajuda",
+    "advertiseTitle": "Publicidade",
+    "termsTitle": "Termos de uso",
+    "privacyTitle": "Política de privacidade",
+    "comingSoon": "Este conteúdo está em preparação.",
+    "backHome": "Voltar ao início"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "markAll": "Marcar todas como lidas",
+    "empty": "Você não tem notificações",
+    "emptyHint": "Avisaremos quando houver novidades."
   }
 }

@@ -15,13 +15,13 @@ import { notifyError } from '@/lib/notify';
 export default function ChatPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, isInitialized } = useAuthStore();
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [newMessage, setNewMessage] = useState('');
   const [otherUser, setOtherUser] = useState<{ firstName: string; lastName: string; avatar?: string } | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
 
   const receiverId = params.userId as string;
@@ -37,7 +37,6 @@ export default function ChatPage() {
       if (otherMsg?.sender) {
         setOtherUser({ firstName: otherMsg.sender.firstName, lastName: otherMsg.sender.lastName, avatar: otherMsg.sender.avatar });
       }
-      await messagesApi.markAsRead(receiverId);
       pollFailed.current = false;
     } catch (e) {
       // El sondeo corre cada 5 s: avisamos solo la primera vez que falla.
@@ -48,6 +47,7 @@ export default function ChatPage() {
   }, [receiverId, user?.id]);
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (!user) {
       router.push('/login');
       return;
@@ -55,10 +55,12 @@ export default function ChatPage() {
     fetchMessages();
     const interval = setInterval(fetchMessages, 5000);
     return () => clearInterval(interval);
-  }, [user, router, fetchMessages]);
+  }, [user, isInitialized, router, fetchMessages]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Solo desplaza la lista; scrollIntoView movía también toda la página.
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
   const handleSend = async (e: React.FormEvent) => {
@@ -112,7 +114,7 @@ export default function ChatPage() {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
         <div className="mx-auto max-w-3xl space-y-3">
           {messages.length === 0 ? (
             <p className="py-12 text-center text-sm text-gray-400">
@@ -142,7 +144,6 @@ export default function ChatPage() {
               );
             })
           )}
-          <div ref={messagesEndRef} />
         </div>
       </div>
 

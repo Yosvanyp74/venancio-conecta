@@ -16,13 +16,14 @@ import { notifyError } from '@/lib/notify';
 
 export default function MessagesPage() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, isInitialized } = useAuthStore();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const { t } = useTranslation();
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (!user) {
       router.push('/login');
       return;
@@ -32,7 +33,7 @@ export default function MessagesPage() {
       .then((data) => setConversations(data || []))
       .catch((e) => notifyError('load', e))
       .finally(() => setLoading(false));
-  }, [user, router]);
+  }, [user, isInitialized, router]);
 
   const filtered = searchQuery
     ? conversations.filter((c) =>

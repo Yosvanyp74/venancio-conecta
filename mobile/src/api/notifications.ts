@@ -2,11 +2,16 @@ import apiClient from './client';
 import type { Notification } from '../types';
 
 export const notificationsApi = {
+  // El backend devuelve { data, meta }; las pantallas trabajan con la lista.
   getAll: (params?: Record<string, unknown>) =>
-    apiClient.get<Notification[]>('/notifications', { params }).then((r) => r.data),
+    apiClient
+      .get<{ data: Notification[] } | Notification[]>('/notifications', { params })
+      .then((r) => (Array.isArray(r.data) ? r.data : (r.data.data ?? []))),
 
   getUnread: () =>
-    apiClient.get<Notification[]>('/notifications/unread').then((r) => r.data),
+    apiClient
+      .get<{ notifications: Notification[]; unreadCount: number }>('/notifications/unread')
+      .then((r) => r.data),
 
   markAsRead: (id: string) =>
     apiClient.patch(`/notifications/${id}/read`).then((r) => r.data),

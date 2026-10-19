@@ -116,7 +116,7 @@ const HomeScreen: React.FC = () => {
     queryFn: () => notificationsApi.getUnread(),
     staleTime: 60 * 1000,
   });
-  const unreadCount = Array.isArray(unread) ? unread.length : 0;
+  const unreadCount = unread?.unreadCount ?? 0;
 
   const hasError = categoriesLoadingErr || featuredLoadingErr || recentLoadingErr || businessesLoadingErr || eventsLoadingErr || jobsLoadingErr;
 

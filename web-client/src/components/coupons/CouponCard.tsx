@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import { Tag, Clock, Store } from 'lucide-react';
-import { formatDate } from '@/lib/utils/format';
+import { useTranslation } from 'react-i18next';
+import { formatDate, formatPrice } from '@/lib/utils/format';
 import type { Coupon } from '@/types';
 
 interface CouponCardProps {
@@ -8,7 +11,17 @@ interface CouponCardProps {
 }
 
 export function CouponCard({ coupon }: CouponCardProps) {
+  const { t } = useTranslation();
   const isExpired = coupon.endDate ? new Date(coupon.endDate) < new Date() : false;
+  const value = Number(coupon.discountValue);
+  const discountLabel =
+    coupon.type === 'PERCENTAGE'
+      ? t('web.coupons.off', { value: `${value}%` })
+      : coupon.type === 'FREE_SHIPPING'
+        ? t('web.coupons.freeShipping')
+        : coupon.type === 'BUY_X_GET_Y'
+          ? t('web.coupons.promo')
+          : t('web.coupons.off', { value: formatPrice(value) });
 
   return (
     <div className={`relative overflow-hidden rounded-xl border-2 border-dashed ${
@@ -20,14 +33,12 @@ export function CouponCard({ coupon }: CouponCardProps) {
           <div>
             <span className="inline-flex items-center gap-1 rounded-full bg-accent-500 px-3 py-1 text-sm font-bold text-white">
               <Tag className="h-3.5 w-3.5" />
-              {coupon.type === 'PERCENTAGE'
-                ? `${coupon.value}% OFF`
-                : `RD$${coupon.value} OFF`}
+              {discountLabel}
             </span>
           </div>
           {isExpired && (
             <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
-              Expirado
+              {t('web.coupons.expired')}
             </span>
           )}
         </div>
@@ -63,13 +74,11 @@ export function CouponCard({ coupon }: CouponCardProps) {
           {coupon.endDate && (
             <span className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" />
-              Vence: {formatDate(coupon.endDate)}
+              {t('web.coupons.validUntil', { date: formatDate(coupon.endDate) })}
             </span>
           )}
-          {coupon.maxUses && (
-            <span>
-              {coupon.currentUses}/{coupon.maxUses} usados
-            </span>
+          {coupon.maxUsage && (
+            <span>{t('web.coupons.usedOf', { used: coupon.currentUsage, max: coupon.maxUsage })}</span>
           )}
         </div>
       </div>
