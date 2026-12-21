@@ -132,6 +132,20 @@ Al commitear conviene separar los cambios del usuario de los del port, o pregunt
 8. App de comerciante en el móvil: no existe; la gestión es solo web (`web-business`).
 9. En web-admin, el listado de negocios no muestra todavía la ciudad ni los campos de marketplace.
 
+## 6 bis. Actualización (21/12/2026): qué se resolvió de la lista anterior
+
+El port quedó commiteado en `ee80dc4`. Después se cerraron estos puntos (sin commitear al escribir esto):
+
+- **(2) Tiempo real**: `OrdersGateway` con Socket.IO (ver CLAUDE.md) y su integración en web-business (tablero y resumen se actualizan en <2 s), web-client (detalle y lista de pedidos) y mobile (detalle y lista). Probado con sockets reales (`order:new`, `order:updated`, rechazo de tokens inválidos y de suscripción a negocios ajenos) y en el navegador con el panel abierto.
+- **(4) Tests**: jest unitario para la máquina de estados, `OrdersService` (stock, cupones, validaciones, cancelación, transiciones), `CitiesService` (filtro `X-City`, caché, defecto), `OrdersGateway` y utilidades de zona horaria. 67 tests.
+- **(5) Zona horaria**: `City.timezone` (migración `city_timezone`), editable en web-admin; el resumen del comerciante usa el día de la ciudad (antes el día del servidor para "hoy" y BRT fijo para la serie).
+- **(6) Cosmético**: el toast de web-client ya no tapa la barra "Ver carrinho" (ahora arriba a la derecha).
+- **(7) Avisos**: renombrado `UpdateUserStatusDto` del admin a `AdminUpdateUserStatusDto` (sin el aviso de DTO duplicado) y reescrito `app.controller.spec.ts`. El hack de CORS `10.43.101.186` se deja: es del usuario.
+- **(9) web-admin**: el listado de negocios muestra ciudad y "Pedidos online", con filtro por ciudad si hay más de una. Probado en el navegador junto con Cidades (campo de zona horaria).
+- También: `pattern` del slug en Cidades era una regex inválida con el flag `v` del navegador.
+
+Siguen pendientes: (1) pagos online (requieren credenciales y decisiones de Mercado Pago), (3) `shared/types`, (8) app de comerciante en el móvil, la URL de negocio por slug en web-client y probar el flujo móvil en el simulador (solo typecheck y `expo export`).
+
 ## 7. Cómo arrancar todo
 
 ```bash

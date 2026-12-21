@@ -35,7 +35,7 @@ pnpm install
 pnpm prisma migrate dev     # migraciones
 pnpm prisma db seed         # datos iniciales (prisma/seed.ts)
 pnpm start:dev              # watch
-pnpm lint | pnpm test | pnpm test:e2e | pnpm build
+pnpm lint | pnpm test | pnpm test:e2e | pnpm build   # pnpm test = jest unitario (orders, cities, gateway, timezone)
 pnpm prisma:studio
 ```
 
@@ -59,7 +59,8 @@ Mobile: `cd mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` c
 - Estados en `orders/order-status.ts`: PENDING → CONFIRMED → PREPARING → READY_FOR_PICKUP | OUT_FOR_DELIVERY (solo DELIVERY) → DELIVERED; CANCELLED desde cualquier activo. El cliente solo cancela en PENDING. Las respuestas incluyen `nextStatuses` (lo que el panel puede ofrecer). Al pasar a DELIVERED el pago queda COMPLETED.
 - El negocio vende online si `acceptsOrders` y está VERIFIED (y su ciudad tiene `hasMarketplace`). Notificaciones NEW_ORDER / ORDER_UPDATE en el idioma del destinatario.
 - Rutas de gestión del dueño: `GET /products/manage/:businessId`, `/coupons/manage/:businessId`, `/jobs/manage/:businessId` (todos los estados; los listados públicos solo muestran lo activo). Propiedad con `common/utils/business-access.ts`.
-- Sin WebSocket para pedidos: el panel consulta cada 15 s y el detalle del cliente cada 20 s.
+- Tiempo real: `OrdersGateway` (Socket.IO, namespace `/orders`; auth con el JWT de acceso en `auth.token`, verificada en un middleware). Cada usuario entra a su sala `user:<id>` y el comerciante envía `business:subscribe` con su negocio. Eventos `order:new` (solo negocio) y `order:updated` (cliente y negocio) con `{ orderId, number, status }`: solo avisan, las pantallas vuelven a pedir los datos a la API. Hooks: `web-business/src/lib/realtime.ts`, `web-client/src/lib/realtime.ts`, `mobile/src/utils/ordersSocket.ts`. El polling sigue como respaldo (lento si hay conexión, 15–20 s si no). Los orígenes CORS salen de `main.ts` y se comparten con la API HTTP (`CorsIoAdapter`).
+- El resumen del comerciante agrupa las ventas por día en la zona horaria de su ciudad (`City.timezone`, utilidades en `common/utils/timezone.ts`).
 
 ## Multi-ciudad
 
