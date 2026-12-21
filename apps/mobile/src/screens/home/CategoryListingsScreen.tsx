@@ -117,7 +117,7 @@ const CategoryListingsScreen: React.FC = () => {
           refreshControl={
             <RefreshControl
               refreshing={isRefetching && !isFetchingNextPage}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={colors.primary}
             />
           }

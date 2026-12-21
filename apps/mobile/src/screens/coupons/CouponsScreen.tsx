@@ -112,7 +112,7 @@ const CouponsScreen: React.FC<Props> = ({ navigation }) => {
           ListFooterComponent={renderFooter}
           ListEmptyComponent={renderEmpty}
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />
           }
           showsVerticalScrollIndicator={false}
         />

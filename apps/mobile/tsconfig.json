@@ -3,9 +3,8 @@
   "compilerOptions": {
     "strict": true,
     "forceConsistentCasingInFileNames": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
+      "@/*": ["./src/*"],
       "@i18n/*": ["../../packages/i18n/*"],
       "@shared/types": ["../../packages/types"]
     },

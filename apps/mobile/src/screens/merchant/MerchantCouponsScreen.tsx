@@ -50,7 +50,7 @@ export default function MerchantCouponsScreen({ navigation }: Props) {
           data={data?.data ?? []}
           keyExtractor={(c) => c.id}
           contentContainerStyle={{ padding: spacing.md, paddingBottom: 96, flexGrow: 1 }}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="ticket-outline" size={48} color={colors.textMuted} />

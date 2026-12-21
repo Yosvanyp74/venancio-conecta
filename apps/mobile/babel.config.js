@@ -14,7 +14,7 @@ module.exports = function (api) {
           },
         },
       ],
-      'react-native-reanimated/plugin',
+      // El plugin de worklets/reanimated lo añade babel-preset-expo (SDK 58).
     ],
   };
 };

@@ -14,7 +14,7 @@ Super app para una ciudad local: marketplace, directorio de negocios, bolsa de t
 | `apps/web-client/` | Next.js 14 (App Router), Tailwind, Zustand, react-query | 3000 |
 | `apps/web-admin/` | Next.js 14, Tailwind, Recharts, TanStack Table | 3002 |
 | `apps/web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, configuración) | 3003 |
-| `apps/mobile/` | Expo 54, React Native 0.81, React Navigation | n/a |
+| `apps/mobile/` | Expo 58, React Native 0.88, React Navigation (se prueba en Expo Go, que solo abre la última SDK: al salir una SDK nueva hay que subirla) | n/a |
 | `packages/types/` | Tipos TS compartidos por las cuatro apps (enums, usuarios, negocio, catálogo, contenido, mensajes, marketplace, admin). Alias `@packages/types` | n/a |
 | `packages/i18n/` | Traducciones compartidas | n/a |
 | `packages/brand/` | Tokens de color (`tokens.js`) y logo | n/a |

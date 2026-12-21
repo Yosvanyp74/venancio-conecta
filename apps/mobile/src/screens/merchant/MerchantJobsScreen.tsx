@@ -48,7 +48,7 @@ export default function MerchantJobsScreen({ navigation }: Props) {
           data={data?.data ?? []}
           keyExtractor={(j) => j.id}
           contentContainerStyle={{ padding: spacing.md, paddingBottom: 96, flexGrow: 1 }}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="briefcase-outline" size={48} color={colors.textMuted} />

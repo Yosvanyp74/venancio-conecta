@@ -110,7 +110,7 @@ export default function ForgotPasswordScreen() {
 
             <Button
               title={t('mobile.forgot.submit')}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => { void handleSubmit(onSubmit)(); }}
               loading={loading}
             />
           </View>

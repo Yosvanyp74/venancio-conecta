@@ -62,7 +62,7 @@ export default function MerchantProductsScreen({ navigation }: Props) {
           data={filtered}
           keyExtractor={(p) => p.id}
           contentContainerStyle={{ padding: spacing.md, paddingBottom: 96, flexGrow: 1 }}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="cube-outline" size={48} color={colors.textMuted} />

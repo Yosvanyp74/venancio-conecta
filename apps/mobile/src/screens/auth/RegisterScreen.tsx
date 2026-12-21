@@ -219,7 +219,7 @@ export default function RegisterScreen() {
 
             <Button
               title={t('mobile.register.title')}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => { void handleSubmit(onSubmit)(); }}
               loading={isLoading}
             />
           </View>

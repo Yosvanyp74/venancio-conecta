@@ -37,7 +37,7 @@ export default function MyOrdersScreen({ navigation }: Props) {
           data={data?.data ?? []}
           keyExtractor={(o) => o.id}
           contentContainerStyle={{ padding: spacing.md, flexGrow: 1 }}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="receipt-outline" size={48} color={colors.textMuted} />

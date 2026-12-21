@@ -132,7 +132,7 @@ export default function LoginScreen() {
 
             <Button
               title={t('mobile.login.submit')}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => { void handleSubmit(onSubmit)(); }}
               loading={isLoading}
             />
 

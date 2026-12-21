@@ -51,7 +51,7 @@ export default function MerchantHomeScreen({ navigation }: Props) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}>
+      <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />}>
         {business.status !== 'VERIFIED' && (
           <View style={[styles.banner, { backgroundColor: colors.warningLight }]}>
             <Ionicons name="alert-circle-outline" size={20} color={colors.secondaryDark} />

@@ -98,7 +98,7 @@ export default function MerchantOrdersScreen({ navigation }: Props) {
             sections={sections}
             keyExtractor={(o) => o.id}
             contentContainerStyle={{ padding: spacing.md, flexGrow: 1 }}
-            refreshControl={<RefreshControl refreshing={active.isRefetching} onRefresh={active.refetch} tintColor={colors.primary} />}
+            refreshControl={<RefreshControl refreshing={active.isRefetching} onRefresh={() => { void active.refetch(); }} tintColor={colors.primary} />}
             renderSectionHeader={({ section }) => (
               <Text style={styles.section}>
                 {t(`marketplace.merchant.orders.columns.${section.key}`)} · {section.data.length}
@@ -127,10 +127,10 @@ export default function MerchantOrdersScreen({ navigation }: Props) {
               data={history.data?.pages.flatMap((p) => p.data) ?? []}
               keyExtractor={(o) => o.id}
               contentContainerStyle={{ padding: spacing.md, flexGrow: 1 }}
-              refreshControl={<RefreshControl refreshing={history.isRefetching} onRefresh={history.refetch} tintColor={colors.primary} />}
+              refreshControl={<RefreshControl refreshing={history.isRefetching} onRefresh={() => { void history.refetch(); }} tintColor={colors.primary} />}
               onEndReached={() => history.hasNextPage && !history.isFetchingNextPage && history.fetchNextPage()}
               onEndReachedThreshold={0.4}
-              ListFooterComponent={history.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : null}
+              ListFooterComponent={history.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
               ListEmptyComponent={
                 <View style={styles.empty}>
                   <Text style={styles.muted}>{t('marketplace.merchant.orders.emptyHistory')}</Text>

@@ -185,3 +185,7 @@ Las apps pasaron a `apps/` y lo compartido a `packages/`:
 - Se eliminaron restos de la raíz: `package.json`, `pnpm-lock.yaml` y `node_modules` (tres dependencias de React Native instaladas por error), la carpeta vacía `iconos/` y `.DS_Store`.
 - Rutas actualizadas: `tsconfig.json` (alias `@i18n/*`, `@shared/types`), `mobile/babel.config.js`, `mobile/metro.config.js` (`workspaceRoot` = raíz del repo), imports relativos a `packages/brand` y `packages/assets`, y `packages/i18n/check-keys.mjs`.
 - Los textos de las secciones anteriores de este documento usan las rutas antiguas (`web-business/…`, `shared/types`): léelas con el prefijo `apps/` o `packages/`.
+
+## 8. Mobile en Expo SDK 58 (21/12/2026)
+
+`apps/mobile` pasó de la SDK 54 (RN 0.81) a la **58** (RN 0.88, React 19.3, Reanimated 4.7 + `react-native-worklets`, TypeScript 6), porque Expo Go de la App Store solo abre la última SDK (58 desde el 14/12). Cambios de código: `splash` pasó al plugin `expo-splash-screen` en `app.json`; se quitó `baseUrl` de `tsconfig` (obsoleto en TS 6; los `paths` son relativos); el plugin de reanimated ya no va en `babel.config.js` (lo añade `babel-preset-expo`); los `onRefresh={refetch}` y `onPress={handleSubmit(...)}` devuelven `void` por los tipos estrictos de RN 0.88; el ref de `TextInput` usa `ComponentRef`. `expo-doctor` 20/20, `tsc` y `expo export` OK; la UI no se ha visto.

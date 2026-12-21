@@ -160,7 +160,7 @@ function EditProfileScreen() {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('mobile.editProfile.title')}</Text>
         <TouchableOpacity
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => { void handleSubmit(onSubmit)(); }}
           style={styles.headerButton}
           disabled={updateMutation.isPending}
         >

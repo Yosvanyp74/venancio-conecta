@@ -459,7 +459,7 @@ const CreateListingScreen: React.FC = () => {
           {/* Submit */}
           <TouchableOpacity
             style={[styles.submitButton, createMutation.isPending && styles.submitButtonDisabled]}
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => { void handleSubmit(onSubmit)(); }}
             disabled={createMutation.isPending}
             activeOpacity={0.8}
           >
