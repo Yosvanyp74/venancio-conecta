@@ -487,9 +487,17 @@ export class OrdersService {
     this.gateway.emitToBusiness(order.businessId, 'order:updated', payload);
   }
 
-  private async notify(userId: string, type: NotificationType, title: string, message: string, orderId: string) {
+  private async notify(
+    userId: string,
+    type: NotificationType,
+    title: string,
+    message: string,
+    orderId: string,
+    audience: 'business' | 'customer',
+  ) {
     try {
-      await this.notifications.create({ userId, type, title, message, data: { orderId }, actionUrl: `/orders/${orderId}` });
+      // `audience` indica a qué pantalla debe llevar el aviso (panel del comerciante o detalle del cliente).
+      await this.notifications.create({ userId, type, title, message, data: { orderId, audience }, actionUrl: `/orders/${orderId}` });
     } catch (error) {
       // Una notificación fallida no debe deshacer el pedido.
       this.logger.error(`No se pudo notificar el pedido ${orderId}`, error as Error);
@@ -510,6 +518,7 @@ export class OrdersService {
       lang === 'es' ? `Nuevo pedido #${order.number}` : `Novo pedido #${order.number}`,
       lang === 'es' ? `${order.user.firstName} hizo un pedido de ${amount}.` : `${order.user.firstName} fez um pedido de ${amount}.`,
       order.id,
+      'business',
     );
   }
 
@@ -521,6 +530,7 @@ export class OrdersService {
       lang === 'es' ? `Pedido #${order.number} cancelado` : `Pedido #${order.number} cancelado`,
       lang === 'es' ? 'El cliente canceló el pedido.' : 'O cliente cancelou o pedido.',
       order.id,
+      'business',
     );
   }
 
@@ -532,6 +542,7 @@ export class OrdersService {
       `${lang === 'es' ? 'Pedido' : 'Pedido'} #${order.number}: ${statusLabel(order.status, lang)}`,
       `${order.business.name} — ${statusLabel(order.status, lang)}`,
       order.id,
+      'customer',
     );
   }
 }

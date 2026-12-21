@@ -7,23 +7,42 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { CreateNotificationDto } from './dto';
+import { PushService } from './push.service';
 
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly push: PushService,
+  ) {}
 
   async create(dto: CreateNotificationDto) {
-    return this.prisma.notification.create({
+    const notification = await this.prisma.notification.create({
       data: dto as any,
     });
+    // El push va aparte (no espera a Expo ni lanza): la notificación ya está guardada.
+    void this.push.sendToUser(dto.userId, {
+      title: dto.title,
+      body: dto.message,
+      data: { ...(dto.data ?? {}), type: dto.type, notificationId: notification.id, actionUrl: dto.actionUrl },
+    });
+    return notification;
   }
 
   async createBulk(userIds: string[], data: Omit<CreateNotificationDto, 'userId'>) {
-    return this.prisma.notification.createMany({
+    const result = await this.prisma.notification.createMany({
       data: userIds.map((userId) => ({ ...data, userId })) as any[],
     });
+    for (const userId of userIds) {
+      void this.push.sendToUser(userId, {
+        title: data.title,
+        body: data.message,
+        data: { ...(data.data ?? {}), type: data.type, actionUrl: data.actionUrl },
+      });
+    }
+    return result;
   }
 
   async findAll(

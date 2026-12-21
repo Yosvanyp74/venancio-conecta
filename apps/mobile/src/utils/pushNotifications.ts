@@ -1,0 +1,118 @@
+import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
+import { useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@tanstack/react-query';
+import { notificationsApi } from '@/api/notifications';
+import { storage } from '@/utils/storage';
+
+const TOKEN_KEY = 'pushToken';
+
+// Con la app abierta también se muestra el aviso (el socket ya refresca las pantallas).
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+async function ensureAndroidChannel() {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync('default', {
+    name: 'Venancio Conecta',
+    importance: Notifications.AndroidImportance.MAX,
+    vibrationPattern: [0, 250, 250, 250],
+  });
+}
+
+/** Pide permiso, obtiene el token de Expo y lo registra en el backend. Devuelve el token o null. */
+export async function registerForPush(): Promise<string | null> {
+  // Los simuladores no pueden recibir push remotos.
+  if (!Device.isDevice) return null;
+
+  await ensureAndroidChannel();
+
+  const current = await Notifications.getPermissionsAsync();
+  let status = current.status;
+  if (status !== 'granted') {
+    status = (await Notifications.requestPermissionsAsync()).status;
+  }
+  if (status !== 'granted') return null;
+
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  const { data: token } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
+
+  await notificationsApi.registerDevice(token, Platform.OS === 'ios' ? 'ios' : 'android', {
+    model: Device.modelName,
+    osVersion: Device.osVersion,
+  });
+  await storage.setItem(TOKEN_KEY, token);
+  return token;
+}
+
+/** Quita este dispositivo del backend (al cerrar sesión). No lanza: el cierre de sesión debe continuar. */
+export async function unregisterPush(): Promise<void> {
+  try {
+    const token = await storage.getItem<string>(TOKEN_KEY);
+    if (!token) return;
+    await notificationsApi.unregisterDevice(token);
+    await storage.removeItem(TOKEN_KEY);
+  } catch (error) {
+    console.warn('[push] no se pudo dar de baja el dispositivo', error);
+  }
+}
+
+type PushData = { type?: string; orderId?: string; audience?: 'business' | 'customer' };
+
+/** Pantalla a la que lleva cada aviso al tocarlo. */
+function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: string; params?: object } {
+  if (data.orderId && (data.type === 'NEW_ORDER' || data.type === 'ORDER_UPDATE')) {
+    if (data.audience === 'business' && hasBusiness) {
+      return { tab: 'BusinessTab', screen: 'MerchantOrderDetail', params: { id: data.orderId } };
+    }
+    return { tab: 'ProfileTab', screen: 'OrderDetail', params: { id: data.orderId } };
+  }
+  return { tab: 'ProfileTab', screen: 'Notifications' };
+}
+
+/**
+ * Registra el dispositivo al entrar y lleva a la pantalla correcta cuando se toca un aviso
+ * (también si la app estaba cerrada). Se monta una sola vez dentro del navegador autenticado.
+ */
+export function usePushNotifications(hasBusiness: boolean) {
+  const navigation = useNavigation<any>();
+  const queryClient = useQueryClient();
+  const handled = useRef<string | null>(null);
+  const lastResponse = Notifications.useLastNotificationResponse();
+
+  useEffect(() => {
+    registerForPush().catch((error) => console.warn('[push] no se pudo registrar el dispositivo', error));
+  }, []);
+
+  // Un aviso recibido con la app abierta refresca notificaciones y panel.
+  useEffect(() => {
+    const sub = Notifications.addNotificationReceivedListener(() => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['merchant'] });
+    });
+    return () => sub.remove();
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!lastResponse) return;
+    const id = lastResponse.notification.request.identifier;
+    if (handled.current === id) return;
+    handled.current = id;
+
+    const data = (lastResponse.notification.request.content.data ?? {}) as PushData;
+    const target = routeFor(data, hasBusiness);
+    navigation.navigate('App', {
+      screen: target.tab,
+      params: { screen: target.screen, params: target.params },
+    });
+  }, [lastResponse, hasBusiness, navigation]);
+}

@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsEnum,
   IsObject,
+  IsIn,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -42,4 +43,27 @@ export class CreateNotificationDto {
   @IsOptional()
   @IsString()
   actionUrl?: string;
+}
+
+export class RegisterDeviceDto {
+  @ApiProperty({ example: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]' })
+  @IsString()
+  @IsNotEmpty()
+  token: string;
+
+  @ApiProperty({ enum: ['ios', 'android'] })
+  @IsIn(['ios', 'android'])
+  platform: 'ios' | 'android';
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsObject()
+  deviceInfo?: Record<string, any>;
+}
+
+export class UnregisterDeviceDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  token: string;
 }

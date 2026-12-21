@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { merchantOrdersApi } from '@/api/merchant';
 import { useCurrentBusiness } from '@/hooks/useMerchant';
 import { useOrdersRealtime } from '@/utils/ordersSocket';
+import { usePushNotifications } from '@/utils/pushNotifications';
 import { colors } from '@/theme';
 import type {
   AppTabParamList,
@@ -206,6 +207,7 @@ const TAB_LABEL_KEYS: Record<keyof AppTabParamList, string> = {
 const AppNavigator: React.FC = () => {
   const { t } = useTranslation();
   const { business } = useCurrentBusiness();
+  usePushNotifications(!!business);
   // Insignia con los pedidos nuevos sin atender (comparte caché con el tablero de pedidos).
   const { data: pending } = useQuery({
     queryKey: ['merchant', 'orders', business?.id, 'active'],

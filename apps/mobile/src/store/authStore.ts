@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { storage } from '../utils/storage';
 import { authApi } from '../api/auth';
+import { unregisterPush } from '../utils/pushNotifications';
 import type { User, LoginRequest, RegisterRequest } from '../types';
 
 interface AuthState {
@@ -34,6 +35,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
+    // Antes de borrar el token de acceso: la baja del dispositivo necesita sesión.
+    await unregisterPush();
     try {
       await authApi.logout();
     } catch {

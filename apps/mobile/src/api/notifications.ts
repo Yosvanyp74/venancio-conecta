@@ -19,6 +19,13 @@ export const notificationsApi = {
   markAllAsRead: () =>
     apiClient.patch('/notifications/read-all').then((r) => r.data),
 
+  // Registro del dispositivo para recibir push (token de Expo).
+  registerDevice: (token: string, platform: 'ios' | 'android', deviceInfo?: Record<string, unknown>) =>
+    apiClient.post('/notifications/devices', { token, platform, deviceInfo }).then((r) => r.data),
+
+  unregisterDevice: (token: string) =>
+    apiClient.delete('/notifications/devices', { data: { token } }).then((r) => r.data),
+
   delete: (id: string) =>
     apiClient.delete(`/notifications/${id}`).then((r) => r.data),
 };

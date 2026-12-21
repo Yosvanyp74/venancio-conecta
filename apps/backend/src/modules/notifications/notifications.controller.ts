@@ -2,6 +2,8 @@ import {
   Controller,
   Get,
   Patch,
+  Post,
+  Body,
   Delete,
   Param,
   Query,
@@ -9,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { NotificationsService } from './notifications.service';
+import { PushService } from './push.service';
+import { RegisterDeviceDto, UnregisterDeviceDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards';
 import { CurrentUser } from '../../common/decorators';
 
@@ -17,7 +21,22 @@ import { CurrentUser } from '../../common/decorators';
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class NotificationsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+  constructor(
+    private readonly notificationsService: NotificationsService,
+    private readonly pushService: PushService,
+  ) {}
+
+  @Post('devices')
+  @ApiOperation({ summary: 'Registrar el dispositivo para recibir notificaciones push' })
+  registerDevice(@CurrentUser('id') userId: string, @Body() dto: RegisterDeviceDto) {
+    return this.pushService.registerDevice(userId, dto.token, dto.platform, dto.deviceInfo);
+  }
+
+  @Delete('devices')
+  @ApiOperation({ summary: 'Dejar de recibir push en este dispositivo (al cerrar sesión)' })
+  unregisterDevice(@CurrentUser('id') userId: string, @Body() dto: UnregisterDeviceDto) {
+    return this.pushService.unregisterDevice(userId, dto.token);
+  }
 
   @Get()
   @ApiOperation({ summary: 'Listar notificaciones' })
