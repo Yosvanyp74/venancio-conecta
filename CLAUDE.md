@@ -10,13 +10,15 @@ Super app para una ciudad local: marketplace, directorio de negocios, bolsa de t
 
 | Carpeta | Stack | Puerto |
 |---|---|---|
-| `backend/` | NestJS 11, Prisma 6, PostgreSQL, Redis, Bull, Socket.IO | 3001 (prefijo `/api`, Swagger) |
-| `web-client/` | Next.js 14 (App Router), Tailwind, Zustand, react-query | 3000 |
-| `web-admin/` | Next.js 14, Tailwind, Recharts, TanStack Table | 3002 |
-| `web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, configuración) | 3003 |
-| `mobile/` | Expo 54, React Native 0.81, React Navigation | n/a |
-| `shared/types/` | Tipos TS compartidos por las cuatro apps (enums, usuarios, negocio, catálogo, contenido, mensajes, marketplace, admin). Alias `@shared/types` | n/a |
+| `apps/backend/` | NestJS 11, Prisma 6, PostgreSQL, Redis, Bull, Socket.IO | 3001 (prefijo `/api`, Swagger) |
+| `apps/web-client/` | Next.js 14 (App Router), Tailwind, Zustand, react-query | 3000 |
+| `apps/web-admin/` | Next.js 14, Tailwind, Recharts, TanStack Table | 3002 |
+| `apps/web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, configuración) | 3003 |
+| `apps/mobile/` | Expo 54, React Native 0.81, React Navigation | n/a |
+| `packages/types/` | Tipos TS compartidos por las cuatro apps (enums, usuarios, negocio, catálogo, contenido, mensajes, marketplace, admin). Alias `@packages/types` | n/a |
 | `packages/i18n/` | Traducciones compartidas | n/a |
+| `packages/brand/` | Tokens de color (`tokens.js`) y logo | n/a |
+| `packages/assets/` | Iconos de categorías (webp) compartidos por mobile y web-client | n/a |
 | `docs/` | Especificaciones originales por componente (`*_instructions.md`, `prisma_schema.txt`); `docs/negocio/` = documentos de negocio y diseño traídos de Marketplace_venancio | n/a |
 | `openapi.json` | Especificación de la API | n/a |
 
@@ -28,7 +30,7 @@ Infraestructura (Postgres 17 en 5432, Redis 7 en host 6380):
 docker compose up -d
 ```
 
-Backend (`cd backend`; requiere `.env` copiado de `.env.example`):
+Backend (`cd apps/backend`; requiere `.env` copiado de `.env.example`):
 
 ```bash
 pnpm install
@@ -39,19 +41,19 @@ pnpm lint | pnpm test | pnpm test:e2e | pnpm build   # pnpm test = jest unitario
 pnpm prisma:studio
 ```
 
-Webs: `cd web-client`, `cd web-admin` o `cd web-business`, luego `pnpm install && pnpm dev` (también `build`, `lint` en web-client).
+Webs: `cd apps/web-client`, `cd apps/web-admin` o `cd apps/web-business`, luego `pnpm install && pnpm dev` (también `build`, `lint` en web-client).
 
 Verificar claves i18n (usadas en las apps y paridad pt/es): `node packages/i18n/check-keys.mjs`.
 
-Mobile: `cd mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` compilan app nativa).
+Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` compilan app nativa).
 
 ## Backend
 
-- Módulos en `backend/src/modules/`: admin, auth, businesses, categories, cities, coupons, events, jobs, listings, messages, notifications, orders, payments (solo DTOs, sin implementar), products, reports, reviews, search, settings, uploads, users. Cada uno con controller/service/dto.
+- Módulos en `apps/backend/src/modules/`: admin, auth, businesses, categories, cities, coupons, events, jobs, listings, messages, notifications, orders, payments (solo DTOs, sin implementar), products, reports, reviews, search, settings, uploads, users. Cada uno con controller/service/dto.
 - Código transversal en `src/common` (guards, decorators, filters, interceptors, pipes, utils); config tipada en `src/config`.
-- Esquema de datos en `backend/prisma/schema.prisma`: tras cambiarlo, crear migración con `pnpm prisma migrate dev` y mantener `seed.ts` coherente.
+- Esquema de datos en `apps/backend/prisma/schema.prisma`: tras cambiarlo, crear migración con `pnpm prisma migrate dev` y mantener `seed.ts` coherente.
 - Auth con JWT + Passport; validación con class-validator.
-- Las subidas locales van a `backend/uploads/` (no versionar contenido real).
+- Las subidas locales van a `apps/backend/uploads/` (no versionar contenido real).
 
 ## Marketplace (pedidos)
 
@@ -59,7 +61,7 @@ Mobile: `cd mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` c
 - Estados en `orders/order-status.ts`: PENDING → CONFIRMED → PREPARING → READY_FOR_PICKUP | OUT_FOR_DELIVERY (solo DELIVERY) → DELIVERED; CANCELLED desde cualquier activo. El cliente solo cancela en PENDING. Las respuestas incluyen `nextStatuses` (lo que el panel puede ofrecer). Al pasar a DELIVERED el pago queda COMPLETED.
 - El negocio vende online si `acceptsOrders` y está VERIFIED (y su ciudad tiene `hasMarketplace`). Notificaciones NEW_ORDER / ORDER_UPDATE en el idioma del destinatario.
 - Rutas de gestión del dueño: `GET /products/manage/:businessId`, `/coupons/manage/:businessId`, `/jobs/manage/:businessId` (todos los estados; los listados públicos solo muestran lo activo). Propiedad con `common/utils/business-access.ts`.
-- Tiempo real: `OrdersGateway` (Socket.IO, namespace `/orders`; auth con el JWT de acceso en `auth.token`, verificada en un middleware). Cada usuario entra a su sala `user:<id>` y el comerciante envía `business:subscribe` con su negocio. Eventos `order:new` (solo negocio) y `order:updated` (cliente y negocio) con `{ orderId, number, status }`: solo avisan, las pantallas vuelven a pedir los datos a la API. Hooks: `web-business/src/lib/realtime.ts`, `web-client/src/lib/realtime.ts`, `mobile/src/utils/ordersSocket.ts`. El polling sigue como respaldo (lento si hay conexión, 15–20 s si no). Los orígenes CORS salen de `main.ts` y se comparten con la API HTTP (`CorsIoAdapter`).
+- Tiempo real: `OrdersGateway` (Socket.IO, namespace `/orders`; auth con el JWT de acceso en `auth.token`, verificada en un middleware). Cada usuario entra a su sala `user:<id>` y el comerciante envía `business:subscribe` con su negocio. Eventos `order:new` (solo negocio) y `order:updated` (cliente y negocio) con `{ orderId, number, status }`: solo avisan, las pantallas vuelven a pedir los datos a la API. Hooks: `apps/web-business/src/lib/realtime.ts`, `apps/web-client/src/lib/realtime.ts`, `apps/mobile/src/utils/ordersSocket.ts`. El polling sigue como respaldo (lento si hay conexión, 15–20 s si no). Los orígenes CORS salen de `main.ts` y se comparten con la API HTTP (`CorsIoAdapter`).
 - El resumen del comerciante agrupa las ventas por día en la zona horaria de su ciudad (`City.timezone`, utilidades en `common/utils/timezone.ts`).
 
 ## Multi-ciudad
@@ -69,15 +71,15 @@ Mobile: `cd mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` c
 
 ## Mobile
 
-Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en `src/store` (Zustand), llamadas HTTP en `src/api` (axios + react-query), iconos de categoría en `src/utils/categoryIcons.ts`. La web usa el equivalente en `web-client/src/components/categories/categoryIconMap.ts`: mantener ambos mapas alineados.
+Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en `src/store` (Zustand), llamadas HTTP en `src/api` (axios + react-query), iconos de categoría en `src/utils/categoryIcons.ts`. La web usa el equivalente en `apps/web-client/src/components/categories/categoryIconMap.ts`: mantener ambos mapas alineados.
 
 **Comerciante en el móvil:** la misma app muestra la pestaña «Meu negócio» (`BusinessTab`) a quien tenga algún negocio (`GET /businesses/mine`, hook `useCurrentBusiness`; el negocio activo se recuerda en `store/merchantStore.ts`). Pantallas en `src/screens/merchant` (resumen, pedidos con tablero e historial, detalle con acciones según `nextStatuses`, productos con stock rápido y fotos, cupones, vagas con candidaturas, ajustes de pedidos/horario/perfil), API en `src/api/merchant.ts`, tipos en `src/types/merchant.ts`. Los pedidos nuevos llegan por el socket (`MerchantRealtimeSync` en `AppNavigator`, que invalida las consultas `['merchant', …]`) y la pestaña muestra una insignia con los pendientes. Textos en `marketplace.merchant.*`, compartidos con web-business.
 
 ## Identidad visual
 
-Fuente única de color en `shared/brand/tokens.js`: **Erva** (verde yerba mate, primario), **Cuia** (ámbar, acento) y neutros cálidos (`neutral`: crema → carbón). Los consumen `mobile/src/theme`, `web-client/tailwind.config.js` y `web-admin/tailwind.config.js` (donde `primary`, `accent` y `gray` apuntan a estos tokens). Para cambiar la paleta se edita solo ese archivo. No usar colores crudos de Tailwind (`blue-*`, `purple-*`) ni hex sueltos, salvo los de marcas sociales.
+Fuente única de color en `packages/brand/tokens.js`: **Erva** (verde yerba mate, primario), **Cuia** (ámbar, acento) y neutros cálidos (`neutral`: crema → carbón). Los consumen `apps/mobile/src/theme`, `apps/web-client/tailwind.config.js` y `apps/web-admin/tailwind.config.js` (donde `primary`, `accent` y `gray` apuntan a estos tokens). Para cambiar la paleta se edita solo ese archivo. No usar colores crudos de Tailwind (`blue-*`, `purple-*`) ni hex sueltos, salvo los de marcas sociales.
 
-Logo (pin con dos hojas) en `shared/brand/logo/*.svg`; los PNG de `mobile/assets` se generan desde ahí con ImageMagick. La ciudad (`brand.defaultCity`, coordenadas) es un parámetro del tema para poder expandir a otras ciudades.
+Logo (pin con dos hojas) en `packages/brand/logo/*.svg`; los PNG de `apps/mobile/assets` se generan desde ahí con ImageMagick. La ciudad (`brand.defaultCity`, coordenadas) es un parámetro del tema para poder expandir a otras ciudades.
 
 ## i18n
 
@@ -93,8 +95,8 @@ Nunca tragar errores en silencio: en móvil usar `ErrorState` (listas/detalle) o
 
 ## Convenciones
 
-- Al añadir o cambiar un endpoint, actualizar los tipos en `shared/types/` y los clientes de `mobile/src/api` y web que lo consuman.
-- Los tipos de dominio viven **solo** en `shared/types/` (siguen el esquema Prisma; los `Decimal` llegan como string → `Money`). Cada app los reexporta desde su `src/types/index.ts` (`export * from '@shared/types'`) y solo guarda ahí lo propio (navegación en mobile, alias del panel en web-business). Los enums son objetos `as const` + tipo unión del mismo nombre (`UserRole.ADMIN` y `role: UserRole`). El alias `@shared/*` está en el `tsconfig` de cada app y en `mobile/babel.config.js`; si cambias el esquema Prisma, actualiza `shared/types/enums.ts` y el modelo afectado.
+- Al añadir o cambiar un endpoint, actualizar los tipos en `packages/types/` y los clientes de `apps/mobile/src/api` y web que lo consuman.
+- Los tipos de dominio viven **solo** en `packages/types/` (siguen el esquema Prisma; los `Decimal` llegan como string → `Money`). Cada app los reexporta desde su `src/types/index.ts` (`export * from '@packages/types'`) y solo guarda ahí lo propio (navegación en mobile, alias del panel en web-business). Los enums son objetos `as const` + tipo unión del mismo nombre (`UserRole.ADMIN` y `role: UserRole`). El alias `@shared/types` está en el `tsconfig` de cada app y en `apps/mobile/babel.config.js`; si cambias el esquema Prisma, actualiza `packages/types/enums.ts` y el modelo afectado.
 - Textos de UI vía i18n, no hardcodeados.
 - Credenciales de `docker-compose.yml` son solo para desarrollo local.
 - El proyecto se desarrolló antes con Codex; el historial de git es corto, así que conviene revisar `git status` antes de empezar.

@@ -29,13 +29,13 @@ docker compose up -d
 ### 2. Configurar variables de entorno
 
 ```bash
-cp backend/.env.example backend/.env
+cp apps/backend/.env.example apps/backend/.env
 ```
 
 ### 3. Instalar dependencias e inicializar la base de datos
 
 ```bash
-cd backend
+cd apps/backend
 npm install
 npx prisma migrate dev --name init
 npx prisma db seed
@@ -53,12 +53,18 @@ La API estará disponible en `http://localhost:3001/api`
 
 ```
 venancio-conecta/
+├── apps/
+│   ├── backend/        # NestJS API
+│   ├── web-client/     # Next.js (usuarios)
+│   ├── web-admin/      # Next.js (admin)
+│   ├── web-business/   # Next.js (panel del comerciante)
+│   └── mobile/         # React Native (Expo)
+├── packages/
+│   ├── types/          # Tipos TS compartidos (alias @shared/types)
+│   ├── brand/          # Tokens de color y logo
+│   ├── i18n/           # Traducciones pt/es
+│   └── assets/         # Iconos de categorías
 ├── docs/               # Documentación del proyecto
-├── backend/            # NestJS API
-├── web-client/         # Next.js (usuarios)
-├── web-admin/          # Next.js (admin)
-├── mobile/             # React Native (Expo)
-├── shared/             # Tipos compartidos, utilidades
 ├── docker-compose.yml  # PostgreSQL + Redis para desarrollo
 └── README.md
 ```

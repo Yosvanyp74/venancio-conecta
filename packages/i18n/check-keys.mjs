@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
-const APPS = ['web-client/src', 'web-admin/src', 'web-business/src', 'mobile/src'];
+const APPS = ['apps/web-client/src', 'apps/web-admin/src', 'apps/web-business/src', 'apps/mobile/src'];
 const LANGS = ['pt', 'es'];
 
 const load = (lang) =>

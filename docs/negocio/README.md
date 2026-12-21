@@ -16,4 +16,4 @@ Traída del proyecto hermano `~/Dev/Marketplace_venancio` (diciembre de 2026) al
 (qué debe hacer el marketplace, pagos con Mercado Pago, multi-ciudad), no como guía de implementación.
 La fuente de verdad técnica aquí es `CLAUDE.md` y el código.
 
-La identidad visual vigente es la de `shared/brand/` (tokens), que ya prevalece sobre las guías de diseño antiguas si difieren.
+La identidad visual vigente es la de `packages/brand/` (tokens), que ya prevalece sobre las guías de diseño antiguas si difieren.

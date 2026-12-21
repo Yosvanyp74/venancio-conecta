@@ -174,3 +174,14 @@ Hecha dentro de la app Expo existente (pestaña «Meu negócio», solo si el usu
 
 ## 6 quater. URLs de negocio con slug (web-client)
 Los enlaces a un negocio usan el slug (`/businesses/armazem-do-chimarrao`); la página acepta también el id (enlaces antiguos) probando primero lo más probable y cayendo en el otro si da 404 (`businessesApi.getByIdOrSlug`). Probado en navegador con slug, id y un valor inexistente. La app móvil navega por id internamente, no tiene URLs.
+
+
+## 7. Reorganización del repositorio (21/12/2026)
+
+Las apps pasaron a `apps/` y lo compartido a `packages/`:
+
+- `backend`, `web-client`, `web-admin`, `web-business`, `mobile` → `apps/<nombre>` (mismos nombres).
+- `shared/types` → `packages/types` (alias `@shared/types`), `shared/brand` → `packages/brand`, `assets/icons` → `packages/assets/icons`; `packages/i18n` queda donde estaba.
+- Se eliminaron restos de la raíz: `package.json`, `pnpm-lock.yaml` y `node_modules` (tres dependencias de React Native instaladas por error), la carpeta vacía `iconos/` y `.DS_Store`.
+- Rutas actualizadas: `tsconfig.json` (alias `@i18n/*`, `@shared/types`), `mobile/babel.config.js`, `mobile/metro.config.js` (`workspaceRoot` = raíz del repo), imports relativos a `packages/brand` y `packages/assets`, y `packages/i18n/check-keys.mjs`.
+- Los textos de las secciones anteriores de este documento usan las rutas antiguas (`web-business/…`, `shared/types`): léelas con el prefijo `apps/` o `packages/`.

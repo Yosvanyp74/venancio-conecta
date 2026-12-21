@@ -45,4 +45,4 @@ redis_data/
 *.pem
 
 # Archivos subidos en local (no se versionan)
-backend/uploads/
+apps/backend/uploads/
