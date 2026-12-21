@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, Touchabl
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
+import { useOrdersRealtime } from '@/utils/ordersSocket';
 import { StackScreenProps } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
 import { ordersApi } from '@/api/marketplace';
@@ -21,6 +22,8 @@ export default function MyOrdersScreen({ navigation }: Props) {
     queryKey: ['orders', 'mine'],
     queryFn: () => ordersApi.mine(1),
   });
+  // La lista se actualiza sola cuando un negocio cambia un pedido.
+  useOrdersRealtime(() => refetch());
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>

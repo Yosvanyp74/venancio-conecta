@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import OrderStatusBadge from '@/components/marketplace/OrderStatusBadge';
 import ScreenHeader from '@/components/marketplace/ScreenHeader';
 import { borderRadius, colors, shadows, spacing, typography } from '@/theme';
 import { formatDateTime, formatPrice } from '@/utils/format';
+import { useOrdersRealtime } from '@/utils/ordersSocket';
 import type { HomeStackParamList, Order, OrderStatus } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'OrderDetail'>;
@@ -32,12 +33,19 @@ export default function OrderDetailScreen({ route }: Props) {
   const { t } = useTranslation();
   const { id } = route.params;
   const queryClient = useQueryClient();
+  // Aviso en vivo; el polling queda como respaldo (lento si hay conexión, 20 s si no).
+  const [live, setLive] = useState(false);
   const { data: order, isLoading, isError, refetch } = useQuery({
     queryKey: ['orders', id],
     queryFn: () => ordersApi.get(id),
-    // Seguimiento mientras el pedido sigue activo
-    refetchInterval: (query) => (query.state.data && ACTIVE.includes(query.state.data.status) ? 20_000 : false),
+    refetchInterval: (query) =>
+      query.state.data && ACTIVE.includes(query.state.data.status) ? (live ? 60_000 : 20_000) : false,
   });
+  const { connected } = useOrdersRealtime((payload) => {
+    if (payload.orderId === id) refetch();
+    queryClient.invalidateQueries({ queryKey: ['orders', 'mine'] });
+  });
+  useEffect(() => setLive(connected), [connected]);
 
   const cancel = useMutation({
     mutationFn: () => ordersApi.cancel(id),
