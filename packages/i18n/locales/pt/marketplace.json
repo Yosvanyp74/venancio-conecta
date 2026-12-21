@@ -295,6 +295,12 @@
       "name": "Nome do negócio",
       "website": "Site",
       "address": "Endereço"
+    },
+    "mobile": {
+      "required": "Preencha: {{field}}",
+      "remote": "Trabalho remoto",
+      "phone": "Telefone",
+      "timeFormat": "use o formato HH:MM (ex.: 08:00)"
     }
   },
   "admin": {

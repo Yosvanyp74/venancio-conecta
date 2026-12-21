@@ -295,6 +295,12 @@
       "name": "Nombre del negocio",
       "website": "Sitio web",
       "address": "Dirección"
+    },
+    "mobile": {
+      "required": "Completa: {{field}}",
+      "remote": "Trabajo remoto",
+      "phone": "Teléfono",
+      "timeFormat": "usa el formato HH:MM (ej. 08:00)"
     }
   },
   "admin": {
