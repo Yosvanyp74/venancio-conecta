@@ -10,6 +10,7 @@ import { StatsCard } from '@/components/common/StatsCard';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { ordersApi } from '@/lib/api/merchant';
 import { useCurrentBusiness } from '@/lib/store/businessStore';
+import { useRealtimeStatus } from '@/lib/realtime';
 import { formatPrice } from '@/lib/utils';
 
 const { erva } = require('../../../../shared/brand/tokens');
@@ -17,10 +18,11 @@ const { erva } = require('../../../../shared/brand/tokens');
 function DashboardContent() {
   const { t } = useTranslation();
   const business = useCurrentBusiness()!;
+  const live = useRealtimeStatus((s) => s.connected);
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['summary', business.id],
     queryFn: () => ordersApi.summary(business.id),
-    refetchInterval: 30_000,
+    refetchInterval: live ? 120_000 : 30_000,
   });
 
   if (isLoading) return <LoadingSpinner size="lg" className="py-20" />;

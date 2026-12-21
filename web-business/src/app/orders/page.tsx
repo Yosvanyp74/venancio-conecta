@@ -12,6 +12,7 @@ import { OrderDetail } from '@/components/orders/OrderDetail';
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
 import { ordersApi } from '@/lib/api/merchant';
 import { useCurrentBusiness } from '@/lib/store/businessStore';
+import { useRealtimeStatus } from '@/lib/realtime';
 import { cn, formatDateTime, formatPrice, formatRelative } from '@/lib/utils';
 import type { Order, OrderStatus } from '@/types';
 
@@ -61,11 +62,13 @@ function OrdersContent() {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Order | null>(null);
 
-  // Sin WebSocket todavía: se consulta cada 15 s mientras la pestaña está abierta.
+  // Con conexión en vivo (Socket.IO, ver BusinessLayout) basta un refresco lento de respaldo;
+  // sin ella se consulta cada 15 s mientras la pestaña está abierta.
+  const live = useRealtimeStatus((s) => s.connected);
   const active = useQuery({
     queryKey: ['orders', business.id, 'active'],
     queryFn: () => ordersApi.list(business.id, { active: true, limit: 100 }),
-    refetchInterval: 15_000,
+    refetchInterval: live ? 60_000 : 15_000,
     refetchIntervalInBackground: true,
   });
   const history = useQuery({
