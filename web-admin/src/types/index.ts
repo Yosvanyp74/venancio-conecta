@@ -47,6 +47,8 @@ export interface Business {
   totalReviews: number;
   totalFollowers: number;
   isActive: boolean;
+  acceptsOrders?: boolean;
+  cityRef?: { id: string; name: string; slug: string } | null;
   createdAt: string;
   updatedAt: string;
   owner?: Pick<User, 'id' | 'firstName' | 'lastName' | 'email'>;

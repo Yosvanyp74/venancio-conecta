@@ -325,7 +325,14 @@
         "hasJobs": "Vagas",
         "hasEvents": "Eventos",
         "hasCoupons": "Cupons"
-      }
+      },
+      "timezone": "Fuso horário",
+      "timezoneHint": "Define quando começa o dia no resumo de vendas do comércio (ex.: America/Sao_Paulo)."
+    },
+    "businesses": {
+      "city": "Cidade",
+      "allCities": "Todas as cidades",
+      "acceptsOrders": "Pedidos online"
     }
   }
 }

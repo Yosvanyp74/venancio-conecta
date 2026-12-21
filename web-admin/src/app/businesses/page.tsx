@@ -7,6 +7,7 @@ import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
+import apiClient from '@/lib/api/client';
 import { formatDate } from '@/lib/utils/format';
 import type { Business, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
@@ -27,11 +28,20 @@ export default function BusinessesPage() {
   const page = Number(searchParams.get('page') || '1');
   const search = searchParams.get('search') || '';
   const status = searchParams.get('status') || '';
+  const cityId = searchParams.get('city') || '';
 
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [cities, setCities] = useState<{ id: string; name: string }[]>([]);
+
+  useEffect(() => {
+    apiClient
+      .get('/cities/admin/all')
+      .then((res) => setCities(res.data))
+      .catch((error) => notifyError('load', error));
+  }, []);
 
   const updateParam = useCallback(
     (key: string, value: string) => {
@@ -58,6 +68,7 @@ export default function BusinessesPage() {
           limit: 20,
           search: search || undefined,
           status: status || undefined,
+          cityId: cityId || undefined,
         });
         setBusinesses(res.data);
         setTotal(res.meta.total);
@@ -70,7 +81,7 @@ export default function BusinessesPage() {
     };
 
     fetchBusinesses();
-  }, [page, search, status]);
+  }, [page, search, status, cityId]);
 
   return (
     <AdminLayout>
@@ -96,6 +107,21 @@ export default function BusinessesPage() {
             </button>
           ))}
         </div>
+
+        {/* Ciudad */}
+        {cities.length > 1 && (
+          <select
+            value={cityId}
+            onChange={(e) => updateParam('city', e.target.value)}
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm sm:w-auto"
+            aria-label={t('marketplace.admin.businesses.city')}
+          >
+            <option value="">{t('marketplace.admin.businesses.allCities')}</option>
+            {cities.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        )}
 
         {/* Search */}
         <div className="relative">
@@ -128,6 +154,9 @@ export default function BusinessesPage() {
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       {t('common.admin.businesses.table.type')}
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t('marketplace.admin.businesses.city')}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       {t('common.admin.businesses.table.status')}
@@ -178,6 +207,14 @@ export default function BusinessesPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {business.businessType}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <div>{business.cityRef?.name ?? '—'}</div>
+                        {business.acceptsOrders && (
+                          <span className="mt-0.5 inline-block rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700">
+                            {t('marketplace.admin.businesses.acceptsOrders')}
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <StatusBadge status={business.status} />

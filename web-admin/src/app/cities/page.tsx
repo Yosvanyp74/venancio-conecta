@@ -16,6 +16,7 @@ interface City {
   slug: string;
   state: string;
   country: string;
+  timezone: string;
   latitude?: number | null;
   longitude?: number | null;
   primaryColor?: string | null;
@@ -31,6 +32,7 @@ interface City {
   _count?: { users: number; businesses: number; listings: number; events: number };
 }
 
+const BRAZIL_TIMEZONES = ['America/Sao_Paulo', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha', 'America/Cuiaba', 'America/Fortaleza', 'America/Bahia', 'America/Belem'];
 const FEATURES = ['hasMarketplace', 'hasListings', 'hasJobs', 'hasEvents', 'hasCoupons'] as const;
 type FormState = Omit<City, 'id' | '_count' | 'latitude' | 'longitude'> & { latitude: string; longitude: string };
 
@@ -39,6 +41,7 @@ const emptyForm: FormState = {
   slug: '',
   state: 'RS',
   country: 'BR',
+  timezone: 'America/Sao_Paulo',
   latitude: '',
   longitude: '',
   primaryColor: '',
@@ -104,6 +107,7 @@ export default function CitiesPage() {
             slug: city.slug,
             state: city.state,
             country: city.country,
+            timezone: city.timezone ?? 'America/Sao_Paulo',
             isActive: city.isActive,
             isDefault: city.isDefault,
             hasMarketplace: city.hasMarketplace,
@@ -215,7 +219,7 @@ export default function CitiesPage() {
                 </label>
                 <label>
                   <span className="mb-1 block font-medium text-gray-700">Slug (X-City)</span>
-                  <input className="input-field font-mono" required pattern="[a-z0-9-]{2,80}" value={form.slug} onChange={(e) => set('slug', e.target.value)} />
+                  <input className="input-field font-mono" required pattern="[a-z0-9\-]{2,80}" value={form.slug} onChange={(e) => set('slug', e.target.value)} />
                 </label>
                 <label>
                   <span className="mb-1 block font-medium text-gray-700">{t('marketplace.admin.cities.state')}</span>
@@ -224,6 +228,14 @@ export default function CitiesPage() {
                 <label>
                   <span className="mb-1 block font-medium text-gray-700">{t('marketplace.admin.cities.contactEmail')}</span>
                   <input className="input-field" type="email" value={form.contactEmail ?? ''} onChange={(e) => set('contactEmail', e.target.value)} />
+                </label>
+                <label className="sm:col-span-2">
+                  <span className="mb-1 block font-medium text-gray-700">{t('marketplace.admin.cities.timezone')}</span>
+                  <input className="input-field font-mono" list="city-timezones" value={form.timezone} onChange={(e) => set('timezone', e.target.value)} required />
+                  <datalist id="city-timezones">
+                    {BRAZIL_TIMEZONES.map((tz) => <option key={tz} value={tz} />)}
+                  </datalist>
+                  <span className="mt-1 block text-xs text-gray-500">{t('marketplace.admin.cities.timezoneHint')}</span>
                 </label>
                 <label>
                   <span className="mb-1 block font-medium text-gray-700">Latitude</span>

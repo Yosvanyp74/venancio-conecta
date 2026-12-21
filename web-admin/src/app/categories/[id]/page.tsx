@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AdminLayout } from '@/components/layout/AdminLayout';
+import { CategoryIcon } from '@/components/common/CategoryIcon';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
 import apiClient from '@/lib/api/client';
@@ -160,7 +161,7 @@ export default function CategoryDetailPage() {
             <div>
               <h1 className="text-2xl font-bold text-gray-900">
                 {category.icon && (
-                  <span className="mr-2">{category.icon}</span>
+                  <span className="mr-2 inline-flex align-middle text-primary-700"><CategoryIcon icon={category.icon} /></span>
                 )}
                 {category.name}
               </h1>

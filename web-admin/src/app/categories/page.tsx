@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
+import { CategoryIcon } from '@/components/common/CategoryIcon';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
@@ -180,7 +181,7 @@ function CategoryModal({
               <option value="">{t('common.admin.categories.modal.parentNone')}</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
-                  {cat.icon ? `${cat.icon} ` : ''}
+                  {cat.icon && !/[a-z]/i.test(cat.icon) ? `${cat.icon} ` : ''}
                   {cat.name}
                 </option>
               ))}
@@ -362,8 +363,8 @@ export default function CategoriesPage() {
                   }`}
                 >
                   <div className="mb-3 flex items-start justify-between">
-                    <span className="text-3xl" role="img" aria-label={category.name}>
-                      {category.icon || '📁'}
+                    <span className="text-3xl text-primary-700" role="img" aria-label={category.name}>
+                      <CategoryIcon icon={category.icon} className="h-8 w-8" />
                     </span>
                     <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                       <button
