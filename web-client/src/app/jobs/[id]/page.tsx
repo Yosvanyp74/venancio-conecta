@@ -91,7 +91,7 @@ export default function JobDetailPage() {
               <div className="flex-1">
                 <h1 className="text-2xl font-bold text-gray-900">{job.title}</h1>
                 {job.business && (
-                  <Link href={`/businesses/${job.business.id}`} className="text-sm text-primary-600 hover:underline">
+                  <Link href={`/businesses/${job.business.slug ?? job.business.id}`} className="text-sm text-primary-600 hover:underline">
                     {job.business.name}
                   </Link>
                 )}
@@ -188,7 +188,7 @@ export default function JobDetailPage() {
               <h3 className="text-sm font-medium text-gray-500">{t('web.jobDetail.company')}</h3>
               <div className="mt-3">
                 <Link
-                  href={`/businesses/${job.business.id}`}
+                  href={`/businesses/${job.business.slug ?? job.business.id}`}
                   className="flex items-center gap-3 hover:bg-gray-50 -m-2 p-2 rounded-lg transition"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-100 text-sm font-bold text-primary-600">

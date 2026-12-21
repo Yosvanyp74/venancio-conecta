@@ -64,7 +64,7 @@ export function CouponCard({ coupon }: CouponCardProps) {
         <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
           {coupon.business && (
             <Link
-              href={`/businesses/${coupon.business.id}`}
+              href={`/businesses/${coupon.business.slug ?? coupon.business.id}`}
               className="flex items-center gap-1 hover:text-primary-600"
             >
               <Store className="h-3.5 w-3.5" />

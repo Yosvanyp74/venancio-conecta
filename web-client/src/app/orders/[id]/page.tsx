@@ -100,7 +100,7 @@ export default function OrderDetailPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-900">{t('marketplace.order.number', { number: order.number })}</h1>
-            <Link href={`/businesses/${order.business.id}`} className="text-sm text-primary-600 hover:underline">
+            <Link href={`/businesses/${order.business.slug ?? order.business.id}`} className="text-sm text-primary-600 hover:underline">
               {order.business.name}
             </Link>
           </div>

@@ -10,7 +10,7 @@ export function BusinessCard({ business }: { business: Business }) {
   const { t } = useTranslation();
 
   return (
-    <Link href={`/businesses/${business.id}`} className="group">
+    <Link href={`/businesses/${business.slug ?? business.id}`} className="group">
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
         {/* Cover / Logo */}
         <div className="relative h-32 bg-gray-100">

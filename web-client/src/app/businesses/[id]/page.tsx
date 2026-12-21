@@ -36,10 +36,8 @@ export default function BusinessDetailPage() {
     setLoading(true);
     setLoadFailed(false);
     try {
-      const [bizData, listingsData] = await Promise.all([
-        businessesApi.getById(params.id as string),
-        listingsApi.getAll({ businessId: params.id as string, limit: 8 }),
-      ]);
+      const bizData = await businessesApi.getByIdOrSlug(params.id as string);
+      const listingsData = await listingsApi.getAll({ businessId: bizData.id, limit: 8 });
       setBusiness(bizData);
       // Si el negocio vende online, se abre directamente en el catálogo
       if (bizData.acceptsOrders) setActiveTab('catalog');

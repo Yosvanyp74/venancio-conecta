@@ -12,6 +12,23 @@ export const businessesApi = {
     return res.data;
   },
 
+  getBySlug: async (slug: string): Promise<Business> => {
+    const res = await apiClient.get(`/businesses/slug/${encodeURIComponent(slug)}`);
+    return res.data;
+  },
+
+  /** Abre un negocio por slug (URL amigable) o por id (enlaces antiguos): prueba primero lo más probable y cae en el otro si no existe. */
+  getByIdOrSlug: async function (idOrSlug: string): Promise<Business> {
+    const looksLikeId = /^c[a-z0-9]{24}$/.test(idOrSlug);
+    const attempts = looksLikeId ? [this.getById, this.getBySlug] : [this.getBySlug, this.getById];
+    try {
+      return await attempts[0](idOrSlug);
+    } catch (error) {
+      if ((error as { response?: { status?: number } })?.response?.status !== 404) throw error;
+      return attempts[1](idOrSlug);
+    }
+  },
+
   create: async (data: Record<string, unknown>): Promise<Business> => {
     const res = await apiClient.post('/businesses', data);
     return res.data;

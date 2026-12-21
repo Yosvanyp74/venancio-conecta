@@ -75,7 +75,7 @@ export interface Listing {
   user?: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatar'>;
   category?: Category;
   images?: ListingImage[];
-  business?: Pick<Business, 'id' | 'name' | 'logo'>;
+  business?: Pick<Business, 'id' | 'name' | 'logo'> & { slug?: string };
 }
 
 export type ListingType = 'PRODUCT' | 'SERVICE' | 'VEHICLE' | 'PROPERTY' | 'JOB';
@@ -182,7 +182,7 @@ export interface Event {
   price?: number | string;
   isFree: boolean;
   status: string;
-  business?: Pick<Business, 'id' | 'name' | 'logo'>;
+  business?: Pick<Business, 'id' | 'name' | 'logo'> & { slug?: string };
 }
 
 // ===============================
@@ -207,7 +207,7 @@ export interface Job {
   status: string;
   positions?: number;
   createdAt: string;
-  business?: Pick<Business, 'id' | 'name' | 'logo'>;
+  business?: Pick<Business, 'id' | 'name' | 'logo'> & { slug?: string };
 }
 
 // ===============================
@@ -229,7 +229,7 @@ export interface Coupon {
   endDate: string;
   status: string;
   terms?: string;
-  business?: Pick<Business, 'id' | 'name' | 'logo'>;
+  business?: Pick<Business, 'id' | 'name' | 'logo'> & { slug?: string };
 }
 
 // ===============================
