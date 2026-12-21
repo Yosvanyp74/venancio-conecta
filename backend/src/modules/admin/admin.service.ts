@@ -518,10 +518,11 @@ export class AdminService {
     return { take, skip: (current - 1) * take, page: current };
   }
 
-  async listBusinesses(page?: number, limit?: number, search?: string, status?: string) {
+  async listBusinesses(page?: number, limit?: number, search?: string, status?: string, cityId?: string) {
     const { take, skip, page: current } = this.paginate(page, limit);
     const where: any = { deletedAt: null };
     if (status) where.status = status;
+    if (cityId) where.cityId = cityId;
     if (search) {
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
@@ -537,6 +538,7 @@ export class AdminService {
         orderBy: { createdAt: 'desc' },
         include: {
           user: { select: { id: true, firstName: true, lastName: true, email: true } },
+          cityRef: { select: { id: true, name: true, slug: true } },
           _count: { select: { listings: true, events: true, jobs: true, coupons: true, reviews: true } },
         },
       }),
@@ -550,6 +552,7 @@ export class AdminService {
       where: { id },
       include: {
         user: { select: { id: true, firstName: true, lastName: true, email: true } },
+        cityRef: { select: { id: true, name: true, slug: true } },
         _count: { select: { listings: true, events: true, jobs: true, coupons: true, reviews: true } },
       },
     });

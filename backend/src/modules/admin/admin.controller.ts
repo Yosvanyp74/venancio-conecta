@@ -139,8 +139,9 @@ export class AdminController {
     @Query('limit') limit?: string,
     @Query('search') search?: string,
     @Query('status') status?: string,
+    @Query('cityId') cityId?: string,
   ) {
-    return this.adminService.listBusinesses(page ? +page : undefined, limit ? +limit : undefined, search, status);
+    return this.adminService.listBusinesses(page ? +page : undefined, limit ? +limit : undefined, search, status, cityId);
   }
 
   @Get('businesses/:id')
