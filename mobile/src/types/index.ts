@@ -619,6 +619,7 @@ export type AppTabParamList = {
   SearchTab: undefined;
   CreateTab: undefined;
   MessagesTab: undefined;
+  BusinessTab: undefined;
   ProfileTab: undefined;
 };
 

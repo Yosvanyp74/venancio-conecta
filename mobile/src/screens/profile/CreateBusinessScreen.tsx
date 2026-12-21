@@ -101,6 +101,7 @@ export default function CreateBusinessScreen() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['businesses'] });
+      queryClient.invalidateQueries({ queryKey: ['merchant', 'businesses'] }); // aparece la pestaña del comerciante
       Alert.alert(
         t('mobile.createBusiness.successTitle'),
         t('mobile.createBusiness.successMessage'),

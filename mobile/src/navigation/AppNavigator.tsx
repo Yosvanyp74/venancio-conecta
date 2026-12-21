@@ -3,6 +3,10 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { merchantOrdersApi } from '@/api/merchant';
+import { useCurrentBusiness } from '@/hooks/useMerchant';
+import { useOrdersRealtime } from '@/utils/ordersSocket';
 import { colors } from '@/theme';
 import type {
   AppTabParamList,
@@ -11,6 +15,7 @@ import type {
   MessagesStackParamList,
   ProfileStackParamList,
 } from '@/types';
+import type { MerchantStackParamList } from '@/types/merchant';
 
 // === Screen imports ===
 import HomeScreen from '@/screens/home/HomeScreen';
@@ -40,6 +45,17 @@ import CreateBusinessScreen from '@/screens/profile/CreateBusinessScreen';
 import CartScreen from '@/screens/marketplace/CartScreen';
 import MyOrdersScreen from '@/screens/marketplace/MyOrdersScreen';
 import OrderDetailScreen from '@/screens/marketplace/OrderDetailScreen';
+import MerchantHomeScreen from '@/screens/merchant/MerchantHomeScreen';
+import MerchantOrdersScreen from '@/screens/merchant/MerchantOrdersScreen';
+import MerchantOrderDetailScreen from '@/screens/merchant/MerchantOrderDetailScreen';
+import MerchantProductsScreen from '@/screens/merchant/MerchantProductsScreen';
+import MerchantProductFormScreen from '@/screens/merchant/MerchantProductFormScreen';
+import MerchantCouponsScreen from '@/screens/merchant/MerchantCouponsScreen';
+import MerchantCouponFormScreen from '@/screens/merchant/MerchantCouponFormScreen';
+import MerchantJobsScreen from '@/screens/merchant/MerchantJobsScreen';
+import MerchantJobFormScreen from '@/screens/merchant/MerchantJobFormScreen';
+import MerchantApplicationsScreen from '@/screens/merchant/MerchantApplicationsScreen';
+import MerchantSettingsScreen from '@/screens/merchant/MerchantSettingsScreen';
 
 // ============================================
 // Home Stack
@@ -130,6 +146,38 @@ const ProfileStackNavigator: React.FC = () => (
 );
 
 // ============================================
+// Merchant Stack (solo para usuarios con negocio)
+// ============================================
+const MerchantStack = createStackNavigator<MerchantStackParamList>();
+
+const MerchantStackNavigator: React.FC = () => (
+  <MerchantStack.Navigator screenOptions={{ headerShown: false }}>
+    <MerchantStack.Screen name="MerchantHome" component={MerchantHomeScreen} />
+    <MerchantStack.Screen name="MerchantOrders" component={MerchantOrdersScreen} />
+    <MerchantStack.Screen name="MerchantOrderDetail" component={MerchantOrderDetailScreen} />
+    <MerchantStack.Screen name="MerchantProducts" component={MerchantProductsScreen} />
+    <MerchantStack.Screen name="MerchantProductForm" component={MerchantProductFormScreen} />
+    <MerchantStack.Screen name="MerchantCoupons" component={MerchantCouponsScreen} />
+    <MerchantStack.Screen name="MerchantCouponForm" component={MerchantCouponFormScreen} />
+    <MerchantStack.Screen name="MerchantJobs" component={MerchantJobsScreen} />
+    <MerchantStack.Screen name="MerchantJobForm" component={MerchantJobFormScreen} />
+    <MerchantStack.Screen name="MerchantApplications" component={MerchantApplicationsScreen} />
+    <MerchantStack.Screen name="MerchantSettings" component={MerchantSettingsScreen} />
+  </MerchantStack.Navigator>
+);
+
+// Avisos en vivo de pedidos nuevos o cambiados: solo marcan los datos como viejos y las pantallas vuelven a pedirlos.
+function MerchantRealtimeSync({ businessId }: { businessId: string }) {
+  const queryClient = useQueryClient();
+  useOrdersRealtime(
+    () => queryClient.invalidateQueries({ queryKey: ['merchant'], predicate: (q) => q.queryKey[1] !== 'businesses' }),
+    true,
+    businessId,
+  );
+  return null;
+}
+
+// ============================================
 // Bottom Tab Navigator
 // ============================================
 const Tab = createBottomTabNavigator<AppTabParamList>();
@@ -142,6 +190,7 @@ const TAB_ICONS: Record<
   SearchTab: { focused: 'search', unfocused: 'search-outline' },
   CreateTab: { focused: 'add-circle', unfocused: 'add-circle-outline' },
   MessagesTab: { focused: 'chatbubbles', unfocused: 'chatbubbles-outline' },
+  BusinessTab: { focused: 'storefront', unfocused: 'storefront-outline' },
   ProfileTab: { focused: 'person', unfocused: 'person-outline' },
 };
 
@@ -150,12 +199,23 @@ const TAB_LABEL_KEYS: Record<keyof AppTabParamList, string> = {
   SearchTab: 'mobile.tabs.search',
   CreateTab: 'mobile.tabs.create',
   MessagesTab: 'mobile.tabs.messages',
+  BusinessTab: 'mobile.tabs.business',
   ProfileTab: 'mobile.tabs.profile',
 };
 
 const AppNavigator: React.FC = () => {
   const { t } = useTranslation();
+  const { business } = useCurrentBusiness();
+  // Insignia con los pedidos nuevos sin atender (comparte caché con el tablero de pedidos).
+  const { data: pending } = useQuery({
+    queryKey: ['merchant', 'orders', business?.id, 'active'],
+    queryFn: () => merchantOrdersApi.list(business!.id, { active: true, limit: 100 }),
+    enabled: !!business,
+    select: (d) => d.data.filter((o) => o.status === 'PENDING').length,
+  });
   return (
+    <>
+    {business && <MerchantRealtimeSync businessId={business.id} />}
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
@@ -174,8 +234,16 @@ const AppNavigator: React.FC = () => {
       <Tab.Screen name="SearchTab" component={SearchStackNavigator} />
       <Tab.Screen name="CreateTab" component={CreateStackNavigator} />
       <Tab.Screen name="MessagesTab" component={MessagesStackNavigator} />
+      {business && (
+        <Tab.Screen
+          name="BusinessTab"
+          component={MerchantStackNavigator}
+          options={{ tabBarBadge: pending ? pending : undefined, tabBarBadgeStyle: { backgroundColor: colors.secondary } }}
+        />
+      )}
       <Tab.Screen name="ProfileTab" component={ProfileStackNavigator} />
     </Tab.Navigator>
+    </>
   );
 };
 

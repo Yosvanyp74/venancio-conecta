@@ -16,7 +16,7 @@ const MAX_AUTH_RETRIES = 3;
  * Avisos en vivo de los pedidos del usuario. Los eventos solo indican que algo cambió:
  * la pantalla vuelve a pedir los datos. Devuelve si hay conexión (para relajar el polling).
  */
-export function useOrdersRealtime(onEvent: (payload: OrderEventPayload) => void, enabled = true) {
+export function useOrdersRealtime(onEvent: (payload: OrderEventPayload) => void, enabled = true, businessId?: string | null) {
   const handler = useRef(onEvent);
   handler.current = onEvent;
   const [connected, setConnected] = useState(false);
@@ -35,6 +35,8 @@ export function useOrdersRealtime(onEvent: (payload: OrderEventPayload) => void,
     socket.on('connect', () => {
       authRetries = 0;
       setConnected(true);
+      // El comerciante también escucha los pedidos de su negocio (la sala se pierde al reconectar).
+      if (businessId) socket.emit('business:subscribe', businessId);
     });
     socket.on('disconnect', () => setConnected(false));
     socket.on('connect_error', async (error) => {
@@ -48,12 +50,13 @@ export function useOrdersRealtime(onEvent: (payload: OrderEventPayload) => void,
       socket.connect();
     });
     socket.on('order:updated', (payload: OrderEventPayload) => handler.current(payload));
+    if (businessId) socket.on('order:new', (payload: OrderEventPayload) => handler.current(payload));
 
     return () => {
       setConnected(false);
       socket.disconnect();
     };
-  }, [enabled]);
+  }, [enabled, businessId]);
 
   return { connected };
 }

@@ -1,0 +1,89 @@
+import apiClient from './client';
+import type {
+  JobApplication,
+  MerchantBusiness,
+  MerchantCoupon,
+  MerchantJob,
+  MerchantOrder,
+  MerchantProduct,
+  MerchantSummary,
+  Page,
+  ProductInput,
+} from '@/types/merchant';
+import type { OrderStatus } from '@/types';
+
+export const merchantBusinessApi = {
+  mine: async (): Promise<MerchantBusiness[]> => (await apiClient.get('/businesses/mine')).data,
+  update: async (id: string, data: Record<string, unknown>): Promise<MerchantBusiness> =>
+    (await apiClient.patch(`/businesses/${id}`, data)).data,
+};
+
+export const merchantOrdersApi = {
+  summary: async (businessId: string): Promise<MerchantSummary> =>
+    (await apiClient.get(`/orders/business/${businessId}/summary`)).data,
+  list: async (
+    businessId: string,
+    params: { status?: OrderStatus; active?: boolean; page?: number; limit?: number },
+  ): Promise<Page<MerchantOrder>> => (await apiClient.get(`/orders/business/${businessId}`, { params })).data,
+  get: async (id: string): Promise<MerchantOrder> => (await apiClient.get(`/orders/${id}`)).data,
+  updateStatus: async (
+    id: string,
+    body: { status: OrderStatus; internalNotes?: string; cancelReason?: string },
+  ): Promise<MerchantOrder> => (await apiClient.patch(`/orders/${id}/status`, body)).data,
+};
+
+export const merchantProductsApi = {
+  list: async (businessId: string): Promise<MerchantProduct[]> =>
+    (await apiClient.get(`/products/manage/${businessId}`)).data,
+  create: async (businessId: string, data: ProductInput): Promise<MerchantProduct> =>
+    (await apiClient.post('/products', { ...data, businessId })).data,
+  update: async (id: string, data: Partial<ProductInput>): Promise<MerchantProduct> =>
+    (await apiClient.patch(`/products/${id}`, data)).data,
+  adjustStock: async (id: string, delta: number): Promise<MerchantProduct> =>
+    (await apiClient.patch(`/products/${id}/stock`, { delta })).data,
+  remove: async (id: string) => {
+    await apiClient.delete(`/products/${id}`);
+  },
+};
+
+export const merchantCouponsApi = {
+  list: async (businessId: string, status: string): Promise<Page<MerchantCoupon>> =>
+    (await apiClient.get(`/coupons/manage/${businessId}`, { params: { status, limit: 100 } })).data,
+  create: async (data: Record<string, unknown>): Promise<MerchantCoupon> => (await apiClient.post('/coupons', data)).data,
+  update: async (id: string, data: Record<string, unknown>): Promise<MerchantCoupon> =>
+    (await apiClient.patch(`/coupons/${id}`, data)).data,
+  remove: async (id: string) => {
+    await apiClient.delete(`/coupons/${id}`);
+  },
+};
+
+export const merchantJobsApi = {
+  list: async (businessId: string, status: string): Promise<Page<MerchantJob>> =>
+    (await apiClient.get(`/jobs/manage/${businessId}`, { params: { status, limit: 100 } })).data,
+  create: async (data: Record<string, unknown>): Promise<MerchantJob> => (await apiClient.post('/jobs', data)).data,
+  update: async (id: string, data: Record<string, unknown>): Promise<MerchantJob> =>
+    (await apiClient.patch(`/jobs/${id}`, data)).data,
+  applications: async (jobId: string): Promise<Page<JobApplication>> =>
+    (await apiClient.get(`/jobs/${jobId}/applications`, { params: { limit: 100 } })).data,
+  updateApplication: async (applicationId: string, status: string) => {
+    await apiClient.patch(`/jobs/applications/${applicationId}/status`, { status });
+  },
+};
+
+const MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' };
+
+/** Sube una imagen local (uri del selector) y devuelve la URL pública. */
+export async function uploadMerchantImage(
+  asset: { uri: string; fileName?: string | null; mimeType?: string | null },
+  folder: 'products' | 'businesses',
+): Promise<string> {
+  const ext = (asset.uri.split('?')[0].split('.').pop() || 'jpg').toLowerCase();
+  const form = new FormData();
+  form.append('file', {
+    uri: asset.uri,
+    name: asset.fileName || `image.${ext}`,
+    type: asset.mimeType || MIME[ext] || 'image/jpeg',
+  } as any);
+  const { data } = await apiClient.post<{ url: string }>('/uploads/image', form, { params: { folder } });
+  return data.url;
+}
