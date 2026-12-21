@@ -8,7 +8,6 @@ import {
   Param,
   Query,
   UseGuards,
-  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { ReviewsService } from './reviews.service';
@@ -61,7 +60,7 @@ export class ReviewsController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Obtener reseña por ID' })
-  findById(@Param('id', ParseUUIDPipe) id: string) {
+  findById(@Param('id') id: string) {
     return this.reviewsService.findById(id);
   }
 
@@ -70,7 +69,7 @@ export class ReviewsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar reseña' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateReviewDto,
   ) {
@@ -82,7 +81,7 @@ export class ReviewsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar reseña' })
   remove(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
   ) {
@@ -94,7 +93,7 @@ export class ReviewsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Responder reseña (dueño del negocio)' })
   respond(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @Body() dto: ReviewResponseDto,
   ) {
@@ -105,7 +104,7 @@ export class ReviewsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Marcar reseña como útil' })
-  markHelpful(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
+  markHelpful(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.reviewsService.markHelpful(id, userId);
   }
 }

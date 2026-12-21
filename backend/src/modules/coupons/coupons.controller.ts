@@ -8,7 +8,6 @@ import {
   Param,
   Query,
   UseGuards,
-  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { CouponsService } from './coupons.service';
@@ -63,7 +62,7 @@ export class CouponsController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Obtener cupón por ID' })
-  findById(@Param('id', ParseUUIDPipe) id: string) {
+  findById(@Param('id') id: string) {
     return this.couponsService.findById(id);
   }
 
@@ -72,7 +71,7 @@ export class CouponsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar cupón' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateCouponDto,
   ) {
@@ -84,7 +83,7 @@ export class CouponsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar cupón' })
   remove(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
   ) {

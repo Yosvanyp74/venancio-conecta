@@ -8,7 +8,6 @@ import {
   Param,
   Query,
   UseGuards,
-  ParseUUIDPipe,
   Headers,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
@@ -70,7 +69,7 @@ export class BusinessesController {
   @ApiOperation({ summary: 'Obtener negocio por ID' })
   @ApiQuery({ name: 'lang', required: false })
   findById(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
   ) {
@@ -96,7 +95,7 @@ export class BusinessesController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar negocio' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
     @Body() dto: UpdateBusinessDto,
@@ -109,7 +108,7 @@ export class BusinessesController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar negocio (soft delete)' })
   remove(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
   ) {
@@ -120,7 +119,7 @@ export class BusinessesController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Seguir negocio' })
-  follow(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
+  follow(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.businessesService.follow(id, userId);
   }
 
@@ -128,7 +127,7 @@ export class BusinessesController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Dejar de seguir negocio' })
-  unfollow(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
+  unfollow(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.businessesService.unfollow(id, userId);
   }
 
@@ -137,7 +136,7 @@ export class BusinessesController {
   @Roles('ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Verificar/rechazar negocio (Admin)' })
-  verify(@Param('id', ParseUUIDPipe) id: string, @Body() dto: VerifyBusinessDto) {
+  verify(@Param('id') id: string, @Body() dto: VerifyBusinessDto) {
     return this.businessesService.verify(id, dto);
   }
 
@@ -146,7 +145,7 @@ export class BusinessesController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Estadísticas del negocio' })
   getStats(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
   ) {

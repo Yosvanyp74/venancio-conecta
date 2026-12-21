@@ -12,16 +12,20 @@ import * as fs from 'fs/promises';
 
 const ALLOWED_IMAGE_TYPES = [
   'image/jpeg',
+  'image/jpg',
   'image/png',
   'image/webp',
   'image/gif',
+  'image/heic',
+  'image/heif',
 ];
+const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.heic', '.heif'];
 const ALLOWED_DOCUMENT_TYPES = [
   'application/pdf',
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_IMAGE_SIZE = 12 * 1024 * 1024; // 12MB
 const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024; // 10MB
 
 @Injectable()
@@ -104,7 +108,12 @@ export class UploadsService {
     if (!file) {
       throw new BadRequestException('No se proporcionó archivo');
     }
-    if (!ALLOWED_IMAGE_TYPES.includes(file.mimetype)) {
+
+    const extension = path.extname(file.originalname || '').toLowerCase();
+    const hasAllowedMime = ALLOWED_IMAGE_TYPES.includes(file.mimetype);
+    const hasAllowedExtension = ALLOWED_IMAGE_EXTENSIONS.includes(extension);
+
+    if (!hasAllowedMime && !hasAllowedExtension) {
       throw new BadRequestException(
         `Tipo de archivo no permitido. Tipos permitidos: ${ALLOWED_IMAGE_TYPES.join(', ')}`,
       );

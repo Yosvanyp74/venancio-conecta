@@ -8,7 +8,6 @@ import {
   Param,
   Query,
   UseGuards,
-  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { MessagesService } from './messages.service';
@@ -49,7 +48,7 @@ export class MessagesController {
   @ApiOperation({ summary: 'Obtener conversación con usuario' })
   getConversation(
     @CurrentUser('id') myId: string,
-    @Param('userId', ParseUUIDPipe) otherUserId: string,
+    @Param('userId') otherUserId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {

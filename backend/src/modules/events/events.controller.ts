@@ -8,7 +8,6 @@ import {
   Param,
   Query,
   UseGuards,
-  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { EventsService } from './events.service';
@@ -61,7 +60,7 @@ export class EventsController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Obtener evento por ID' })
-  findById(@Param('id', ParseUUIDPipe) id: string) {
+  findById(@Param('id') id: string) {
     return this.eventsService.findById(id);
   }
 
@@ -70,7 +69,7 @@ export class EventsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar evento' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
     @Body() dto: UpdateEventDto,
@@ -83,7 +82,7 @@ export class EventsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar evento' })
   remove(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
   ) {
@@ -95,7 +94,7 @@ export class EventsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Confirmar asistencia (RSVP)' })
   rsvp(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @Body() dto: RsvpEventDto,
   ) {
@@ -106,7 +105,7 @@ export class EventsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cancelar RSVP' })
-  cancelRsvp(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
+  cancelRsvp(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.eventsService.cancelRsvp(id, userId);
   }
 
@@ -114,7 +113,7 @@ export class EventsController {
   @Public()
   @ApiOperation({ summary: 'Ver asistentes del evento' })
   getAttendees(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {

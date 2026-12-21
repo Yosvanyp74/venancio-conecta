@@ -15,10 +15,7 @@ export class PrismaService
 
   constructor() {
     super({
-      log:
-        process.env.NODE_ENV === 'development'
-          ? ['query', 'info', 'warn', 'error']
-          : ['error'],
+      log: ['error'],
     });
   }
 

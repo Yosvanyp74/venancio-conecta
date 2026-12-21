@@ -8,7 +8,6 @@ import {
   Param,
   Query,
   UseGuards,
-  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JobsService } from './jobs.service';
@@ -76,7 +75,7 @@ export class JobsController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Obtener empleo por ID' })
-  findById(@Param('id', ParseUUIDPipe) id: string) {
+  findById(@Param('id') id: string) {
     return this.jobsService.findById(id);
   }
 
@@ -85,7 +84,7 @@ export class JobsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar empleo' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateJobDto,
   ) {
@@ -97,7 +96,7 @@ export class JobsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar empleo' })
   remove(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
   ) {
@@ -109,7 +108,7 @@ export class JobsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Aplicar a empleo' })
   apply(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @Body() dto: ApplyJobDto,
   ) {
@@ -121,7 +120,7 @@ export class JobsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Ver aplicaciones de un empleo (dueño)' })
   getApplications(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -134,7 +133,7 @@ export class JobsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar estado de aplicación' })
   updateApplicationStatus(
-    @Param('applicationId', ParseUUIDPipe) applicationId: string,
+    @Param('applicationId') applicationId: string,
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateApplicationStatusDto,
   ) {

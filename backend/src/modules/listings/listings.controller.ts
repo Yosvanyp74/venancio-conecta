@@ -8,7 +8,6 @@ import {
   Param,
   Query,
   UseGuards,
-  ParseUUIDPipe,
   Headers,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
@@ -94,7 +93,7 @@ export class ListingsController {
   @ApiOperation({ summary: 'Obtener publicación por ID' })
   @ApiQuery({ name: 'lang', required: false })
   findById(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
   ) {
@@ -107,7 +106,7 @@ export class ListingsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar publicación' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
     @Body() dto: UpdateListingDto,
@@ -120,7 +119,7 @@ export class ListingsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar publicación' })
   remove(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @CurrentUser('id') userId: string,
     @CurrentUser('role') userRole: string,
   ) {
@@ -131,7 +130,7 @@ export class ListingsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Agregar a favoritos' })
-  favorite(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
+  favorite(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.listingsService.favorite(id, userId);
   }
 
@@ -139,7 +138,7 @@ export class ListingsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar de favoritos' })
-  unfavorite(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
+  unfavorite(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.listingsService.unfavorite(id, userId);
   }
 
@@ -147,7 +146,7 @@ export class ListingsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Promover publicación' })
-  boost(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
+  boost(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.listingsService.boost(id, userId);
   }
 }

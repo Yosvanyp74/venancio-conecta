@@ -26,6 +26,7 @@ async function bootstrap() {
     origin: [
       configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),
       configService.get<string>('ADMIN_URL', 'http://localhost:3002'),
+      'http://10.43.101.186',
     ],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

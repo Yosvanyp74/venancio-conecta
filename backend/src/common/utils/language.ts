@@ -5,7 +5,10 @@ const DEFAULT_LANGUAGE: SupportedLanguage = 'pt';
 
 const normalizeToken = (value?: string): string => (value || '').toLowerCase();
 
-export const resolveLanguage = (langParam?: string, acceptLanguage?: string): SupportedLanguage => {
+export const resolveLanguage = (
+  langParam?: string,
+  acceptLanguage?: string,
+): SupportedLanguage => {
   const direct = normalizeToken(langParam);
   if (direct.startsWith('pt')) return 'pt';
   if (direct.startsWith('es')) return 'es';
@@ -22,7 +25,10 @@ export const resolveLanguage = (langParam?: string, acceptLanguage?: string): Su
 };
 
 export const localizeCategoryName = (
-  category: { nameEs?: string | null; namePt?: string | null; name?: string | null } | null | undefined,
+  category:
+    | { nameEs?: string | null; namePt?: string | null; name?: string | null }
+    | null
+    | undefined,
   lang: SupportedLanguage,
 ): string | undefined => {
   if (!category) return undefined;
@@ -31,7 +37,14 @@ export const localizeCategoryName = (
   return primary || fallback || category.name || undefined;
 };
 
-export const localizeCategory = <T extends { nameEs?: string | null; namePt?: string | null; parent?: any; children?: any[] }>(
+export const localizeCategory = <
+  T extends {
+    nameEs?: string | null;
+    namePt?: string | null;
+    parent?: any;
+    children?: any[];
+  },
+>(
   category: T | null | undefined,
   lang: SupportedLanguage,
 ): T | null | undefined => {
@@ -44,13 +57,17 @@ export const localizeCategory = <T extends { nameEs?: string | null; namePt?: st
   }
 
   if (Array.isArray(category.children)) {
-    localized.children = category.children.map((child) => localizeCategory(child, lang));
+    localized.children = category.children.map((child) =>
+      localizeCategory(child as T, lang),
+    );
   }
 
   return localized;
 };
 
-export const localizeCategoryList = <T extends { nameEs?: string | null; namePt?: string | null }>(
+export const localizeCategoryList = <
+  T extends { nameEs?: string | null; namePt?: string | null },
+>(
   categories: T[],
   lang: SupportedLanguage,
 ): T[] => categories.map((category) => localizeCategory(category, lang) as T);
