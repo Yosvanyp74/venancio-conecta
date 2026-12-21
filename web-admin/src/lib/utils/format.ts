@@ -16,8 +16,9 @@ export function formatRelativeDate(date: string): string {
   return formatDistanceToNow(parseISO(date), { addSuffix: true, locale: dateLocale() });
 }
 
-export function formatPrice(amount: number, currency = 'BRL'): string {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(amount);
+// Prisma serializa los Decimal como texto: acepta número o cadena.
+export function formatPrice(amount: number | string, currency = 'BRL'): string {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(Number(amount));
 }
 
 export function formatNumber(n: number): string {

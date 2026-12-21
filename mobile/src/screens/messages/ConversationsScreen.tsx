@@ -44,7 +44,7 @@ function ConversationsScreen() {
       navigation.navigate('Chat', {
         userId: otherUser.id,
         userName: fullName(otherUser.firstName, otherUser.lastName),
-        userAvatar: otherUser.avatar,
+        userAvatar: otherUser.avatar ?? undefined,
       });
     },
     [navigation],

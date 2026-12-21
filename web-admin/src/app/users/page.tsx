@@ -163,7 +163,7 @@ export default function UsersPage() {
                       <StatusBadge status={user.role} />
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
-                      <StatusBadge status={user.isActive ? 'ACTIVE' : 'SUSPENDED'} />
+                      <StatusBadge status={user.status} />
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                       {formatDate(user.createdAt)}

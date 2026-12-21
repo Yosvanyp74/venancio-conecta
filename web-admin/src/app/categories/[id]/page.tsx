@@ -13,7 +13,7 @@ import type { Category } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
 
-interface CategoryDetail extends Omit<Category, '_count'> {
+interface CategoryDetail extends Omit<Category, '_count' | 'parent' | 'children'> {
   parent?: Category | null;
   children?: Category[];
   createdAt?: string;

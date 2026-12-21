@@ -79,11 +79,11 @@ export default function TeamPage() {
     try {
       if (isActive) {
         await adminApi.suspendUser(userId, t('web.admin.team.suspendReason'));
-        setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, isActive: false } : m)));
+        setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, status: 'SUSPENDED' as const } : m)));
         toast(t('web.admin.team.userSuspended'));
       } else {
         await adminApi.activateUser(userId);
-        setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, isActive: true } : m)));
+        setTeam((prev) => prev.map((m) => (m.id === userId ? { ...m, status: 'ACTIVE' as const } : m)));
         toast(t('web.admin.team.userActivated'));
       }
     } catch {
@@ -260,7 +260,7 @@ export default function TeamPage() {
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
-                      {member.isActive ? (
+                      {member.status === 'ACTIVE' ? (
                         <span className="inline-flex items-center gap-1.5 text-sm text-green-600">
                           <span className="h-2 w-2 rounded-full bg-green-500" />
                           {t('web.admin.team.active')}
@@ -295,10 +295,10 @@ export default function TeamPage() {
                                 {t('web.admin.team.changeTo', { role: member.role === 'ADMIN' ? t('web.admin.team.roleModerator') : t('web.admin.team.roleAdmin') })}
                               </button>
                               <button
-                                onClick={() => handleToggleStatus(member.id, member.isActive)}
+                                onClick={() => handleToggleStatus(member.id, member.status === 'ACTIVE')}
                                 className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
                               >
-                                {member.isActive ? t('web.admin.team.suspend') : t('web.admin.team.activate')}
+                                {member.status === 'ACTIVE' ? t('web.admin.team.suspend') : t('web.admin.team.activate')}
                               </button>
                             </div>
                           )}

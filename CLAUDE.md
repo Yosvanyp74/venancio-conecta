@@ -15,7 +15,7 @@ Super app para una ciudad local: marketplace, directorio de negocios, bolsa de t
 | `web-admin/` | Next.js 14, Tailwind, Recharts, TanStack Table | 3002 |
 | `web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, configuración) | 3003 |
 | `mobile/` | Expo 54, React Native 0.81, React Navigation | n/a |
-| `shared/types/` | Tipos TS compartidos por dominio (auth, listings, jobs...) | n/a |
+| `shared/types/` | Tipos TS compartidos por las cuatro apps (enums, usuarios, negocio, catálogo, contenido, mensajes, marketplace, admin). Alias `@shared/types` | n/a |
 | `packages/i18n/` | Traducciones compartidas | n/a |
 | `docs/` | Especificaciones originales por componente (`*_instructions.md`, `prisma_schema.txt`); `docs/negocio/` = documentos de negocio y diseño traídos de Marketplace_venancio | n/a |
 | `openapi.json` | Especificación de la API | n/a |
@@ -94,6 +94,7 @@ Nunca tragar errores en silencio: en móvil usar `ErrorState` (listas/detalle) o
 ## Convenciones
 
 - Al añadir o cambiar un endpoint, actualizar los tipos en `shared/types/` y los clientes de `mobile/src/api` y web que lo consuman.
+- Los tipos de dominio viven **solo** en `shared/types/` (siguen el esquema Prisma; los `Decimal` llegan como string → `Money`). Cada app los reexporta desde su `src/types/index.ts` (`export * from '@shared/types'`) y solo guarda ahí lo propio (navegación en mobile, alias del panel en web-business). Los enums son objetos `as const` + tipo unión del mismo nombre (`UserRole.ADMIN` y `role: UserRole`). El alias `@shared/*` está en el `tsconfig` de cada app y en `mobile/babel.config.js`; si cambias el esquema Prisma, actualiza `shared/types/enums.ts` y el modelo afectado.
 - Textos de UI vía i18n, no hardcodeados.
 - Credenciales de `docker-compose.yml` son solo para desarrollo local.
 - El proyecto se desarrolló antes con Codex; el historial de git es corto, así que conviene revisar `git status` antes de empezar.

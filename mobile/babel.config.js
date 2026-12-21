@@ -10,6 +10,7 @@ module.exports = function (api) {
           alias: {
             '@': './src',
             '@i18n': '../packages/i18n',
+            '@shared': '../shared',
           },
         },
       ],

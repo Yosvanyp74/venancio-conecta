@@ -187,8 +187,10 @@ export default function ReportsPage() {
                       {report.description ? truncate(report.description, 60) : t('common.status.notAvailable')}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                      <span className="font-medium">{report.entityType}</span>
-                      <span className="ml-1 text-gray-400">#{report.entityId.slice(0, 8)}</span>
+                      <span className="font-medium">{report.type}</span>
+                      <span className="ml-1 text-gray-400">
+                        #{(report.listingId ?? report.userId ?? report.businessId ?? report.reviewId ?? report.messageId ?? report.id).slice(0, 8)}
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
                       <StatusBadge status={report.status} />

@@ -35,7 +35,7 @@ export default function ChatPage() {
       // Derive otherUser from message sender info
       const otherMsg = data.find((m: Message) => m.senderId !== user?.id && m.sender);
       if (otherMsg?.sender) {
-        setOtherUser({ firstName: otherMsg.sender.firstName, lastName: otherMsg.sender.lastName, avatar: otherMsg.sender.avatar });
+        setOtherUser({ firstName: otherMsg.sender.firstName, lastName: otherMsg.sender.lastName, avatar: otherMsg.sender.avatar ?? undefined });
       }
       pollFailed.current = false;
     } catch (e) {

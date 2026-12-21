@@ -156,7 +156,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               <Text style={styles.detailValue}>{formatDate(coupon.endDate)}</Text>
             </View>
 
-            {coupon.minPurchase != null && coupon.minPurchase > 0 && (
+            {coupon.minPurchase != null && Number(coupon.minPurchase) > 0 && (
               <View style={styles.detailRow}>
                 <Ionicons name="cart-outline" size={18} color={colors.textSecondary} />
                 <Text style={styles.detailLabel}>{t('mobile.couponDetail.minPurchase')}</Text>
@@ -164,7 +164,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               </View>
             )}
 
-            {coupon.maxDiscount != null && coupon.maxDiscount > 0 && (
+            {coupon.maxDiscount != null && Number(coupon.maxDiscount) > 0 && (
               <View style={styles.detailRow}>
                 <Ionicons name="trending-down-outline" size={18} color={colors.textSecondary} />
                 <Text style={styles.detailLabel}>{t('mobile.couponDetail.maxDiscount')}</Text>

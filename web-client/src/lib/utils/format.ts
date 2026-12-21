@@ -4,11 +4,12 @@ import i18n from 'i18next';
 
 const dateLocale = () => (i18n.language?.startsWith('es') ? es : ptBR);
 
-export function formatPrice(price: number, currency = 'BRL'): string {
+// Prisma serializa los Decimal como texto: acepta número o cadena.
+export function formatPrice(price: number | string, currency = 'BRL'): string {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency,
-  }).format(price);
+  }).format(Number(price));
 }
 
 // Prisma serializa los Decimal como texto: aceptamos número o cadena.
@@ -57,8 +58,8 @@ export function slugify(text: string): string {
 
 type SalaryJob = {
   showSalary?: boolean;
-  salaryMin?: number | string;
-  salaryMax?: number | string;
+  salaryMin?: number | string | null;
+  salaryMax?: number | string | null;
   salaryCurrency?: string;
 };
 

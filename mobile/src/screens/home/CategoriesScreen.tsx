@@ -54,7 +54,7 @@ const CategoriesScreen: React.FC = () => {
         {item.name}
       </Text>
       <Text style={styles.listingsCount}>
-        {t('mobile.categories.listingsCount', { count: item.listingsCount, formatted: formatNumber(item.listingsCount) })}
+        {t('mobile.categories.listingsCount', { count: item.listingsCount ?? 0, formatted: formatNumber(item.listingsCount ?? 0) })}
       </Text>
     </TouchableOpacity>
   );

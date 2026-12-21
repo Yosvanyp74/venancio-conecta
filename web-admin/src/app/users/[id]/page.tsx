@@ -43,7 +43,7 @@ export default function UserDetailPage() {
     setActionLoading(true);
     try {
       await adminApi.suspendUser(user.id, t('common.admin.userDetail.suspendReason'));
-      setUser({ ...user, isActive: false });
+      setUser({ ...user, status: 'SUSPENDED' });
     } catch (error) {
       notifyError('action', error);
     } finally {
@@ -56,7 +56,7 @@ export default function UserDetailPage() {
     setActionLoading(true);
     try {
       await adminApi.activateUser(user.id);
-      setUser({ ...user, isActive: true });
+      setUser({ ...user, status: 'ACTIVE' });
     } catch (error) {
       notifyError('action', error);
     } finally {
@@ -115,7 +115,7 @@ export default function UserDetailPage() {
               <p className="mt-1 text-sm text-gray-500">{user.email}</p>
               <div className="mt-2 flex items-center gap-3">
                 <StatusBadge status={user.role} />
-                <StatusBadge status={user.isActive ? 'ACTIVE' : 'SUSPENDED'} />
+                <StatusBadge status={user.status} />
               </div>
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function UserDetailPage() {
               <span className="text-sm font-medium">{t('common.admin.userDetail.emailVerified')}</span>
             </div>
             <p className="mt-2 text-sm text-gray-900">
-              {user.isEmailVerified ? t('common.admin.userDetail.emailVerifiedYes') : t('common.admin.userDetail.emailVerifiedNo')}
+              {user.emailVerified ? t('common.admin.userDetail.emailVerifiedYes') : t('common.admin.userDetail.emailVerifiedNo')}
             </p>
           </div>
 
@@ -194,7 +194,7 @@ export default function UserDetailPage() {
 
         {/* Action buttons */}
         <div className="flex items-center gap-4">
-          {user.isActive ? (
+          {user.status === 'ACTIVE' ? (
             <button
               onClick={handleSuspend}
               disabled={actionLoading}

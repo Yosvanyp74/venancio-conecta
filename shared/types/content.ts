@@ -1,0 +1,145 @@
+import type { CouponStatus, CouponType, EventStatus, EventType, JobStatus, JobType } from './enums';
+import type { Money } from './common';
+import type { Business } from './business';
+import type { User, UserSummary } from './users';
+
+type BusinessRef = Pick<Business, 'id' | 'name' | 'slug' | 'logo'>;
+
+// ---- Eventos ----
+export interface EventRsvp {
+  id: string;
+  eventId: string;
+  userId: string;
+  status: string; // 'GOING' | 'INTERESTED' | 'NOT_GOING'
+  attendees: number;
+  createdAt: string;
+}
+
+export interface Event {
+  id: string;
+  businessId?: string | null;
+  title: string;
+  description: string;
+  type: EventType;
+  coverImage?: string | null;
+  images?: string[];
+  location: string;
+  address?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  isOnline: boolean;
+  onlineLink?: string | null;
+  startDate: string;
+  endDate: string;
+  timezone?: string;
+  maxAttendees?: number | null;
+  currentAttendees: number;
+  price?: Money | null;
+  isFree: boolean;
+  status: EventStatus;
+  views?: number;
+  shares?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  business?: BusinessRef;
+  _count?: { rsvps: number };
+  userRsvp?: EventRsvp;
+}
+
+// ---- Vagas (empleo) ----
+export interface Job {
+  id: string;
+  businessId: string;
+  title: string;
+  description: string;
+  type: JobType;
+  salaryMin?: Money | null;
+  salaryMax?: Money | null;
+  salaryCurrency?: string;
+  salaryPeriod?: string | null;
+  showSalary?: boolean;
+  location: string;
+  isRemote: boolean;
+  requirements: string[];
+  responsibilities: string[];
+  benefits: string[];
+  status: JobStatus;
+  positions?: number;
+  views?: number;
+  applicationsCount?: number;
+  publishedAt?: string | null;
+  expiresAt?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+  business?: Pick<Business, 'id' | 'name' | 'slug' | 'logo'> & Partial<Pick<Business, 'city'>>;
+}
+
+export interface JobApplication {
+  id: string;
+  jobId?: string;
+  userId?: string;
+  status: string;
+  coverLetter?: string | null;
+  resumeUrl?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+  job?: Pick<Job, 'id' | 'title' | 'businessId'> & { business?: Pick<Business, 'name' | 'logo'> };
+  user?: Pick<User, 'id' | 'firstName' | 'lastName' | 'email'> & Partial<Pick<User, 'avatar' | 'phone'>>;
+}
+
+/** Candidatura tal como la devuelve la API del comerciante (siempre con el candidato). */
+export type MerchantJobApplication = JobApplication & { user: NonNullable<JobApplication['user']> };
+
+// ---- Cupones ----
+export interface Coupon {
+  id: string;
+  businessId: string;
+  title: string;
+  description?: string | null;
+  code: string;
+  type: CouponType;
+  discountValue: Money;
+  maxDiscount?: Money | null;
+  minPurchase?: Money | null;
+  image?: string | null;
+  maxUsage?: number | null;
+  maxUsagePerUser?: number;
+  currentUsage: number;
+  startDate: string;
+  endDate: string;
+  status: CouponStatus;
+  terms?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  business?: BusinessRef;
+}
+
+// ---- Reseñas ----
+export interface Review {
+  id: string;
+  rating: number;
+  title?: string | null;
+  comment?: string | null;
+  images?: string[];
+  userId: string;
+  targetUserId?: string | null;
+  businessId?: string | null;
+  response?: string | null;
+  respondedAt?: string | null;
+  isVerified?: boolean;
+  helpfulCount?: number;
+  createdAt: string;
+  updatedAt?: string;
+  user?: UserSummary;
+  targetUser?: Pick<User, 'id' | 'firstName' | 'lastName'>;
+  business?: Pick<Business, 'id' | 'name' | 'slug'> & Partial<Pick<Business, 'logo'>>;
+}
+
+export interface CreateReviewRequest {
+  rating: number;
+  title?: string;
+  comment?: string;
+  images?: string[];
+  targetUserId?: string;
+  businessId?: string;
+}
