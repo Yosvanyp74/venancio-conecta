@@ -7,6 +7,7 @@ import { ChevronRight, Receipt } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ordersApi } from '@/lib/api/marketplace';
 import { useAuthStore } from '@/lib/store/authStore';
+import { useOrdersRealtime } from '@/lib/realtime';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { OrderStatusBadge } from '@/components/marketplace/OrderStatusBadge';
@@ -23,8 +24,8 @@ export default function MyOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setFailed(false);
     try {
       const res = await ordersApi.mine(page);
@@ -42,6 +43,9 @@ export default function MyOrdersPage() {
     if (!user) router.push('/login?redirect=/orders');
     else load();
   }, [isInitialized, user, router, load]);
+
+  // Cuando un negocio cambia un pedido, la lista se actualiza sola.
+  useOrdersRealtime(() => load(true), !!user);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">

@@ -10,7 +10,7 @@ export function ToastHost() {
     <div
       role={kind === 'error' ? 'alert' : 'status'}
       className={cn(
-        'fixed bottom-6 right-6 z-[60] flex max-w-sm items-start gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg',
+        'fixed right-6 top-20 z-[60] flex max-w-sm items-start gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg',
         kind === 'error' ? 'bg-red-600' : 'bg-primary-700',
       )}
     >

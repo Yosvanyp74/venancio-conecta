@@ -7,6 +7,7 @@ import { ArrowLeft, Check, MessageCircle, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage, ordersApi } from '@/lib/api/marketplace';
 import { useAuthStore } from '@/lib/store/authStore';
+import { useOrdersRealtime } from '@/lib/realtime';
 import { notifyError, notifySuccess } from '@/lib/notify';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -57,12 +58,17 @@ export default function OrderDetailPage() {
     else load();
   }, [isInitialized, user, router, load, id]);
 
-  // Seguimiento: mientras el pedido está activo se refresca cada 20 s.
+  // Aviso en vivo cuando el negocio cambia el estado de este pedido.
+  const { connected } = useOrdersRealtime((payload) => {
+    if (payload.orderId === id) load(true);
+  }, !!user);
+
+  // Respaldo: mientras el pedido está activo se refresca (cada 60 s con conexión en vivo, cada 20 s sin ella).
   useEffect(() => {
     if (!order || !ACTIVE.includes(order.status)) return;
-    const timer = setInterval(() => load(true), 20_000);
+    const timer = setInterval(() => load(true), connected ? 60_000 : 20_000);
     return () => clearInterval(timer);
-  }, [order, load]);
+  }, [order, load, connected]);
 
   const cancel = async () => {
     if (!order || !window.confirm(t('marketplace.myOrders.cancelConfirm'))) return;
