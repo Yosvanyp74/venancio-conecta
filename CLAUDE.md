@@ -13,10 +13,11 @@ Super app para una ciudad local: marketplace, directorio de negocios, bolsa de t
 | `backend/` | NestJS 11, Prisma 6, PostgreSQL, Redis, Bull, Socket.IO | 3001 (prefijo `/api`, Swagger) |
 | `web-client/` | Next.js 14 (App Router), Tailwind, Zustand, react-query | 3000 |
 | `web-admin/` | Next.js 14, Tailwind, Recharts, TanStack Table | 3002 |
+| `web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, configuración) | 3003 |
 | `mobile/` | Expo 54, React Native 0.81, React Navigation | n/a |
 | `shared/types/` | Tipos TS compartidos por dominio (auth, listings, jobs...) | n/a |
 | `packages/i18n/` | Traducciones compartidas | n/a |
-| `docs/` | Especificaciones originales por componente (`*_instructions.md`, `prisma_schema.txt`) | n/a |
+| `docs/` | Especificaciones originales por componente (`*_instructions.md`, `prisma_schema.txt`); `docs/negocio/` = documentos de negocio y diseño traídos de Marketplace_venancio | n/a |
 | `openapi.json` | Especificación de la API | n/a |
 
 ## Comandos
@@ -38,17 +39,32 @@ pnpm lint | pnpm test | pnpm test:e2e | pnpm build
 pnpm prisma:studio
 ```
 
-Webs: `cd web-client` o `cd web-admin`, luego `pnpm install && pnpm dev` (también `build`, `lint` en web-client).
+Webs: `cd web-client`, `cd web-admin` o `cd web-business`, luego `pnpm install && pnpm dev` (también `build`, `lint` en web-client).
+
+Verificar claves i18n (usadas en las apps y paridad pt/es): `node packages/i18n/check-keys.mjs`.
 
 Mobile: `cd mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` compilan app nativa).
 
 ## Backend
 
-- Módulos en `backend/src/modules/`: admin, auth, businesses, categories, coupons, events, jobs, listings, messages, notifications, payments, reports, reviews, search, uploads, users. Cada uno con controller/service/dto.
+- Módulos en `backend/src/modules/`: admin, auth, businesses, categories, cities, coupons, events, jobs, listings, messages, notifications, orders, payments (solo DTOs, sin implementar), products, reports, reviews, search, settings, uploads, users. Cada uno con controller/service/dto.
 - Código transversal en `src/common` (guards, decorators, filters, interceptors, pipes, utils); config tipada en `src/config`.
 - Esquema de datos en `backend/prisma/schema.prisma`: tras cambiarlo, crear migración con `pnpm prisma migrate dev` y mantener `seed.ts` coherente.
 - Auth con JWT + Passport; validación con class-validator.
 - Las subidas locales van a `backend/uploads/` (no versionar contenido real).
+
+## Marketplace (pedidos)
+
+- `products` (catálogo por negocio, borrado lógico, stock opcional) y `orders` (pedido de un solo negocio, retirada o entrega, pago offline: CASH/PIX/tarjeta al entregar). El stock se descuenta atómicamente al crear el pedido y se repone al cancelar.
+- Estados en `orders/order-status.ts`: PENDING → CONFIRMED → PREPARING → READY_FOR_PICKUP | OUT_FOR_DELIVERY (solo DELIVERY) → DELIVERED; CANCELLED desde cualquier activo. El cliente solo cancela en PENDING. Las respuestas incluyen `nextStatuses` (lo que el panel puede ofrecer). Al pasar a DELIVERED el pago queda COMPLETED.
+- El negocio vende online si `acceptsOrders` y está VERIFIED (y su ciudad tiene `hasMarketplace`). Notificaciones NEW_ORDER / ORDER_UPDATE en el idioma del destinatario.
+- Rutas de gestión del dueño: `GET /products/manage/:businessId`, `/coupons/manage/:businessId`, `/jobs/manage/:businessId` (todos los estados; los listados públicos solo muestran lo activo). Propiedad con `common/utils/business-access.ts`.
+- Sin WebSocket para pedidos: el panel consulta cada 15 s y el detalle del cliente cada 20 s.
+
+## Multi-ciudad
+
+- Modelo `City` (slug, colores, flags `hasMarketplace/hasListings/hasJobs/hasEvents/hasCoupons`, `isDefault`). `cityId` opcional en User, Business, Listing y Event.
+- Los clientes envían la cabecera `X-City: <slug>` (`NEXT_PUBLIC_CITY` / `EXPO_PUBLIC_CITY`, por defecto `venancio-aires`). `CityContextMiddleware` la guarda en AsyncLocalStorage; `CitiesService.cityFilterId()` filtra los listados públicos (sin cabecera no filtra; slug desconocido → resultados vacíos) y `cityIdForCreate()` asigna ciudad al crear. web-admin no envía `X-City` (ve todas).
 
 ## Mobile
 
@@ -62,7 +78,7 @@ Logo (pin con dos hojas) en `shared/brand/logo/*.svg`; los PNG de `mobile/assets
 
 ## i18n
 
-Idioma por defecto `pt` (Brasil), también `es`. Traducciones en `packages/i18n/locales/{es,pt}/*.json`; el namespace `mobile` es de la app móvil y `web` de las webs. Claves con punto: `t('mobile.login.title')`, `t('web.jobs.title')`. Toda cadena nueva va en **ambos** idiomas; los esquemas zod se construyen con `t` (ver `makeLoginSchema`).
+Idioma por defecto `pt` (Brasil), también `es`. Traducciones en `packages/i18n/locales/{es,pt}/*.json`; el namespace `mobile` es de la app móvil, `web` de las webs y `marketplace` de todo lo de pedidos/catálogo/carrito/panel del comerciante (compartido por las cuatro apps). Claves con punto: `t('mobile.login.title')`, `t('web.jobs.title')`. Toda cadena nueva va en **ambos** idiomas; los esquemas zod se construyen con `t` (ver `makeLoginSchema`).
 
 ## Equipo del admin
 
@@ -70,7 +86,7 @@ No hay servicio de correo: `POST /admin/team/invitations` crea la invitación y 
 
 ## Errores
 
-Nunca tragar errores en silencio: en móvil usar `ErrorState` (listas/detalle) o `Alert`; en web-client `ErrorMessage` o `notifyError`; en web-admin `notifyError` (toast global).
+Nunca tragar errores en silencio: en móvil usar `ErrorState` (listas/detalle) o `Alert`; en web-client `ErrorMessage` o `notifyError`; en web-admin y web-business `notifyError` (toast global).
 
 ## Convenciones
 

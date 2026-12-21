@@ -8,6 +8,8 @@ import {
   IsUrl,
   IsObject,
   IsBoolean,
+  IsInt,
+  Min,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { BusinessType } from '@prisma/client';
@@ -202,6 +204,60 @@ export class UpdateBusinessDto {
   @IsObject()
   @IsOptional()
   openingHours?: Record<string, any>;
+
+  @ApiPropertyOptional({ description: 'URL del logo (subido con /uploads/image)' })
+  @IsString()
+  @IsOptional()
+  logo?: string;
+
+  @ApiPropertyOptional({ description: 'URL de la portada' })
+  @IsString()
+  @IsOptional()
+  coverImage?: string;
+
+  // --- Marketplace (pedidos online) ---
+  @ApiPropertyOptional({ description: 'Acepta pedidos online' })
+  @IsBoolean()
+  @IsOptional()
+  acceptsOrders?: boolean;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  hasDelivery?: boolean;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  hasPickup?: boolean;
+
+  @ApiPropertyOptional({ example: 5 })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  deliveryFee?: number;
+
+  @ApiPropertyOptional({ example: 20 })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  minOrderValue?: number;
+
+  @ApiPropertyOptional({ example: 5 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  deliveryRadiusKm?: number;
+
+  @ApiPropertyOptional({ example: 30 })
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  preparationMinutes?: number;
 
   @ApiPropertyOptional()
   @IsOptional()

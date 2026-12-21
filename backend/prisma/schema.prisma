@@ -144,6 +144,8 @@ enum NotificationType {
   JOB_APPLICATION
   COUPON_AVAILABLE
   SYSTEM_ANNOUNCEMENT
+  NEW_ORDER
+  ORDER_UPDATE
 }
 
 enum ReportType {
@@ -171,10 +173,81 @@ enum PaymentStatus {
 
 enum PaymentMethod {
   CREDIT_CARD
+  DEBIT_CARD
+  PIX
   MERCADOPAGO
   STRIPE
   CASH
   BANK_TRANSFER
+}
+
+enum ProductUnit {
+  UN
+  KG
+  G
+  L
+  ML
+  PCT
+  CX
+}
+
+enum OrderType {
+  DELIVERY
+  PICKUP
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY_FOR_PICKUP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+// ============================================
+// MODELOS - CIUDADES (MULTI-CIUDAD)
+// ============================================
+
+// Cada ciudad es un "tenant": negocios, publicaciones y eventos se filtran por ella.
+// Los clientes envían el slug en la cabecera `X-City`; sin cabecera no se filtra.
+model City {
+  id        String @id @default(cuid())
+  name      String
+  slug      String @unique
+  state     String
+  country   String @default("BR")
+  latitude  Float?
+  longitude Float?
+
+  // Identidad visual propia de la ciudad (opcional; si falta se usa la marca)
+  logo         String?
+  primaryColor String?
+  accentColor  String?
+  contactEmail String?
+
+  // Estado
+  isActive  Boolean @default(true)
+  isDefault Boolean @default(false)
+
+  // Módulos activables por ciudad
+  hasMarketplace Boolean @default(true)
+  hasListings    Boolean @default(true)
+  hasJobs        Boolean @default(true)
+  hasEvents      Boolean @default(true)
+  hasCoupons     Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users      User[]
+  businesses Business[]
+  listings   Listing[]
+  events     Event[]
+
+  @@index([isActive])
+  @@map("cities")
 }
 
 // ============================================
@@ -206,6 +279,7 @@ model User {
   address   String?
   latitude  Float?
   longitude Float?
+  cityId    String?
 
   // Estado y roles
   role   UserRole   @default(USER)
@@ -256,6 +330,8 @@ model User {
   payments           Payment[]
   searchHistory      SearchHistory[]
   activityLogs       ActivityLog[]
+  orders             Order[]
+  homeCity           City?              @relation(fields: [cityId], references: [id], onDelete: SetNull)
 
   // Invitaciones de equipo enviadas por este usuario
   teamInvitationsSent TeamInvitation[] @relation("TeamInvitationsSent")
@@ -265,6 +341,7 @@ model User {
   @@index([role])
   @@index([status])
   @@index([city, state])
+  @@index([cityId])
   @@index([createdAt])
   @@map("users")
 }
@@ -322,6 +399,7 @@ model Business {
   postalCode String?
   latitude   Float
   longitude  Float
+  cityId     String?
 
   // Horarios (JSON: {monday: {open: "09:00", close: "18:00"}, ...})
   openingHours Json?
@@ -336,11 +414,21 @@ model Business {
   plan          SubscriptionPlan @default(FREE)
   planExpiresAt DateTime?
 
+  // Marketplace: pedidos online
+  acceptsOrders      Boolean  @default(false)
+  hasDelivery        Boolean  @default(false)
+  hasPickup          Boolean  @default(true)
+  deliveryFee        Decimal? @db.Decimal(10, 2)
+  minOrderValue      Decimal? @db.Decimal(10, 2)
+  deliveryRadiusKm   Float?
+  preparationMinutes Int?
+
   // Estadísticas
   views          Int   @default(0)
   averageRating  Float @default(0)
   totalReviews   Int   @default(0)
   totalFollowers Int   @default(0)
+  totalOrders    Int   @default(0)
 
   // Destacados
   isFeatured    Boolean   @default(false)
@@ -363,8 +451,12 @@ model Business {
   coupons      Coupon[]
   followers    BusinessFollower[]
   subscription Subscription?
+  products     Product[]
+  orders       Order[]
+  cityRef      City?              @relation(fields: [cityId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([cityId])
   @@index([slug])
   @@index([status])
   @@index([plan])
@@ -486,6 +578,7 @@ model Listing {
   state     String?
   latitude  Float?
   longitude Float?
+  cityId    String?
 
   // Estado y visibilidad
   status          ListingStatus @default(ACTIVE)
@@ -532,6 +625,7 @@ model Listing {
   images    ListingImage[]
   favorites FavoriteListing[]
   reports   Report[]
+  cityRef   City?             @relation(fields: [cityId], references: [id], onDelete: SetNull)
 
   @@index([categoryId])
   @@index([userId])
@@ -542,6 +636,7 @@ model Listing {
   @@index([isBoosted])
   @@index([price])
   @@index([city, state])
+  @@index([cityId])
   @@index([createdAt(sort: Desc)])
   @@index([publishedAt(sort: Desc)])
   @@map("listings")
@@ -687,6 +782,7 @@ model Event {
   longitude  Float?
   isOnline   Boolean @default(false)
   onlineLink String?
+  cityId     String?
 
   // Fecha y hora
   startDate DateTime
@@ -715,8 +811,10 @@ model Event {
   // Relaciones
   business Business?   @relation(fields: [businessId], references: [id], onDelete: SetNull)
   rsvps    EventRsvp[]
+  cityRef  City?       @relation(fields: [cityId], references: [id], onDelete: SetNull)
 
   @@index([businessId])
+  @@index([cityId])
   @@index([status])
   @@index([type])
   @@index([startDate])
@@ -786,6 +884,7 @@ model Coupon {
   // Relaciones
   business Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
   usages   CouponUsage[]
+  orders   Order[]
 
   @@index([businessId])
   @@index([code])
@@ -881,7 +980,7 @@ model Message {
   isRead     Boolean   @default(false)
   readAt     DateTime?
   isDeleted  Boolean   @default(false)
-  deletedFor String[] @default([])
+  deletedFor String[]  @default([])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1028,6 +1127,7 @@ model Payment {
   id             String  @id @default(cuid())
   userId         String
   subscriptionId String?
+  orderId        String? @unique
 
   // Monto
   amount   Decimal @db.Decimal(10, 2)
@@ -1055,12 +1155,121 @@ model Payment {
   // Relaciones
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  order        Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([subscriptionId])
   @@index([status])
   @@index([createdAt])
   @@map("payments")
+}
+
+// ============================================
+// MODELOS - MARKETPLACE (CATÁLOGO Y PEDIDOS)
+// ============================================
+
+model Product {
+  id         String @id @default(cuid())
+  businessId String
+
+  name        String
+  description String? @db.Text
+  // Agrupación libre dentro del catálogo del negocio ("Bebidas", "Promociones"...)
+  section     String?
+  sku         String?
+
+  price          Decimal     @db.Decimal(10, 2)
+  compareAtPrice Decimal?    @db.Decimal(10, 2)
+  unit           ProductUnit @default(UN)
+
+  // Si trackStock es false el producto no se agota (servicios, comida por encargo)
+  stock      Int     @default(0)
+  trackStock Boolean @default(true)
+
+  images     String[]
+  isActive   Boolean  @default(true)
+  isFeatured Boolean  @default(false)
+  order      Int      @default(0)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  business   Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([businessId])
+  @@index([isActive])
+  @@index([section])
+  @@map("products")
+}
+
+model Order {
+  id     String @id @default(cuid())
+  // Número correlativo legible (#1024); lo genera la base de datos, sin carreras
+  number Int    @unique @default(autoincrement())
+
+  businessId String
+  userId     String
+  couponId   String?
+
+  type          OrderType     @default(PICKUP)
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod @default(CASH)
+  paymentStatus PaymentStatus @default(PENDING)
+
+  subtotal    Decimal @db.Decimal(10, 2)
+  deliveryFee Decimal @default(0) @db.Decimal(10, 2)
+  discount    Decimal @default(0) @db.Decimal(10, 2)
+  total       Decimal @db.Decimal(10, 2)
+
+  deliveryAddress String?
+  customerPhone   String?
+  customerNotes   String? @db.Text
+  internalNotes   String? @db.Text
+  cancelReason    String?
+
+  confirmedAt      DateTime?
+  preparingAt      DateTime?
+  readyAt          DateTime?
+  outForDeliveryAt DateTime?
+  deliveredAt      DateTime?
+  cancelledAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  coupon   Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items    OrderItem[]
+  payment  Payment?
+
+  @@index([businessId, status])
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String?
+
+  // Copia de los datos del producto en el momento de la compra
+  productName  String
+  productImage String?
+  unitPrice    Decimal @db.Decimal(10, 2)
+  quantity     Int
+  subtotal     Decimal @db.Decimal(10, 2)
+  notes        String?
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
 }
 
 // ============================================

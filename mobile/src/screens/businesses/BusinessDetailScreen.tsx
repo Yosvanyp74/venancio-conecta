@@ -17,9 +17,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { businessesApi } from '@/api/businesses';
-import { formatNumber } from '@/utils/format';
+import { formatNumber, formatPrice } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
 import ErrorState from '@/components/common/ErrorState';
+import BusinessCatalog from '@/components/marketplace/BusinessCatalog';
+import { cartCount, cartSubtotal, useCartStore } from '@/store/cartStore';
 import type { HomeStackParamList } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'BusinessDetail'>;
@@ -28,7 +30,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const COVER_HEIGHT = 220;
 const LOGO_SIZE = 80;
 
-type TabKey = 'info' | 'posts' | 'reviews';
+type TabKey = 'catalog' | 'info' | 'posts' | 'reviews';
 
 const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t } = useTranslation();
@@ -36,6 +38,9 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabKey>('info');
   const [isFollowing, setIsFollowing] = useState(false);
+  const [tabTouched, setTabTouched] = useState(false);
+  const cartBusinessId = useCartStore((s) => s.business?.id);
+  const cartItems = useCartStore((s) => s.items);
 
   const { data: business, isLoading, isError, refetch } = useQuery({
     queryKey: ['business', id],
@@ -118,7 +123,12 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     );
   }
 
+  // Si el negocio vende online, se abre en el catálogo salvo que el usuario elija otra pestaña
+  const currentTab: TabKey = !tabTouched && business.acceptsOrders ? 'catalog' : activeTab;
+  const itemsHere = cartBusinessId === business.id ? cartItems : [];
+
   const tabs: { key: TabKey; label: string }[] = [
+    ...(business.acceptsOrders ? [{ key: 'catalog' as TabKey, label: t('marketplace.catalog.tab') }] : []),
     { key: 'info', label: t('mobile.businessDetail.tabInfo') },
     { key: 'posts', label: t('mobile.businessDetail.tabPosts') },
     { key: 'reviews', label: t('mobile.businessDetail.tabReviews') },
@@ -356,10 +366,13 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           {tabs.map((tab) => (
             <TouchableOpacity
               key={tab.key}
-              style={[styles.tab, activeTab === tab.key && styles.tabActive]}
-              onPress={() => setActiveTab(tab.key)}
+              style={[styles.tab, currentTab === tab.key && styles.tabActive]}
+              onPress={() => {
+                setTabTouched(true);
+                setActiveTab(tab.key);
+              }}
             >
-              <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>
+              <Text style={[styles.tabText, currentTab === tab.key && styles.tabTextActive]}>
                 {tab.label}
               </Text>
             </TouchableOpacity>
@@ -367,15 +380,27 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         </View>
 
         {/* Tab Content */}
-        {activeTab === 'info' && renderInfoTab()}
-        {activeTab === 'posts' && renderPostsTab()}
-        {activeTab === 'reviews' && renderReviewsTab()}
+        {currentTab === 'catalog' && <BusinessCatalog business={business} />}
+        {currentTab === 'info' && renderInfoTab()}
+        {currentTab === 'posts' && renderPostsTab()}
+        {currentTab === 'reviews' && renderReviewsTab()}
 
-        <View style={{ height: 100 }} />
+        <View style={{ height: itemsHere.length > 0 ? 170 : 100 }} />
       </ScrollView>
 
       {/* Bottom Contact Button */}
       <View style={styles.bottomBar}>
+        {itemsHere.length > 0 && (
+          <TouchableOpacity
+            style={[styles.contactButton, { backgroundColor: colors.secondaryDark, marginBottom: spacing.sm }]}
+            onPress={() => (navigation as any).navigate('Cart')}
+          >
+            <Ionicons name="cart-outline" size={20} color={colors.white} />
+            <Text style={styles.contactButtonText}>
+              {t('marketplace.cart.viewCart')} · {cartCount(itemsHere)} · {formatPrice(cartSubtotal(itemsHere))}
+            </Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity style={styles.contactButton} onPress={handleContact}>
           <Ionicons
             name={business.whatsapp ? 'logo-whatsapp' : 'call-outline'}

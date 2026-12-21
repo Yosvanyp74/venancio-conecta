@@ -11,6 +11,7 @@ import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT, CACHE_TTL } from '../../common/
 import { PaginatedResult } from '../../common/interfaces';
 import { CreateBusinessDto, UpdateBusinessDto, VerifyBusinessDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
+import { CitiesService } from '../cities/cities.service';
 
 @Injectable()
 export class BusinessesService {
@@ -19,6 +20,7 @@ export class BusinessesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
+    private readonly cities: CitiesService,
   ) {}
 
   async create(userId: string, dto: CreateBusinessDto) {
@@ -36,6 +38,7 @@ export class BusinessesService {
       data: {
         ...businessData,
         userId,
+        cityId: await this.cities.cityIdForCreate(),
         categories: categoryIds?.length
           ? {
               create: categoryIds.map((catId, i) => ({
@@ -77,6 +80,8 @@ export class BusinessesService {
     const skip = (page - 1) * take;
 
     const where: any = { deletedAt: null };
+    const cityId = await this.cities.cityFilterId();
+    if (cityId) where.cityId = cityId;
 
     if (filters?.search) {
       where.OR = [
@@ -116,6 +121,18 @@ export class BusinessesService {
       })),
       meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
     };
+  }
+
+  /** Negocios del usuario autenticado (para el panel del comerciante y el perfil). */
+  async findMine(userId: string) {
+    return this.prisma.business.findMany({
+      where: { userId, deletedAt: null },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        cityRef: { select: { id: true, name: true, slug: true } },
+        _count: { select: { products: true, orders: true, followers: true, reviews: true } },
+      },
+    });
   }
 
   async findById(id: string, language: SupportedLanguage = 'pt') {

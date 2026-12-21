@@ -8,6 +8,7 @@ export enum UploadFolder {
   EVENTS = 'events',
   MESSAGES = 'messages',
   BANNERS = 'banners',
+  PRODUCTS = 'products',
   DOCUMENTS = 'documents',
 }
 

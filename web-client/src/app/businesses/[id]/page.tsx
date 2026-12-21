@@ -12,6 +12,7 @@ import { businessesApi } from '@/lib/api/businesses';
 import { listingsApi } from '@/lib/api/listings';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { ListingCard } from '@/components/listings/ListingCard';
+import { BusinessCatalog } from '@/components/marketplace/BusinessCatalog';
 import { RatingStars } from '@/components/common/RatingStars';
 import { useAuthStore } from '@/lib/store/authStore';
 import type { Business, Listing } from '@/types';
@@ -29,7 +30,7 @@ export default function BusinessDetailPage() {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'about' | 'listings' | 'reviews'>('about');
+  const [activeTab, setActiveTab] = useState<'catalog' | 'about' | 'listings' | 'reviews'>('about');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -40,6 +41,8 @@ export default function BusinessDetailPage() {
         listingsApi.getAll({ businessId: params.id as string, limit: 8 }),
       ]);
       setBusiness(bizData);
+      // Si el negocio vende online, se abre directamente en el catálogo
+      if (bizData.acceptsOrders) setActiveTab('catalog');
       setListings(listingsData.data || []);
     } catch {
       setLoadFailed(true);
@@ -78,11 +81,12 @@ export default function BusinessDetailPage() {
     );
   }
 
-  const tabs = [
+  const tabs: { key: typeof activeTab; label: string }[] = [
+    ...(business.acceptsOrders ? [{ key: 'catalog' as const, label: t('marketplace.catalog.tab') }] : []),
     { key: 'about', label: t('common.businessDetail.tabs.about') },
     { key: 'listings', label: `${t('common.businessDetail.tabs.listings')} (${listings.length})` },
     { key: 'reviews', label: t('common.businessDetail.tabs.reviews') },
-  ] as const;
+  ];
 
   return (
     <div>
@@ -175,6 +179,8 @@ export default function BusinessDetailPage() {
 
         {/* Tab Content */}
         <div className="py-8">
+          {activeTab === 'catalog' && business.acceptsOrders && <BusinessCatalog business={business} />}
+
           {activeTab === 'about' && (
             <div className="grid gap-8 lg:grid-cols-3">
               <div className="lg:col-span-2">

@@ -1,0 +1,424 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.section{margin-bottom:2rem}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.phone{background:#E8E5DF;border-radius:20px;padding:10px 8px 14px;position:relative}
+.phone-label{font-size:11px;font-weight:500;text-align:center;margin-bottom:8px;color:var(--color-text-secondary)}
+.phone-label.bad{color:var(--color-text-danger)}
+.phone-label.good{color:var(--color-text-success)}
+.screen-bad{background:#F0EDE8;border-radius:12px;padding:10px 8px;min-height:260px}
+.screen-good{background:#FAFAF8;border-radius:12px;padding:10px 8px;min-height:260px}
+
+/* BAD STYLES */
+.bad-title{font-size:15px;font-weight:700;color:#1B3A2F;margin-bottom:2px}
+.bad-sub{font-size:9px;color:#888;margin-bottom:10px}
+.bad-card{background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.bad-icon{width:28px;height:28px;border-radius:8px;background:#D4ECD8;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.bad-card-title{font-size:10px;font-weight:600;color:#222}
+.bad-card-sub{font-size:8px;color:#999}
+.bad-arrow{margin-left:auto;color:#bbb;font-size:12px}
+.bad-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.bad-stat{background:#fff;border-radius:8px;padding:5px 4px;text-align:center}
+.bad-stat-num{font-size:13px;font-weight:700;color:#C0392B}
+.bad-stat-label{font-size:7px;color:#888}
+.bad-explain{background:#fff;border-radius:10px;padding:8px;margin-top:8px}
+.bad-explain-title{font-size:9px;font-weight:600;margin-bottom:3px}
+.bad-explain-text{font-size:7px;color:#666;line-height:1.4}
+.bad-tabs{display:flex;justify-content:space-around;background:#fff;border-radius:0 0 12px 12px;padding:6px 0 2px;margin-top:8px}
+.bad-tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7px;color:#888}
+.bad-tab.active{color:#1B3A2F}
+
+/* GOOD STYLES */
+.good-pill{background:#F0ECE4;border-radius:20px;padding:2px 8px;font-size:8px;font-weight:600;color:#8B6B4A;letter-spacing:.05em;display:inline-block;margin-bottom:6px}
+.good-title{font-size:17px;font-weight:700;color:#1A2E1A;margin-bottom:2px;line-height:1.2}
+.good-sub{font-size:9px;color:#7A8B7A;margin-bottom:10px;line-height:1.4}
+.good-card{background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:5px;display:flex;align-items:center;gap:9px;border:1px solid #ECEAE6}
+.good-icon-wrap{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.good-icon-wrap.green{background:#E4F0E4}
+.good-icon-wrap.orange{background:#F5EDE4}
+.good-icon-wrap.teal{background:#E0EEF0}
+.good-card-title{font-size:11px;font-weight:600;color:#1A2E1A}
+.good-card-sub{font-size:8px;color:#7A8B7A;margin-top:1px}
+.good-arrow{margin-left:auto;width:20px;height:20px;border-radius:6px;background:#F5F3EF;display:flex;align-items:center;justify-content:center;font-size:11px;color:#555}
+.good-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.good-stat{background:#F8F6F3;border-radius:10px;padding:6px 4px;text-align:center}
+.good-stat-num{font-size:14px;font-weight:700;color:#1A2E1A}
+.good-stat-num.accent{color:#2D6A2D}
+.good-stat-label{font-size:7px;color:#7A8B7A;margin-top:1px}
+.good-tabs{display:flex;justify-content:space-around;padding:6px 4px 2px;margin-top:8px}
+.good-tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7px;color:#9AA89A;padding:3px 6px;border-radius:8px}
+.good-tab.active{background:#E4F0E4;color:#2D6A2D}
+.good-tab.active .good-tab-icon{color:#2D6A2D}
+.good-tab-icon{font-size:14px}
+
+/* LISTING CARD */
+.listing-card-bad{background:#fff;border-radius:10px;overflow:hidden;margin-bottom:6px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.listing-bar-bad{height:3px;background:#C0392B;width:40%}
+.listing-img-bad{height:55px;background:linear-gradient(135deg,#8a9a8a,#4a5a4a);margin-bottom:0}
+.listing-content-bad{padding:7px 8px}
+.listing-title-bad{font-size:10px;font-weight:700;color:#1A2E1A;margin-bottom:2px}
+.listing-price-bad{font-size:12px;font-weight:700;color:#C0392B;margin-bottom:4px}
+.listing-desc-bad{font-size:7px;color:#666;margin-bottom:5px;line-height:1.3}
+.listing-chips-bad{display:flex;gap:4px;margin-bottom:5px}
+.chip-bad{background:#E8F5E8;border-radius:20px;padding:1px 6px;font-size:7px;color:#2D6A2D}
+.chip-bad2{background:#F0F0E8;border-radius:20px;padding:1px 6px;font-size:7px;color:#666}
+.listing-btn-bad{background:#1B3A2F;border-radius:8px;padding:6px;text-align:center;font-size:8px;color:#fff;font-weight:600}
+
+.listing-card-good{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:6px;border:1px solid #ECEAE6}
+.listing-img-good{height:60px;background:linear-gradient(135deg,#5a7a6a,#2a4a3a);position:relative;display:flex;align-items:flex-end;padding:5px 6px}
+.listing-img-badge{background:rgba(255,255,255,.9);border-radius:6px;padding:2px 6px;font-size:7px;font-weight:600;color:#1A2E1A}
+.listing-content-good{padding:8px 10px}
+.listing-top-good{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px}
+.listing-title-good{font-size:11px;font-weight:700;color:#1A2E1A}
+.listing-price-good{font-size:12px;font-weight:700;color:#2D6A2D}
+.listing-desc-good{font-size:7.5px;color:#7A8B7A;margin-bottom:6px;line-height:1.3}
+.listing-row-good{display:flex;justify-content:space-between;align-items:center}
+.listing-chips-good{display:flex;gap:4px}
+.chip-good{background:#F0F7F0;border-radius:6px;padding:2px 7px;font-size:7px;font-weight:500;color:#2D6A2D;border:1px solid #D4E8D4}
+.chip-cond{background:#F5F3EF;border-radius:6px;padding:2px 7px;font-size:7px;font-weight:500;color:#8B6B4A;border:1px solid #E8E2D8}
+.listing-wa-good{display:flex;align-items:center;gap:3px;background:#2D6A2D;border-radius:8px;padding:3px 8px;font-size:7.5px;color:#fff;font-weight:600}
+
+/* JOB CARD */
+.job-card-bad{background:#fff;border-radius:10px;padding:9px 10px;margin-bottom:6px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.job-bar-bad{width:30px;height:3px;background:#2D7D9A;border-radius:2px;margin-bottom:5px}
+.job-title-bad{font-size:10px;font-weight:700;color:#1A2E1A;margin-bottom:1px}
+.job-company-bad{font-size:8px;font-weight:600;color:#555;margin-bottom:4px}
+.job-desc-bad{font-size:7px;color:#666;margin-bottom:5px;line-height:1.3}
+.job-chips-bad{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:5px}
+.job-chip-bad{background:#EEF8F5;border-radius:20px;padding:2px 6px;font-size:7px;color:#2D7D9A}
+.job-chip-bad2{background:#FEF5EA;border-radius:20px;padding:2px 6px;font-size:7px;color:#E67E22}
+.job-salary-bad{font-size:10px;font-weight:700;color:#C0392B;margin-bottom:5px}
+.job-btn-bad{background:#1B3A2F;border-radius:8px;padding:6px;text-align:center;font-size:8px;color:#fff;font-weight:600}
+
+.job-card-good{background:#fff;border-radius:14px;padding:10px 11px;margin-bottom:6px;border:1px solid #ECEAE6}
+.job-header-good{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.job-left-good{}
+.job-tag-good{background:#E4F0E4;border-radius:5px;padding:1px 6px;font-size:7px;font-weight:600;color:#2D6A2D;display:inline-block;margin-bottom:3px}
+.job-title-good{font-size:11px;font-weight:700;color:#1A2E1A}
+.job-company-good{font-size:8px;color:#7A8B7A;margin-top:1px}
+.job-salary-badge{background:#F0F7F0;border-radius:8px;padding:4px 7px;text-align:right}
+.job-salary-good{font-size:10px;font-weight:700;color:#2D6A2D;white-space:nowrap}
+.job-salary-label{font-size:6.5px;color:#7A8B7A}
+.job-desc-good{font-size:7.5px;color:#7A8B7A;margin:4px 0 6px;line-height:1.4}
+.job-footer-good{display:flex;justify-content:space-between;align-items:center}
+.job-chips-good{display:flex;gap:4px}
+.job-chip-good{background:#F5F3EF;border-radius:6px;padding:2px 6px;font-size:7px;color:#8B6B4A;border:1px solid #E8E2D8}
+.job-chip-mod{background:#E4EEF5;border-radius:6px;padding:2px 6px;font-size:7px;color:#2D5A7A;border:1px solid #C8DDE8}
+.job-btn-good{background:#1A2E1A;border-radius:8px;padding:4px 10px;font-size:8px;color:#fff;font-weight:600;display:flex;align-items:center;gap:3px}
+
+/* ISSUE BOXES */
+.issues-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.issue-item{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.6rem .75rem;display:flex;gap:8px;align-items:flex-start}
+.issue-num{width:20px;height:20px;border-radius:50%;background:#C0392B;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.issue-text{font-size:12px;color:var(--color-text-primary);line-height:1.5}
+.issue-text strong{font-weight:500}
+.fix-item{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.6rem .75rem;display:flex;gap:8px;align-items:flex-start}
+.fix-num{width:20px;height:20px;border-radius:50%;background:#2D6A2D;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.fix-text{font-size:12px;color:var(--color-text-primary);line-height:1.5}
+.fix-text strong{font-weight:500}
+
+.palette{display:flex;gap:5px;margin:.5rem 0}
+.swatch{flex:1;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600}
+
+.divider{height:1px;background:var(--color-border-tertiary);margin:1.5rem 0}
+</style>
+
+<div class="section">
+  <div class="section-title">Problemas identificados — Home</div>
+  <div class="compare">
+    <div class="phone">
+      <div class="phone-label bad">✕ Atual</div>
+      <div class="screen-bad">
+        <div style="margin-bottom:6px"><span style="background:#F0E8E0;border-radius:20px;padding:2px 7px;font-size:7px;font-weight:600;color:#A0785A">CIDADE EM MOVIMENTO</span></div>
+        <div class="bad-title">Venâncio Conecta</div>
+        <div class="bad-sub">Encontre empresas, oportunidades e anúncios locais sem perder tempo.</div>
+        <div class="bad-card">
+          <div class="bad-icon" style="background:#D4ECD8">🏪</div>
+          <div><div class="bad-card-title">Empresas</div><div class="bad-card-sub">Telefones, WhatsApp e informações verificadas.</div></div>
+          <div class="bad-arrow">↗</div>
+        </div>
+        <div class="bad-card">
+          <div class="bad-icon" style="background:#ECD4C8">🏷</div>
+          <div><div class="bad-card-title">Classificados</div><div class="bad-card-sub">Venda, compre e negocie direto.</div></div>
+          <div class="bad-arrow">↗</div>
+        </div>
+        <div class="bad-card">
+          <div class="bad-icon" style="background:#C8D4EC">💼</div>
+          <div><div class="bad-card-title">Empregos</div><div class="bad-card-sub">Vagas locais com candidatura.</div></div>
+          <div class="bad-arrow">↗</div>
+        </div>
+        <div class="bad-stats">
+          <div class="bad-stat"><div class="bad-stat-num" style="color:#222">1</div><div class="bad-stat-label">Empresas</div></div>
+          <div class="bad-stat"><div class="bad-stat-num">5</div><div class="bad-stat-label">Classificados</div></div>
+          <div class="bad-stat"><div class="bad-stat-num" style="color:#222">5</div><div class="bad-stat-label">Vagas</div></div>
+        </div>
+        <div class="bad-explain">
+          <div class="bad-explain-title">Uso local, sem confusão</div>
+          <div class="bad-explain-text">A primeira versão prioriza diretório, classificados e empregos...</div>
+        </div>
+        <div class="bad-tabs">
+          <div class="bad-tab active">🏠<span>Início</span></div>
+          <div class="bad-tab">🏪<span>Empresas</span></div>
+          <div class="bad-tab">🏷<span>Classificados</span></div>
+          <div class="bad-tab">💼<span>Empregos</span></div>
+          <div class="bad-tab">👤<span>Perfil</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-label good">✓ Proposto</div>
+      <div class="screen-good">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div>
+            <div style="font-size:8px;color:#7A8B7A;font-weight:500">VENÂNCIO AIRES</div>
+            <div style="font-size:14px;font-weight:700;color:#1A2E1A">Olá, o que procura?</div>
+          </div>
+          <div style="width:28px;height:28px;border-radius:10px;background:#1A2E1A;display:flex;align-items:center;justify-content:center;font-size:10px;color:#C8D4A4;font-weight:700">VC</div>
+        </div>
+        <div style="background:#F5F3EF;border-radius:10px;padding:6px 9px;display:flex;align-items:center;gap:5px;margin-bottom:10px">
+          <span style="font-size:11px;color:#9AA89A">🔍</span>
+          <span style="font-size:9px;color:#9AA89A">Buscar empresa, anúncio ou vaga</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px">
+          <div style="background:#fff;border-radius:10px;padding:8px 5px;text-align:center;border:1px solid #ECEAE6">
+            <div style="width:22px;height:22px;border-radius:7px;background:#E4F0E4;display:flex;align-items:center;justify-content:center;margin:0 auto 3px;font-size:11px">🏪</div>
+            <div style="font-size:8px;font-weight:600;color:#1A2E1A">Empresas</div>
+            <div style="font-size:9px;font-weight:700;color:#2D6A2D">1</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:8px 5px;text-align:center;border:1px solid #ECEAE6">
+            <div style="width:22px;height:22px;border-radius:7px;background:#F5EDE4;display:flex;align-items:center;justify-content:center;margin:0 auto 3px;font-size:11px">🏷</div>
+            <div style="font-size:8px;font-weight:600;color:#1A2E1A">Classificados</div>
+            <div style="font-size:9px;font-weight:700;color:#8B6B4A">5</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:8px 5px;text-align:center;border:1px solid #ECEAE6">
+            <div style="width:22px;height:22px;border-radius:7px;background:#E0EEF0;display:flex;align-items:center;justify-content:center;margin:0 auto 3px;font-size:11px">💼</div>
+            <div style="font-size:8px;font-weight:600;color:#1A2E1A">Empregos</div>
+            <div style="font-size:9px;font-weight:700;color:#2D5A7A">5</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <div style="font-size:10px;font-weight:700;color:#1A2E1A">Agora na cidade</div>
+          <div style="font-size:8px;color:#2D6A2D;font-weight:600">Ver tudo</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:7px 9px;border:1px solid #ECEAE6;display:flex;align-items:center;gap:7px;margin-bottom:4px">
+          <div style="width:26px;height:26px;border-radius:8px;background:#F5EDE4;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">🏷</div>
+          <div style="flex:1">
+            <div style="font-size:9px;font-weight:600;color:#1A2E1A">Bicicleta urbana revisada</div>
+            <div style="font-size:7.5px;color:#7A8B7A">Classificados · Veículos</div>
+          </div>
+          <div style="font-size:9px;font-weight:700;color:#2D6A2D">R$ 650</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:7px 9px;border:1px solid #ECEAE6;display:flex;align-items:center;gap:7px">
+          <div style="width:26px;height:26px;border-radius:8px;background:#E0EEF0;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">💼</div>
+          <div style="flex:1">
+            <div style="font-size:9px;font-weight:600;color:#1A2E1A">Vendedor balconista</div>
+            <div style="font-size:7.5px;color:#7A8B7A">Padaria Central · CLT</div>
+          </div>
+          <div style="font-size:9px;font-weight:700;color:#2D5A7A">R$ 1.900</div>
+        </div>
+        <div class="good-tabs">
+          <div class="good-tab active">
+            <span class="good-tab-icon">🏠</span><span>Início</span>
+          </div>
+          <div class="good-tab">
+            <span class="good-tab-icon">🏪</span><span>Empresas</span>
+          </div>
+          <div class="good-tab">
+            <span class="good-tab-icon">🏷</span><span>Anúncios</span>
+          </div>
+          <div class="good-tab">
+            <span class="good-tab-icon">💼</span><span>Empregos</span>
+          </div>
+          <div class="good-tab">
+            <span class="good-tab-icon">👤</span><span>Perfil</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section">
+  <div class="section-title">Classificados e Vagas — cards</div>
+  <div class="compare">
+    <div class="phone">
+      <div class="phone-label bad">✕ Atual</div>
+      <div class="screen-bad" style="padding:8px">
+        <div style="font-size:12px;font-weight:700;color:#1A2E1A;margin-bottom:6px">Classificados <span style="background:#F5EDE4;border-radius:20px;padding:1px 7px;font-size:8px;color:#A0785A">5 anúncios</span></div>
+        <div class="listing-card-bad">
+          <div class="listing-bar-bad"></div>
+          <div class="listing-img-bad"></div>
+          <div class="listing-content-bad">
+            <div class="listing-title-bad">Bicicleta urbana revisada</div>
+            <div class="listing-price-bad">R$ 650,00</div>
+            <div class="listing-desc-bad">Bicicleta em bom estado, revisada recentemente e pronta para uso diario.</div>
+            <div class="listing-chips-bad"><span class="chip-bad">Serviços</span><span class="chip-bad2">Bom</span></div>
+            <div class="listing-btn-bad">💬 Conversar no WhatsApp</div>
+          </div>
+        </div>
+        <div class="listing-card-bad">
+          <div class="listing-bar-bad"></div>
+          <div class="listing-content-bad" style="padding-top:7px">
+            <div class="listing-title-bad">Cherry Face 2011</div>
+            <div class="listing-price-bad">R$ 12.000,00</div>
+            <div class="listing-desc-bad">Vendo Chery Face 2011, completo, todo funcionando.</div>
+            <div class="listing-chips-bad"><span class="chip-bad">Veículos</span><span class="chip-bad2">Bom</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-label good">✓ Proposto</div>
+      <div class="screen-good" style="padding:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+          <div style="font-size:12px;font-weight:700;color:#1A2E1A">Classificados</div>
+          <span style="background:#F5EDE4;border-radius:20px;padding:2px 8px;font-size:8px;font-weight:600;color:#8B6B4A">5 anúncios</span>
+        </div>
+        <div style="background:#F5F3EF;border-radius:10px;padding:5px 8px;display:flex;align-items:center;gap:5px;margin-bottom:6px">
+          <span style="font-size:10px;color:#9AA89A">🔍</span>
+          <span style="font-size:8.5px;color:#9AA89A">Buscar produto ou palavra-chave</span>
+        </div>
+        <div class="listing-card-good">
+          <div class="listing-img-good">
+            <span class="listing-img-badge">Veículos</span>
+          </div>
+          <div class="listing-content-good">
+            <div class="listing-top-good">
+              <div class="listing-title-good">Bicicleta urbana revisada</div>
+              <div class="listing-price-good">R$ 650</div>
+            </div>
+            <div class="listing-desc-good">Em bom estado, revisada recentemente e pronta para uso diário.</div>
+            <div class="listing-row-good">
+              <div class="listing-chips-good"><span class="chip-good">Serviços</span><span class="chip-cond">Bom</span></div>
+              <div class="listing-wa-good">💬 WhatsApp</div>
+            </div>
+          </div>
+        </div>
+        <div class="listing-card-good">
+          <div class="listing-content-good" style="padding-top:10px">
+            <div class="listing-top-good">
+              <div class="listing-title-good">Cherry Face 2011</div>
+              <div class="listing-price-good">R$ 12.000</div>
+            </div>
+            <div class="listing-desc-good">Vendo Chery Face 2011, completo, todo funcionando, em perfeito estado.</div>
+            <div class="listing-row-good">
+              <div class="listing-chips-good"><span class="chip-good">Veículos</span><span class="chip-cond">Bom</span></div>
+              <div class="listing-wa-good">💬 WhatsApp</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="compare">
+    <div class="phone">
+      <div class="phone-label bad">✕ Atual — vagas</div>
+      <div class="screen-bad" style="padding:8px">
+        <div style="font-size:12px;font-weight:700;color:#1A2E1A;margin-bottom:7px">Empregos</div>
+        <div class="job-card-bad">
+          <div class="job-bar-bad"></div>
+          <div class="job-title-bad">Vendedor balconista</div>
+          <div class="job-company-bad">Padaria Central</div>
+          <div class="job-desc-bad">Atendimento ao publico, organizacao da loja e apoio nas rotinas comerciais.</div>
+          <div class="job-chips-bad"><span class="job-chip-bad">CLT</span><span class="job-chip-bad">Presencial</span><span class="job-chip-bad2">Serviços</span></div>
+          <div class="job-salary-bad">R$ 1.900,00 a R$ 2.300,00</div>
+          <div class="job-btn-bad">↗ Candidatar-se</div>
+        </div>
+        <div class="job-card-bad">
+          <div class="job-bar-bad"></div>
+          <div class="job-title-bad">Atendente de loja 202606061530</div>
+          <div class="job-company-bad">Padaria Central</div>
+          <div class="job-desc-bad">Atendimento ao cliente, organizacao de vitrine e apoio no caixa.</div>
+          <div class="job-chips-bad"><span class="job-chip-bad">CLT</span><span class="job-chip-bad">Presencial</span></div>
+          <div class="job-salary-bad">R$ 1.800,00 a R$ 2.200,00</div>
+          <div class="job-btn-bad">↗ Candidatar-se</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-label good">✓ Proposto — vagas</div>
+      <div class="screen-good" style="padding:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+          <div style="font-size:12px;font-weight:700;color:#1A2E1A">Empregos</div>
+          <span style="background:#E0EEF0;border-radius:20px;padding:2px 8px;font-size:8px;font-weight:600;color:#2D5A7A">5 vagas</span>
+        </div>
+        <div class="job-card-good">
+          <div class="job-header-good">
+            <div class="job-left-good">
+              <div class="job-tag-good">CLT · Presencial</div>
+              <div class="job-title-good">Vendedor balconista</div>
+              <div class="job-company-good">Padaria Central</div>
+            </div>
+            <div class="job-salary-badge">
+              <div class="job-salary-label">Salário</div>
+              <div class="job-salary-good">R$ 1.900–2.300</div>
+            </div>
+          </div>
+          <div class="job-desc-good">Atendimento ao público, organização da loja e apoio nas rotinas comerciais.</div>
+          <div class="job-footer-good">
+            <div class="job-chips-good"><span class="job-chip-good">Serviços</span></div>
+            <div class="job-btn-good">↗ Candidatar-se</div>
+          </div>
+        </div>
+        <div class="job-card-good">
+          <div class="job-header-good">
+            <div class="job-left-good">
+              <div class="job-tag-good">CLT · Presencial</div>
+              <div class="job-title-good">Atendente de loja</div>
+              <div class="job-company-good">Padaria Central</div>
+            </div>
+            <div class="job-salary-badge">
+              <div class="job-salary-label">Salário</div>
+              <div class="job-salary-good">R$ 1.800–2.200</div>
+            </div>
+          </div>
+          <div class="job-desc-good">Atendimento ao cliente, organização de vitrine e apoio no caixa.</div>
+          <div class="job-footer-good">
+            <div class="job-chips-good"><span class="job-chip-good">Alimentação</span></div>
+            <div class="job-btn-good">↗ Candidatar-se</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section">
+  <div class="section-title">6 problemas principais</div>
+  <div class="issues-grid">
+    <div class="issue-item"><div class="issue-num">1</div><div class="issue-text"><strong>Bloco "Uso local, sem confusão"</strong> — texto de onboarding na home. Remover completamente. Home é para conteúdo, não explicações do produto.</div></div>
+    <div class="issue-item"><div class="issue-num">2</div><div class="issue-text"><strong>Linha colorida no topo dos cards</strong> — aparece em classificados e vagas sem propósito. Substitua por um ícone de categoria ou badge no canto.</div></div>
+    <div class="issue-item"><div class="issue-num">3</div><div class="issue-text"><strong>Vermelho `#C0392B` nos preços</strong> — cor de erro/perigo. Use verde `#2D6A2D` para valores positivos como preços e salários.</div></div>
+    <div class="issue-item"><div class="issue-num">4</div><div class="issue-text"><strong>Bottom tab sem indicador de seleção</strong> — o tab ativo só fica mais escuro. Adicione um pill/container colorido em volta do tab ativo.</div></div>
+    <div class="issue-item"><div class="issue-num">5</div><div class="issue-text"><strong>Avatar "VC" com letras amarelas</strong> — contraste fraco. Use fundo escuro `#1A2E1A` com texto verde-claro `#C8D4A4` ou branco.</div></div>
+    <div class="issue-item"><div class="issue-num">6</div><div class="issue-text"><strong>Status "ACTIVE" em inglês no Perfil</strong> — toda a UI deve estar em português. Substituir por "Ativo", "Vendido", "Expirado".</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section">
+  <div class="section-title">Paleta de cores recomendada</div>
+  <div class="palette">
+    <div class="swatch" style="background:#1A2E1A;color:#C8D4A4">Base<br>#1A2E1A</div>
+    <div class="swatch" style="background:#2D6A2D;color:#E4F0E4">Primária<br>#2D6A2D</div>
+    <div class="swatch" style="background:#E4F0E4;color:#2D6A2D">Fundo<br>#E4F0E4</div>
+    <div class="swatch" style="background:#8B6B4A;color:#F5EDE4">Acento<br>#8B6B4A</div>
+    <div class="swatch" style="background:#2D5A7A;color:#E0EEF0">Info<br>#2D5A7A</div>
+  </div>
+  <div class="palette">
+    <div class="swatch" style="background:#FAFAF8;color:#7A8B7A;border:1px solid #ECEAE6">Fundo tela<br>#FAFAF8</div>
+    <div class="swatch" style="background:#F5F3EF;color:#8B6B4A;border:1px solid #E8E2D8">Input<br>#F5F3EF</div>
+    <div class="swatch" style="background:#FFFFFF;color:#7A8B7A;border:1px solid #ECEAE6">Card<br>#FFFFFF</div>
+    <div class="swatch" style="background:#7A8B7A;color:#F0F5F0">Texto 2°<br>#7A8B7A</div>
+    <div class="swatch" style="background:#ECEAE6;color:#7A8B7A">Borda<br>#ECEAE6</div>
+  </div>
+</div>

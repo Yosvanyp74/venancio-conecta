@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { GlobalSearchDto, SearchEntity } from './dto';
@@ -10,6 +11,7 @@ export class SearchService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly cities: CitiesService,
   ) {}
 
   async globalSearch(dto: GlobalSearchDto, userId?: string, language: SupportedLanguage = 'pt') {
@@ -26,8 +28,12 @@ export class SearchService {
       ? { contains: q, mode: 'insensitive' as const }
       : undefined;
 
+    // Ciudad activa (cabecera X-City); sin cabecera no se filtra
+    const cityId = await this.cities.cityFilterId();
+
     if (entity === SearchEntity.ALL || entity === SearchEntity.LISTINGS) {
-      const where: any = { isActive: true };
+      const where: any = { status: 'ACTIVE', deletedAt: null };
+      if (cityId) where.cityId = cityId;
       if (searchCondition) {
         where.OR = [
           { title: searchCondition },
@@ -61,7 +67,8 @@ export class SearchService {
     }
 
     if (entity === SearchEntity.ALL || entity === SearchEntity.BUSINESSES) {
-      const where: any = { isActive: true };
+      const where: any = { deletedAt: null, status: { notIn: ['SUSPENDED', 'REJECTED'] } };
+      if (cityId) where.cityId = cityId;
       if (searchCondition) {
         where.OR = [
           { name: searchCondition },
@@ -88,16 +95,17 @@ export class SearchService {
 
     if (entity === SearchEntity.ALL || entity === SearchEntity.EVENTS) {
       const where: any = {
-        isActive: true,
+        status: 'PUBLISHED',
         startDate: { gte: new Date() },
       };
+      if (cityId) where.cityId = cityId;
       if (searchCondition) {
         where.OR = [
           { title: searchCondition },
           { description: searchCondition },
         ];
       }
-      if (city) where.city = { contains: city, mode: 'insensitive' as const };
+      if (city) where.location = { contains: city, mode: 'insensitive' as const };
 
       const [events, eventsCount] = await Promise.all([
         this.prisma.event.findMany({
@@ -117,16 +125,17 @@ export class SearchService {
 
     if (entity === SearchEntity.ALL || entity === SearchEntity.JOBS) {
       const where: any = {
-        isActive: true,
-        deadline: { gte: new Date() },
+        status: 'ACTIVE',
+        AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }] }],
       };
+      if (cityId) where.business = { cityId };
       if (searchCondition) {
         where.OR = [
           { title: searchCondition },
           { description: searchCondition },
         ];
       }
-      if (city) where.city = { contains: city, mode: 'insensitive' as const };
+      if (city) where.location = { contains: city, mode: 'insensitive' as const };
 
       const [jobs, jobsCount] = await Promise.all([
         this.prisma.job.findMany({

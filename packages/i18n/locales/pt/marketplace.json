@@ -1,0 +1,331 @@
+{
+  "errors": {
+    "load": "Não foi possível carregar os dados. Tente novamente.",
+    "action": "Não foi possível concluir a ação. Tente novamente."
+  },
+  "orderStatus": {
+    "PENDING": "Aguardando confirmação",
+    "CONFIRMED": "Confirmado",
+    "PREPARING": "Em preparo",
+    "READY_FOR_PICKUP": "Pronto para retirar",
+    "OUT_FOR_DELIVERY": "Saiu para entrega",
+    "DELIVERED": "Entregue",
+    "CANCELLED": "Cancelado"
+  },
+  "statusAction": {
+    "CONFIRMED": "Aceitar pedido",
+    "PREPARING": "Iniciar preparo",
+    "READY_FOR_PICKUP": "Marcar como pronto",
+    "OUT_FOR_DELIVERY": "Saiu para entrega",
+    "DELIVERED": "Marcar como entregue",
+    "CANCELLED": "Cancelar pedido"
+  },
+  "orderType": {
+    "DELIVERY": "Entrega",
+    "PICKUP": "Retirar no local"
+  },
+  "paymentMethod": {
+    "CASH": "Dinheiro",
+    "PIX": "Pix",
+    "CREDIT_CARD": "Cartão de crédito",
+    "DEBIT_CARD": "Cartão de débito",
+    "MERCADOPAGO": "Mercado Pago",
+    "STRIPE": "Stripe",
+    "BANK_TRANSFER": "Transferência"
+  },
+  "paymentStatus": {
+    "PENDING": "Pagamento pendente",
+    "COMPLETED": "Pago",
+    "FAILED": "Não pago",
+    "REFUNDED": "Reembolsado"
+  },
+  "unit": {
+    "UN": "un.",
+    "KG": "kg",
+    "G": "g",
+    "L": "L",
+    "ML": "ml",
+    "PCT": "pacote",
+    "CX": "caixa"
+  },
+  "couponType": {
+    "PERCENTAGE": "Porcentagem",
+    "FIXED_AMOUNT": "Valor fixo",
+    "FREE_SHIPPING": "Entrega grátis",
+    "BUY_X_GET_Y": "Leve X, pague Y"
+  },
+  "couponStatus": {
+    "ACTIVE": "Ativos",
+    "DISABLED": "Pausados",
+    "EXPIRED": "Expirados",
+    "USED": "Esgotados"
+  },
+  "jobStatus": {
+    "ACTIVE": "Aberta",
+    "FILLED": "Preenchida",
+    "CLOSED": "Encerrada",
+    "EXPIRED": "Expirada"
+  },
+  "applicationStatus": {
+    "PENDING": "Nova",
+    "INTERVIEW": "Entrevista",
+    "ACCEPTED": "Aceita",
+    "REJECTED": "Recusada"
+  },
+  "order": {
+    "number": "Pedido #{{number}}",
+    "customer": "Cliente",
+    "items": "Itens",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} itens",
+    "subtotal": "Subtotal",
+    "deliveryFee": "Taxa de entrega",
+    "discount": "Desconto",
+    "total": "Total",
+    "payment": "Pagamento",
+    "cancelReason": "Motivo do cancelamento",
+    "internalNotes": "Notas internas",
+    "placedAt": "Data",
+    "type": "Tipo",
+    "status": "Status"
+  },
+  "catalog": {
+    "tab": "Catálogo",
+    "empty": "Este negócio ainda não publicou produtos.",
+    "otherSection": "Outros",
+    "add": "Adicionar",
+    "soldOut": "Esgotado",
+    "freeDelivery": "grátis",
+    "minOrder": "Pedido mínimo",
+    "deliveryFee": "Taxa de entrega (R$)",
+    "prepTime": "Preparo ~{{minutes}} min"
+  },
+  "cart": {
+    "title": "Carrinho",
+    "viewCart": "Ver carrinho",
+    "clear": "Esvaziar",
+    "empty": "Seu carrinho está vazio",
+    "emptyHint": "Adicione produtos do catálogo de um negócio.",
+    "browse": "Ver negócios",
+    "added": "{{name}} adicionado ao carrinho",
+    "replaceTitle": "Trocar de negócio?",
+    "replaceConfirm": "Seu carrinho tem produtos de {{current}}. Deseja esvaziá-lo e começar um pedido em {{next}}?",
+    "replace": "Esvaziar e trocar"
+  },
+  "checkout": {
+    "howToReceive": "Como deseja receber?",
+    "address": "Endereço de entrega",
+    "addressPlaceholder": "Rua, número, bairro, complemento",
+    "addressRequired": "Informe o endereço de entrega.",
+    "phone": "Telefone para contato",
+    "payment": "Forma de pagamento",
+    "paymentHint": "O pagamento é feito diretamente ao negócio na entrega ou retirada.",
+    "notes": "Observações",
+    "notesPlaceholder": "Ex.: sem cebola, troco para R$ 50",
+    "coupon": "Cupom de desconto",
+    "couponHint": "O desconto do cupom é aplicado ao confirmar o pedido.",
+    "summary": "Resumo",
+    "belowMin": "O pedido mínimo deste negócio é {{value}}.",
+    "place": "Fazer pedido",
+    "placing": "Enviando pedido...",
+    "loginToOrder": "Entrar para fazer o pedido",
+    "placedTitle": "Pedido enviado!",
+    "placed": "Pedido #{{number}} enviado. O negócio vai confirmar em breve."
+  },
+  "myOrders": {
+    "title": "Meus pedidos",
+    "empty": "Você ainda não fez pedidos.",
+    "cancel": "Cancelar pedido",
+    "cancelConfirm": "Cancelar este pedido? Só é possível enquanto o negócio não confirmou.",
+    "cancelled": "Pedido cancelado",
+    "wasCancelled": "Este pedido foi cancelado",
+    "call": "Ligar"
+  },
+  "merchant": {
+    "panelLabel": "Painel do comerciante",
+    "switchBusiness": "Trocar de negócio",
+    "actions": "Ações",
+    "errors": {
+      "load": "Não foi possível carregar os dados. Tente novamente.",
+      "action": "Não foi possível concluir a ação. Tente novamente."
+    },
+    "nav": {
+      "dashboard": "Resumo",
+      "orders": "Pedidos",
+      "products": "Produtos",
+      "coupons": "Cupons",
+      "jobs": "Vagas",
+      "settings": "Configurações"
+    },
+    "login": {
+      "subtitle": "Painel do comerciante: pedidos, catálogo e promoções",
+      "hint": "Use a mesma conta com a qual cadastrou seu negócio.",
+      "noBusiness": "Esta conta não tem nenhum negócio cadastrado. Cadastre-o primeiro no app ou no site."
+    },
+    "dashboard": {
+      "title": "Olá, {{name}}",
+      "subtitle": "Resumo do seu negócio",
+      "status": {
+        "PENDING": "Seu negócio está em análise. Você pode preparar o catálogo, mas os pedidos só serão liberados após a verificação.",
+        "REJECTED": "Seu negócio foi rejeitado. {{reason}}",
+        "SUSPENDED": "Seu negócio está suspenso. Entre em contato com o suporte.",
+        "VERIFIED": "Negócio verificado"
+      },
+      "ordersDisabled": "Os pedidos online estão desativados.",
+      "enableOrders": "Ativar nas configurações",
+      "pending": "Pedidos novos",
+      "inProgress_one": "{{count}} em andamento",
+      "inProgress_other": "{{count}} em andamento",
+      "today": "Vendas de hoje",
+      "ordersCount_one": "{{count}} pedido",
+      "ordersCount_other": "{{count}} pedidos",
+      "last30": "Últimos 30 dias",
+      "averageTicket": "Ticket médio {{value}}",
+      "products": "Produtos ativos",
+      "lowStock_one": "{{count}} com estoque baixo",
+      "lowStock_other": "{{count}} com estoque baixo",
+      "salesChart": "Vendas dos últimos 30 dias",
+      "revenue": "Faturamento",
+      "topProducts": "Mais vendidos",
+      "noSales": "Ainda sem vendas neste período."
+    },
+    "orders": {
+      "tabs": {
+        "board": "Em andamento",
+        "history": "Histórico"
+      },
+      "columns": {
+        "new": "Novos",
+        "accepted": "Aceitos",
+        "preparing": "Em preparo",
+        "ready": "Prontos / a caminho"
+      },
+      "all": "Todos",
+      "emptyBoard": "Nenhum pedido em andamento",
+      "emptyBoardHint": "Os novos pedidos aparecem aqui automaticamente.",
+      "emptyHistory": "Nenhum pedido encontrado",
+      "enableAlerts": "Ativar alertas",
+      "newOrderAlert": "Novo pedido recebido!",
+      "updated": "Pedido atualizado: {{status}}",
+      "internalNotesHint": "Visível só para o seu negócio",
+      "cancelReasonPlaceholder": "Motivo (o cliente verá)",
+      "confirmCancel": "Confirmar cancelamento"
+    },
+    "products": {
+      "subtitle_one": "{{count}} produto no catálogo",
+      "subtitle_other": "{{count}} produtos no catálogo",
+      "new": "Novo produto",
+      "edit": "Editar produto",
+      "search": "Buscar produto",
+      "empty": "Seu catálogo está vazio",
+      "emptyHint": "Adicione produtos para que os clientes possam fazer pedidos.",
+      "name": "Nome",
+      "description": "Descrição",
+      "section": "Seção",
+      "sectionPlaceholder": "Ex.: Bebidas, Erva-mate",
+      "price": "Preço (R$)",
+      "compareAt": "Preço anterior (R$)",
+      "compareAtError": "O preço anterior deve ser maior que o preço atual.",
+      "unit": "Unidade",
+      "stock": "Estoque",
+      "trackStock": "Controlar estoque",
+      "unlimited": "Sem controle",
+      "active": "Visível no catálogo",
+      "featured": "Destacado",
+      "photos": "Fotos",
+      "addPhoto": "Foto",
+      "saved": "Produto salvo",
+      "deleted": "Produto excluído",
+      "confirmDelete": "Excluir \"{{name}}\"? Ele deixa de aparecer no catálogo."
+    },
+    "coupons": {
+      "subtitle": "Crie promoções para seus clientes",
+      "new": "Novo cupom",
+      "empty": "Nenhum cupom aqui",
+      "emptyHint": "Cupons ativos aparecem no app e podem ser usados nos pedidos.",
+      "usage": "Usos: {{used}} / {{max}}",
+      "minPurchase": "Compra mínima (R$)",
+      "disable": "Pausar",
+      "enable": "Ativar",
+      "confirmDelete": "Excluir este cupom?",
+      "created": "Cupom criado",
+      "title": "Título",
+      "code": "Código",
+      "type": "Tipo",
+      "value": "Valor",
+      "maxDiscount": "Desconto máximo (R$)",
+      "maxUsage": "Limite de usos",
+      "maxUsagePerUser": "Usos por cliente",
+      "start": "Início",
+      "end": "Fim",
+      "terms": "Condições",
+      "ordersHint": "Cupons de porcentagem, valor fixo e entrega grátis podem ser usados nos pedidos online. \"Leve X, pague Y\" é resgatado no local."
+    },
+    "jobs": {
+      "subtitle": "Publique vagas e acompanhe candidaturas",
+      "new": "Nova vaga",
+      "empty": "Nenhuma vaga aqui",
+      "applications_one": "{{count}} candidatura",
+      "applications_other": "{{count}} candidaturas",
+      "noApplications": "Ainda sem candidaturas.",
+      "resume": "Ver currículo",
+      "created": "Vaga publicada",
+      "title": "Cargo",
+      "description": "Descrição",
+      "type": "Tipo",
+      "location": "Local",
+      "salaryMin": "Salário mínimo (R$)",
+      "salaryMax": "Salário máximo (R$)",
+      "positions": "Vagas"
+    },
+    "settings": {
+      "saved": "Alterações salvas",
+      "ordersTitle": "Pedidos online",
+      "ordersHint": "Defina como seus clientes podem comprar pelo app.",
+      "needsVerification": "Os pedidos só ficam disponíveis para clientes depois que o negócio for verificado.",
+      "acceptsOrders": "Aceitar pedidos online",
+      "needMode": "Ative retirada ou entrega para aceitar pedidos.",
+      "radius": "Raio de entrega (km)",
+      "prepMinutes": "Tempo de preparo (min)",
+      "hoursTitle": "Horário de funcionamento",
+      "closed": "Fechado",
+      "profileTitle": "Perfil do negócio",
+      "logo": "Logo",
+      "cover": "Capa",
+      "name": "Nome do negócio",
+      "website": "Site",
+      "address": "Endereço"
+    }
+  },
+  "admin": {
+    "orders": {
+      "subtitle": "Todos os pedidos da plataforma",
+      "searchPlaceholder": "Número (#1001), negócio ou e-mail do cliente",
+      "allCities": "Todas as cidades",
+      "business": "Negócio"
+    },
+    "cities": {
+      "subtitle": "Cidades atendidas (multi-cidade). O slug é enviado pelos apps no cabeçalho X-City.",
+      "new": "Nova cidade",
+      "edit": "Editar cidade",
+      "saved": "Cidade salva",
+      "name": "Nome",
+      "state": "UF",
+      "contactEmail": "E-mail de contato",
+      "primaryColor": "Cor principal",
+      "accentColor": "Cor de destaque",
+      "featuresTitle": "Módulos ativos",
+      "active": "Ativa",
+      "inactive": "Inativa",
+      "default": "Cidade padrão",
+      "counts": "{{users}} usuários · {{businesses}} negócios · {{listings}} anúncios · {{events}} eventos",
+      "features": {
+        "hasMarketplace": "Marketplace",
+        "hasListings": "Anúncios",
+        "hasJobs": "Vagas",
+        "hasEvents": "Eventos",
+        "hasCoupons": "Cupons"
+      }
+    }
+  }
+}

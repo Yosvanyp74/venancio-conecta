@@ -3,12 +3,14 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
+import { join } from 'path';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
 
   // Prefijo global de la API
@@ -16,7 +18,11 @@ async function bootstrap() {
   app.setGlobalPrefix(apiPrefix);
 
   // Seguridad: headers HTTP
-  app.use(helmet());
+  // cross-origin: las webs (otros puertos/dominios) muestran las imágenes subidas
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+  // Archivos subidos (backend/uploads) servidos en /uploads, fuera del prefijo /api
+  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
 
   // Compresión gzip
   app.use(compression());
@@ -26,11 +32,12 @@ async function bootstrap() {
     origin: [
       configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),
       configService.get<string>('ADMIN_URL', 'http://localhost:3002'),
+      configService.get<string>('BUSINESS_URL', 'http://localhost:3003'),
       'http://10.43.101.186',
     ],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language', 'X-City'],
   });
 
   // Validación global de DTOs

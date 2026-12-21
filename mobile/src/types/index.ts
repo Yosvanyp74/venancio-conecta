@@ -197,6 +197,13 @@ export interface Business {
   verifiedAt?: string;
   rejectionReason?: string;
   plan: string;
+  // Marketplace (pedidos online)
+  acceptsOrders?: boolean;
+  hasDelivery?: boolean;
+  hasPickup?: boolean;
+  deliveryFee?: number | string | null;
+  minOrderValue?: number | string | null;
+  preparationMinutes?: number | null;
   views: number;
   averageRating: number;
   totalReviews: number;
@@ -629,12 +636,16 @@ export type HomeStackParamList = {
   Events: undefined;
   Jobs: undefined;
   Coupons: undefined;
+  Cart: undefined;
+  OrderDetail: { id: string };
 };
 
 export type SearchStackParamList = {
   Search: undefined;
   ListingDetail: { id: string };
   BusinessDetail: { id: string };
+  Cart: undefined;
+  OrderDetail: { id: string };
 };
 
 export type MessagesStackParamList = {
@@ -651,4 +662,80 @@ export type ProfileStackParamList = {
   Notifications: undefined;
   CreateListing: undefined;
   CreateBusiness: undefined;
+  MyOrders: undefined;
+  Cart: undefined;
+  OrderDetail: { id: string };
 };
+
+// ===============================
+// Marketplace
+// ===============================
+export type OrderStatus =
+  | 'PENDING'
+  | 'CONFIRMED'
+  | 'PREPARING'
+  | 'READY_FOR_PICKUP'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'CANCELLED';
+export type OrderType = 'DELIVERY' | 'PICKUP';
+export type OrderPaymentMethod = 'CASH' | 'PIX' | 'CREDIT_CARD' | 'DEBIT_CARD';
+
+export interface Product {
+  id: string;
+  businessId: string;
+  name: string;
+  description?: string | null;
+  section?: string | null;
+  price: number | string;
+  compareAtPrice?: number | string | null;
+  unit: string;
+  stock: number;
+  trackStock: boolean;
+  images: string[];
+  isFeatured: boolean;
+}
+
+export interface OrderItem {
+  id: string;
+  productName: string;
+  unitPrice: number | string;
+  quantity: number;
+  subtotal: number | string;
+  notes?: string | null;
+}
+
+export interface Order {
+  id: string;
+  number: number;
+  type: OrderType;
+  status: OrderStatus;
+  paymentMethod: string;
+  paymentStatus: string;
+  subtotal: number | string;
+  deliveryFee: number | string;
+  discount: number | string;
+  total: number | string;
+  deliveryAddress?: string | null;
+  cancelReason?: string | null;
+  createdAt: string;
+  confirmedAt?: string | null;
+  preparingAt?: string | null;
+  readyAt?: string | null;
+  outForDeliveryAt?: string | null;
+  deliveredAt?: string | null;
+  items: OrderItem[];
+  coupon?: { code: string } | null;
+  business: { id: string; name: string; logo?: string | null; phone: string; whatsapp?: string | null };
+}
+
+export interface CreateOrderRequest {
+  businessId: string;
+  type: OrderType;
+  paymentMethod: OrderPaymentMethod;
+  items: { productId: string; quantity: number }[];
+  deliveryAddress?: string;
+  customerPhone?: string;
+  customerNotes?: string;
+  couponCode?: string;
+}

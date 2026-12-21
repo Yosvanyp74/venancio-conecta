@@ -6,6 +6,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
+import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
@@ -19,6 +20,7 @@ export class EventsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
+    private readonly cities: CitiesService,
   ) {}
 
   async create(userId: string, dto: CreateEventDto) {
@@ -36,6 +38,7 @@ export class EventsService {
         startDate: new Date(startDate),
         endDate: endDate ? new Date(endDate) : new Date(startDate),
         status: 'PUBLISHED',
+        cityId: await this.cities.cityIdForCreate(),
       } as any,
       include: {
         business: dto.businessId ? { select: { id: true, name: true, slug: true } } : false,
@@ -60,6 +63,8 @@ export class EventsService {
     const skip = (page - 1) * take;
 
     const where: any = {};
+    const cityId = await this.cities.cityFilterId();
+    if (cityId) where.cityId = cityId;
 
     if (filters?.search) {
       where.OR = [

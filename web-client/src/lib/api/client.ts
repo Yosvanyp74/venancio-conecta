@@ -1,5 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { API_URL } from '../utils/constants';
+import { API_URL, CITY_SLUG } from '../utils/constants';
 
 const apiClient = axios.create({
   baseURL: API_URL,
@@ -22,6 +22,7 @@ apiClient.interceptors.request.use(
         config.headers['Accept-Language'] = language;
       }
     }
+    if (config.headers) config.headers['X-City'] = CITY_SLUG;
     return config;
   },
   (error) => Promise.reject(error),

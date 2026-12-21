@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { storage } from '../utils/storage';
-import { API_URL } from '../utils/constants';
+import { API_URL, CITY_SLUG } from '../utils/constants';
 import { useAuthStore } from '../store/authStore';
 
 const apiClient = axios.create({
@@ -28,6 +28,7 @@ apiClient.interceptors.request.use(async (config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   config.headers['Accept-Language'] = language;
+  config.headers['X-City'] = CITY_SLUG;
   return config;
 });
 

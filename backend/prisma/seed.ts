@@ -370,6 +370,88 @@ async function main() {
     console.log(`✅ Subcategories for Servicios created`);
   }
 
+  // ============================================
+  // Ciudad por defecto (multi-ciudad)
+  // ============================================
+  const city = await prisma.city.upsert({
+    where: { slug: 'venancio-aires' },
+    update: {},
+    create: {
+      name: 'Venâncio Aires',
+      slug: 'venancio-aires',
+      state: 'RS',
+      latitude: -29.6064,
+      longitude: -52.1936,
+      isDefault: true,
+    },
+  });
+  console.log(`✅ City created: ${city.name}`);
+
+  // ============================================
+  // Marketplace: comerciante de demo con catálogo
+  // ============================================
+  const merchantPassword = await bcrypt.hash('comercio123456', 10);
+  const merchant = await prisma.user.upsert({
+    where: { email: 'comercio@venancioconecta.com' },
+    update: {},
+    create: {
+      email: 'comercio@venancioconecta.com',
+      password: merchantPassword,
+      firstName: 'Comercio',
+      lastName: 'Demo',
+      role: UserRole.BUSINESS,
+      status: UserStatus.ACTIVE,
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      phone: '+5551999990000',
+      city: 'Venâncio Aires',
+      state: 'RS',
+      cityId: city.id,
+    },
+  });
+
+  const store = await prisma.business.upsert({
+    where: { slug: 'armazem-do-chimarrao' },
+    update: {},
+    create: {
+      userId: merchant.id,
+      cityId: city.id,
+      name: 'Armazém do Chimarrão',
+      slug: 'armazem-do-chimarrao',
+      description: 'Erva-mate, cuias e produtos coloniais de Venâncio Aires.',
+      businessType: 'RETAIL',
+      phone: '+5551999990000',
+      whatsapp: '+5551999990000',
+      address: 'Rua Osvaldo Aranha, 100 - Centro',
+      city: 'Venâncio Aires',
+      state: 'RS',
+      latitude: -29.6064,
+      longitude: -52.1936,
+      status: 'VERIFIED',
+      verifiedAt: new Date(),
+      acceptsOrders: true,
+      hasDelivery: true,
+      hasPickup: true,
+      deliveryFee: 5,
+      minOrderValue: 15,
+      preparationMinutes: 30,
+    },
+  });
+
+  const demoProducts = [
+    { name: 'Erva-mate tradicional 1kg', section: 'Erva-mate', price: 24.9, stock: 40 },
+    { name: 'Erva-mate moída grossa 500g', section: 'Erva-mate', price: 14.5, stock: 25 },
+    { name: 'Cuia de porongo', section: 'Acessórios', price: 39.9, compareAtPrice: 49.9, stock: 8 },
+    { name: 'Bomba de inox', section: 'Acessórios', price: 29.9, stock: 12 },
+    { name: 'Cuca colonial', section: 'Coloniais', price: 18, stock: 0, trackStock: false },
+  ];
+  if ((await prisma.product.count({ where: { businessId: store.id } })) === 0) {
+    await prisma.product.createMany({
+      data: demoProducts.map((product, index) => ({ ...product, businessId: store.id, order: index })),
+    });
+  }
+  console.log(`✅ Demo store created: ${store.name} (${merchant.email})`);
+
   console.log('🎉 Seeding completed!');
 }
 

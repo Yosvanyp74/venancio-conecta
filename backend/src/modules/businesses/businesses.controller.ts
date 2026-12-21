@@ -64,6 +64,14 @@ export class BusinessesController {
     );
   }
 
+  @Get('mine')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Mis negocios' })
+  findMine(@CurrentUser('id') userId: string) {
+    return this.businessesService.findMine(userId);
+  }
+
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Obtener negocio por ID' })

@@ -29,7 +29,9 @@ export default function LoginPage() {
     clearError();
     try {
       await login({ email: data.email, password: data.password });
-      router.push('/');
+      // ?redirect=/cart vuelve al carrito tras iniciar sesión (solo rutas internas)
+      const redirect = new URLSearchParams(window.location.search).get('redirect');
+      router.push(redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/');
     } catch {
       // error is set in the store
     }

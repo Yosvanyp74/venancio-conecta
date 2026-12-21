@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
@@ -27,6 +27,10 @@ import { SearchModule } from './modules/search/search.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { CitiesModule } from './modules/cities/cities.module';
+import { ProductsModule } from './modules/products/products.module';
+import { OrdersModule } from './modules/orders/orders.module';
+import { CityContextMiddleware } from './common/city/city-context';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -68,6 +72,9 @@ import { AppService } from './app.service';
     ReportsModule,
     AdminModule,
     SettingsModule,
+    CitiesModule,
+    ProductsModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [
@@ -79,4 +86,9 @@ import { AppService } from './app.service';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    // Ciudad activa (cabecera X-City) disponible en toda la petición
+    consumer.apply(CityContextMiddleware).forRoutes('*');
+  }
+}

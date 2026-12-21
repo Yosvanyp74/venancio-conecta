@@ -6,6 +6,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
+import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { SettingsService } from '../settings/settings.service';
@@ -22,6 +23,7 @@ export class ListingsService {
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
     private readonly settings: SettingsService,
+    private readonly cities: CitiesService,
   ) {}
 
   async create(userId: string, dto: CreateListingDto) {
@@ -40,6 +42,7 @@ export class ListingsService {
         status: platform.autoApproveListings ? 'ACTIVE' : 'PENDING_APPROVAL',
         price: listingData.price ?? 0,
         userId,
+        cityId: await this.cities.cityIdForCreate(),
       } as any,
       include: {
         category: { select: { id: true, nameEs: true, namePt: true, slug: true } },
@@ -92,6 +95,8 @@ export class ListingsService {
     const skip = (page - 1) * take;
 
     const where: any = { deletedAt: null };
+    const cityId = await this.cities.cityFilterId();
+    if (cityId) where.cityId = cityId;
 
     if (filters?.query) {
       where.OR = [

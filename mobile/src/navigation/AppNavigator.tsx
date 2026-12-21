@@ -37,6 +37,9 @@ import FavoritesScreen from '@/screens/profile/FavoritesScreen';
 import SettingsScreen from '@/screens/profile/SettingsScreen';
 import NotificationsScreen from '@/screens/profile/NotificationsScreen';
 import CreateBusinessScreen from '@/screens/profile/CreateBusinessScreen';
+import CartScreen from '@/screens/marketplace/CartScreen';
+import MyOrdersScreen from '@/screens/marketplace/MyOrdersScreen';
+import OrderDetailScreen from '@/screens/marketplace/OrderDetailScreen';
 
 // ============================================
 // Home Stack
@@ -58,6 +61,8 @@ const HomeStackNavigator: React.FC = () => (
     <HomeStack.Screen name="Events" component={EventsScreen} />
     <HomeStack.Screen name="Jobs" component={JobsScreen} />
     <HomeStack.Screen name="Coupons" component={CouponsScreen} />
+    <HomeStack.Screen name="Cart" component={CartScreen} />
+    <HomeStack.Screen name="OrderDetail" component={OrderDetailScreen} />
   </HomeStack.Navigator>
 );
 
@@ -71,6 +76,8 @@ const SearchStackNavigator: React.FC = () => (
     <SearchStack.Screen name="Search" component={SearchScreen} />
     <SearchStack.Screen name="ListingDetail" component={ListingDetailScreen} />
     <SearchStack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
+    <SearchStack.Screen name="Cart" component={CartScreen as any} />
+    <SearchStack.Screen name="OrderDetail" component={OrderDetailScreen as any} />
   </SearchStack.Navigator>
 );
 
@@ -116,6 +123,9 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="Notifications" component={NotificationsScreen} />
     <ProfileStack.Screen name="CreateListing" component={CreateListingScreen} />
     <ProfileStack.Screen name="CreateBusiness" component={CreateBusinessScreen} />
+    <ProfileStack.Screen name="MyOrders" component={MyOrdersScreen} />
+    <ProfileStack.Screen name="Cart" component={CartScreen as any} />
+    <ProfileStack.Screen name="OrderDetail" component={OrderDetailScreen as any} />
   </ProfileStack.Navigator>
 );
 

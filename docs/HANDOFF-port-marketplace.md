@@ -1,0 +1,152 @@
+# Handoff: port de Marketplace_venancio → venancio-conecta
+
+> Informe para la próxima sesión de Claude abierta en este repo. Escrito al cerrar la sesión que hizo el port
+> (20/12/2026, trabajando desde `~/Dev/Marketplace_venancio`). **Nada está commiteado**: todo está en el working tree.
+> Lee esto, luego `CLAUDE.md` (ya actualizado), y revisa `git status` antes de tocar nada.
+
+## 1. Contexto
+
+Había dos repos con la misma idea (super app de Venâncio Aires):
+
+- `~/Dev/Marketplace_venancio`: monorepo pnpm (apps/backend, apps/web, apps/admin, **apps/dashboard**, apps/mobile), menos avanzado, pero con marketplace (productos/pedidos), panel del comerciante y modelo multi-ciudad, más los documentos de negocio.
+- `~/Dev/venancio-conecta` (**este repo**): mucho más avanzado (NestJS 11, Prisma 6, i18n pt/es, marca, refresh tokens, etc.), pero sin marketplace.
+
+Se decidió quedarse con **venancio-conecta** y traer 4 cosas: (1) modelos y lógica de productos/pedidos, (2) panel del comerciante, (3) multi-ciudad, (4) documentos de negocio. Todo eso está hecho y verificado. `Marketplace_venancio` no se modificó y puede archivarse.
+
+## 2. ⚠️ Cambios del usuario que ya existían (no son del port, no revertir)
+
+Antes del port ya había cambios sin commitear. Algunos de estos archivos los toqué después también:
+
+- Modificados: `backend/src/common/utils/language.ts`, `backend/src/main.ts` (CORS para `http://10.43.101.186`), `backend/src/modules/{businesses,coupons,events,jobs,listings,messages,reviews}/*.controller.ts`, `backend/src/modules/uploads/uploads.service.ts` (heic…), `backend/src/prisma/prisma.service.ts`, `docker-compose.yml`.
+- Sin seguimiento: `assets/`, `backend/uploads/`, `package.json` y `pnpm-lock.yaml` de la raíz.
+
+Al commitear conviene separar los cambios del usuario de los del port, o preguntarle cómo prefiere hacerlo.
+
+## 3. Base de datos
+
+- **Backup previo al port**: `~/Dev/venancio-conecta-db-backup-antes-port-2026-12-20.sql` (pg_dump; la BD tenía 7 usuarios, 1 negocio y 9 anuncios).
+- Migración nueva: `backend/prisma/migrations/20261220210000_marketplace_and_cities/` (generada con `prisma migrate diff` y aplicada con `prisma migrate deploy`, **no** con `migrate dev`, para no resetear). Incluye:
+  - el seed de la ciudad `city_venancio_aires` (slug `venancio-aires`, isDefault);
+  - el backfill de `cityId` en negocios, anuncios, eventos y usuarios;
+  - `orders_number_seq` reiniciada en 1001.
+- `seed.ts` actualizado y ejecutado: ciudad, comerciante y negocio demo con 5 productos.
+- Credenciales del seed (solo desarrollo):
+  - admin: `admin@venancioconecta.com` / `admin123456`
+  - moderador: `moderador@venancioconecta.com` / `moderator123456`
+  - usuario: `usuario@venancioconecta.com` / `user123456`
+  - **comerciante**: `comercio@venancioconecta.com` / `comercio123456` (negocio `armazem-do-chimarrao`, VERIFIED, acepta pedidos)
+- Datos de prueba que quedaron en la BD de desarrollo: pedidos #1001–#1005 (de los tests y de la prueba en el navegador) y negocio(s) de QA de los tests (p. ej. "Erva Mate Central QA").
+
+## 4. Qué se hizo
+
+### Backend (`backend/`)
+
+- **Schema**:
+  - Enums nuevos: `ProductUnit`, `OrderType`, `OrderStatus`. `PaymentMethod` gana `DEBIT_CARD` y `PIX`; `NotificationType` gana `NEW_ORDER` y `ORDER_UPDATE`.
+  - Modelos nuevos: `City`, `Product`, `Order` (con `number` autoincremental), `OrderItem` (guarda una copia del nombre, la imagen y el precio de cada producto).
+  - `cityId` en User, Business, Listing y Event.
+  - Campos de marketplace en Business: `acceptsOrders`, `hasDelivery`, `hasPickup`, `deliveryFee`, `minOrderValue`, `deliveryRadiusKm`, `preparationMinutes`, `totalOrders`.
+  - `Payment.orderId`.
+- **Módulo `cities`** (global):
+  - `GET /cities`, `/cities/current`, `/cities/:slug`, `/cities/admin/all` (ADMIN/MOD), `POST /cities` y `PATCH /cities/:id` (ADMIN).
+  - Caché en memoria de 60 s.
+  - Middleware `common/city/city-context.ts` para la cabecera `X-City` (AsyncLocalStorage).
+- **Filtro por ciudad** en los `findAll` de businesses, listings, events, jobs y coupons, y en search. Al crear negocios, anuncios y eventos se asigna `cityId`.
+- **Módulo `products`**: listado público y `manage/:businessId` (dueño, incluye inactivos), CRUD, `PATCH :id/stock {delta}` y borrado lógico.
+- **Módulo `orders`**:
+  - Rutas: `POST /orders`, `GET /orders/mine`, `/orders/admin/all`, `/orders/business/:id` (`?active=true`, `?status=`), `/orders/business/:id/summary` (resumen del panel: KPIs, serie de 30 días, más vendidos), `GET /orders/:id`, `PATCH /orders/:id/cancel` (cliente), `PATCH /orders/:id/status` (dueño).
+  - Stock atómico, transiciones validadas con control de concurrencia optimista y cupones (PERCENTAGE / FIXED_AMOUNT / FREE_SHIPPING; BUY_X_GET_Y se rechaza).
+  - Notificaciones en el idioma del destinatario.
+  - Zona horaria `BUSINESS_TZ = 'America/Sao_Paulo'` fija.
+- **Rutas de gestión del dueño** añadidas al final: `GET /coupons/manage/:businessId` y `GET /jobs/manage/:businessId`. Son necesarias porque los listados públicos solo muestran ACTIVE y no se quería exponer los pausados o cerrados.
+- `businesses`: `GET /businesses/mine`; el DTO acepta los campos de marketplace y `logo`/`coverImage`.
+- `uploads`: carpeta `products`.
+- `main.ts`:
+  - CORS para `BUSINESS_URL` (por defecto `http://localhost:3003`) y la cabecera `X-City` permitida.
+  - Archivos estáticos en `/uploads/` y helmet con `crossOriginResourcePolicy: cross-origin`.
+- `.env.example` gana `BUSINESS_URL`. El `.env` real no se tocó.
+- **Bugs que ya existían y se corrigieron**:
+  - `search.service.ts` daba 500 en toda búsqueda porque usaba campos inexistentes (`isActive`, `deadline`, `city` en eventos y empleos).
+  - Las imágenes subidas daban 404 porque no se servían como estáticos.
+
+### Panel del comerciante (`web-business/`, nuevo, puerto 3003)
+
+- Next 14 + react-query + zustand + recharts. Base copiada de web-admin: tailwind con tokens de marca, i18n, toasts.
+- Pantallas:
+  - Login: exige que el usuario tenga al menos un negocio; si tiene varios, hay selector en la cabecera.
+  - Resumen: KPIs, gráfico de 30 días, más vendidos y avisos si el negocio no está VERIFIED o no acepta pedidos.
+  - Pedidos: tablero de 4 columnas con refresco cada 15 s, el título de la pestaña con el número de pendientes y Notification API opcional. Incluye historial paginado y modal de detalle con las acciones de `nextStatuses`, motivo de cancelación, notas internas y WhatsApp.
+  - `orders/[id]`: destino de las notificaciones.
+  - Productos: tabla, modal de alta/edición con fotos, stock con +/− y casilla de visible.
+  - Cupones, Vagas (con candidaturas) y Configuración (pedidos online, horario `openingHours`, perfil, logo y portada).
+- Tokens en localStorage: `business-token` y `business-refresh-token`.
+
+### web-client
+
+- Cabecera `X-City` (`NEXT_PUBLIC_CITY`).
+- Pestaña **Catálogo** en `/businesses/[id]` cuando `acceptsOrders`.
+- Carrito (zustand + localStorage, de un solo negocio; pide confirmación al cambiar de negocio) con icono en la cabecera.
+- `/cart` con checkout: retirada o entrega, pago, dirección, teléfono, notas y cupón.
+- `/orders` y `/orders/[id]`: seguimiento con refresco cada 20 s y botón de cancelar mientras está PENDING.
+- El login acepta `?redirect=` (solo rutas internas).
+
+### mobile
+
+- Cabecera `X-City` (`EXPO_PUBLIC_CITY`).
+- Pestaña de catálogo en BusinessDetail y botón "Ver carrinho" en la barra inferior.
+- Pantallas `Cart` (con checkout), `MyOrders` y `OrderDetail`, registradas en los stacks Home, Search y Profile.
+- Entrada "Meus pedidos" en Perfil y carrito persistido en AsyncStorage.
+
+### web-admin
+
+- Páginas **Pedidos** (`/orders`: filtros por estado, ciudad y búsqueda, incluida `#1001`) y **Cidades** (`/cities`: alta y edición con flags de módulos). Ambas en el sidebar.
+
+### i18n
+
+- Namespace nuevo **`marketplace`** (pt + es) registrado en `packages/i18n/index.ts`, más `navigation.adminNav.orders` y `.cities`.
+- Script `node packages/i18n/check-keys.mjs`: comprueba las claves usadas en las 4 apps (incluidos los prefijos dinámicos) y la paridad pt/es. Hoy devuelve OK.
+
+### Docs
+
+- `docs/negocio/`: PDFs de negocio, guía de diseño y specs del otro repo, con un README que avisa de que las specs describen la otra arquitectura.
+- `CLAUDE.md` actualizado: web-business, módulos nuevos, secciones *Marketplace (pedidos)* y *Multi-ciudad*, namespace `marketplace` y el script de i18n.
+
+## 5. Verificación realizada
+
+- `tsc --noEmit` limpio en backend (salvo `app.controller.spec.ts`, roto de antes), web-business, web-client, web-admin y mobile. `nest build` OK.
+- Scripts E2E con curl contra la API: ciudades y filtro X-City, validaciones de pedido, flujo completo hasta DELIVERED con pago COMPLETED, cancelación con reposición de stock, permisos, resumen, admin, CRUD de productos, PATCH de negocio, búsqueda y llamadas del panel (perfil, horario, cupón con pausa, empleo cerrado, rutas `manage` con 403 para otros usuarios).
+- En el navegador: login en el panel → resumen, productos y configuración; cliente en web-client → catálogo → carrito → pedido #1005 → aparece en el tablero del comerciante → "Aceitar pedido" → pasa a CONFIRMED.
+- **No probado**: la app móvil en el simulador (solo typecheck) y la UI de web-admin en el navegador (solo typecheck; los endpoints sí se probaron).
+
+## 6. Pendientes y problemas conocidos
+
+1. **Pagos online**: no hay. El módulo `payments` solo tiene DTOs; el pago es offline. La spec del otro repo preveía Mercado Pago (Pix y tarjeta) con webhooks.
+2. **Tiempo real**: no hay gateway WebSocket para pedidos; el panel y el cliente consultan periódicamente. Habría que emitir eventos por Socket.IO (ya está la dependencia).
+3. `shared/types/` está vacío en la práctica: los tipos nuevos viven en cada app (`web-business/src/types`, `web-client/src/types`, `mobile/src/types`). CLAUDE.md pide actualizar `shared/types`; conviene decidir si se adopta de verdad.
+4. Faltan tests de `orders` (máquina de estados, stock, cupones). No hay suite útil hoy.
+5. `BUSINESS_TZ` está fija en `America/Sao_Paulo`; con ciudades fuera de BRT habría que llevarla a `City`.
+6. Detalles cosméticos de UI:
+   - En web-client el toast ("adicionado ao carrinho") tapa durante 5 s el botón "Ver carrinho" de la barra inferior.
+   - En las páginas de negocio de web-client, la URL usa el id (no el slug).
+7. Avisos que ya existían: hack de CORS `10.43.101.186` en `main.ts`, aviso de Nest "Duplicate DTO UpdateUserStatusDto" y `app.controller.spec.ts` que no compila.
+8. App de comerciante en el móvil: no existe; la gestión es solo web (`web-business`).
+9. En web-admin, el listado de negocios no muestra todavía la ciudad ni los campos de marketplace.
+
+## 7. Cómo arrancar todo
+
+```bash
+docker compose up -d
+cd backend && pnpm install && pnpm prisma migrate deploy && pnpm start:dev
+cd web-business && pnpm install && pnpm dev   # http://localhost:3003  (comercio@venancioconecta.com)
+cd web-client && pnpm dev                      # http://localhost:3000
+cd web-admin && pnpm dev                       # http://localhost:3002
+cd mobile && pnpm start
+```
+
+## 8. Siguientes pasos sugeridos
+
+1. Revisar el diff con el usuario y commitear en commits separados (cambios previos del usuario / backend marketplace+ciudades / web-business / clientes / docs). **Preguntar antes de commitear.**
+2. Tests de `orders.service` y de `cities` (filtro y caché).
+3. Eventos en tiempo real de pedidos por Socket.IO.
+4. Pagos con Mercado Pago (Pix primero).
+5. Probar el flujo móvil en el simulador.

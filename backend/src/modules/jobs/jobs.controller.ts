@@ -60,6 +60,21 @@ export class JobsController {
     );
   }
 
+  @Get('manage/:businessId')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Empleos del negocio en cualquier estado (dueño, panel del comerciante)' })
+  @ApiQuery({ name: 'status', required: false })
+  findForOwner(
+    @Param('businessId') businessId: string,
+    @CurrentUser() user: { id: string; role: string },
+    @Query('status') status?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.jobsService.findForOwner(businessId, user, status, page ? +page : undefined, limit ? +limit : undefined);
+  }
+
   @Get('my-applications')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

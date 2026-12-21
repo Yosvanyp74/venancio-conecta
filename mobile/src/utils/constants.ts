@@ -1,4 +1,6 @@
 export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001/api';
+// Ciudad activa (multi-ciudad): se envía al backend en la cabecera X-City
+export const CITY_SLUG = process.env.EXPO_PUBLIC_CITY || 'venancio-aires';
 export const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001';
 
 export const PAGINATION = {

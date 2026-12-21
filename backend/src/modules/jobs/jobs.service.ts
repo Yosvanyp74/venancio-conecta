@@ -5,7 +5,9 @@ import {
   ConflictException,
   Logger,
 } from '@nestjs/common';
+import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { getOwnedBusiness } from '../../common/utils/business-access';
 import { RedisService } from '../../redis/redis.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
@@ -18,6 +20,7 @@ export class JobsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
+    private readonly cities: CitiesService,
   ) {}
 
   async create(userId: string, dto: CreateJobDto) {
@@ -36,6 +39,20 @@ export class JobsService {
     });
   }
 
+  /** Panel del comerciante: todos los empleos del negocio (el listado público solo muestra ACTIVE). */
+  async findForOwner(businessId: string, user: { id: string; role: string }, status?: string, page = DEFAULT_PAGE, limit = DEFAULT_LIMIT) {
+    await getOwnedBusiness(this.prisma, businessId, user);
+    const take = Math.min(limit, MAX_LIMIT);
+    const skip = (page - 1) * take;
+    const where: any = { businessId, ...(status ? { status } : {}) };
+    const [data, total] = await Promise.all([
+      this.prisma.job.findMany({ where, skip, take, orderBy: { createdAt: 'desc' } }),
+      this.prisma.job.count({ where }),
+    ]);
+    const totalPages = Math.ceil(total / take);
+    return { data, meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 } };
+  }
+
   async findAll(
     page = DEFAULT_PAGE,
     limit = DEFAULT_LIMIT,
@@ -52,6 +69,8 @@ export class JobsService {
     const skip = (page - 1) * take;
 
     const where: any = {};
+    const cityId = await this.cities.cityFilterId();
+    if (cityId) where.business = { cityId };
 
     if (filters?.search) {
       where.OR = [

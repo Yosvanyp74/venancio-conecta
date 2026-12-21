@@ -15,16 +15,24 @@ import {
   Heart,
   Briefcase,
   Store,
+  ShoppingCart,
+  Receipt,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { notificationsApi } from '@/lib/api/notifications';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
+import { cartCount, useCartStore } from '@/lib/store/cartStore';
 
 export function Header() {
   const { user, isAuthenticated, logout } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // El carrito se persiste en localStorage: se cuenta solo tras montar para evitar desajustes de hidratación
+  const cartItems = useCartStore((s) => s.items);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const itemsInCart = mounted ? cartCount(cartItems) : 0;
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
@@ -80,6 +88,14 @@ export function Header() {
 
           {/* Actions - Desktop */}
           <div className="hidden md:flex items-center space-x-4">
+            {itemsInCart > 0 && (
+              <Link href="/cart" className="relative text-gray-600 hover:text-gray-900" aria-label={t('marketplace.cart.title')}>
+                <ShoppingCart className="h-5 w-5" />
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-600 px-1 text-[10px] font-bold text-white">
+                  {itemsInCart > 9 ? '9+' : itemsInCart}
+                </span>
+              </Link>
+            )}
             {isAuthenticated ? (
               <>
                 <Link
@@ -141,6 +157,13 @@ export function Header() {
                         onClick={() => setProfileMenuOpen(false)}
                       >
                         <Heart className="h-4 w-4 mr-2" /> {t('users.favorites')}
+                      </Link>
+                      <Link
+                        href="/orders"
+                        className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        onClick={() => setProfileMenuOpen(false)}
+                      >
+                        <Receipt className="h-4 w-4 mr-2" /> {t('marketplace.myOrders.title')}
                       </Link>
                       <hr className="my-1" />
                       <button
@@ -217,6 +240,14 @@ export function Header() {
                 <Link href="/profile" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
                   <User className="h-4 w-4 mr-3" /> {t('users.myProfile')}
                 </Link>
+                <Link href="/orders" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+                  <Receipt className="h-4 w-4 mr-2" /> {t('marketplace.myOrders.title')}
+                </Link>
+                {itemsInCart > 0 && (
+                  <Link href="/cart" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+                    <ShoppingCart className="h-4 w-4 mr-2" /> {t('marketplace.cart.title')} ({itemsInCart})
+                  </Link>
+                )}
                 <Link href="/messages" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
                   <MessageSquare className="h-4 w-4 mr-3" /> {t('navigation.messages')}
                 </Link>
