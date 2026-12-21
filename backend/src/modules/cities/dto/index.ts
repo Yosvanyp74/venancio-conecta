@@ -5,10 +5,24 @@ import {
   IsString,
   Matches,
   MaxLength,
+  Validate,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
   MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { isValidTimeZone } from '../../../common/utils/timezone';
+
+@ValidatorConstraint({ name: 'isTimeZone', async: false })
+class IsTimeZoneConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown) {
+    return typeof value === 'string' && isValidTimeZone(value);
+  }
+  defaultMessage() {
+    return 'timezone debe ser una zona IANA válida (p. ej. America/Sao_Paulo)';
+  }
+}
 
 export class CreateCityDto {
   @ApiProperty({ example: 'Venâncio Aires' })
@@ -44,6 +58,11 @@ export class CreateCityDto {
   @IsNumber()
   @Type(() => Number)
   longitude?: number;
+
+  @ApiPropertyOptional({ example: 'America/Sao_Paulo' })
+  @IsOptional()
+  @Validate(IsTimeZoneConstraint)
+  timezone?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

@@ -7,6 +7,7 @@ import { join } from 'path';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { AppModule } from './app.module';
+import { CorsIoAdapter } from './common/ws/cors-io.adapter';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -27,14 +28,16 @@ async function bootstrap() {
   // Compresión gzip
   app.use(compression());
 
-  // CORS
+  // CORS (los mismos orígenes para la API HTTP y para Socket.IO)
+  const allowedOrigins = [
+    configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),
+    configService.get<string>('ADMIN_URL', 'http://localhost:3002'),
+    configService.get<string>('BUSINESS_URL', 'http://localhost:3003'),
+    'http://10.43.101.186',
+  ];
+  app.useWebSocketAdapter(new CorsIoAdapter(app, allowedOrigins));
   app.enableCors({
-    origin: [
-      configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),
-      configService.get<string>('ADMIN_URL', 'http://localhost:3002'),
-      configService.get<string>('BUSINESS_URL', 'http://localhost:3003'),
-      'http://10.43.101.186',
-    ],
+    origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language', 'X-City'],

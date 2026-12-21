@@ -220,6 +220,8 @@ model City {
   country   String @default("BR")
   latitude  Float?
   longitude Float?
+  // Zona horaria IANA; agrupa las ventas por día en el panel del comerciante
+  timezone  String @default("America/Sao_Paulo")
 
   // Identidad visual propia de la ciudad (opcional; si falta se usa la marca)
   logo         String?

@@ -9,9 +9,11 @@ import {
 import { NotificationType, OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { OrdersGateway } from './orders.gateway';
 import { DEFAULT_LIMIT, DEFAULT_PAGE, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { getOwnedBusiness } from '../../common/utils/business-access';
+import { DEFAULT_TIMEZONE, addDaysToKey, dayKeyInTz, startOfZonedDay } from '../../common/utils/timezone';
 import { CancelOrderDto, CreateOrderDto, UpdateOrderStatusDto } from './dto';
 import {
   ACTIVE_STATUSES,
@@ -25,8 +27,6 @@ import {
 type AuthUser = { id: string; role: string };
 type Tx = Prisma.TransactionClient;
 const D = (value: Prisma.Decimal.Value) => new Prisma.Decimal(value);
-// Zona horaria para agrupar ventas por día (multi-ciudad futura: mover a City si hay ciudades fuera de BRT).
-const BUSINESS_TZ = 'America/Sao_Paulo';
 
 const ORDER_INCLUDE = {
   items: { orderBy: { productName: 'asc' } },
@@ -45,6 +45,7 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly gateway: OrdersGateway,
   ) {}
 
   // ============================================
@@ -185,6 +186,7 @@ export class OrdersService {
     });
 
     await this.notifyNewOrder(order);
+    this.gateway.emitToBusiness(order.businessId, 'order:new', this.eventPayload(order));
     return this.serialize(order);
   }
 
@@ -213,6 +215,7 @@ export class OrdersService {
       this.cancelInTx(tx, order.id, order.status, dto.reason ?? 'Cancelado por el cliente'),
     );
     await this.notifyBusinessOfCancel(updated);
+    this.broadcastUpdate(updated);
     return this.serialize(updated);
   }
 
@@ -266,17 +269,22 @@ export class OrdersService {
     });
 
     await this.notifyCustomerOfStatus(updated);
+    this.broadcastUpdate(updated);
     return this.serialize(updated);
   }
 
   /** Resumen para la portada del panel del comerciante. */
   async summary(businessId: string, user: AuthUser) {
     const business = await getOwnedBusiness(this.prisma, businessId, user);
-    const now = new Date();
-    const startOfToday = new Date(now);
-    startOfToday.setHours(0, 0, 0, 0);
-    const since30 = new Date(startOfToday);
-    since30.setDate(since30.getDate() - 29);
+    // El día de negocio es el de la ciudad del negocio (City.timezone), no el del servidor.
+    const city = business.cityId
+      ? await this.prisma.city.findUnique({ where: { id: business.cityId }, select: { timezone: true } })
+      : null;
+    const tz = city?.timezone ?? DEFAULT_TIMEZONE;
+    const todayKey = dayKeyInTz(new Date(), tz);
+    const startOfToday = startOfZonedDay(todayKey, tz);
+    const since30Key = addDaysToKey(todayKey, -29);
+    const since30 = startOfZonedDay(since30Key, tz);
     const notCancelled: Prisma.OrderWhereInput = { businessId, status: { not: 'CANCELLED' } };
 
     const [pending, active, today, last30, daily, topProducts, activeProducts, lowStock] = await Promise.all([
@@ -295,7 +303,7 @@ export class OrdersService {
       }),
       // createdAt se guarda en UTC (timestamp sin zona): se pasa a hora de Brasil antes de agrupar.
       this.prisma.$queryRaw<Array<{ day: string; orders: bigint; revenue: Prisma.Decimal | null }>>`
-        SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${BUSINESS_TZ}, 'YYYY-MM-DD') AS day,
+        SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${tz}, 'YYYY-MM-DD') AS day,
                COUNT(*) AS orders,
                SUM(total) AS revenue
         FROM orders
@@ -316,11 +324,8 @@ export class OrdersService {
 
     // Serie completa de 30 días (los días sin pedidos van a 0)
     const byDay = new Map(daily.map((row) => [row.day, row]));
-    const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: BUSINESS_TZ });
     const series = Array.from({ length: 30 }, (_, i) => {
-      const date = new Date(since30);
-      date.setDate(date.getDate() + i);
-      const key = dayKey.format(date);
+      const key = addDaysToKey(since30Key, i);
       const row = byDay.get(key);
       return { date: key, orders: Number(row?.orders ?? 0), revenue: Number(row?.revenue ?? 0) };
     });
@@ -469,6 +474,17 @@ export class OrdersService {
   /** Añade las transiciones disponibles para que los clientes no tengan que duplicar la regla. */
   private serialize<T extends { status: OrderStatus; type: any }>(order: T) {
     return { ...order, nextStatuses: allowedNextStatuses(order.status, order.type) };
+  }
+
+  private eventPayload(order: { id: string; number: number; status: OrderStatus }) {
+    return { orderId: order.id, number: order.number, status: order.status };
+  }
+
+  /** Avisa en vivo al cliente y al negocio de que el pedido cambió. */
+  private broadcastUpdate(order: { id: string; number: number; status: OrderStatus; userId: string; businessId: string }) {
+    const payload = this.eventPayload(order);
+    this.gateway.emitToUser(order.userId, 'order:updated', payload);
+    this.gateway.emitToBusiness(order.businessId, 'order:updated', payload);
   }
 
   private async notify(userId: string, type: NotificationType, title: string, message: string, orderId: string) {
