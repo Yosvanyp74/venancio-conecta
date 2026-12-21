@@ -164,3 +164,10 @@ cd mobile && pnpm start
 3. Eventos en tiempo real de pedidos por Socket.IO.
 4. Pagos con Mercado Pago (Pix primero).
 5. Probar el flujo móvil en el simulador.
+
+
+## 6 ter. App del comerciante en el móvil (21/12/2026)
+
+Hecha dentro de la app Expo existente (pestaña «Meu negócio», solo si el usuario tiene negocio). Paridad con `web-business`: resumen, pedidos (tablero + historial + detalle con acciones y notas), productos (alta/edición con fotos, stock rápido, ocultar, borrar), cupones, vagas con candidaturas y ajustes (pedidos, horario, perfil). Avisos en vivo por Socket.IO e insignia de pedidos nuevos.
+- Verificado: `tsc`, claves i18n, `expo export --platform ios` y un E2E Node contra la API real con los mismos payloads (23 comprobaciones). **No se vio en el simulador** (no hubo acceso al simulador): falta revisar el aspecto y los gestos en un iPhone.
+- Falta: notificaciones push con la app cerrada (requieren expo-notifications + servicio de envío), selector de hora nativo (hoy se escribe HH:MM) y edición de vagas ya publicadas (solo cambia el estado, igual que la web).

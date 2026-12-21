@@ -71,6 +71,8 @@ Mobile: `cd mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` c
 
 Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en `src/store` (Zustand), llamadas HTTP en `src/api` (axios + react-query), iconos de categoría en `src/utils/categoryIcons.ts`. La web usa el equivalente en `web-client/src/components/categories/categoryIconMap.ts`: mantener ambos mapas alineados.
 
+**Comerciante en el móvil:** la misma app muestra la pestaña «Meu negócio» (`BusinessTab`) a quien tenga algún negocio (`GET /businesses/mine`, hook `useCurrentBusiness`; el negocio activo se recuerda en `store/merchantStore.ts`). Pantallas en `src/screens/merchant` (resumen, pedidos con tablero e historial, detalle con acciones según `nextStatuses`, productos con stock rápido y fotos, cupones, vagas con candidaturas, ajustes de pedidos/horario/perfil), API en `src/api/merchant.ts`, tipos en `src/types/merchant.ts`. Los pedidos nuevos llegan por el socket (`MerchantRealtimeSync` en `AppNavigator`, que invalida las consultas `['merchant', …]`) y la pestaña muestra una insignia con los pendientes. Textos en `marketplace.merchant.*`, compartidos con web-business.
+
 ## Identidad visual
 
 Fuente única de color en `shared/brand/tokens.js`: **Erva** (verde yerba mate, primario), **Cuia** (ámbar, acento) y neutros cálidos (`neutral`: crema → carbón). Los consumen `mobile/src/theme`, `web-client/tailwind.config.js` y `web-admin/tailwind.config.js` (donde `primary`, `accent` y `gray` apuntan a estos tokens). Para cambiar la paleta se edita solo ese archivo. No usar colores crudos de Tailwind (`blue-*`, `purple-*`) ni hex sueltos, salvo los de marcas sociales.
