@@ -166,7 +166,7 @@
   },
   "businesses": {
     "title": "Negócios",
-    "searchPlaceholder": "Buscar negócios...",
+    "searchPlaceholder": "Buscar negócios ou produtos...",
     "empty": "Nenhum negócio encontrado"
   },
   "events": {
@@ -177,6 +177,10 @@
     "filterFree": "Grátis"
   },
   "jobs": {
+    "publish": "Publicar uma vaga",
+    "publishHint": "Pelo seu negócio",
+    "needBusinessTitle": "Você precisa de um negócio",
+    "needBusinessMessage": "As vagas são publicadas em nome de um negócio. Cadastre o seu e aparecerá a aba «Meu negócio», de onde você poderá publicá-las.",
     "title": "Empregos",
     "empty": "Nenhuma vaga encontrada",
     "filterAll": "Todas",

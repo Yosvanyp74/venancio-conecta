@@ -166,7 +166,7 @@
   },
   "businesses": {
     "title": "Negocios",
-    "searchPlaceholder": "Buscar negocios...",
+    "searchPlaceholder": "Buscar negocios o productos...",
     "empty": "No se encontraron negocios"
   },
   "events": {
@@ -177,6 +177,10 @@
     "filterFree": "Gratis"
   },
   "jobs": {
+    "publish": "Publicar un empleo",
+    "publishHint": "Desde tu negocio",
+    "needBusinessTitle": "Necesitas un negocio",
+    "needBusinessMessage": "Los empleos se publican en nombre de un negocio. Registra el tuyo y aparecerá la pestaña «Mi negocio», desde donde podrás publicarlos.",
     "title": "Empleos",
     "empty": "No se encontraron empleos",
     "filterAll": "Todos",

@@ -107,7 +107,7 @@
   },
   "businesses": {
     "subtitle": "Descubre negocios locales verificados",
-    "searchPlaceholder": "Buscar negocios...",
+    "searchPlaceholder": "Buscar negocios o productos...",
     "allCategories": "Todas las categorías",
     "noResultsTitle": "No se encontraron negocios",
     "noResultsDescription": "Intenta ajustar tus filtros de búsqueda"

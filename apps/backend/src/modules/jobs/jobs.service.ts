@@ -92,7 +92,7 @@ export class JobsService {
         take,
         orderBy: { createdAt: 'desc' },
         include: {
-          business: { select: { id: true, name: true, slug: true } },
+          business: { select: { id: true, name: true, slug: true, logo: true, city: true } },
           _count: { select: { applications: true } },
         },
       }),
@@ -111,8 +111,7 @@ export class JobsService {
       where: { id },
       include: {
         business: {
-          select: { id: true, name: true, slug: true, userId: true },
-          include: { images: { take: 1 } },
+          select: { id: true, name: true, slug: true, userId: true, logo: true, city: true },
         },
         _count: { select: { applications: true } },
       },

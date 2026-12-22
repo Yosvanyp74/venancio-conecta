@@ -9,7 +9,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
-  ScrollView,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,6 +18,8 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { jobsApi } from '@/api/jobs';
 import { JobCard } from '@/components/cards';
+import { Chips } from '@/components/merchant/ui';
+import { useCurrentBusiness } from '@/hooks/useMerchant';
 import type { HomeStackParamList, Job } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'Jobs'>;
@@ -37,6 +39,21 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
+
+  const { business, isSuccess: businessesReady } = useCurrentBusiness();
+
+  // Las vagas las publica un negocio: quien no tiene ninguno va antes a registrarlo.
+  const handlePublish = () => {
+    const openTab = (tab: string, screen: string) => (navigation as any).navigate(tab, { screen, initial: false });
+    if (business) {
+      openTab('BusinessTab', 'MerchantJobForm');
+      return;
+    }
+    Alert.alert(t('mobile.jobs.needBusinessTitle'), t('mobile.jobs.needBusinessMessage'), [
+      { text: t('mobile.common.cancel'), style: 'cancel' },
+      { text: t('mobile.profile.createBusiness'), onPress: () => openTab('ProfileTab', 'CreateBusiness') },
+    ]);
+  };
 
   const getFilterParams = (filter: FilterKey): Record<string, unknown> => {
     switch (filter) {
@@ -121,29 +138,22 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
         <View style={{ width: 40 }} />
       </View>
 
-      {/* Filter Chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filtersContainer}
-      >
-        {FILTERS.map((filter) => (
-          <TouchableOpacity
-            key={filter.key}
-            style={[styles.filterChip, activeFilter === filter.key && styles.filterChipActive]}
-            onPress={() => setActiveFilter(filter.key)}
-          >
-            <Text
-              style={[
-                styles.filterChipText,
-                activeFilter === filter.key && styles.filterChipTextActive,
-              ]}
-            >
-              {t(filter.labelKey)}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+      <Chips
+        options={FILTERS.map((f) => ({ value: f.key, label: t(f.labelKey) }))}
+        value={activeFilter}
+        onChange={setActiveFilter}
+      />
+
+      {businessesReady && (
+        <TouchableOpacity style={styles.publish} onPress={handlePublish} accessibilityRole="button">
+          <Ionicons name="add-circle-outline" size={22} color={colors.primary} />
+          <View style={styles.publishTexts}>
+            <Text style={styles.publishTitle}>{t('mobile.jobs.publish')}</Text>
+            <Text style={styles.publishHint}>{t('mobile.jobs.publishHint')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </TouchableOpacity>
+      )}
 
       {/* List */}
       {isLoading ? (
@@ -196,27 +206,27 @@ const styles = StyleSheet.create({
     ...typography.h3,
     color: colors.text,
   },
-  filtersContainer: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+  publish: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.md,
+    padding: spacing.md,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.primarySoft,
   },
-  filterChip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.backgroundSecondary,
+  publishTexts: {
+    flex: 1,
   },
-  filterChipActive: {
-    backgroundColor: colors.primary,
-  },
-  filterChipText: {
-    ...typography.bodySmall,
-    color: colors.textSecondary,
-  },
-  filterChipTextActive: {
-    color: colors.white,
+  publishTitle: {
+    ...typography.body,
     fontWeight: '600',
+    color: colors.primary,
+  },
+  publishHint: {
+    ...typography.caption,
+    color: colors.textSecondary,
   },
   listContent: {
     paddingHorizontal: spacing.md,

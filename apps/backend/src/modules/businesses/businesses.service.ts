@@ -11,6 +11,7 @@ import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT, CACHE_TTL } from '../../common/
 import { PaginatedResult } from '../../common/interfaces';
 import { CreateBusinessDto, UpdateBusinessDto, VerifyBusinessDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
+import { businessTextSearch } from '../../common/utils/business-search';
 import { withDescendants } from '../../common/utils/category-tree';
 import { CitiesService } from '../cities/cities.service';
 
@@ -86,10 +87,7 @@ export class BusinessesService {
     if (cityId) where.cityId = cityId;
 
     if (filters?.search) {
-      where.OR = [
-        { name: { contains: filters.search, mode: 'insensitive' } },
-        { description: { contains: filters.search, mode: 'insensitive' } },
-      ];
+      where.OR = businessTextSearch(filters.search);
     }
     if (filters?.status) where.status = filters.status;
     if (filters?.type) where.businessType = filters.type;

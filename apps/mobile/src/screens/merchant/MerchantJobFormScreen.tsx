@@ -47,7 +47,8 @@ export default function MerchantJobFormScreen({ navigation }: Props) {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['merchant', 'jobs', business!.id] });
-      navigation.goBack();
+      queryClient.invalidateQueries({ queryKey: ['jobs'] }); // lista pública de Empleos
+      navigation.popTo('MerchantJobs'); // también si se llegó desde Empleos
     },
     onError: (e) => Alert.alert(t('mobile.common.error'), apiErrorMessage(e) ?? t('marketplace.merchant.errors.action')),
   });

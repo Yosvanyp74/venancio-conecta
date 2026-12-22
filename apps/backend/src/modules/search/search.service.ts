@@ -1,3 +1,4 @@
+import { businessTextSearch } from '../../common/utils/business-search';
 import { withDescendants } from '../../common/utils/category-tree';
 import { Injectable } from '@nestjs/common';
 import { CitiesService } from '../cities/cities.service';
@@ -73,12 +74,7 @@ export class SearchService {
     if (entity === SearchEntity.ALL || entity === SearchEntity.BUSINESSES) {
       const where: any = { deletedAt: null, status: { notIn: ['SUSPENDED', 'REJECTED'] } };
       if (cityId) where.cityId = cityId;
-      if (searchCondition) {
-        where.OR = [
-          { name: searchCondition },
-          { description: searchCondition },
-        ];
-      }
+      if (q) where.OR = businessTextSearch(q);
       if (city) where.city = { contains: city, mode: 'insensitive' as const };
 
       const [businesses, businessesCount] = await Promise.all([

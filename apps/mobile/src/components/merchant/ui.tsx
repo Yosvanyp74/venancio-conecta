@@ -14,7 +14,7 @@ export function Chips<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsRow} contentContainerStyle={styles.chips}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -75,6 +75,8 @@ export function StatTile({ icon, title, value, hint, highlight, onPress }: { ico
 }
 
 const styles = StyleSheet.create({
+  // Un ScrollView crece por defecto: sin esto la fila ocuparía parte del alto de la pantalla.
+  chipsRow: { flexGrow: 0, flexShrink: 0 },
   chips: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   chip: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.full, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
