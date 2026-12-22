@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Get,
   Post,
@@ -36,7 +37,9 @@ export class EventsController {
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'type', required: false })
   @ApiQuery({ name: 'businessId', required: false })
-  @ApiQuery({ name: 'upcoming', required: false })
+  @ApiQuery({ name: 'upcoming', required: false, description: 'true: solo los que no han terminado' })
+  @ApiQuery({ name: 'startsBefore', required: false, description: 'Fecha ISO límite de inicio' })
+  @ApiQuery({ name: 'isFree', required: false })
   findAll(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -44,7 +47,11 @@ export class EventsController {
     @Query('type') type?: string,
     @Query('businessId') businessId?: string,
     @Query('upcoming') upcoming?: string,
+    @Query('startsBefore') startsBefore?: string,
+    @Query('isFree') isFree?: string,
   ) {
+    const before = startsBefore ? new Date(startsBefore) : undefined;
+    if (before && Number.isNaN(before.getTime())) throw new BadRequestException('startsBefore no es una fecha válida');
     return this.eventsService.findAll(
       page ? +page : undefined,
       limit ? +limit : undefined,
@@ -53,6 +60,8 @@ export class EventsController {
         type,
         businessId,
         upcoming: upcoming === 'true',
+        startsBefore: before,
+        isFree: isFree === 'true' ? true : isFree === 'false' ? false : undefined,
       },
     );
   }
@@ -87,6 +96,14 @@ export class EventsController {
     @CurrentUser('role') userRole: string,
   ) {
     return this.eventsService.remove(id, userId, userRole);
+  }
+
+  @Get(':id/rsvp')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Mi respuesta a este evento (status null si no hay)' })
+  getMyRsvp(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.eventsService.getMyRsvp(id, userId);
   }
 
   @Post(':id/rsvp')

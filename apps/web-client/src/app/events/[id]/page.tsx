@@ -43,6 +43,15 @@ export default function EventDetailPage() {
     load();
   }, [load]);
 
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    eventsApi
+      .getMyRsvp(params.id as string)
+      .then((r) => setRsvpStatus(r.status))
+      .catch((e) => notifyError('load', e));
+  }, [params.id, userId]);
+
   const handleRsvp = async (status: string) => {
     if (!user) return router.push('/login');
     setRsvpLoading(true);

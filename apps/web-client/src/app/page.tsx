@@ -55,7 +55,7 @@ export default function HomePage() {
         const [listingsRes, businessesRes, eventsRes, categoriesRes] = await Promise.allSettled([
           listingsApi.getAll({ limit: 8 }),
           businessesApi.getAll({ limit: 6 }),
-          eventsApi.getAll({ limit: 4 }),
+          eventsApi.getAll({ limit: 4, upcoming: true }),
           categoriesApi.getAll({ lang: i18n.language }),
         ]);
 

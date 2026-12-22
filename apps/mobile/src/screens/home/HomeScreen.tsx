@@ -91,7 +91,7 @@ const HomeScreen: React.FC = () => {
     isError: eventsLoadingErr,
   } = useQuery({
     queryKey: ['events'],
-    queryFn: () => eventsApi.getAll({ limit: 5 }),
+    queryFn: () => eventsApi.getAll({ limit: 5, upcoming: true }),
   });
 
   const {

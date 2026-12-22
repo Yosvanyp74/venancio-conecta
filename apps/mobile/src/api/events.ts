@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { Event, PaginatedResponse } from '../types';
+import type { Event, MyRsvp, PaginatedResponse } from '../types';
 
 export const eventsApi = {
   getAll: (params?: Record<string, unknown>) =>
@@ -16,6 +16,9 @@ export const eventsApi = {
 
   delete: (id: string) =>
     apiClient.delete(`/events/${id}`).then((r) => r.data),
+
+  getMyRsvp: (id: string) =>
+    apiClient.get<MyRsvp>(`/events/${id}/rsvp`).then((r) => r.data),
 
   rsvp: (id: string, status: string) =>
     apiClient.post(`/events/${id}/rsvp`, { status }).then((r) => r.data),

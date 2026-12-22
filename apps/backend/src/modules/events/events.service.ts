@@ -11,7 +11,14 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
+import { eventHasEnded, notEndedWhere } from '../../common/utils/event-time';
 import { CreateEventDto, UpdateEventDto, RsvpEventDto } from './dto';
+
+/** Los asistentes se cuentan al momento: la columna `currentAttendees` no se mantiene. */
+const withAttendees = <T extends { _count: { rsvps: number } }>(event: T) => ({
+  ...event,
+  currentAttendees: event._count.rsvps,
+});
 
 @Injectable()
 export class EventsService {
@@ -57,6 +64,8 @@ export class EventsService {
       city?: string;
       businessId?: string;
       upcoming?: boolean;
+      startsBefore?: Date;
+      isFree?: boolean;
     },
   ): Promise<PaginatedResult<any>> {
     const take = Math.min(limit, MAX_LIMIT);
@@ -76,7 +85,9 @@ export class EventsService {
     if (filters?.status) where.status = filters.status;
     else where.status = 'PUBLISHED';
     if (filters?.businessId) where.businessId = filters.businessId;
-    if (filters?.upcoming) where.startDate = { gte: new Date() };
+    if (filters?.upcoming) where.AND = [notEndedWhere()];
+    if (filters?.startsBefore) where.startDate = { lte: filters.startsBefore };
+    if (filters?.isFree !== undefined) where.isFree = filters.isFree;
 
     const [events, total] = await Promise.all([
       this.prisma.event.findMany({
@@ -85,8 +96,8 @@ export class EventsService {
         take,
         orderBy: { startDate: 'asc' },
         include: {
-          business: { select: { id: true, name: true, slug: true } },
-          _count: { select: { rsvps: true } },
+          business: { select: { id: true, name: true, slug: true, logo: true } },
+          _count: { select: { rsvps: { where: { status: 'GOING' } } } },
         },
       }),
       this.prisma.event.count({ where }),
@@ -94,7 +105,7 @@ export class EventsService {
 
     const totalPages = Math.ceil(total / take);
     return {
-      data: events,
+      data: events.map(withAttendees),
       meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
     };
   }
@@ -103,7 +114,7 @@ export class EventsService {
     const event = await this.prisma.event.findUnique({
       where: { id },
       include: {
-        business: { select: { id: true, name: true, slug: true, userId: true } },
+        business: { select: { id: true, name: true, slug: true, userId: true, logo: true } },
         rsvps: {
           take: 20,
           orderBy: { createdAt: 'desc' },
@@ -111,12 +122,21 @@ export class EventsService {
             user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
           },
         },
-        _count: { select: { rsvps: true } },
+        _count: { select: { rsvps: { where: { status: 'GOING' } } } },
       },
     });
 
     if (!event) throw new NotFoundException('Evento no encontrado');
-    return event;
+    return withAttendees(event);
+  }
+
+  /** Respuesta del usuario a este evento (`null` si aún no respondió). */
+  async getMyRsvp(eventId: string, userId: string) {
+    const rsvp = await this.prisma.eventRsvp.findUnique({
+      where: { eventId_userId: { eventId, userId } },
+      select: { status: true },
+    });
+    return { status: rsvp?.status ?? null };
   }
 
   async update(id: string, userId: string, userRole: string, dto: UpdateEventDto) {
@@ -162,10 +182,12 @@ export class EventsService {
     if (!event) throw new NotFoundException('Evento no encontrado');
     if (event.status !== 'PUBLISHED') throw new BadRequestException('Este evento no está disponible');
 
+    if (eventHasEnded(event)) throw new BadRequestException('Este evento ya terminó');
+
     // Verificar capacidad para GOING
     if (dto.status === 'GOING' && event.maxAttendees) {
       const goingCount = await this.prisma.eventRsvp.count({
-        where: { eventId, status: 'GOING' },
+        where: { eventId, status: 'GOING', userId: { not: userId } },
       });
       if (goingCount >= event.maxAttendees) {
         throw new ConflictException('El evento ha alcanzado su capacidad máxima');

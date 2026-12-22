@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Linking,
   Alert,
+  AppState,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +18,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { eventsApi } from '@/api/events';
+import { apiErrorMessage } from '@/api/marketplace';
+import { addEventToCalendar, eventEnd, getCalendarState, removeEventFromCalendar } from '@/utils/eventCalendar';
 import { formatDateTime, formatPrice } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
 import ErrorState from '@/components/common/ErrorState';
@@ -39,35 +42,89 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     queryFn: () => eventsApi.getById(id),
   });
 
-  const rsvpMutation = useMutation({
-    mutationFn: () => eventsApi.rsvp(id, 'GOING'),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['event', id] });
-    },
-    onError: () => {
-      Alert.alert(t('mobile.common.error'), t('mobile.eventDetail.rsvpFailed'));
-    },
+  const rsvpQuery = useQuery({
+    queryKey: ['event', id, 'rsvp'],
+    queryFn: () => eventsApi.getMyRsvp(id),
+  });
+  const isGoing = rsvpQuery.data?.status === 'GOING';
+
+  const calendarKey = ['event', id, 'calendar'];
+  const { data: calendarState } = useQuery({
+    queryKey: calendarKey,
+    queryFn: () => getCalendarState(event!),
+    enabled: !!event,
+  });
+  const inCalendar = calendarState === 'saved' || calendarState === 'unverified';
+
+  // Al volver a la app: pudo haberse borrado o añadido desde el calendario.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') queryClient.invalidateQueries({ queryKey: ['event', id, 'calendar'] });
+    });
+    return () => sub.remove();
+  }, [id, queryClient]);
+
+  const addMutation = useMutation({
+    mutationFn: () => addEventToCalendar(event!),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: calendarKey }),
   });
 
-  const cancelRsvpMutation = useMutation({
-    mutationFn: () => eventsApi.cancelRsvp(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['event', id] });
+  const removeMutation = useMutation({
+    mutationFn: (_: { cancelled: boolean }) => removeEventFromCalendar(event!),
+    onSuccess: (previous, { cancelled }) => {
+      if (previous === 'unverified') {
+        Alert.alert(t('mobile.eventDetail.calendarManualTitle'), t('mobile.eventDetail.calendarManual'));
+      } else if (previous === 'saved' && cancelled) {
+        Alert.alert(t('mobile.eventDetail.rsvpCancelled'), t('mobile.eventDetail.calendarRemoved'));
+      }
     },
-    onError: () => {
-      Alert.alert(t('mobile.common.error'), t('mobile.eventDetail.cancelFailed'));
-    },
+    onError: () => Alert.alert(t('mobile.common.error'), t('mobile.eventDetail.calendarRemoveFailed')),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: calendarKey }),
   });
 
-  const isGoing = event?.userRsvp?.status === 'GOING';
-
-  const handleRsvp = () => {
-    if (isGoing) {
-      cancelRsvpMutation.mutate();
-    } else {
-      rsvpMutation.mutate();
+  const handleCalendar = () => {
+    if (!inCalendar) {
+      addMutation.mutate();
+      return;
     }
+    Alert.alert(t('mobile.eventDetail.inCalendar'), t('mobile.eventDetail.calendarRemoveAsk'), [
+      { text: t('mobile.eventDetail.keep'), style: 'cancel' },
+      {
+        text: t('mobile.eventDetail.remove'),
+        style: 'destructive',
+        onPress: () => removeMutation.mutate({ cancelled: false }),
+      },
+    ]);
   };
+
+  const rsvpMutation = useMutation({
+    mutationFn: async (going: boolean) => {
+      if (going) await eventsApi.rsvp(id, 'GOING');
+      else await eventsApi.cancelRsvp(id);
+    },
+    onSuccess: (_, going) => {
+      queryClient.setQueryData(['event', id, 'rsvp'], { status: going ? 'GOING' : null });
+      if (!going) {
+        removeMutation.mutate({ cancelled: true });
+      } else if (!inCalendar) {
+        Alert.alert(t('mobile.eventDetail.rsvpDone'), t('mobile.eventDetail.calendarAsk'), [
+          { text: t('mobile.eventDetail.notNow'), style: 'cancel' },
+          { text: t('mobile.eventDetail.addToCalendar'), onPress: () => addMutation.mutate() },
+        ]);
+      }
+    },
+    onError: (e, going) => {
+      Alert.alert(
+        t('mobile.common.error'),
+        apiErrorMessage(e) ?? t(going ? 'mobile.eventDetail.rsvpFailed' : 'mobile.eventDetail.cancelFailed'),
+      );
+    },
+    // Aunque falle: pudo haberse respondido desde otro dispositivo.
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['event', id] });
+      queryClient.invalidateQueries({ queryKey: ['events'] });
+    },
+  });
 
   if (isLoading) {
     return (
@@ -84,6 +141,10 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       </View>
     );
   }
+
+  const hasEnded = eventEnd(event) < new Date();
+  // Sin hora de fin la API devuelve fin = inicio: no se repite.
+  const showEnd = new Date(event.endDate) > new Date(event.startDate);
 
   return (
     <View style={styles.container}>
@@ -116,10 +177,29 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             <View style={styles.infoTextContainer}>
               <Text style={styles.infoLabel}>{t('mobile.eventDetail.dateTime')}</Text>
               <Text style={styles.infoValue}>
-                {formatDateTime(event.startDate)} — {formatDateTime(event.endDate)}
+                {formatDateTime(event.startDate)}
+                {showEnd ? ` — ${formatDateTime(event.endDate)}` : ''}
               </Text>
             </View>
           </View>
+
+          {!hasEnded && (
+            <TouchableOpacity
+              style={[styles.calendarButton, inCalendar && styles.calendarButtonSaved]}
+              onPress={handleCalendar}
+              disabled={addMutation.isPending || removeMutation.isPending}
+              accessibilityRole="button"
+            >
+              <Ionicons
+                name={inCalendar ? 'checkmark-circle' : 'notifications-outline'}
+                size={18}
+                color={colors.primary}
+              />
+              <Text style={styles.calendarButtonText}>
+                {t(inCalendar ? 'mobile.eventDetail.inCalendar' : 'mobile.eventDetail.addToCalendar')}
+              </Text>
+            </TouchableOpacity>
+          )}
 
           {/* Location */}
           <TouchableOpacity
@@ -242,31 +322,43 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           )}
         </View>
 
-        <View style={{ height: 100 }} />
       </ScrollView>
 
       {/* Bottom RSVP Button */}
       <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={[styles.rsvpButton, isGoing && styles.rsvpButtonCancel]}
-          onPress={handleRsvp}
-          disabled={rsvpMutation.isPending || cancelRsvpMutation.isPending}
-        >
-          {(rsvpMutation.isPending || cancelRsvpMutation.isPending) ? (
-            <ActivityIndicator size="small" color={colors.white} />
-          ) : (
-            <>
-              <Ionicons
-                name={isGoing ? 'close-circle-outline' : 'checkmark-circle-outline'}
-                size={20}
-                color={colors.white}
-              />
-              <Text style={styles.rsvpButtonText}>
-                {isGoing ? t('mobile.eventDetail.cancelRsvp') : t('mobile.eventDetail.rsvp')}
-              </Text>
-            </>
-          )}
-        </TouchableOpacity>
+        {hasEnded ? (
+          <Text style={styles.endedText}>{t('mobile.eventDetail.ended')}</Text>
+        ) : rsvpQuery.isError ? (
+          <TouchableOpacity style={styles.rsvpButton} onPress={() => { void rsvpQuery.refetch(); }}>
+            <Text style={styles.rsvpButtonText}>{t('mobile.common.retry')}</Text>
+          </TouchableOpacity>
+        ) : (
+          // Misma altura en los dos estados: al confirmar no debe moverse nada.
+          <TouchableOpacity
+            style={[styles.rsvpButton, isGoing && styles.goingBar]}
+            onPress={() => rsvpMutation.mutate(!isGoing)}
+            disabled={rsvpMutation.isPending || rsvpQuery.isLoading}
+            accessibilityRole="button"
+            accessibilityLabel={t(isGoing ? 'mobile.eventDetail.cancelRsvp' : 'mobile.eventDetail.rsvp')}
+          >
+            {rsvpMutation.isPending || rsvpQuery.isLoading ? (
+              <ActivityIndicator size="small" color={isGoing ? colors.primary : colors.white} />
+            ) : isGoing ? (
+              <>
+                <View style={styles.goingRow}>
+                  <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+                  <Text style={styles.goingText}>{t('mobile.eventDetail.going')}</Text>
+                </View>
+                <Text style={styles.cancelText}>{t('mobile.eventDetail.cancelRsvp')}</Text>
+              </>
+            ) : (
+              <>
+                <Ionicons name="checkmark-circle-outline" size={20} color={colors.white} />
+                <Text style={styles.rsvpButtonText}>{t('mobile.eventDetail.rsvp')}</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
@@ -319,6 +411,53 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: spacing.md,
     gap: spacing.md,
+  },
+  calendarButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    borderColor: colors.primarySoft,
+    backgroundColor: colors.primarySoft,
+  },
+  calendarButtonText: {
+    ...typography.bodySmall,
+    fontWeight: '600',
+    color: colors.primary,
+  },
+  calendarButtonSaved: {
+    backgroundColor: colors.background,
+    borderColor: colors.primary,
+  },
+  goingBar: {
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.primarySoft,
+  },
+  goingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  goingText: {
+    ...typography.body,
+    fontWeight: '600',
+    color: colors.primary,
+  },
+  cancelText: {
+    ...typography.bodySmall,
+    fontWeight: '600',
+    color: colors.error,
+  },
+  endedText: {
+    ...typography.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
   infoTextContainer: {
     flex: 1,
@@ -422,11 +561,8 @@ const styles = StyleSheet.create({
     color: colors.primary,
     flex: 1,
   },
+  // En el flujo normal, no flotando: así nunca tapa el final del contenido.
   bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     paddingBottom: spacing.lg,
@@ -434,6 +570,7 @@ const styles = StyleSheet.create({
     ...shadows.lg,
   },
   rsvpButton: {
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -441,9 +578,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderRadius: borderRadius.lg,
     gap: spacing.sm,
-  },
-  rsvpButtonCancel: {
-    backgroundColor: colors.error,
   },
   rsvpButtonText: {
     ...typography.body,

@@ -28,7 +28,7 @@ export default function EventsPage() {
     setLoading(true);
     setLoadFailed(false);
     try {
-      const params: Record<string, any> = { page, limit: 12 };
+      const params: Record<string, any> = { page, limit: 12, upcoming: true };
       if (search) params.search = search;
       const res = await eventsApi.getAll(params);
       setEvents(res.data || []);

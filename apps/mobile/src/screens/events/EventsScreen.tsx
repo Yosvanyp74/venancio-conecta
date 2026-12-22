@@ -41,14 +41,15 @@ const EventsScreen: React.FC<Props> = ({ navigation }) => {
     switch (filter) {
       case 'week': {
         const endOfWeek = new Date(now);
-        endOfWeek.setDate(now.getDate() + (7 - now.getDay()));
-        return { startDateFrom: now.toISOString(), startDateTo: endOfWeek.toISOString() };
+        endOfWeek.setDate(now.getDate() + ((7 - now.getDay()) % 7)); // hasta el domingo incluido
+        endOfWeek.setHours(23, 59, 59, 999);
+        return { upcoming: true, startsBefore: endOfWeek.toISOString() };
       }
       case 'free':
-        return { isFree: true };
+        return { upcoming: true, isFree: true };
       case 'upcoming':
       default:
-        return { startDateFrom: now.toISOString() };
+        return { upcoming: true };
     }
   };
 

@@ -15,6 +15,11 @@ export interface EventRsvp {
   createdAt: string;
 }
 
+/** `GET /events/:id/rsvp`: respuesta del usuario actual. */
+export interface MyRsvp {
+  status: 'GOING' | 'INTERESTED' | 'NOT_GOING' | null;
+}
+
 export interface Event {
   id: string;
   businessId?: string | null;
@@ -43,7 +48,6 @@ export interface Event {
   updatedAt?: string;
   business?: BusinessRef;
   _count?: { rsvps: number };
-  userRsvp?: EventRsvp;
 }
 
 // ---- Vagas (empleo) ----
