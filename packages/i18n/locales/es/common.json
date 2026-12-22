@@ -521,6 +521,18 @@
         "from": "Desde {{amount}}",
         "to": "Hasta {{amount}}",
         "none": "—"
+      },
+      "detail": {
+        "back": "Volver a empleos",
+        "notFound": "Empleo no encontrado.",
+        "deleteConfirm": "¿Eliminar este empleo y sus postulaciones? No se puede deshacer.",
+        "dailyPay": "Pago por día",
+        "positions": "Puestos",
+        "applications": "Postulaciones",
+        "days": "Días de trabajo",
+        "requirements": "Requisitos",
+        "responsibilities": "Responsabilidades",
+        "benefits": "Beneficios"
       }
     },
     "coupons": {

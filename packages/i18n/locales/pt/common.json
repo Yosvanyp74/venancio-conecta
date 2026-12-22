@@ -521,6 +521,18 @@
         "from": "A partir de {{amount}}",
         "to": "Até {{amount}}",
         "none": "—"
+      },
+      "detail": {
+        "back": "Voltar às vagas",
+        "notFound": "Vaga não encontrada.",
+        "deleteConfirm": "Excluir esta vaga e suas candidaturas? Não é possível desfazer.",
+        "dailyPay": "Pagamento por dia",
+        "positions": "Vagas",
+        "applications": "Candidaturas",
+        "days": "Dias de trabalho",
+        "requirements": "Requisitos",
+        "responsibilities": "Responsabilidades",
+        "benefits": "Benefícios"
       }
     },
     "coupons": {
