@@ -31,7 +31,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       const response = await authApi.login(data);
       localStorage.setItem('accessToken', response.accessToken);
       localStorage.setItem('refreshToken', response.refreshToken);
-      set({ user: response.user, isAuthenticated: true, isLoading: false });
+      // La respuesta del acceso trae pocos datos: el perfil completo se pide aparte.
+      const user = await authApi.getMe().catch(() => response.user);
+      set({ user, isAuthenticated: true, isLoading: false });
     } catch (err: any) {
       const message = err.response?.data?.message || i18n.t('web.auth.loginFailed');
       set({ error: message, isLoading: false });
@@ -45,7 +47,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       const response = await authApi.register(data);
       localStorage.setItem('accessToken', response.accessToken);
       localStorage.setItem('refreshToken', response.refreshToken);
-      set({ user: response.user, isAuthenticated: true, isLoading: false });
+      // La respuesta del acceso trae pocos datos: el perfil completo se pide aparte.
+      const user = await authApi.getMe().catch(() => response.user);
+      set({ user, isAuthenticated: true, isLoading: false });
     } catch (err: any) {
       const message = err.response?.data?.message || i18n.t('web.auth.registerFailed');
       set({ error: message, isLoading: false });

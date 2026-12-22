@@ -41,7 +41,7 @@
   "lastName": "Sobrenome",
   "phone": "Telefone",
   "city": "Cidade",
-  "state": "Província",
+  "state": "Estado",
   "bio": "Bio",
   "role": "Cargo",
   "status": "Status"
