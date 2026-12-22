@@ -11,6 +11,7 @@ import {
   Linking,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -27,6 +28,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const COVER_HEIGHT = 240;
 
 const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { id } = route.params;
   const queryClient = useQueryClient();
@@ -97,7 +99,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           )}
 
           <TouchableOpacity
-            style={styles.overlayBackButton}
+            style={[styles.overlayBackButton, { top: insets.top + spacing.sm }]}
             onPress={() => navigation.goBack()}
           >
             <Ionicons name="arrow-back" size={24} color={colors.white} />
@@ -295,7 +297,6 @@ const styles = StyleSheet.create({
   },
   overlayBackButton: {
     position: 'absolute',
-    top: spacing.xxl,
     left: spacing.md,
     width: 40,
     height: 40,

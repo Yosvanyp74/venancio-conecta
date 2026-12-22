@@ -12,6 +12,7 @@ import {
   Share,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -33,6 +34,7 @@ const LOGO_SIZE = 80;
 type TabKey = 'catalog' | 'info' | 'posts' | 'reviews';
 
 const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { id } = route.params;
   const queryClient = useQueryClient();
@@ -286,14 +288,14 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {/* Overlay buttons */}
           <TouchableOpacity
-            style={[styles.overlayButton, styles.overlayBackButton]}
+            style={[styles.overlayButton, styles.overlayBackButton, { top: insets.top + spacing.sm }]}
             onPress={() => navigation.goBack()}
           >
             <Ionicons name="arrow-back" size={24} color={colors.white} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.overlayButton, styles.overlayShareButton]}
+            style={[styles.overlayButton, styles.overlayShareButton, { top: insets.top + spacing.sm }]}
             onPress={handleShare}
           >
             <Ionicons name="share-outline" size={24} color={colors.white} />
@@ -439,7 +441,6 @@ const styles = StyleSheet.create({
   },
   overlayButton: {
     position: 'absolute',
-    top: spacing.xxl,
     width: 40,
     height: 40,
     borderRadius: borderRadius.full,

@@ -10,6 +10,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Keyboard,
+  Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -48,12 +49,6 @@ const SearchScreen: React.FC = () => {
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const debouncedQuery = useDebounce(query, 300);
-
-  useEffect(() => {
-    // Auto-focus on mount
-    const timer = setTimeout(() => inputRef.current?.focus(), 100);
-    return () => clearTimeout(timer);
-  }, []);
 
   // Trending searches
   const { data: trending } = useQuery({
@@ -293,6 +288,8 @@ const SearchScreen: React.FC = () => {
             );
           }}
           contentContainerStyle={styles.resultsList}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -307,9 +304,12 @@ const SearchScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {renderSearchBar()}
-      {showIdle && renderIdleState()}
-      {showSuggestionsList && renderSuggestions()}
-      {submittedQuery && renderResults()}
+      {/* Tocar fuera de la barra cierra el teclado, que si no tapa las pestañas. */}
+      <Pressable style={styles.content} onPress={Keyboard.dismiss} accessible={false}>
+        {showIdle && renderIdleState()}
+        {showSuggestionsList && renderSuggestions()}
+        {!!submittedQuery && renderResults()}
+      </Pressable>
     </SafeAreaView>
   );
 };
@@ -318,6 +318,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  content: {
+    flex: 1,
   },
   searchBarContainer: {
     paddingHorizontal: spacing.md,
