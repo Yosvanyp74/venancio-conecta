@@ -156,6 +156,39 @@ export class ListingsService {
     };
   }
 
+  /** Publicaciones del propio usuario, también las pendientes, vendidas o inactivas. */
+  async getMine(
+    userId: string,
+    page = DEFAULT_PAGE,
+    limit = DEFAULT_LIMIT,
+    language: SupportedLanguage = 'pt',
+  ): Promise<PaginatedResult<any>> {
+    const take = Math.min(limit, MAX_LIMIT);
+    const where = { userId, deletedAt: null };
+    const [listings, total] = await Promise.all([
+      this.prisma.listing.findMany({
+        where,
+        skip: (page - 1) * take,
+        take,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          images: { take: 1, orderBy: { order: 'asc' } },
+          category: { select: { id: true, nameEs: true, namePt: true } },
+        },
+      }),
+      this.prisma.listing.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / take);
+    return {
+      data: listings.map((listing) => ({
+        ...listing,
+        category: localizeCategory(listing.category, language),
+      })),
+      meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+    };
+  }
+
   async findById(id: string, language: SupportedLanguage = 'pt') {
     const listing = await this.prisma.listing.findUnique({
       where: { id, deletedAt: null },
@@ -223,6 +256,10 @@ export class ListingsService {
     const listing = await this.prisma.listing.findUnique({ where: { id: listingId } });
     if (!listing) throw new NotFoundException('Publicación no encontrada');
 
+    if (listing.userId === userId) {
+      throw new BadRequestException('No puedes guardar en favoritos tu propia publicación');
+    }
+
     const existing = await this.prisma.favoriteListing.findUnique({
       where: { userId_listingId: { userId, listingId } },
     });
@@ -250,13 +287,21 @@ export class ListingsService {
     return { message: 'Publicación eliminada de favoritos' };
   }
 
+  async getMyFavoriteIds(userId: string): Promise<string[]> {
+    const favorites = await this.prisma.favoriteListing.findMany({
+      where: { userId, listing: { deletedAt: null } },
+      select: { listingId: true },
+    });
+    return favorites.map((f) => f.listingId);
+  }
+
   async getMyFavorites(userId: string, page = DEFAULT_PAGE, limit = DEFAULT_LIMIT): Promise<PaginatedResult<any>> {
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
 
     const [favorites, total] = await Promise.all([
       this.prisma.favoriteListing.findMany({
-        where: { userId },
+        where: { userId, listing: { deletedAt: null } },
         skip,
         take,
         orderBy: { createdAt: 'desc' },
@@ -269,7 +314,7 @@ export class ListingsService {
           },
         },
       }),
-      this.prisma.favoriteListing.count({ where: { userId } }),
+      this.prisma.favoriteListing.count({ where: { userId, listing: { deletedAt: null } } }),
     ]);
 
     const totalPages = Math.ceil(total / take);

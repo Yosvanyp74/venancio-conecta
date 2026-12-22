@@ -11,15 +11,15 @@ import {
   Share,
   NativeSyntheticEvent,
   NativeScrollEvent,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
+import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate, fullName } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
 import type { HomeStackParamList, Listing } from '@/types';
@@ -34,7 +34,6 @@ const ListingDetailScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteType>();
   const { id } = route.params;
-  const queryClient = useQueryClient();
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
@@ -44,16 +43,7 @@ const ListingDetailScreen: React.FC = () => {
     queryFn: () => listingsApi.getById(id),
   });
 
-  const favoriteMutation = useMutation({
-    mutationFn: () =>
-      listing?.isFavorited ? listingsApi.unfavorite(id) : listingsApi.favorite(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['listing', id] });
-    },
-    onError: () => {
-      Alert.alert(t('mobile.common.error'), t('mobile.listingDetail.favoriteFailed'));
-    },
-  });
+  const { isFavorite, isOwn, canFavorite, toggle } = useFavorite(listing);
 
   const handleShare = useCallback(async () => {
     if (!listing) return;
@@ -168,16 +158,18 @@ const ListingDetailScreen: React.FC = () => {
               <TouchableOpacity style={styles.overlayButton} onPress={handleShare}>
                 <Ionicons name="share-outline" size={22} color={colors.white} />
               </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.overlayButton}
-                onPress={() => favoriteMutation.mutate()}
-              >
-                <Ionicons
-                  name={listing.isFavorited ? 'heart' : 'heart-outline'}
-                  size={22}
-                  color={listing.isFavorited ? colors.error : colors.white}
-                />
-              </TouchableOpacity>
+              {canFavorite && (
+                <TouchableOpacity
+                  style={styles.overlayButton}
+                  onPress={toggle}
+                >
+                  <Ionicons
+                    name={isFavorite ? 'heart' : 'heart-outline'}
+                    size={22}
+                    color={isFavorite ? colors.error : colors.white}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
           </SafeAreaView>
 
@@ -330,37 +322,39 @@ const ListingDetailScreen: React.FC = () => {
         <View style={{ height: 80 }} />
       </ScrollView>
 
-      {/* Bottom Fixed Bar */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={styles.contactButton}
-          onPress={() => {
-            if (listing.user) {
-              (navigation as any).navigate('MessagesTab', {
-                screen: 'Chat',
-                params: {
-                  userId: listing.user.id,
-                  userName: fullName(listing.user.firstName, listing.user.lastName),
-                  userAvatar: listing.user.avatar,
-                },
-              });
-            }
-          }}
-        >
-          <Ionicons name="chatbubble-outline" size={20} color={colors.white} />
-          <Text style={styles.contactButtonText}>{t('mobile.listingDetail.contactSeller')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.favoriteButton}
-          onPress={() => favoriteMutation.mutate()}
-        >
-          <Ionicons
-            name={listing.isFavorited ? 'heart' : 'heart-outline'}
-            size={24}
-            color={listing.isFavorited ? colors.error : colors.text}
-          />
-        </TouchableOpacity>
-      </View>
+      {/* Contactar y guardar: no tiene sentido en un anuncio propio */}
+      {!isOwn && (
+        <View style={styles.bottomBar}>
+          <TouchableOpacity
+            style={styles.contactButton}
+            onPress={() => {
+              if (listing.user) {
+                (navigation as any).navigate('MessagesTab', {
+                  screen: 'Chat',
+                  params: {
+                    userId: listing.user.id,
+                    userName: fullName(listing.user.firstName, listing.user.lastName),
+                    userAvatar: listing.user.avatar,
+                  },
+                });
+              }
+            }}
+          >
+            <Ionicons name="chatbubble-outline" size={20} color={colors.white} />
+            <Text style={styles.contactButtonText}>{t('mobile.listingDetail.contactSeller')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.favoriteButton}
+            onPress={toggle}
+          >
+            <Ionicons
+              name={isFavorite ? 'heart' : 'heart-outline'}
+              size={24}
+              color={isFavorite ? colors.error : colors.text}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
     </SafeAreaView>
   );
 };

@@ -110,6 +110,14 @@
       "fair": "Regular",
       "poor": "Para reparar"
     },
+    "listingStatus": {
+      "DRAFT": "Borrador",
+      "ACTIVE": "Activa",
+      "SOLD": "Vendida",
+      "INACTIVE": "Inactiva",
+      "PENDING_APPROVAL": "En revisión",
+      "REJECTED": "Rechazada"
+    },
     "listingType": {
       "PRODUCT": "Producto",
       "SERVICE": "Servicio",

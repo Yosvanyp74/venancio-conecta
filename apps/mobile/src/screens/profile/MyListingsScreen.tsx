@@ -9,13 +9,13 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { StackNavigationProp } from '@react-navigation/stack';
 
 import { listingsApi } from '@/api/listings';
-import { useAuthStore } from '@/store/authStore';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import ListingCard from '@/components/cards/ListingCard';
 import type { Listing, PaginatedResponse, ProfileStackParamList } from '@/types';
@@ -23,9 +23,9 @@ import type { Listing, PaginatedResponse, ProfileStackParamList } from '@/types'
 type NavigationProp = StackNavigationProp<ProfileStackParamList, 'MyListings'>;
 
 function MyListingsScreen() {
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
-  const { user } = useAuthStore();
 
   const {
     data,
@@ -38,7 +38,7 @@ function MyListingsScreen() {
   } = useInfiniteQuery({
     queryKey: ['myListings'],
     queryFn: ({ pageParam = 1 }) =>
-      listingsApi.getAll({ page: pageParam, limit: 20, userId: user?.id }),
+      listingsApi.getMine({ page: pageParam, limit: 20 }),
     getNextPageParam: (lastPage: PaginatedResponse<Listing>) => {
       const { page, totalPages } = lastPage.meta;
       return page < totalPages ? page + 1 : undefined;
@@ -79,7 +79,7 @@ function MyListingsScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
@@ -99,7 +99,11 @@ function MyListingsScreen() {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <View style={styles.cardWrapper}>
-              <ListingCard listing={item} onPress={() => navigation.navigate('ListingDetail' as any, { id: item.id })} />
+              <ListingCard
+                listing={item}
+                showStatus
+                onPress={() => navigation.navigate('ListingDetail', { id: item.id })}
+              />
             </View>
           )}
           numColumns={2}
@@ -138,7 +142,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.lg,
     paddingBottom: spacing.sm,
     backgroundColor: colors.white,
     ...shadows.sm,

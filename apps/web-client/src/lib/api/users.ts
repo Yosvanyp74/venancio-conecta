@@ -2,7 +2,7 @@ import apiClient from './client';
 
 export const usersApi = {
   getProfile: async () => {
-    const { data } = await apiClient.get('/users/profile');
+    const { data } = await apiClient.get('/users/profile/me');
     return data;
   },
 
@@ -12,17 +12,17 @@ export const usersApi = {
   },
 
   changePassword: async (payload: { currentPassword: string; newPassword: string }) => {
-    const { data } = await apiClient.patch('/users/change-password', payload);
+    const { data } = await apiClient.patch('/users/password', payload);
     return data;
   },
 
   getMyListings: async (params?: Record<string, any>) => {
-    const { data } = await apiClient.get('/users/my-listings', { params });
+    const { data } = await apiClient.get('/listings/mine', { params });
     return data;
   },
 
   getFavorites: async (params?: Record<string, any>) => {
-    const { data } = await apiClient.get('/users/favorites', { params });
+    const { data } = await apiClient.get('/listings/favorites', { params });
     return data;
   },
 

@@ -7,6 +7,9 @@ export const listingsApi = {
   getAll: (params?: Record<string, unknown>) =>
     apiClient.get<PaginatedResponse<Listing>>('/listings', { params }).then((r) => r.data),
 
+  getMine: (params?: Record<string, unknown>) =>
+    apiClient.get<PaginatedResponse<Listing>>('/listings/mine', { params }).then((r) => r.data),
+
   getById: (id: string) =>
     apiClient.get<Listing>(`/listings/${id}`).then((r) => r.data),
 
@@ -24,6 +27,9 @@ export const listingsApi = {
 
   unfavorite: (id: string) =>
     apiClient.delete(`/listings/${id}/favorite`).then((r) => r.data),
+
+  getFavoriteIds: () =>
+    apiClient.get<string[]>('/listings/favorites/ids').then((r) => r.data),
 
   getFavorites: (params?: Record<string, unknown>) =>
     apiClient.get<PaginatedResponse<Listing>>('/listings/favorites', { params }).then((r) => r.data),

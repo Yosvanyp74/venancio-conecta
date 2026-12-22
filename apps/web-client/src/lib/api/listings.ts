@@ -26,6 +26,11 @@ export const listingsApi = {
     await apiClient.delete(`/listings/${id}`);
   },
 
+  getFavoriteIds: async (): Promise<string[]> => {
+    const res = await apiClient.get('/listings/favorites/ids');
+    return res.data;
+  },
+
   favorite: async (id: string): Promise<void> => {
     await apiClient.post(`/listings/${id}/favorite`);
   },

@@ -46,6 +46,14 @@ export default function ListingDetailPage() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!user) return setIsFavorited(false);
+    listingsApi
+      .getFavoriteIds()
+      .then((ids) => setIsFavorited(ids.includes(params.id as string)))
+      .catch((e) => notifyError('load', e));
+  }, [user, params.id]);
+
   const handleFavorite = async () => {
     if (!user) return router.push('/login');
     try {
@@ -206,17 +214,19 @@ export default function ListingDetailPage() {
             )}
 
             <div className="mt-6 space-y-3">
-              <button
-                onClick={handleFavorite}
-                className={`w-full flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
-                  isFavorited
-                    ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                <Heart className={`h-4 w-4 ${isFavorited ? 'fill-red-500' : ''}`} />
-                {isFavorited ? t('common.listingDetail.saved') : t('common.listingDetail.save')}
-              </button>
+              {(user?.id !== listing.userId || isFavorited) && (
+                <button
+                  onClick={handleFavorite}
+                  className={`w-full flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
+                    isFavorited
+                      ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  <Heart className={`h-4 w-4 ${isFavorited ? 'fill-red-500' : ''}`} />
+                  {isFavorited ? t('common.listingDetail.saved') : t('common.listingDetail.save')}
+                </button>
+              )}
               <button className="btn-secondary w-full flex items-center justify-center gap-2">
                 <Share2 className="h-4 w-4" />
                 {t('common.listingDetail.share')}

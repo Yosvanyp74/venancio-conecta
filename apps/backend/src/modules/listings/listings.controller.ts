@@ -43,6 +43,8 @@ export class ListingsController {
   @ApiQuery({ name: 'city', required: false })
   @ApiQuery({ name: 'condition', required: false })
   @ApiQuery({ name: 'sort', required: false })
+  @ApiQuery({ name: 'userId', required: false })
+  @ApiQuery({ name: 'businessId', required: false })
   @ApiQuery({ name: 'lang', required: false })
   findAll(
     @Query('page') page?: string,
@@ -55,6 +57,8 @@ export class ListingsController {
     @Query('city') city?: string,
     @Query('condition') condition?: string,
     @Query('sort') sort?: string,
+    @Query('userId') userId?: string,
+    @Query('businessId') businessId?: string,
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
   ) {
@@ -71,9 +75,38 @@ export class ListingsController {
         city,
         condition,
         sort,
+        userId,
+        businessId,
       },
       language,
     );
+  }
+
+  @Get('mine')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Mis publicaciones (todos los estados)' })
+  getMine(
+    @CurrentUser('id') userId: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('lang') lang?: string,
+    @Headers('accept-language') acceptLanguage?: string,
+  ) {
+    return this.listingsService.getMine(
+      userId,
+      page ? +page : undefined,
+      limit ? +limit : undefined,
+      resolveLanguage(lang, acceptLanguage),
+    );
+  }
+
+  @Get('favorites/ids')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'IDs de mis favoritos (para marcar los corazones)' })
+  getMyFavoriteIds(@CurrentUser('id') userId: string) {
+    return this.listingsService.getMyFavoriteIds(userId);
   }
 
   @Get('favorites')

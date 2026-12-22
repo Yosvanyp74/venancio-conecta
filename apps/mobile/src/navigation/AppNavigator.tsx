@@ -135,6 +135,8 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="Profile" component={ProfileScreen} />
     <ProfileStack.Screen name="EditProfile" component={EditProfileScreen} />
     <ProfileStack.Screen name="MyListings" component={MyListingsScreen} />
+    <ProfileStack.Screen name="ListingDetail" component={ListingDetailScreen as any} />
+    <ProfileStack.Screen name="BusinessDetail" component={BusinessDetailScreen as any} />
     <ProfileStack.Screen name="Favorites" component={FavoritesScreen} />
     <ProfileStack.Screen name="Settings" component={SettingsScreen} />
     <ProfileStack.Screen name="Notifications" component={NotificationsScreen} />

@@ -4,16 +4,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { Listing } from '@/types';
+import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate } from '@/utils/format';
 
 interface ListingCardProps {
   listing: Listing;
   onPress: () => void;
   horizontal?: boolean;
+  /** Muestra el estado cuando el anuncio no está activo (para «Mis anuncios»). */
+  showStatus?: boolean;
 }
 
-const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal = false }) => {
+const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal = false, showStatus = false }) => {
   const { t } = useTranslation();
+  const { isFavorite, canFavorite, toggle } = useFavorite(listing);
   const hasImage = listing.images && listing.images.length > 0;
   const [imageFailed, setImageFailed] = useState(false);
   const imageUri = hasImage && !imageFailed ? listing.images![0].thumbnail || listing.images![0].url : null;
@@ -30,12 +34,19 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
               <Ionicons name="image-outline" size={32} color={colors.textMuted} />
             </View>
           )}
-          {listing.isFavorited !== undefined && (
-            <TouchableOpacity style={styles.heartIconHorizontal}>
+          {canFavorite && (
+            <TouchableOpacity
+              style={styles.heartIconHorizontal}
+              onPress={toggle}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t('mobile.profile.favorites')}
+              accessibilityState={{ selected: isFavorite }}
+            >
               <Ionicons
-                name={listing.isFavorited ? 'heart' : 'heart-outline'}
+                name={isFavorite ? 'heart' : 'heart-outline'}
                 size={18}
-                color={listing.isFavorited ? colors.error : colors.white}
+                color={isFavorite ? colors.error : colors.white}
               />
             </TouchableOpacity>
           )}
@@ -83,13 +94,28 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
           </View>
         )}
 
-        <TouchableOpacity style={styles.heartIcon}>
-          <Ionicons
-            name={listing.isFavorited ? 'heart' : 'heart-outline'}
-            size={20}
-            color={listing.isFavorited ? colors.error : colors.white}
-          />
-        </TouchableOpacity>
+        {canFavorite && (
+          <TouchableOpacity
+            style={styles.heartIcon}
+            onPress={toggle}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t('mobile.profile.favorites')}
+            accessibilityState={{ selected: isFavorite }}
+          >
+            <Ionicons
+              name={isFavorite ? 'heart' : 'heart-outline'}
+              size={20}
+              color={isFavorite ? colors.error : colors.white}
+            />
+          </TouchableOpacity>
+        )}
+
+        {showStatus && listing.status !== 'ACTIVE' && (
+          <View style={styles.statusBadge}>
+            <Text style={styles.featuredText}>{t(`mobile.enums.listingStatus.${listing.status}`)}</Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.info}>
@@ -165,6 +191,15 @@ const styles = StyleSheet.create({
     ...typography.tiny,
     color: colors.white,
     fontWeight: 'bold',
+  },
+  statusBadge: {
+    position: 'absolute',
+    bottom: spacing.sm,
+    left: spacing.sm,
+    backgroundColor: colors.overlay,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: borderRadius.sm,
   },
   heartIcon: {
     position: 'absolute',
