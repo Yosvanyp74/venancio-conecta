@@ -7,6 +7,7 @@ import { join } from 'path';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { AppModule } from './app.module';
+import { PrismaExceptionFilter } from './common/filters';
 import { CorsIoAdapter } from './common/ws/cors-io.adapter';
 
 async function bootstrap() {
@@ -42,6 +43,9 @@ async function bootstrap() {
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language', 'X-City'],
   });
+
+  // Registro inexistente → 404, duplicado → 409... en vez de un 500
+  app.useGlobalFilters(new PrismaExceptionFilter());
 
   // Validación global de DTOs
   app.useGlobalPipes(
