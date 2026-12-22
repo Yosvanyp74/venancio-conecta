@@ -17,7 +17,7 @@ import {
   ApiBody,
 } from '@nestjs/swagger';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { UploadsService } from './uploads.service';
+import { MAX_DOCUMENT_SIZE, MAX_IMAGE_SIZE, UploadsService } from './uploads.service';
 import { UploadFolder, DeleteFileDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards';
 import { CurrentUser } from '../../common/decorators';
@@ -41,7 +41,7 @@ export class UploadsController {
       },
     },
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_IMAGE_SIZE } }))
   uploadImage(
     @UploadedFile() file: Express.Multer.File,
     @Query('folder') folder: UploadFolder,
@@ -65,7 +65,7 @@ export class UploadsController {
       },
     },
   })
-  @UseInterceptors(FilesInterceptor('files', 10))
+  @UseInterceptors(FilesInterceptor('files', 10, { limits: { fileSize: MAX_IMAGE_SIZE } }))
   uploadImages(
     @UploadedFiles() files: Express.Multer.File[],
     @Query('folder') folder: UploadFolder,
@@ -86,7 +86,7 @@ export class UploadsController {
       },
     },
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_DOCUMENT_SIZE } }))
   uploadDocument(
     @UploadedFile() file: Express.Multer.File,
     @Query('folder') folder: UploadFolder,

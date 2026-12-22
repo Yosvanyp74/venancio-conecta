@@ -12,6 +12,7 @@ import { RedisService } from '../../redis/redis.service';
 import { SettingsService } from '../settings/settings.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
+import { thumbnailPathOf } from '../uploads/image-optimizer';
 import { CreateListingDto, UpdateListingDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
 
@@ -56,6 +57,7 @@ export class ListingsService {
         data: imageUrls.map((url, index) => ({
           listingId: listing.id,
           url,
+          thumbnail: thumbnailPathOf(url),
           order: index,
         })),
       });

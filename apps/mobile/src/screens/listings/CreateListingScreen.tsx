@@ -18,7 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -119,6 +119,7 @@ const CreateListingScreen: React.FC = () => {
   const isNegotiable = watch('isNegotiable');
   const selectedCategory = categories?.find((c) => c.id === selectedCategoryId);
 
+  const queryClient = useQueryClient();
   const createMutation = useMutation({
     mutationFn: async (data: ListingFormData) => {
       let imageUrls: string[] = [];
@@ -163,6 +164,7 @@ const CreateListingScreen: React.FC = () => {
       return listingsApi.create({ ...data, imageUrls } as any);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myListings'] });
       Alert.alert(t('mobile.createListing.successTitle'), t('mobile.createListing.successMessage'), [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
@@ -185,6 +187,8 @@ const CreateListingScreen: React.FC = () => {
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
       quality: 0.8,
+      // JPEG en vez de HEIC: el servidor lo procesa mucho más rápido.
+      preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
       selectionLimit: Math.max(maxImages - selectedImages.length, 1),
     });
 

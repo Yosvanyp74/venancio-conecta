@@ -1,7 +1,8 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { UploadUrlsInterceptor } from './common/interceptors';
 import {
   appConfig,
   databaseConfig,
@@ -83,6 +84,11 @@ import { AppService } from './app.service';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    // Direcciones de archivos subidos (ruta en la base, URL completa en la respuesta)
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: UploadUrlsInterceptor,
     },
   ],
 })

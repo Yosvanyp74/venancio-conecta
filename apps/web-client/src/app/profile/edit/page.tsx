@@ -61,7 +61,7 @@ export default function EditProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const res = await uploadsApi.uploadImage(file);
+      const res = await uploadsApi.uploadImage(file, 'profiles');
       await usersApi.updateProfile({ avatar: res.url });
       await loadUser();
     } catch {

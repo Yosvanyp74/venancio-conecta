@@ -31,6 +31,8 @@ export default function ImagePickerField({ value, onChange, folder, max = 5, siz
       allowsMultipleSelection: max > 1,
       selectionLimit: Math.max(max - value.length, 1),
       quality: 0.8,
+      // JPEG en vez de HEIC: el servidor lo procesa mucho más rápido.
+      preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
     });
     if (result.canceled) return;
     setUploading(true);

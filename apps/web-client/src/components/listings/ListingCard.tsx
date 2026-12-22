@@ -15,7 +15,7 @@ interface ListingCardProps {
 }
 
 export function ListingCard({ listing, onFavorite }: ListingCardProps) {
-  const imageUrl = listing.images?.[0]?.url || '/images/placeholder.jpg';
+  const imageUrl = listing.images?.[0]?.thumbnail || listing.images?.[0]?.url || '/images/placeholder.jpg';
   const { t } = useTranslation();
 
   return (
