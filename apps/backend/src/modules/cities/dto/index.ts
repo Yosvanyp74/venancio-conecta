@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsNumber,
   IsOptional,
@@ -11,7 +13,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { isValidTimeZone } from '../../../common/utils/timezone';
 
 @ValidatorConstraint({ name: 'isTimeZone', async: false })
@@ -68,6 +70,21 @@ export class CreateCityDto {
   @IsOptional()
   @IsString()
   logo?: string;
+
+  @ApiPropertyOptional({ type: [String], description: 'Barrios para los anuncios; se guardan sin repetir y en orden' })
+  @IsOptional()
+  @Transform(({ value }) =>
+    Array.isArray(value)
+      ? [...new Set(value.map((v) => (typeof v === 'string' ? v.trim() : v)).filter((v) => v !== ''))].sort((a, b) =>
+          String(a).localeCompare(String(b), 'pt'),
+        )
+      : value,
+  )
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsString({ each: true })
+  @MaxLength(80, { each: true })
+  neighborhoods?: string[];
 
   @ApiPropertyOptional({ example: '#2F7D4F' })
   @IsOptional()

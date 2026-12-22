@@ -18,6 +18,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
 import { BusinessesModule } from './modules/businesses/businesses.module';
 import { ListingsModule } from './modules/listings/listings.module';
 import { JobsModule } from './modules/jobs/jobs.module';
+import { AlertsModule } from './modules/alerts/alerts.module';
 import { UtilitiesModule } from './modules/utilities/utilities.module';
 import { EventsModule } from './modules/events/events.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
@@ -64,6 +65,7 @@ import { AppService } from './app.service';
     BusinessesModule,
     ListingsModule,
     JobsModule,
+    AlertsModule,
     UtilitiesModule,
     EventsModule,
     CouponsModule,

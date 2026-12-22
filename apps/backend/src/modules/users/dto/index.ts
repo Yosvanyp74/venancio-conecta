@@ -45,6 +45,12 @@ export class UpdateProfileDto {
   @IsOptional()
   state?: string;
 
+  @ApiPropertyOptional({ description: 'Barrio propio; null para quitarlo' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(80)
+  neighborhood?: string | null;
+
   @ApiPropertyOptional({ example: 'Calle 123' })
   @IsString()
   @IsOptional()

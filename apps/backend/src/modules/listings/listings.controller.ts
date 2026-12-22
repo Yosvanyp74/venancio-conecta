@@ -43,6 +43,7 @@ export class ListingsController {
   @ApiQuery({ name: 'city', required: false })
   @ApiQuery({ name: 'condition', required: false })
   @ApiQuery({ name: 'sort', required: false })
+  @ApiQuery({ name: 'neighborhood', required: false })
   @ApiQuery({ name: 'userId', required: false })
   @ApiQuery({ name: 'businessId', required: false })
   @ApiQuery({ name: 'lang', required: false })
@@ -61,6 +62,7 @@ export class ListingsController {
     @Query('businessId') businessId?: string,
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
+    @Query('neighborhood') neighborhood?: string,
   ) {
     const language = resolveLanguage(lang, acceptLanguage);
     return this.listingsService.findAll(
@@ -77,6 +79,7 @@ export class ListingsController {
         sort,
         userId,
         businessId,
+        neighborhood,
       },
       language,
     );
@@ -126,6 +129,14 @@ export class ListingsController {
       limit ? +limit : undefined,
       resolveLanguage(lang, acceptLanguage),
     );
+  }
+
+  @Post(':id/renew')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Renovar mi publicación (30 días más)' })
+  renew(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.listingsService.renew(id, userId);
   }
 
   @Get(':id')

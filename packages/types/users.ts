@@ -13,6 +13,8 @@ export interface User {
   bio?: string | null;
   city?: string | null;
   state?: string | null;
+  /** Barrio propio: el primero que se ofrece al filtrar anuncios. */
+  neighborhood?: string | null;
   country?: string;
   address?: string | null;
   latitude?: number | null;
@@ -77,6 +79,7 @@ export interface UpdateProfileRequest {
   bio?: string;
   city?: string;
   state?: string;
+  neighborhood?: string | null;
   address?: string;
   latitude?: number;
   longitude?: number;

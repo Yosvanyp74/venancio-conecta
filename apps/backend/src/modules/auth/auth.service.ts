@@ -449,6 +449,7 @@ export class AuthService {
         coverImage: true,
         bio: true,
         city: true,
+        neighborhood: true,
         state: true,
         country: true,
         role: true,

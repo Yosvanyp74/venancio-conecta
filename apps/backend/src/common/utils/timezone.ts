@@ -38,6 +38,11 @@ function offsetMs(tz: string, atUtcMs: number): number {
   return asUtc - Math.floor(atUtcMs / 1000) * 1000;
 }
 
+/** Hora local (0–23) de un instante en la zona dada. */
+export function hourInTz(date: Date, tz: string): number {
+  return Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(date));
+}
+
 /** Instante (UTC) de una fecha y hora local `YYYY-MM-DDTHH:MM` en la zona dada. */
 export function zonedDateTime(local: string, tz: string): Date {
   const guess = Date.parse(`${local.slice(0, 16)}:00Z`);

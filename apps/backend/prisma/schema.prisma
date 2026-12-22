@@ -147,6 +147,12 @@ enum NotificationType {
   SYSTEM_ANNOUNCEMENT
   NEW_ORDER
   ORDER_UPDATE
+  ALERT_MATCH
+}
+
+enum AlertKind {
+  JOB
+  LISTING
 }
 
 enum ReportType {
@@ -230,6 +236,9 @@ model City {
   accentColor  String?
   contactEmail String?
 
+  // Barrios para clasificar y filtrar anuncios (vacío = no se ofrece el filtro)
+  neighborhoods String[] @default([])
+
   // Estado
   isActive  Boolean @default(true)
   isDefault Boolean @default(false)
@@ -252,6 +261,7 @@ model City {
   pharmacies Pharmacy[]
   busRoutes  BusRoute[]
   phones     UsefulPhone[]
+  alerts     SavedAlert[]
 
   @@index([isActive])
   @@map("cities")
@@ -353,13 +363,15 @@ model User {
   bio             String?   @db.Text
 
   // Ubicación
-  city      String?
-  state     String?
-  country   String  @default("BR")
-  address   String?
-  latitude  Float?
-  longitude Float?
-  cityId    String?
+  city         String?
+  state        String?
+  country      String  @default("BR")
+  address      String?
+  latitude     Float?
+  longitude    Float?
+  cityId       String?
+  // Barrio propio: filtro por defecto en los anuncios
+  neighborhood String?
 
   // Estado y roles
   role   UserRole   @default(USER)
@@ -405,6 +417,7 @@ model User {
   reportedContent    Report[]           @relation("ReportedUser")
   eventRsvps         EventRsvp[]
   jobs               Job[]
+  alerts             SavedAlert[]
   jobApplications    JobApplication[]
   usedCoupons        CouponUsage[]
   followedBusinesses BusinessFollower[]
@@ -608,6 +621,7 @@ model Category {
   parent     Category?          @relation("CategoryHierarchy", fields: [parentId], references: [id])
   children   Category[]         @relation("CategoryHierarchy")
   listings   Listing[]
+  alerts     SavedAlert[]
   businesses BusinessCategory[]
 
   @@index([slug])
@@ -654,12 +668,13 @@ model Listing {
   businessId String?
 
   // Ubicación
-  location  String?
-  city      String?
-  state     String?
-  latitude  Float?
-  longitude Float?
-  cityId    String?
+  location     String?
+  city         String?
+  state        String?
+  latitude     Float?
+  longitude    Float?
+  cityId       String?
+  neighborhood String?
 
   // Estado y visibilidad
   status          ListingStatus @default(ACTIVE)
@@ -693,11 +708,14 @@ model Listing {
   metaDescription String?
 
   // Metadata
-  publishedAt DateTime?
-  expiresAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  deletedAt   DateTime?
+  publishedAt    DateTime?
+  // Caduca (deja de listarse) y se renueva con un toque; null = no caduca
+  expiresAt      DateTime?
+  // Cuándo se avisó de que caduca; se borra al renovar
+  expiryNoticeAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
 
   // Relaciones
   category  Category          @relation(fields: [categoryId], references: [id])
@@ -718,6 +736,8 @@ model Listing {
   @@index([price])
   @@index([city, state])
   @@index([cityId])
+  @@index([neighborhood])
+  @@index([expiresAt])
   @@index([createdAt(sort: Desc)])
   @@index([publishedAt(sort: Desc)])
   @@map("listings")
@@ -822,6 +842,29 @@ model Job {
   @@index([type])
   @@index([publishedAt])
   @@map("jobs")
+}
+
+// «Avísame cuando publiquen…»: cada empleo o anuncio nuevo se compara con las alertas de su ciudad
+model SavedAlert {
+  id         String    @id @default(cuid())
+  userId     String
+  cityId     String?
+  kind       AlertKind
+  // Sin palabras: cualquier empleo, o cualquier anuncio de la categoría
+  keyword    String?
+  categoryId String?
+  maxPrice   Decimal?  @db.Decimal(10, 2)
+  // Solo empleos: únicamente trabajos por días
+  dailyOnly  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city     City?     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([kind, cityId])
+  @@map("saved_alerts")
 }
 
 model JobApplication {

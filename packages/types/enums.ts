@@ -50,6 +50,7 @@ export type MessageType = keyof typeof MessageType;
 export const NotificationType = make([
   'NEW_MESSAGE', 'LISTING_UPDATE', 'LISTING_SOLD', 'NEW_REVIEW', 'NEW_FOLLOWER', 'EVENT_REMINDER',
   'JOB_APPLICATION', 'COUPON_AVAILABLE', 'SYSTEM_ANNOUNCEMENT', 'NEW_ORDER', 'ORDER_UPDATE',
+  'ALERT_MATCH',
 ] as const);
 export type NotificationType = keyof typeof NotificationType;
 

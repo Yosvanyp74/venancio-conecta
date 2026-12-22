@@ -1,5 +1,6 @@
 import { businessTextSearch } from '../../common/utils/business-search';
 import { withDescendants } from '../../common/utils/category-tree';
+import { notExpired } from '../../common/utils/not-expired';
 import { Injectable } from '@nestjs/common';
 import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -34,7 +35,7 @@ export class SearchService {
     const cityId = await this.cities.cityFilterId();
 
     if (entity === SearchEntity.ALL || entity === SearchEntity.LISTINGS) {
-      const where: any = { status: 'ACTIVE', deletedAt: null };
+      const where: any = { status: 'ACTIVE', deletedAt: null, AND: [notExpired()] };
       if (cityId) where.cityId = cityId;
       if (searchCondition) {
         where.OR = [
@@ -193,7 +194,7 @@ export class SearchService {
 
     const [listings, businesses, categories, history] = await Promise.all([
       this.prisma.listing.findMany({
-        where: { status: 'ACTIVE' as any, title: searchCondition },
+        where: { status: 'ACTIVE' as any, deletedAt: null, title: searchCondition, ...notExpired() },
         select: { title: true },
         take: 3,
         distinct: ['title'],

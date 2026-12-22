@@ -1,3 +1,4 @@
+import { notExpired } from '../../common/utils/not-expired';
 import {
   Injectable,
   NotFoundException,
@@ -111,7 +112,7 @@ export class CategoriesService {
     const cityId = await this.cities.cityFilterId();
     const groups = await this.prisma.listing.groupBy({
       by: ['categoryId'],
-      where: { deletedAt: null, status: 'ACTIVE', ...(cityId ? { cityId } : {}) },
+      where: { deletedAt: null, status: 'ACTIVE', ...notExpired(), ...(cityId ? { cityId } : {}) },
       _count: { _all: true },
     });
     const own = new Map(groups.map((g) => [g.categoryId, g._count._all]));

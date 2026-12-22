@@ -10,6 +10,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { BCRYPT_ROUNDS, DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
+import { notExpired } from '../../common/utils/not-expired';
 import { localizeCategory } from '../../common/utils/language';
 import {
   UpdateProfileDto,
@@ -171,6 +172,7 @@ export class UsersService {
         coverImage: true,
         bio: true,
         city: true,
+        neighborhood: true,
         state: true,
         country: true,
         address: true,
@@ -225,6 +227,7 @@ export class UsersService {
         coverImage: true,
         bio: true,
         city: true,
+        neighborhood: true,
         state: true,
         country: true,
         address: true,
@@ -319,6 +322,7 @@ export class UsersService {
       userId,
       deletedAt: null,
       status: 'ACTIVE' as const,
+      ...notExpired(),
     };
 
     const [listings, total] = await Promise.all([

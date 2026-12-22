@@ -52,6 +52,8 @@ export interface Listing {
   location?: string | null;
   city?: string | null;
   state?: string | null;
+  /** Uno de `CityInfo.neighborhoods`. */
+  neighborhood?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   status: ListingStatus;
@@ -65,6 +67,7 @@ export interface Listing {
   condition?: string | null;
   quantity: number;
   publishedAt?: string | null;
+  /** Después de esta fecha deja de listarse; se renueva con POST /listings/:id/renew. */
   expiresAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -90,6 +93,7 @@ export interface CreateListingRequest {
   address?: string;
   city?: string;
   state?: string;
+  neighborhood?: string;
   latitude?: number;
   longitude?: number;
   condition?: string;

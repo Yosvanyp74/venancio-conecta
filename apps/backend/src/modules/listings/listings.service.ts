@@ -14,6 +14,9 @@ import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { thumbnailPathOf } from '../uploads/image-optimizer';
 import { withDescendants } from '../../common/utils/category-tree';
+import { notExpired } from '../../common/utils/not-expired';
+import { AlertsService } from '../alerts/alerts.service';
+import { freshExpiry } from './listing-expiry';
 import { CreateListingDto, UpdateListingDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
 
@@ -26,6 +29,7 @@ export class ListingsService {
     private readonly redisService: RedisService,
     private readonly settings: SettingsService,
     private readonly cities: CitiesService,
+    private readonly alerts: AlertsService,
   ) {}
 
   async create(userId: string, dto: CreateListingDto) {
@@ -38,13 +42,17 @@ export class ListingsService {
       );
     }
 
+    const cityId = await this.cities.cityIdForCreate();
+    await this.cities.assertNeighborhood(cityId, dto.neighborhood);
+
     const listing = await this.prisma.listing.create({
       data: {
         ...listingData,
+        ...freshExpiry(),
         status: platform.autoApproveListings ? 'ACTIVE' : 'PENDING_APPROVAL',
         price: listingData.price ?? 0,
         userId,
-        cityId: await this.cities.cityIdForCreate(),
+        cityId,
       } as any,
       include: {
         category: { select: { id: true, nameEs: true, namePt: true, slug: true } },
@@ -69,6 +77,7 @@ export class ListingsService {
       });
       listing.images = updatedImages;
     }
+    void this.alerts.notifyNewListing(listing.id);
 
     return {
       ...listing,
@@ -91,13 +100,14 @@ export class ListingsService {
       userId?: string;
       businessId?: string;
       status?: string;
+      neighborhood?: string;
     },
     language: SupportedLanguage = 'pt',
   ): Promise<PaginatedResult<any>> {
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
 
-    const where: any = { deletedAt: null };
+    const where: any = { deletedAt: null, AND: [notExpired()] };
     const cityId = await this.cities.cityFilterId();
     if (cityId) where.cityId = cityId;
 
@@ -117,6 +127,7 @@ export class ListingsService {
     }
     if (filters?.type) where.type = filters.type;
     if (filters?.city) where.city = { contains: filters.city, mode: 'insensitive' };
+    if (filters?.neighborhood) where.neighborhood = filters.neighborhood;
     if (filters?.condition) where.condition = filters.condition;
     if (filters?.userId) where.userId = filters.userId;
     if (filters?.businessId) where.businessId = filters.businessId;
@@ -234,9 +245,13 @@ export class ListingsService {
       throw new ForbiddenException('La publicación todavía no fue aprobada');
     }
 
+    if (dto.neighborhood) await this.cities.assertNeighborhood(listing.cityId, dto.neighborhood);
+    // Reactivar uno caducado lo vuelve a publicar de verdad.
+    const expired = !!listing.expiresAt && listing.expiresAt <= new Date();
+
     const updated = await this.prisma.listing.update({
       where: { id },
-      data: dto as any,
+      data: { ...dto, ...(dto.status === 'ACTIVE' && expired ? freshExpiry() : {}) } as any,
       include: {
         category: { select: { id: true, nameEs: true, namePt: true } },
         images: true,
@@ -247,6 +262,19 @@ export class ListingsService {
       ...updated,
       category: localizeCategory(updated.category, 'pt'),
     };
+  }
+
+  /** «Renovar»: otros 30 días visible desde hoy. */
+  async renew(id: string, userId: string) {
+    const listing = await this.prisma.listing.findUnique({ where: { id, deletedAt: null } });
+    if (!listing) throw new NotFoundException('Publicación no encontrada');
+    if (listing.userId !== userId) throw new ForbiddenException('No tienes permisos para renovar esta publicación');
+    if (listing.status !== 'ACTIVE') throw new BadRequestException('Solo se renuevan las publicaciones activas');
+    return this.prisma.listing.update({
+      where: { id },
+      data: freshExpiry(),
+      select: { id: true, status: true, expiresAt: true },
+    });
   }
 
   async remove(id: string, userId: string, userRole: string) {

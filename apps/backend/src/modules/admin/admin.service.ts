@@ -17,6 +17,8 @@ import {
   CreateTeamInvitationDto,
 } from './dto';
 import { DEFAULT_PAGE, DEFAULT_LIMIT } from '../../common/constants';
+import { AlertsService } from '../alerts/alerts.service';
+import { freshExpiry } from '../listings/listing-expiry';
 import { localizeCategory } from '../../common/utils/language';
 
 @Injectable()
@@ -26,6 +28,7 @@ export class AdminService {
     private readonly redis: RedisService,
     private readonly config: ConfigService,
     private readonly settings: SettingsService,
+    private readonly alerts: AlertsService,
   ) {}
 
   // ========================
@@ -338,8 +341,10 @@ export class AdminService {
 
     const updated = await this.prisma.listing.update({
       where: { id },
-      data: { status: 'ACTIVE' as any },
+      // El plazo cuenta desde que se ve, no desde que se envió a revisión.
+      data: { status: 'ACTIVE' as any, ...freshExpiry() },
     });
+    if (listing.status !== 'ACTIVE') void this.alerts.notifyNewListing(id);
 
     await this.prisma.activityLog.create({
       data: {

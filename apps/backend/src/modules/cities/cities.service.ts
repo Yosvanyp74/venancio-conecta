@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { City } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { getRequestCitySlug } from '../../common/city/city-context';
@@ -62,6 +62,13 @@ export class CitiesService {
   /** Ciudad para asignar a algo que se crea: la de la cabecera o, si no, la por defecto. */
   async cityIdForCreate(): Promise<string | undefined> {
     return (await this.currentCityId()) ?? (await this.getDefaultCity())?.id;
+  }
+
+  /** Un barrio que no es de la ciudad dejaría el anuncio fuera del filtro. */
+  async assertNeighborhood(cityId: string | null | undefined, name?: string | null) {
+    if (!name) return;
+    const city = cityId ? await this.prisma.city.findUnique({ where: { id: cityId }, select: { neighborhoods: true } }) : null;
+    if (!city?.neighborhoods.includes(name)) throw new BadRequestException('Ese barrio no es de esta ciudad');
   }
 
   findPublic() {

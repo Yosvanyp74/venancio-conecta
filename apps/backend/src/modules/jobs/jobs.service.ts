@@ -14,6 +14,8 @@ import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { NotificationsService } from '../notifications/notifications.service';
 import { addDaysToKey, dayKeyInTz, DEFAULT_TIMEZONE, startOfZonedDay } from '../../common/utils/timezone';
+import { notExpired } from '../../common/utils/not-expired';
+import { AlertsService } from '../alerts/alerts.service';
 import { answerNotice, interestNotice } from './job-notices';
 import { CreateDayJobDto, CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
 
@@ -24,8 +26,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HALF_DAY = DAY_MS / 2;
 
 const authorSelect = { select: { id: true, firstName: true, lastName: true, avatar: true, createdAt: true } } as const;
-
-const notExpired = () => ({ OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] });
 
 /** Quien manda en el empleo: el dueño del negocio o la persona que lo publicó. */
 const ownerOf = (job: { userId: string | null; business?: { userId: string } | null }) =>
@@ -40,6 +40,7 @@ export class JobsService {
     private readonly redisService: RedisService,
     private readonly cities: CitiesService,
     private readonly notifications: NotificationsService,
+    private readonly alerts: AlertsService,
   ) {}
 
   async create(userId: string, dto: CreateJobDto) {
@@ -50,12 +51,14 @@ export class JobsService {
     if (!business) throw new NotFoundException('Negocio no encontrado');
     if (business.userId !== userId) throw new ForbiddenException('No eres dueño de este negocio');
 
-    return this.prisma.job.create({
+    const job = await this.prisma.job.create({
       data: dto as any,
       include: {
         business: { select: { id: true, name: true, slug: true } },
       },
     });
+    void this.alerts.notifyNewJob(job.id);
+    return job;
   }
 
   /** Trabajo por días de una persona. */
@@ -63,10 +66,12 @@ export class JobsService {
     const cityId = (await this.cities.cityIdForCreate()) ?? null;
     const data = await this.dayJobData(dto, cityId);
     await this.checkOpenLimit(userId);
-    return this.prisma.job.create({
+    const job = await this.prisma.job.create({
       data: { ...data, type: 'DAILY', userId, cityId, publishedAt: new Date() },
       include: { user: authorSelect },
     });
+    void this.alerts.notifyNewJob(job.id);
+    return job;
   }
 
   /** Corrige un trabajo por días. Si ya había vencido o estaba cerrado, con fechas nuevas vuelve a publicarse. */

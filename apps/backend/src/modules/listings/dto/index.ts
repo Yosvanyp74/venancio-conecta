@@ -61,6 +61,12 @@ export class CreateListingDto {
   @IsString()
   address?: string;
 
+  @ApiPropertyOptional({ description: 'Uno de los barrios de la ciudad' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  neighborhood?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -156,6 +162,12 @@ export class UpdateListingDto {
   @IsOptional()
   @IsString()
   address?: string;
+
+  @ApiPropertyOptional({ description: 'Uno de los barrios de la ciudad' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  neighborhood?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()
