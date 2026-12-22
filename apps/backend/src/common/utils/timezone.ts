@@ -38,6 +38,13 @@ function offsetMs(tz: string, atUtcMs: number): number {
   return asUtc - Math.floor(atUtcMs / 1000) * 1000;
 }
 
+/** Instante (UTC) de una fecha y hora local `YYYY-MM-DDTHH:MM` en la zona dada. */
+export function zonedDateTime(local: string, tz: string): Date {
+  const guess = Date.parse(`${local.slice(0, 16)}:00Z`);
+  const first = guess - offsetMs(tz, guess);
+  return new Date(guess - offsetMs(tz, first));
+}
+
 /** Instante (UTC) en que empieza el día local `dateKey` (YYYY-MM-DD) en la zona dada. */
 export function startOfZonedDay(dateKey: string, tz: string): Date {
   const [y, m, d] = dateKey.split('-').map(Number);

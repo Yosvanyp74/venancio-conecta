@@ -759,6 +759,59 @@
       "activate": "Ativar usuário",
       "processing": "Processando...",
       "suspendReason": "Suspenso por admin"
+    },
+    "utilities": {
+      "subtitle": "O que as pessoas consultam todo dia no app: mantenha atualizado",
+      "tabs": {
+        "pharmacies": "Farmácias",
+        "buses": "Ônibus",
+        "phones": "Telefones úteis"
+      },
+      "saved": "Salvo",
+      "deleteConfirm": "Excluir \"{{name}}\"?",
+      "deletePharmacyConfirm": "Excluir \"{{name}}\"? Os plantões dela também serão apagados.",
+      "duties": "Plantões",
+      "noDuties": "Não há plantões cadastrados: o app avisa que não os tem.",
+      "coveredUntil": "O último plantão cadastrado termina em {{date}}.",
+      "newDuty": "Novo plantão",
+      "pharmacies": "Farmácias",
+      "noPharmacies": "Cadastre primeiro as farmácias da cidade.",
+      "newPharmacy": "Nova farmácia",
+      "noRoutes": "Ainda não há linhas.",
+      "newRoute": "Nova linha",
+      "noPhones": "Ainda não há telefones da cidade.",
+      "newPhone": "Novo telefone",
+      "nationalHint": "Os números nacionais (190, 192, 193, 199, 180 e 188) já aparecem no app. Adicione aqui os da cidade: hospital, prefeitura, rodoviária...",
+      "form": {
+        "pharmacies": "Farmácia",
+        "duties": "Plantão",
+        "bus-routes": "Linha de ônibus",
+        "phones": "Telefone útil"
+      },
+      "name": "Nome",
+      "address": "Endereço",
+      "phone": "Telefone",
+      "pharmacy": "Farmácia",
+      "startsAt": "Começa",
+      "endsAt": "Termina",
+      "times": "Quantas vezes?",
+      "everyDays": "A cada quantos dias",
+      "repeatHint": "Para um rodízio: se são 4 farmácias e cada uma faz uma semana, coloque a primeira semana, repita a cada 28 dias e faça o mesmo com as outras. Os horários são os da cidade.",
+      "endBeforeStart": "O plantão deve terminar depois de começar.",
+      "origin": "Origem",
+      "destination": "Destino",
+      "company": "Empresa",
+      "note": "Observação",
+      "days": {
+        "weekdays": "Segunda a sexta",
+        "saturdays": "Sábados",
+        "sundays": "Domingos e feriados"
+      },
+      "timesHint": "Você pode colar como a empresa publica: 7:00, 12h15, 18.30. Deixe vazio o dia sem serviço.",
+      "badTimes": "Confira os horários de \"{{day}}\": há algo que não é um horário.",
+      "noTimes": "Escreva pelo menos um horário.",
+      "description": "Descrição",
+      "order": "Ordem (menor primeiro)"
     }
   },
   "mobileSettings": {

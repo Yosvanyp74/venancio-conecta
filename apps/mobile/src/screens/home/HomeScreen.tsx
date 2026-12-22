@@ -22,6 +22,7 @@ import { categoriesApi } from '@/api/categories';
 import { businessesApi } from '@/api/businesses';
 import { eventsApi } from '@/api/events';
 import { jobsApi } from '@/api/jobs';
+import UtilitiesCard from '@/components/utilities/UtilitiesCard';
 import ErrorState from '@/components/common/ErrorState';
 import { useTranslation } from 'react-i18next';
 import { ListingCard } from '@/components/cards';
@@ -259,6 +260,8 @@ const HomeScreen: React.FC = () => {
           <Ionicons name="search-outline" size={20} color={colors.textMuted} />
           <Text style={styles.searchPlaceholder}>{t('mobile.home.searchPlaceholder')}</Text>
         </TouchableOpacity>
+
+        <UtilitiesCard onPress={() => navigation.navigate('PublicUtilities')} />
 
         {/* Categories */}
         <View style={styles.section}>

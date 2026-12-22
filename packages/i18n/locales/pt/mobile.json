@@ -543,5 +543,41 @@
   "publish": {
     "hint": "Pelo seu negócio",
     "needBusinessTitle": "Você precisa de um negócio"
+  },
+  "utilities": {
+    "title": "Utilidade pública",
+    "cardHint": "Farmácias, ônibus e telefones úteis",
+    "pharmacyNow": "Farmácia de plantão",
+    "until": "Até {{date}}",
+    "call": "Ligar",
+    "callTo": "Ligar para {{name}}",
+    "map": "Como chegar",
+    "noPharmacy": "Ainda não temos o plantão de hoje.",
+    "upcoming": "Próximos plantões",
+    "emergencies": "Emergências",
+    "emergency": {
+      "samu": "SAMU (ambulância)",
+      "police": "Polícia (Brigada Militar)",
+      "fire": "Bombeiros",
+      "civilDefense": "Defesa Civil",
+      "women": "Violência contra a mulher",
+      "emotional": "CVV (apoio emocional)"
+    },
+    "buses": "Ônibus",
+    "nextToday": "Próximas saídas",
+    "nextTomorrow": "Hoje não há mais saídas. Amanhã:",
+    "noDepartures": "Sem saídas hoje nem amanhã",
+    "days": {
+      "weekdays": "Segunda a sexta",
+      "saturdays": "Sábados",
+      "sundays": "Domingos e feriados"
+    },
+    "noService": "Não há serviço",
+    "info": "Informações",
+    "updated": "Horários atualizados em {{date}}",
+    "busNotice": "Os horários podem mudar, principalmente em feriados. Confirme com a empresa.",
+    "noBuses": "Ainda não temos os horários dos ônibus.",
+    "phones": "Telefones úteis",
+    "offline": "Sem conexão. Você vê o que foi salvo em {{date}}."
   }
 }

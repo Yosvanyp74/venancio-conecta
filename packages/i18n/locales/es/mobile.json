@@ -543,5 +543,41 @@
   "publish": {
     "hint": "Desde tu negocio",
     "needBusinessTitle": "Necesitas un negocio"
+  },
+  "utilities": {
+    "title": "Utilidad pública",
+    "cardHint": "Farmacias, ómnibus y teléfonos útiles",
+    "pharmacyNow": "Farmacia de guardia",
+    "until": "Hasta el {{date}}",
+    "call": "Llamar",
+    "callTo": "Llamar a {{name}}",
+    "map": "Cómo llegar",
+    "noPharmacy": "Todavía no tenemos la guardia de hoy.",
+    "upcoming": "Próximas guardias",
+    "emergencies": "Emergencias",
+    "emergency": {
+      "samu": "SAMU (ambulancia)",
+      "police": "Policía (Brigada Militar)",
+      "fire": "Bomberos",
+      "civilDefense": "Defensa Civil",
+      "women": "Violencia contra la mujer",
+      "emotional": "CVV (apoyo emocional)"
+    },
+    "buses": "Ómnibus",
+    "nextToday": "Próximas salidas",
+    "nextTomorrow": "Hoy no salen más. Mañana:",
+    "noDepartures": "Sin salidas hoy ni mañana",
+    "days": {
+      "weekdays": "Lunes a viernes",
+      "saturdays": "Sábados",
+      "sundays": "Domingos y feriados"
+    },
+    "noService": "No hay servicio",
+    "info": "Información",
+    "updated": "Horarios actualizados el {{date}}",
+    "busNotice": "Los horarios pueden cambiar, sobre todo en feriados. Confírmalos con la empresa.",
+    "noBuses": "Todavía no tenemos los horarios de los ómnibus.",
+    "phones": "Teléfonos útiles",
+    "offline": "Sin conexión. Ves lo guardado el {{date}}."
   }
 }

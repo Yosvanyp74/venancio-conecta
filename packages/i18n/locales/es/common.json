@@ -759,6 +759,59 @@
       "activate": "Activar usuario",
       "processing": "Procesando...",
       "suspendReason": "Suspendido por admin"
+    },
+    "utilities": {
+      "subtitle": "Lo que la gente consulta a diario en la app: mantenlo al día",
+      "tabs": {
+        "pharmacies": "Farmacias",
+        "buses": "Ómnibus",
+        "phones": "Teléfonos útiles"
+      },
+      "saved": "Guardado",
+      "deleteConfirm": "¿Eliminar «{{name}}»?",
+      "deletePharmacyConfirm": "¿Eliminar «{{name}}»? Se borran también sus guardias.",
+      "duties": "Guardias",
+      "noDuties": "No hay guardias cargadas: la app avisa de que no las tiene.",
+      "coveredUntil": "La última guardia cargada termina el {{date}}.",
+      "newDuty": "Nueva guardia",
+      "pharmacies": "Farmacias",
+      "noPharmacies": "Añade primero las farmacias de la ciudad.",
+      "newPharmacy": "Nueva farmacia",
+      "noRoutes": "Todavía no hay líneas.",
+      "newRoute": "Nueva línea",
+      "noPhones": "Todavía no hay teléfonos de la ciudad.",
+      "newPhone": "Nuevo teléfono",
+      "nationalHint": "Los números nacionales (190, 192, 193, 199, 180 y 188) ya aparecen en la app. Añade aquí los de la ciudad: hospital, ayuntamiento, rodoviaria...",
+      "form": {
+        "pharmacies": "Farmacia",
+        "duties": "Guardia",
+        "bus-routes": "Línea de ómnibus",
+        "phones": "Teléfono útil"
+      },
+      "name": "Nombre",
+      "address": "Dirección",
+      "phone": "Teléfono",
+      "pharmacy": "Farmacia",
+      "startsAt": "Empieza",
+      "endsAt": "Termina",
+      "times": "¿Cuántas veces?",
+      "everyDays": "Cada cuántos días",
+      "repeatHint": "Para una rotación: si son 4 farmacias y cada una hace una semana, pon la primera semana, repítela cada 28 días y haz lo mismo con las demás. Las horas son las de la ciudad.",
+      "endBeforeStart": "La guardia debe terminar después de empezar.",
+      "origin": "Origen",
+      "destination": "Destino",
+      "company": "Empresa",
+      "note": "Nota",
+      "days": {
+        "weekdays": "Lunes a viernes",
+        "saturdays": "Sábados",
+        "sundays": "Domingos y feriados"
+      },
+      "timesHint": "Puedes pegarlos como los publica la empresa: 7:00, 12h15, 18.30. Deja vacío el día que no hay servicio.",
+      "badTimes": "Revisa los horarios de «{{day}}»: hay algo que no es una hora.",
+      "noTimes": "Escribe al menos un horario.",
+      "description": "Descripción",
+      "order": "Orden (menor primero)"
     }
   },
   "mobileSettings": {

@@ -40,6 +40,7 @@ export type HomeStackParamList = {
   Businesses: undefined;
   Events: undefined;
   Jobs: undefined;
+  PublicUtilities: undefined;
   Coupons: undefined;
   Cart: undefined;
   OrderDetail: { id: string };

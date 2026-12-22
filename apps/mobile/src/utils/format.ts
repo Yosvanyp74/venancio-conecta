@@ -24,6 +24,12 @@ export function formatDayRange(start: string, end?: string | null): string {
   return first === last ? first : `${first} – ${last}`;
 }
 
+/** Día y hora sin el año: «mar 23 dic, 08:00». */
+export function formatDayTime(dateString: string): string {
+  const date = parseISO(dateString);
+  return isValid(date) ? format(date, 'EEE d MMM, HH:mm', { locale: getDateLocale() }) : '';
+}
+
 /** Fecha local como AAAA-MM-DD, para la API. */
 export function toDayKey(date: Date): string {
   return format(date, 'yyyy-MM-dd');

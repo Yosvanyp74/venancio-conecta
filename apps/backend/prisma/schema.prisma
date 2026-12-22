@@ -249,9 +249,85 @@ model City {
   listings   Listing[]
   events     Event[]
   jobs       Job[]
+  pharmacies Pharmacy[]
+  busRoutes  BusRoute[]
+  phones     UsefulPhone[]
 
   @@index([isActive])
   @@map("cities")
+}
+
+// ============================================
+// MODELOS - UTILIDAD PÚBLICA
+// ============================================
+
+model Pharmacy {
+  id        String   @id @default(cuid())
+  cityId    String
+  name      String
+  address   String?
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  city   City           @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  duties PharmacyDuty[]
+
+  @@index([cityId])
+  @@map("pharmacies")
+}
+
+// Guardia (plantão): va de un instante a otro, así sirve de noche, por día o por semana
+model PharmacyDuty {
+  id         String   @id @default(cuid())
+  pharmacyId String
+  startsAt   DateTime
+  endsAt     DateTime
+  createdAt  DateTime @default(now())
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@unique([pharmacyId, startsAt])
+  @@index([endsAt])
+  @@map("pharmacy_duties")
+}
+
+model BusRoute {
+  id          String   @id @default(cuid())
+  cityId      String
+  origin      String
+  destination String
+  company     String?
+  phone       String?
+  note        String?
+  // Salidas en hora local ("HH:MM"), como las publican las empresas
+  weekdays    String[]
+  saturdays   String[]
+  sundays     String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId])
+  @@map("bus_routes")
+}
+
+// Teléfonos de la ciudad. Los nacionales de emergencia (190, 193...) van en packages/types
+model UsefulPhone {
+  id          String   @id @default(cuid())
+  cityId      String
+  name        String
+  phone       String
+  description String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId])
+  @@map("useful_phones")
 }
 
 // ============================================

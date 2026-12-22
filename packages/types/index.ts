@@ -11,3 +11,4 @@ export * from './messaging';
 export * from './marketplace';
 export * from './admin';
 export * from './search';
+export * from './utilities';

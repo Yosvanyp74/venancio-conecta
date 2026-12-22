@@ -32,6 +32,7 @@ import BusinessesScreen from '@/screens/businesses/BusinessesScreen';
 import BusinessDetailScreen from '@/screens/businesses/BusinessDetailScreen';
 import EventsScreen from '@/screens/events/EventsScreen';
 import EventDetailScreen from '@/screens/events/EventDetailScreen';
+import PublicUtilitiesScreen from '@/screens/utilities/PublicUtilitiesScreen';
 import JobsScreen from '@/screens/jobs/JobsScreen';
 import DayJobApplicantsScreen from '@/screens/jobs/DayJobApplicantsScreen';
 import DayJobFormScreen from '@/screens/jobs/DayJobFormScreen';
@@ -87,6 +88,7 @@ const HomeStackNavigator: React.FC = () => (
     <HomeStack.Screen name="Businesses" component={BusinessesScreen} />
     <HomeStack.Screen name="Events" component={EventsScreen} />
     <HomeStack.Screen name="Jobs" component={JobsScreen} />
+    <HomeStack.Screen name="PublicUtilities" component={PublicUtilitiesScreen} />
     <HomeStack.Screen name="Coupons" component={CouponsScreen} />
     <HomeStack.Screen name="Cart" component={CartScreen} />
     <HomeStack.Screen name="OrderDetail" component={OrderDetailScreen} />
