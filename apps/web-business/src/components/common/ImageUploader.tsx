@@ -10,7 +10,7 @@ interface ImageUploaderProps {
   value: string[];
   onChange: (urls: string[]) => void;
   max?: number;
-  folder?: 'products' | 'businesses';
+  folder?: 'products' | 'businesses' | 'events';
 }
 
 export function ImageUploader({ value, onChange, max = 4, folder = 'products' }: ImageUploaderProps) {

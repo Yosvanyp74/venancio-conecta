@@ -50,6 +50,9 @@ export interface Event {
   _count?: { rsvps: number };
 }
 
+/** Pestañas de `GET /events/manage/:businessId`. */
+export type EventPeriod = 'upcoming' | 'past' | 'cancelled';
+
 // ---- Vagas (empleo) ----
 export interface Job {
   id: string;

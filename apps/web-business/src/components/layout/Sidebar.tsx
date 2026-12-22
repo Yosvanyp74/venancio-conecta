@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Briefcase,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   LayoutDashboard,
@@ -22,6 +23,7 @@ const navItems = [
   { key: 'products', href: '/products', icon: Package },
   { key: 'coupons', href: '/coupons', icon: Ticket },
   { key: 'jobs', href: '/jobs', icon: Briefcase },
+  { key: 'events', href: '/events', icon: CalendarDays },
   { key: 'settings', href: '/settings', icon: Settings },
 ];
 

@@ -30,7 +30,7 @@ export type MerchantJob = Job & { applicationsCount: number; positions: number }
 export type JobApplication = MerchantJobApplication;
 export type Page<T> = PaginatedResponse<T>;
 
-export type EventPeriod = 'upcoming' | 'past' | 'cancelled';
+export type { EventPeriod } from '@shared/types';
 
 export type MerchantStackParamList = {
   MerchantHome: undefined;

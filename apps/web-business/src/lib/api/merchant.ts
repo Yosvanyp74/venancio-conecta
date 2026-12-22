@@ -3,6 +3,8 @@ import type {
   AuthResponse,
   Business,
   Coupon,
+  Event,
+  EventPeriod,
   Job,
   JobApplication,
   Order,
@@ -62,7 +64,7 @@ export const productsApi = {
 };
 
 export const uploadsApi = {
-  image: async (file: File, folder: 'products' | 'businesses' = 'products'): Promise<string> => {
+  image: async (file: File, folder: 'products' | 'businesses' | 'events' = 'products'): Promise<string> => {
     const form = new FormData();
     form.append('file', file);
     const { data } = await apiClient.post('/uploads/image', form, {
@@ -82,6 +84,14 @@ export const couponsApi = {
   remove: async (id: string) => {
     await apiClient.delete(`/coupons/${id}`);
   },
+};
+
+export const eventsApi = {
+  list: async (businessId: string, period: EventPeriod): Promise<Paginated<Event>> =>
+    (await apiClient.get(`/events/manage/${businessId}`, { params: { period, limit: 100 } })).data,
+  create: async (data: Record<string, unknown>): Promise<Event> => (await apiClient.post('/events', data)).data,
+  update: async (id: string, data: Record<string, unknown>): Promise<Event> =>
+    (await apiClient.patch(`/events/${id}`, data)).data,
 };
 
 export const jobsApi = {

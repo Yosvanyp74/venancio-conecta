@@ -13,7 +13,7 @@ Super app para una ciudad local: marketplace, directorio de negocios, bolsa de t
 | `apps/backend/` | NestJS 11, Prisma 6, PostgreSQL, Redis, Bull, Socket.IO | 4200 (prefijo `/api`, Swagger) |
 | `apps/web-client/` | Next.js 14 (App Router), Tailwind, Zustand, react-query | 4201 |
 | `apps/web-admin/` | Next.js 14, Tailwind, Recharts, TanStack Table | 4202 |
-| `apps/web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, configuración) | 4203 |
+| `apps/web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, eventos, configuración) | 4203 |
 | `apps/mobile/` | Expo 58, React Native 0.88, React Navigation (se prueba en Expo Go, que solo abre la última SDK: al salir una SDK nueva hay que subirla) | n/a |
 | `packages/types/` | Tipos TS compartidos por las cuatro apps (enums, usuarios, negocio, catálogo, contenido, mensajes, marketplace, admin). Alias `@shared/types` | n/a |
 | `packages/i18n/` | Traducciones compartidas | n/a |
@@ -81,7 +81,7 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 - `GET /categories` devuelve principales y subcategorías en una sola lista, con `listingsCount` contado al momento (incluye las subcategorías). En las pantallas usar `rootCategories`, `childCategories` y `groupedCategories` de `@shared/types`, nunca la lista tal cual. Filtrar por una categoría incluye sus subcategorías (`common/utils/category-tree.ts`).
 - Toda búsqueda de texto pública usa `common/utils/text-search.ts` (`textSearch`, `businessTextSearch`): ignora acentos y mayúsculas y exige todas las palabras. No usar `contains` de Prisma para eso: distingue acentos. La de negocios mira nombre, descripción y productos a la venta.
 - `GET /users/:id` solo da el perfil público (`PublicProfile`); email, teléfono y estado los ven el propio usuario y la administración.
-- Eventos: los listados públicos piden `upcoming=true`; `currentAttendees` se calcula (la columna no se mantiene) y la respuesta del usuario está en `GET /events/:id/rsvp`. El comerciante los gestiona en «Mi negocio» (`GET /events/manage/:businessId?period=upcoming|past|cancelled`); al cancelar, reactivar o cambiar fecha o lugar, `EventsService` avisa a los asistentes (`events/event-notices.ts`). web-business aún no tiene esta sección.
+- Eventos: los listados públicos piden `upcoming=true`; `currentAttendees` se calcula (la columna no se mantiene) y la respuesta del usuario está en `GET /events/:id/rsvp`. El comerciante los gestiona en «Mi negocio» (`GET /events/manage/:businessId?period=upcoming|past|cancelled`); al cancelar, reactivar o cambiar fecha o lugar, `EventsService` avisa a los asistentes (`events/event-notices.ts`). En web-business: `/events` (`components/events/EventForm.tsx`).
 - Calendario en el móvil: `utils/eventCalendar.ts` usa `expo-calendar/legacy` (la API nueva no funciona en Expo Go) y recuerda cada evento guardado (AsyncStorage `calendar:event:<id>`). `useCalendarSync` lo mueve, lo quita o lo repone cuando el organizador cambia, cancela o reactiva el evento; solo ocurre con la app abierta o al volver a ella.
 
 ## Trabajos por días
