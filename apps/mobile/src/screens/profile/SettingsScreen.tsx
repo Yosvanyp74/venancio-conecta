@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -24,11 +24,11 @@ function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { t, i18n } = useTranslation();
   const navigation = useNavigation();
-  const { logout } = useAuthStore();
+  const { user, setUser, logout } = useAuthStore();
 
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [pushNotifications, setPushNotifications] = useState(true);
+  const notificationsEnabled = user?.notificationsEnabled ?? true;
+  const emailNotifications = user?.emailNotifications ?? true;
+  const pushNotifications = user?.pushNotifications ?? true;
 
   const changePasswordMutation = useMutation({
     mutationFn: (data: { currentPassword: string; newPassword: string }) =>
@@ -104,18 +104,20 @@ function SettingsScreen() {
   };
 
   const handleToggleNotifications = async (
-    setter: (val: boolean) => void,
+    field: 'notificationsEnabled' | 'emailNotifications' | 'pushNotifications',
     value: boolean,
   ) => {
-    setter(value);
+    // Se mueve al tocar y, si no se pudo guardar, vuelve atrás.
+    const apply = (v: boolean) => {
+      const current = useAuthStore.getState().user;
+      if (current) setUser({ ...current, [field]: v });
+    };
+    apply(value);
     try {
-      await usersApi.updateProfile({
-        notificationsEnabled,
-        emailNotifications,
-        pushNotifications,
-      });
+      await usersApi.updateProfile({ [field]: value });
     } catch {
-      setter(!value);
+      apply(!value);
+      Alert.alert(t('common.mobileSettings.alerts.errorTitle'), t('mobile.editProfile.updateFailed'));
     }
   };
 
@@ -197,7 +199,7 @@ function SettingsScreen() {
             <Switch
               value={notificationsEnabled}
               onValueChange={(val) =>
-                handleToggleNotifications(setNotificationsEnabled, val)
+                handleToggleNotifications('notificationsEnabled', val)
               }
               trackColor={{ false: colors.borderLight, true: `${colors.primary}80` }}
               thumbColor={notificationsEnabled ? colors.primary : colors.textMuted}
@@ -210,7 +212,7 @@ function SettingsScreen() {
             <Switch
               value={emailNotifications}
               onValueChange={(val) =>
-                handleToggleNotifications(setEmailNotifications, val)
+                handleToggleNotifications('emailNotifications', val)
               }
               trackColor={{ false: colors.borderLight, true: `${colors.primary}80` }}
               thumbColor={emailNotifications ? colors.primary : colors.textMuted}
@@ -223,7 +225,7 @@ function SettingsScreen() {
             <Switch
               value={pushNotifications}
               onValueChange={(val) =>
-                handleToggleNotifications(setPushNotifications, val)
+                handleToggleNotifications('pushNotifications', val)
               }
               trackColor={{ false: colors.borderLight, true: `${colors.primary}80` }}
               thumbColor={pushNotifications ? colors.primary : colors.textMuted}
