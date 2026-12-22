@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JobsService } from './jobs.service';
-import { CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
+import { CreateDayJobDto, CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards';
 import { CurrentUser, Public } from '../../common/decorators';
 
@@ -26,6 +26,38 @@ export class JobsController {
   @ApiOperation({ summary: 'Crear empleo' })
   create(@CurrentUser('id') userId: string, @Body() dto: CreateJobDto) {
     return this.jobsService.create(userId, dto);
+  }
+
+  @Post('day')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Publicar un trabajo por días (cualquier persona, sin negocio)' })
+  createDayJob(@CurrentUser('id') userId: string, @Body() dto: CreateDayJobDto) {
+    return this.jobsService.createDayJob(userId, dto);
+  }
+
+  @Patch('day/:id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Editar un trabajo por días (lo vuelve a publicar)' })
+  updateDayJob(@Param('id') id: string, @CurrentUser('id') userId: string, @Body() dto: CreateDayJobDto) {
+    return this.jobsService.updateDayJob(id, userId, dto);
+  }
+
+  @Post('day/:id/close')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Cerrar un trabajo por días' })
+  closeDayJob(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.jobsService.setDayJobOpen(id, userId, false);
+  }
+
+  @Post('day/:id/reopen')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Reabrir un trabajo por días' })
+  reopenDayJob(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.jobsService.setDayJobOpen(id, userId, true);
   }
 
   @Get()
@@ -85,6 +117,22 @@ export class JobsController {
     @Query('limit') limit?: string,
   ) {
     return this.jobsService.getMyApplications(userId, page ? +page : undefined, limit ? +limit : undefined);
+  }
+
+  @Get('mine')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Trabajos por días que publiqué' })
+  findMine(@CurrentUser('id') userId: string) {
+    return this.jobsService.findMine(userId);
+  }
+
+  @Get(':id/my-application')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Mi respuesta a este empleo' })
+  getMyApplication(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.jobsService.getMyApplication(id, userId);
   }
 
   @Get(':id')

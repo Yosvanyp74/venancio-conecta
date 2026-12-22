@@ -67,7 +67,15 @@ async function main() {
   console.log(`✅ Test user created: ${user.email}`);
 
   // Crear categorías principales
-  const categories = [
+  const categories: {
+    nameEs: string;
+    namePt: string;
+    slug: string;
+    icon: string;
+    color: string;
+    order: number;
+    isVisible?: boolean;
+  }[] = [
     {
       nameEs: 'Vehículos',
       namePt: 'Veículos',
@@ -123,6 +131,8 @@ async function main() {
       icon: 'briefcase',
       color: '#6366F1',
       order: 7,
+      // Los empleos tienen su propia sección: aquí solo confundiría.
+      isVisible: false,
     },
     {
       nameEs: 'Mascotas',
@@ -161,7 +171,7 @@ async function main() {
         order: cat.order,
         level: 0,
         isActive: true,
-        isVisible: true,
+        isVisible: cat.isVisible ?? true,
       },
       create: {
         nameEs: cat.nameEs,
@@ -172,7 +182,7 @@ async function main() {
         order: cat.order,
         level: 0,
         isActive: true,
-        isVisible: true,
+        isVisible: cat.isVisible ?? true,
       },
     });
   }

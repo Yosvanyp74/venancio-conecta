@@ -32,7 +32,7 @@ export type EventStatus = keyof typeof EventStatus;
 export const EventType = make(['PUBLIC', 'PRIVATE', 'BUSINESS'] as const);
 export type EventType = keyof typeof EventType;
 
-export const JobType = make(['FULL_TIME', 'PART_TIME', 'FREELANCE', 'CONTRACT', 'INTERNSHIP'] as const);
+export const JobType = make(['FULL_TIME', 'PART_TIME', 'FREELANCE', 'CONTRACT', 'INTERNSHIP', 'DAILY'] as const);
 export type JobType = keyof typeof JobType;
 
 export const JobStatus = make(['ACTIVE', 'FILLED', 'CLOSED', 'EXPIRED'] as const);

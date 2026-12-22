@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   ForbiddenException,
@@ -11,7 +12,24 @@ import { getOwnedBusiness } from '../../common/utils/business-access';
 import { RedisService } from '../../redis/redis.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
-import { CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
+import { NotificationsService } from '../notifications/notifications.service';
+import { addDaysToKey, dayKeyInTz, DEFAULT_TIMEZONE, startOfZonedDay } from '../../common/utils/timezone';
+import { answerNotice, interestNotice } from './job-notices';
+import { CreateDayJobDto, CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
+
+/** Trabajos por días abiertos a la vez por persona: frena el abuso sin estorbar a quien contrata. */
+const MAX_OPEN_DAY_JOBS = 3;
+const MAX_DAY_JOB_DAYS = 180;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HALF_DAY = DAY_MS / 2;
+
+const authorSelect = { select: { id: true, firstName: true, lastName: true, avatar: true, createdAt: true } } as const;
+
+const notExpired = () => ({ OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] });
+
+/** Quien manda en el empleo: el dueño del negocio o la persona que lo publicó. */
+const ownerOf = (job: { userId: string | null; business?: { userId: string } | null }) =>
+  job.business?.userId ?? job.userId;
 
 @Injectable()
 export class JobsService {
@@ -21,6 +39,7 @@ export class JobsService {
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
     private readonly cities: CitiesService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(userId: string, dto: CreateJobDto) {
@@ -37,6 +56,100 @@ export class JobsService {
         business: { select: { id: true, name: true, slug: true } },
       },
     });
+  }
+
+  /** Trabajo por días de una persona. */
+  async createDayJob(userId: string, dto: CreateDayJobDto) {
+    const cityId = (await this.cities.cityIdForCreate()) ?? null;
+    const data = await this.dayJobData(dto, cityId);
+    await this.checkOpenLimit(userId);
+    return this.prisma.job.create({
+      data: { ...data, type: 'DAILY', userId, cityId, publishedAt: new Date() },
+      include: { user: authorSelect },
+    });
+  }
+
+  /** Corrige un trabajo por días. Si ya había vencido o estaba cerrado, con fechas nuevas vuelve a publicarse. */
+  async updateDayJob(id: string, userId: string, dto: CreateDayJobDto) {
+    const job = await this.getOwnDayJob(id, userId);
+    const data = await this.dayJobData(dto, job.cityId, job.startDate);
+    await this.checkOpenLimit(userId, id);
+    return this.prisma.job.update({ where: { id }, data: { ...data, status: 'ACTIVE' }, include: { user: authorSelect } });
+  }
+
+  async setDayJobOpen(id: string, userId: string, open: boolean) {
+    const job = await this.getOwnDayJob(id, userId);
+    if (open) {
+      if (job.expiresAt && job.expiresAt <= new Date()) {
+        throw new BadRequestException('Las fechas ya pasaron: edítalo con fechas nuevas');
+      }
+      await this.checkOpenLimit(userId, id);
+    }
+    return this.prisma.job.update({ where: { id }, data: { status: open ? 'ACTIVE' : 'CLOSED' } });
+  }
+
+  /** Trabajos por días que publicó el usuario, en cualquier estado. */
+  findMine(userId: string) {
+    return this.prisma.job.findMany({
+      where: { userId, type: 'DAILY' },
+      orderBy: { createdAt: 'desc' },
+      take: MAX_LIMIT,
+      include: { _count: { select: { applications: true } } },
+    });
+  }
+
+  /** Respuesta del usuario a este empleo (null si no se ha postulado). */
+  async getMyApplication(jobId: string, userId: string) {
+    const application = await this.prisma.jobApplication.findUnique({
+      where: { jobId_userId: { jobId, userId } },
+      select: { status: true },
+    });
+    return { status: application?.status ?? null };
+  }
+
+  private async getOwnDayJob(id: string, userId: string) {
+    const job = await this.prisma.job.findUnique({ where: { id } });
+    if (!job || job.type !== 'DAILY') throw new NotFoundException('Trabajo no encontrado');
+    if (job.userId !== userId) throw new ForbiddenException('No tienes permisos para editar este trabajo');
+    return job;
+  }
+
+  private async checkOpenLimit(userId: string, exceptId?: string) {
+    const open = await this.prisma.job.count({
+      where: { userId, type: 'DAILY', status: 'ACTIVE', ...notExpired(), ...(exceptId ? { id: { not: exceptId } } : {}) },
+    });
+    if (open >= MAX_OPEN_DAY_JOBS) {
+      throw new BadRequestException(`Puedes tener ${MAX_OPEN_DAY_JOBS} trabajos abiertos a la vez. Cierra uno para publicar otro.`);
+    }
+  }
+
+  private async dayJobData(dto: CreateDayJobDto, cityId: string | null, previousStart?: Date | null) {
+    const city = cityId ? await this.prisma.city.findUnique({ where: { id: cityId }, select: { timezone: true } }) : null;
+    const tz = city?.timezone ?? DEFAULT_TIMEZONE;
+    const today = dayKeyInTz(new Date(), tz);
+    // Al corregir un trabajo ya empezado se admite su mismo primer día.
+    const sameStart = !!previousStart && dayKeyInTz(previousStart, tz) === dto.startDate;
+    if ((dto.startDate < today && !sameStart) || dto.endDate < today) throw new BadRequestException('Las fechas ya pasaron');
+    if (dto.endDate < dto.startDate) throw new BadRequestException('El último día no puede ser anterior al primero');
+    const first = startOfZonedDay(dto.startDate, tz);
+    const last = startOfZonedDay(dto.endDate, tz);
+    if (last.getTime() - first.getTime() > MAX_DAY_JOB_DAYS * DAY_MS) {
+      throw new BadRequestException(`El trabajo puede durar como máximo ${MAX_DAY_JOB_DAYS} días`);
+    }
+    return {
+      title: dto.title.trim(),
+      description: dto.description.trim(),
+      location: dto.location.trim(),
+      positions: dto.positions,
+      salaryMin: dto.dailyPay ?? null,
+      salaryPeriod: 'DAY',
+      includesMeals: dto.includesMeals ?? false,
+      includesTransport: dto.includesTransport ?? false,
+      // A mediodía: así es el mismo día aunque el teléfono esté en otra zona horaria.
+      startDate: new Date(first.getTime() + HALF_DAY),
+      endDate: new Date(last.getTime() + HALF_DAY),
+      expiresAt: startOfZonedDay(addDaysToKey(dto.endDate, 1), tz),
+    };
   }
 
   /** Panel del comerciante: todos los empleos del negocio (el listado público solo muestra ACTIVE). */
@@ -68,9 +181,10 @@ export class JobsService {
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
 
-    const where: any = {};
+    const where: any = { AND: [notExpired()] };
     const cityId = await this.cities.cityFilterId();
-    if (cityId) where.business = { cityId };
+    // La ciudad es la del negocio o, en los trabajos por días, la del propio empleo.
+    if (cityId) where.AND.push({ OR: [{ business: { cityId } }, { cityId }] });
 
     if (filters?.search) {
       where.OR = [
@@ -93,6 +207,7 @@ export class JobsService {
         orderBy: { createdAt: 'desc' },
         include: {
           business: { select: { id: true, name: true, slug: true, logo: true, city: true } },
+          user: authorSelect,
           _count: { select: { applications: true } },
         },
       }),
@@ -113,6 +228,7 @@ export class JobsService {
         business: {
           select: { id: true, name: true, slug: true, userId: true, logo: true, city: true },
         },
+        user: authorSelect,
         _count: { select: { applications: true } },
       },
     });
@@ -130,7 +246,8 @@ export class JobsService {
       include: { business: { select: { userId: true } } },
     });
     if (!job) throw new NotFoundException('Empleo no encontrado');
-    if (job.business.userId !== userId) throw new ForbiddenException('No tienes permisos para editar este empleo');
+    if (job.type === 'DAILY') throw new BadRequestException('Los trabajos por días se editan en /jobs/day/:id');
+    if (ownerOf(job) !== userId) throw new ForbiddenException('No tienes permisos para editar este empleo');
 
     return this.prisma.job.update({
       where: { id },
@@ -145,7 +262,7 @@ export class JobsService {
       include: { business: { select: { userId: true } } },
     });
     if (!job) throw new NotFoundException('Empleo no encontrado');
-    if (job.business.userId !== userId && userRole !== 'ADMIN') {
+    if (ownerOf(job) !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenException('No tienes permisos para eliminar este empleo');
     }
 
@@ -154,9 +271,15 @@ export class JobsService {
   }
 
   async apply(jobId: string, userId: string, dto: ApplyJobDto) {
-    const job = await this.prisma.job.findUnique({ where: { id: jobId } });
+    const job = await this.prisma.job.findUnique({
+      where: { id: jobId },
+      include: { business: { select: { userId: true } }, user: { select: { language: true } } },
+    });
     if (!job) throw new NotFoundException('Empleo no encontrado');
-    if (job.status !== 'ACTIVE') throw new ConflictException('Este empleo ya no está activo');
+    if (job.status !== 'ACTIVE' || (job.expiresAt && job.expiresAt <= new Date())) {
+      throw new ConflictException('Este empleo ya no está activo');
+    }
+    if (ownerOf(job) === userId) throw new BadRequestException('No puedes postularte a tu propio empleo');
 
     const existing = await this.prisma.jobApplication.findUnique({
       where: { jobId_userId: { jobId, userId } },
@@ -178,7 +301,25 @@ export class JobsService {
     // Incrementar contador
     await this.prisma.job.update({ where: { id: jobId }, data: { applicationsCount: { increment: 1 } } });
 
+    if (job.type === 'DAILY' && job.userId) {
+      const name = `${application.user.firstName} ${application.user.lastName}`.trim();
+      await this.notify(job.userId, interestNotice(job.title, name, job.user?.language), {
+        jobId,
+        jobTitle: job.title,
+        audience: 'owner',
+      });
+    }
+
     return application;
+  }
+
+  /** El aviso acompaña a algo ya guardado: si falla, no debe tumbar la operación. */
+  private async notify(userId: string, text: { title: string; message: string }, data: Record<string, unknown>) {
+    try {
+      await this.notifications.create({ userId, type: 'JOB_APPLICATION', ...text, data } as any);
+    } catch (error) {
+      this.logger.error(`No se pudo avisar a ${userId}`, error as Error);
+    }
   }
 
   async getApplications(jobId: string, userId: string, page = DEFAULT_PAGE, limit = DEFAULT_LIMIT): Promise<PaginatedResult<any>> {
@@ -187,7 +328,7 @@ export class JobsService {
       include: { business: { select: { userId: true } } },
     });
     if (!job) throw new NotFoundException('Empleo no encontrado');
-    if (job.business.userId !== userId) throw new ForbiddenException('No tienes permisos para ver las aplicaciones');
+    if (ownerOf(job) !== userId) throw new ForbiddenException('No tienes permisos para ver las aplicaciones');
 
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
@@ -199,7 +340,16 @@ export class JobsService {
         take,
         orderBy: { createdAt: 'desc' },
         include: {
-          user: { select: { id: true, firstName: true, lastName: true, email: true, phone: true, avatar: true } },
+          user: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              avatar: true,
+              // Entre particulares el contacto es por el chat: no se da ni el correo ni el teléfono.
+              ...(job.type === 'DAILY' ? {} : { email: true, phone: true }),
+            },
+          },
         },
       }),
       this.prisma.jobApplication.count({ where: { jobId } }),
@@ -215,20 +365,34 @@ export class JobsService {
   async updateApplicationStatus(applicationId: string, userId: string, dto: UpdateApplicationStatusDto) {
     const application = await this.prisma.jobApplication.findUnique({
       where: { id: applicationId },
-      include: { job: { include: { business: { select: { userId: true } } } } },
+      include: { job: { include: { business: { select: { userId: true } } } }, user: { select: { language: true } } },
     });
     if (!application) throw new NotFoundException('Aplicación no encontrada');
-    if (application.job.business.userId !== userId) {
+    if (ownerOf(application.job) !== userId) {
       throw new ForbiddenException('No tienes permisos para actualizar esta aplicación');
     }
 
-    return this.prisma.jobApplication.update({
+    const updated = await this.prisma.jobApplication.update({
       where: { id: applicationId },
       data: { status: dto.status, employerNotes: dto.notes },
       include: {
         user: { select: { id: true, firstName: true, lastName: true } },
       },
     });
+
+    const { job } = application;
+    if (job.type === 'DAILY' && application.status !== dto.status) {
+      if (dto.status === 'ACCEPTED') {
+        const accepted = await this.prisma.jobApplication.count({ where: { jobId: job.id, status: 'ACCEPTED' } });
+        // Con todas las personas, deja de mostrarse solo.
+        if (accepted >= job.positions) {
+          await this.prisma.job.updateMany({ where: { id: job.id, status: 'ACTIVE' }, data: { status: 'FILLED' } });
+        }
+      }
+      const text = answerNotice(dto.status, job.title, application.user.language);
+      if (text) await this.notify(application.userId, text, { jobId: job.id, jobTitle: job.title, audience: 'applicant' });
+    }
+    return updated;
   }
 
   async getMyApplications(userId: string, page = DEFAULT_PAGE, limit = DEFAULT_LIMIT): Promise<PaginatedResult<any>> {

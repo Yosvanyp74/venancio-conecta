@@ -13,13 +13,24 @@ export class ReportsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(reporterId: string, dto: CreateReportDto) {
-    if (!dto.listingId && !dto.userId && !dto.businessId && !dto.reviewId && !dto.messageId) {
+    if (!dto.listingId && !dto.userId && !dto.businessId && !dto.reviewId && !dto.messageId && !dto.jobId) {
       throw new BadRequestException('Indica qué contenido estás reportando');
     }
 
     // Prevent self-reporting
     if (dto.userId === reporterId) {
       throw new BadRequestException('No puedes reportarte a ti mismo');
+    }
+
+    if (dto.jobId) {
+      const job = await this.prisma.job.findUnique({
+        where: { id: dto.jobId },
+        select: { userId: true, business: { select: { userId: true } } },
+      });
+      if (!job) throw new NotFoundException('Empleo no encontrado');
+      if ((job.business?.userId ?? job.userId) === reporterId) {
+        throw new BadRequestException('No puedes reportarte a ti mismo');
+      }
     }
 
     // Check for duplicate reports
@@ -32,6 +43,7 @@ export class ReportsService {
         businessId: dto.businessId,
         reviewId: dto.reviewId,
         messageId: dto.messageId,
+        jobId: dto.jobId,
         status: 'PENDING' as any,
       },
     });
@@ -49,6 +61,7 @@ export class ReportsService {
         businessId: dto.businessId,
         reviewId: dto.reviewId,
         messageId: dto.messageId,
+        jobId: dto.jobId,
         reason: dto.reason,
         description: dto.description,
         screenshots: dto.screenshots || [],
@@ -80,6 +93,7 @@ export class ReportsService {
             select: { id: true, firstName: true, lastName: true, email: true },
           },
           listing: { select: { id: true, title: true } },
+          job: { select: { id: true, title: true } },
           reportedUser: { select: { id: true, firstName: true, lastName: true, email: true } },
         },
         orderBy: { createdAt: 'desc' },
@@ -108,6 +122,7 @@ export class ReportsService {
           select: { id: true, firstName: true, lastName: true, email: true },
         },
         listing: true,
+        job: true,
         reportedUser: { select: { id: true, firstName: true, lastName: true, email: true } },
       },
     });

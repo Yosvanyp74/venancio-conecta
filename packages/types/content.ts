@@ -53,7 +53,9 @@ export interface Event {
 // ---- Vagas (empleo) ----
 export interface Job {
   id: string;
-  businessId: string;
+  /** null en los trabajos por días (DAILY): son de la persona (`user`), no de un negocio. */
+  businessId: string | null;
+  userId?: string | null;
   title: string;
   description: string;
   type: JobType;
@@ -69,6 +71,11 @@ export interface Job {
   benefits: string[];
   status: JobStatus;
   positions?: number;
+  /** Solo en DAILY: primer y último día; `salaryMin` es el pago por persona y día (null = a convenir). */
+  startDate?: string | null;
+  endDate?: string | null;
+  includesMeals?: boolean;
+  includesTransport?: boolean;
   views?: number;
   applicationsCount?: number;
   publishedAt?: string | null;
@@ -76,7 +83,27 @@ export interface Job {
   createdAt: string;
   updatedAt?: string;
   business?: Pick<Business, 'id' | 'name' | 'slug' | 'logo'> & Partial<Pick<Business, 'city'>>;
+  user?: Pick<User, 'id' | 'firstName' | 'lastName'> & { avatar?: string | null; createdAt?: string } | null;
+  _count?: { applications: number };
 }
+
+/** Datos de POST /jobs/day y PATCH /jobs/day/:id. Los días van como AAAA-MM-DD. */
+export interface DayJobRequest {
+  title: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  positions: number;
+  dailyPay: number | null;
+  location: string;
+  includesMeals: boolean;
+  includesTransport: boolean;
+}
+
+/** Persona interesada en un trabajo por días: sin correo ni teléfono, el contacto es por el chat. */
+export type DayJobApplicant = Omit<JobApplication, 'user'> & {
+  user: Pick<User, 'id' | 'firstName' | 'lastName'> & { avatar?: string | null };
+};
 
 export interface JobApplication {
   id: string;

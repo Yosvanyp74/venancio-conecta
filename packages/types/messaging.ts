@@ -56,6 +56,8 @@ export interface Report {
   businessId?: string | null;
   reviewId?: string | null;
   messageId?: string | null;
+  jobId?: string | null;
+  job?: { id: string; title: string } | null;
   reporterId: string;
   reason: string;
   description?: string | null;
@@ -74,6 +76,7 @@ export interface CreateReportRequest {
   listingId?: string;
   userId?: string;
   businessId?: string;
+  jobId?: string;
   reviewId?: string;
   messageId?: string;
   reason: string;

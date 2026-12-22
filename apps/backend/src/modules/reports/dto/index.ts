@@ -8,7 +8,7 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 // Motivo del reporte (coincide con el enum ReportType de Prisma).
-// La entidad reportada se indica con listingId, userId, businessId, reviewId o messageId.
+// La entidad reportada se indica con listingId, userId, businessId, reviewId, messageId o jobId.
 export enum ReportTypeDto {
   SPAM = 'SPAM',
   INAPPROPRIATE = 'INAPPROPRIATE',
@@ -47,6 +47,11 @@ export class CreateReportDto {
   @IsOptional()
   @IsString()
   messageId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  jobId?: string;
 
   @ApiProperty()
   @IsString()

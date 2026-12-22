@@ -103,6 +103,7 @@ enum JobType {
   FREELANCE
   CONTRACT
   INTERNSHIP
+  DAILY // Trabajo por días: lo publica una persona, sin negocio
 }
 
 enum JobStatus {
@@ -247,6 +248,7 @@ model City {
   businesses Business[]
   listings   Listing[]
   events     Event[]
+  jobs       Job[]
 
   @@index([isActive])
   @@map("cities")
@@ -326,6 +328,7 @@ model User {
   reports            Report[]
   reportedContent    Report[]           @relation("ReportedUser")
   eventRsvps         EventRsvp[]
+  jobs               Job[]
   jobApplications    JobApplication[]
   usedCoupons        CouponUsage[]
   followedBusinesses BusinessFollower[]
@@ -682,8 +685,11 @@ model FavoriteListing {
 // ============================================
 
 model Job {
-  id         String @id @default(cuid())
-  businessId String
+  id         String  @id @default(cuid())
+  // Un empleo es de un negocio o, si es por días (DAILY), de la persona que lo publica
+  businessId String?
+  userId     String?
+  cityId     String?
 
   // Información básica
   title       String
@@ -712,6 +718,12 @@ model Job {
   // Cantidad de posiciones
   positions Int @default(1)
 
+  // Trabajo por días
+  startDate         DateTime?
+  endDate           DateTime?
+  includesMeals     Boolean   @default(false)
+  includesTransport Boolean   @default(false)
+
   // Metadata
   views             Int       @default(0)
   applicationsCount Int       @default(0)
@@ -721,10 +733,15 @@ model Job {
   updatedAt         DateTime  @updatedAt
 
   // Relaciones
-  business     Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  business     Business?        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user         User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  homeCity     City?            @relation(fields: [cityId], references: [id], onDelete: SetNull)
   applications JobApplication[]
+  reports      Report[]
 
   @@index([businessId])
+  @@index([userId])
+  @@index([cityId])
   @@index([status])
   @@index([type])
   @@index([publishedAt])
@@ -1049,6 +1066,7 @@ model Report {
   businessId String?
   reviewId   String?
   messageId  String?
+  jobId      String?
 
   // Quien reporta
   reporterId String
@@ -1073,8 +1091,10 @@ model Report {
   listing      Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
   reportedUser User?    @relation("ReportedUser", fields: [userId], references: [id], onDelete: Cascade)
   reporter     User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  job          Job?     @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@index([listingId])
+  @@index([jobId])
   @@index([userId])
   @@index([reporterId])
   @@index([status])

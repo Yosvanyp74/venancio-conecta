@@ -128,7 +128,7 @@ export class SearchService {
         status: 'ACTIVE',
         AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }] }],
       };
-      if (cityId) where.business = { cityId };
+      if (cityId) where.AND.push({ OR: [{ business: { cityId } }, { cityId }] });
       if (searchCondition) {
         where.OR = [
           { title: searchCondition },
@@ -142,6 +142,7 @@ export class SearchService {
           where,
           include: {
             business: { select: { id: true, name: true, logo: true } },
+            user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
           },
           orderBy: { createdAt: 'desc' },
           skip: entity === SearchEntity.JOBS ? skip : 0,
