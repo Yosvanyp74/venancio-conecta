@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
@@ -33,6 +34,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     queryFn: () => couponsApi.getById(id),
   });
 
+  const requireAuth = useRequireAuth();
   const redeemMutation = useMutation({
     mutationFn: () => couponsApi.redeem(coupon!.code),
     onSuccess: () => {
@@ -214,7 +216,7 @@ const CouponDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       <View style={styles.bottomBar}>
         <TouchableOpacity
           style={styles.redeemButton}
-          onPress={handleRedeem}
+          onPress={() => requireAuth(handleRedeem)}
           disabled={redeemMutation.isPending}
         >
           {redeemMutation.isPending ? (

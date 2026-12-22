@@ -39,6 +39,22 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
+// Una sola renovación a la vez: el token de renovación sirve una vez y varias peticiones caducan juntas.
+let refreshing: Promise<string> | null = null;
+
+async function refreshAccessToken(): Promise<string> {
+  const refreshToken = await storage.getItem<string>('refreshToken');
+  if (!refreshToken) throw new Error('No refresh token');
+  const { data } = await axios.post(`${API_URL}/auth/refresh`, { refreshToken }, { timeout: 15000 });
+  await storage.setItem('accessToken', data.accessToken);
+  if (data.refreshToken) await storage.setItem('refreshToken', data.refreshToken);
+  return data.accessToken;
+}
+
+/** Sin respuesta, saturado o caído: no dice nada sobre la sesión. */
+const isTemporary = (error: unknown) =>
+  axios.isAxiosError(error) && (!error.response || error.response.status === 429 || error.response.status >= 500);
+
 // Response interceptor — auto-refresh on 401
 apiClient.interceptors.response.use(
   (response) => response,
@@ -47,23 +63,20 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
-        const refreshToken = await storage.getItem<string>('refreshToken');
-        if (!refreshToken) throw new Error('No refresh token');
-
-        const { data } = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
-        await storage.setItem('accessToken', data.accessToken);
-        if (data.refreshToken) {
-          await storage.setItem('refreshToken', data.refreshToken);
+        refreshing ??= refreshAccessToken().finally(() => {
+          refreshing = null;
+        });
+        originalRequest.headers.Authorization = `Bearer ${await refreshing}`;
+      } catch (refreshError) {
+        if (!isTemporary(refreshError)) {
+          await storage.removeItem('accessToken');
+          await storage.removeItem('refreshToken');
+          // Limpiar el estado de sesión sin llamar a la API
+          onSessionExpired();
         }
-        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
-        return apiClient(originalRequest);
-      } catch {
-        await storage.removeItem('accessToken');
-        await storage.removeItem('refreshToken');
-        // Limpiar estado de auth para redirigir al login sin llamar la API
-        onSessionExpired();
         return Promise.reject(error);
       }
+      return apiClient(originalRequest);
     }
     return Promise.reject(error);
   },

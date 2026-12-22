@@ -22,6 +22,8 @@ import { apiErrorMessage } from '@/api/marketplace';
 import { addEventToCalendar, eventEnd, getCalendarState, removeEventFromCalendar } from '@/utils/eventCalendar';
 import { formatDateTime, formatPrice } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
+import { useAuthStore } from '@/store/authStore';
 import ErrorState from '@/components/common/ErrorState';
 import type { HomeStackParamList } from '@/types';
 
@@ -35,6 +37,8 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t } = useTranslation();
   const { id } = route.params;
   const queryClient = useQueryClient();
+  const requireAuth = useRequireAuth();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
   const { data: event, isLoading, isError, refetch } = useQuery({
@@ -45,6 +49,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const rsvpQuery = useQuery({
     queryKey: ['event', id, 'rsvp'],
     queryFn: () => eventsApi.getMyRsvp(id),
+    enabled: isAuthenticated,
   });
   const isGoing = rsvpQuery.data?.status === 'GOING';
 
@@ -340,7 +345,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           // Misma altura en los dos estados: al confirmar no debe moverse nada.
           <TouchableOpacity
             style={[styles.rsvpButton, isGoing && styles.goingBar]}
-            onPress={() => rsvpMutation.mutate(!isGoing)}
+            onPress={() => requireAuth(() => rsvpMutation.mutate(!isGoing))}
             disabled={rsvpMutation.isPending || rsvpQuery.isLoading}
             accessibilityRole="button"
             accessibilityLabel={t(isGoing ? 'mobile.eventDetail.cancelRsvp' : 'mobile.eventDetail.rsvp')}

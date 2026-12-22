@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StackScreenProps } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage, ordersApi } from '@/api/marketplace';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useAuthStore } from '@/store/authStore';
 import { cartSubtotal, useCartStore } from '@/store/cartStore';
 import Button from '@/components/common/Button';
@@ -18,6 +19,7 @@ const PAYMENT_METHODS: OrderPaymentMethod[] = ['PIX', 'CASH', 'DEBIT_CARD', 'CRE
 
 export default function CartScreen({ navigation }: Props) {
   const { t } = useTranslation();
+  const requireAuth = useRequireAuth();
   const user = useAuthStore((s) => s.user);
   const { business, items, setQuantity, clear } = useCartStore();
   const [type, setType] = useState<OrderType>('PICKUP');
@@ -27,6 +29,11 @@ export default function CartScreen({ navigation }: Props) {
   const [notes, setNotes] = useState('');
   const [coupon, setCoupon] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // Quien entra a mitad de la compra encuentra ya puesto su teléfono.
+  useEffect(() => {
+    if (user?.phone) setPhone((current) => current || user.phone!);
+  }, [user?.phone]);
 
   useEffect(() => {
     if (business && !business.hasPickup && business.hasDelivery) setType('DELIVERY');
@@ -173,7 +180,7 @@ export default function CartScreen({ navigation }: Props) {
           {belowMin && <Text style={styles.warning}>{t('marketplace.checkout.belowMin', { value: formatPrice(business.minOrderValue) })}</Text>}
         </View>
 
-        <Button title={submitting ? t('marketplace.checkout.placing') : t('marketplace.checkout.place')} onPress={submit} loading={submitting} disabled={belowMin || submitting} />
+        <Button title={submitting ? t('marketplace.checkout.placing') : t('marketplace.checkout.place')} onPress={() => requireAuth(submit)} loading={submitting} disabled={belowMin || submitting} />
       </ScrollView>
     </SafeAreaView>
   );

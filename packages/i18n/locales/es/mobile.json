@@ -579,5 +579,40 @@
     "noBuses": "Todavía no tenemos los horarios de los ómnibus.",
     "phones": "Teléfonos útiles",
     "offline": "Sin conexión. Ves lo guardado el {{date}}."
+  },
+  "guest": {
+    "register": "Crear cuenta",
+    "login": "Ya tengo cuenta",
+    "expiredTitle": "Tu sesión caducó",
+    "expired": "Puedes seguir mirando. Para escribir, guardar o publicar, vuelve a entrar.",
+    "create": {
+      "title": "Publica gratis",
+      "message": "Crea tu cuenta para vender, ofrecer un servicio o buscar ayudantes."
+    },
+    "messages": {
+      "title": "Habla con quien publica",
+      "message": "Entra para escribir a vendedores y negocios desde la app."
+    },
+    "profile": {
+      "title": "Estás como visitante",
+      "message": "Con una cuenta guardas favoritos, publicas, haces pedidos y recibes avisos."
+    }
+  },
+  "welcome": {
+    "next": "Siguiente",
+    "skip": "Saltar",
+    "explore": "Mirar sin cuenta",
+    "city": {
+      "title": "{{city}} en tu bolsillo",
+      "message": "Compra y vende con vecinos, descubre negocios y entérate de los eventos."
+    },
+    "jobs": {
+      "title": "Entérate el primero",
+      "message": "Dinos qué buscas, un empleo o una moto, y te avisamos en cuanto alguien lo publique."
+    },
+    "daily": {
+      "title": "Para el día a día",
+      "message": "Farmacia de guardia, ómnibus y teléfonos útiles, también sin internet."
+    }
   }
 }

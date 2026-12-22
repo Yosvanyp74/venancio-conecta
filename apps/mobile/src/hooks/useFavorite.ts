@@ -2,6 +2,7 @@ import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { listingsApi } from '@/api/listings';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useAuthStore } from '@/store/authStore';
 import type { Listing } from '@/types';
 
@@ -14,6 +15,7 @@ const IDS_KEY = ['favoriteIds'];
 export function useFavorite(listing?: Pick<Listing, 'id' | 'userId'>) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const requireAuth = useRequireAuth();
   const myId = useAuthStore((s) => s.user?.id);
   const { data: ids, refetch } = useQuery({ queryKey: IDS_KEY, queryFn: listingsApi.getFavoriteIds, enabled: !!myId });
 
@@ -47,15 +49,16 @@ export function useFavorite(listing?: Pick<Listing, 'id' | 'userId'>) {
     isOwn,
     // Lo propio no se guarda en favoritos (la API tampoco lo acepta).
     canFavorite: !isOwn || isFavorite,
-    toggle: async () => {
-      if (isPending) return;
-      // Si la lista aún no llegó (o falló), se pide ahora para saber si toca añadir o quitar.
-      const current = ids ?? (await refetch()).data;
-      if (!current) {
-        Alert.alert(t('mobile.common.error'), t('mobile.listingDetail.favoriteFailed'));
-        return;
-      }
-      mutate(!current.includes(id));
-    },
+    toggle: () =>
+      requireAuth(async () => {
+        if (isPending) return;
+        // Si la lista aún no llegó (o falló), se pide ahora para saber si toca añadir o quitar.
+        const current = ids ?? (await refetch()).data;
+        if (!current) {
+          Alert.alert(t('mobile.common.error'), t('mobile.listingDetail.favoriteFailed'));
+          return;
+        }
+        mutate(!current.includes(id));
+      }),
   };
 }

@@ -116,6 +116,7 @@ const HomeScreen: React.FC = () => {
   const { data: unread } = useQuery({
     queryKey: ['notifications', 'unread'],
     queryFn: () => notificationsApi.getUnread(),
+    enabled: !!user,
     staleTime: 60 * 1000,
   });
   const unreadCount = unread?.unreadCount ?? 0;

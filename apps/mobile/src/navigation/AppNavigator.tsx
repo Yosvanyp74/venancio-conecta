@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { merchantOrdersApi } from '@/api/merchant';
+import { useAuthStore } from '@/store/authStore';
 import { useCurrentBusiness } from '@/hooks/useMerchant';
 import { useCalendarSync } from '@/hooks/useCalendarSync';
 import { useSyncLanguage } from '@/hooks/useSyncLanguage';
@@ -22,6 +23,7 @@ import type {
 import type { MerchantStackParamList } from '@/types/merchant';
 
 // === Screen imports ===
+import { withAccount } from '@/components/common/GuestGate';
 import HomeScreen from '@/screens/home/HomeScreen';
 import CategoriesScreen from '@/screens/home/CategoriesScreen';
 import CategoryListingsScreen from '@/screens/home/CategoryListingsScreen';
@@ -200,6 +202,11 @@ function MerchantRealtimeSync({ businessId }: { businessId: string }) {
   return null;
 }
 
+// Pestañas que necesitan cuenta (fuera del componente: si se crearan al pintar, se reiniciarían)
+const CreateTab = withAccount(CreateStackNavigator, 'create');
+const MessagesTab = withAccount(MessagesStackNavigator, 'messages');
+const ProfileTab = withAccount(ProfileStackNavigator, 'profile');
+
 // ============================================
 // Bottom Tab Navigator
 // ============================================
@@ -232,7 +239,7 @@ const TAB_LABEL_KEYS: Record<keyof AppTabParamList, string> = {
 const AppNavigator: React.FC = () => {
   const { t } = useTranslation();
   const { business } = useCurrentBusiness();
-  usePushNotifications(!!business);
+  usePushNotifications(!!business, useAuthStore((s) => s.user?.id));
   useSyncLanguage();
   useCalendarSync();
   // Insignia con los pedidos nuevos sin atender (comparte caché con el tablero de pedidos).
@@ -261,8 +268,8 @@ const AppNavigator: React.FC = () => {
     >
       <Tab.Screen name="HomeTab" component={HomeStackNavigator} />
       <Tab.Screen name="SearchTab" component={SearchStackNavigator} />
-      <Tab.Screen name="CreateTab" component={CreateStackNavigator} />
-      <Tab.Screen name="MessagesTab" component={MessagesStackNavigator} />
+      <Tab.Screen name="CreateTab" component={CreateTab} />
+      <Tab.Screen name="MessagesTab" component={MessagesTab} />
       {business && (
         <Tab.Screen
           name="BusinessTab"
@@ -272,7 +279,7 @@ const AppNavigator: React.FC = () => {
       )}
       <Tab.Screen
         name="ProfileTab"
-        component={ProfileStackNavigator}
+        component={ProfileTab}
         options={({ route }) => ({
           popToTopOnBlur: !PROFILE_FORMS.includes(getFocusedRouteNameFromRoute(route) ?? 'Profile'),
         })}

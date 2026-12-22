@@ -579,5 +579,40 @@
     "noBuses": "Ainda não temos os horários dos ônibus.",
     "phones": "Telefones úteis",
     "offline": "Sem conexão. Você vê o que foi salvo em {{date}}."
+  },
+  "guest": {
+    "register": "Criar conta",
+    "login": "Já tenho conta",
+    "expiredTitle": "Sua sessão expirou",
+    "expired": "Você pode continuar olhando. Para escrever, salvar ou publicar, entre de novo.",
+    "create": {
+      "title": "Publique de graça",
+      "message": "Crie sua conta para vender, oferecer um serviço ou procurar ajudantes."
+    },
+    "messages": {
+      "title": "Fale com quem publica",
+      "message": "Entre para escrever a vendedores e empresas pelo app."
+    },
+    "profile": {
+      "title": "Você está como visitante",
+      "message": "Com uma conta você salva favoritos, publica, faz pedidos e recebe avisos."
+    }
+  },
+  "welcome": {
+    "next": "Próximo",
+    "skip": "Pular",
+    "explore": "Olhar sem conta",
+    "city": {
+      "title": "{{city}} no seu bolso",
+      "message": "Compre e venda com vizinhos, descubra empresas e fique por dentro dos eventos."
+    },
+    "jobs": {
+      "title": "Saiba primeiro",
+      "message": "Diga o que procura, uma vaga ou uma moto, e avisamos assim que alguém publicar."
+    },
+    "daily": {
+      "title": "Para o dia a dia",
+      "message": "Farmácia de plantão, ônibus e telefones úteis, também sem internet."
+    }
   }
 }

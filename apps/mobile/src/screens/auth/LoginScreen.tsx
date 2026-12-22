@@ -72,6 +72,16 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* Se abre por encima de la app: siempre se puede volver sin entrar. */}
+          <TouchableOpacity
+            style={styles.close}
+            onPress={() => navigation.getParent()?.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.actions.close')}
+          >
+            <Ionicons name="close" size={28} color={colors.text} />
+          </TouchableOpacity>
+
           {/* Branding */}
           <View style={styles.brandingContainer}>
             <BrandLogo size={96} showName={false} />
@@ -160,7 +170,8 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingHorizontal: spacing.lg, justifyContent: 'center' },
+  scrollContent: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xxl, justifyContent: 'center' },
+  close: { position: 'absolute', top: spacing.sm, left: 0, zIndex: 1, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   brandingContainer: { alignItems: 'center', marginBottom: spacing.xxl },
   title: { ...typography.h1, color: colors.primary, marginTop: spacing.sm },
   subtitle: { ...typography.body, color: colors.textSecondary, marginTop: spacing.xs },

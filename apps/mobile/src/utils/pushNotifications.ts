@@ -113,15 +113,17 @@ function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: 
  * Registra el dispositivo al entrar y lleva a la pantalla correcta cuando se toca un aviso
  * (también si la app estaba cerrada). Se monta una sola vez dentro del navegador autenticado.
  */
-export function usePushNotifications(hasBusiness: boolean) {
+export function usePushNotifications(hasBusiness: boolean, userId?: string) {
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
   const handled = useRef<string | null>(null);
   const lastResponse = Notifications.useLastNotificationResponse();
 
+  // El permiso se pide al entrar con una cuenta, no a los visitantes.
   useEffect(() => {
+    if (!userId) return;
     registerForPush().catch((error) => console.warn('[push] no se pudo registrar el dispositivo', error));
-  }, []);
+  }, [userId]);
 
   // Un aviso recibido con la app abierta refresca notificaciones y panel.
   useEffect(() => {

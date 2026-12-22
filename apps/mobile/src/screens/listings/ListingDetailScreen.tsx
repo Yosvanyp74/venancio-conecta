@@ -19,10 +19,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate, fullName } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
-import type { HomeStackParamList, Listing } from '@/types';
+import type { HomeStackParamList } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -35,6 +36,7 @@ const ListingDetailScreen: React.FC = () => {
   const route = useRoute<RouteType>();
   const { id } = route.params;
 
+  const requireAuth = useRequireAuth();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
@@ -333,17 +335,15 @@ const ListingDetailScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.contactButton}
             onPress={() => {
-              if (listing.user) {
+              const seller = listing.user;
+              if (!seller) return;
+              requireAuth(() =>
                 (navigation as any).navigate('MessagesTab', {
                   screen: 'Chat',
                   initial: false,
-                  params: {
-                    userId: listing.user.id,
-                    userName: fullName(listing.user.firstName, listing.user.lastName),
-                    userAvatar: listing.user.avatar,
-                  },
-                });
-              }
+                  params: { userId: seller.id, userName: fullName(seller.firstName, seller.lastName), userAvatar: seller.avatar },
+                }),
+              );
             }}
           >
             <Ionicons name="chatbubble-outline" size={20} color={colors.white} />

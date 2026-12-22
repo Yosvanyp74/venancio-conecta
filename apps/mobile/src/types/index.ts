@@ -1,5 +1,7 @@
 // Los tipos de dominio viven en shared/types (fuente única para las cuatro apps).
 // Aquí solo queda lo propio de la app móvil: la navegación.
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
 export * from '@shared/types';
 
 // ============================================
@@ -7,7 +9,7 @@ export * from '@shared/types';
 // ============================================
 
 export type RootStackParamList = {
-  Auth: undefined;
+  Auth: NavigatorScreenParams<AuthStackParamList> | undefined;
   App: undefined;
 };
 

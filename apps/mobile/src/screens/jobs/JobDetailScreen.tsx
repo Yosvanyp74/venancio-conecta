@@ -21,6 +21,7 @@ import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { jobsApi } from '@/api/jobs';
 import { apiErrorMessage } from '@/api/marketplace';
 import ReportModal from '@/components/common/ReportModal';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useAuthStore } from '@/store/authStore';
 import { formatDate, formatDayRange, formatPrice, fullName } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
@@ -37,6 +38,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const [showReport, setShowReport] = useState(false);
   const queryClient = useQueryClient();
   const myId = useAuthStore((s) => s.user?.id);
+  const requireAuth = useRequireAuth();
   const [coverLetter, setCoverLetter] = useState('');
 
   const { data: job, isLoading, isError, refetch } = useQuery({
@@ -47,6 +49,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const { data: myApplication } = useQuery({
     queryKey: ['job', id, 'my-application'],
     queryFn: () => jobsApi.getMyApplication(id),
+    enabled: !!myId,
   });
 
   const applyMutation = useMutation({
@@ -93,11 +96,13 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const applied = myApplication?.status;
 
   const openChat = () =>
-    (navigation as any).navigate('MessagesTab', {
-      screen: 'Chat',
-      initial: false,
-      params: { userId: author!.id, userName: authorName, userAvatar: author!.avatar ?? undefined },
-    });
+    requireAuth(() =>
+      (navigation as any).navigate('MessagesTab', {
+        screen: 'Chat',
+        initial: false,
+        params: { userId: author!.id, userName: authorName, userAvatar: author!.avatar ?? undefined },
+      }),
+    );
 
   const salaryText = isDaily
     ? job.salaryMin
@@ -267,7 +272,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             </View>
           )}
           {!isMine && (
-            <TouchableOpacity style={styles.reportButton} onPress={() => setShowReport(true)} accessibilityRole="button">
+            <TouchableOpacity style={styles.reportButton} onPress={() => requireAuth(() => setShowReport(true))} accessibilityRole="button">
               <Ionicons name="flag-outline" size={16} color={colors.textMuted} />
               <Text style={styles.reportText}>{t('mobile.report.action')}</Text>
             </TouchableOpacity>
@@ -298,7 +303,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             <TouchableOpacity
               style={[styles.applyButton, { flex: 1 }, (!isOpen || !!applied) && styles.applyButtonDone]}
               disabled={!isOpen || !!applied}
-              onPress={() => setShowApplyModal(true)}
+              onPress={() => requireAuth(() => setShowApplyModal(true))}
             >
               <Ionicons
                 name={applied ? 'checkmark-circle' : isDaily ? 'hand-right-outline' : 'send-outline'}

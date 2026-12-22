@@ -20,6 +20,7 @@ import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { businessesApi } from '@/api/businesses';
 import { formatNumber, formatPrice } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
 import ErrorState from '@/components/common/ErrorState';
 import BusinessCatalog from '@/components/marketplace/BusinessCatalog';
 import { cartCount, cartSubtotal, useCartStore } from '@/store/cartStore';
@@ -38,6 +39,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t } = useTranslation();
   const { id } = route.params;
   const queryClient = useQueryClient();
+  const requireAuth = useRequireAuth();
   const [activeTab, setActiveTab] = useState<TabKey>('info');
   const [isFollowing, setIsFollowing] = useState(false);
   const [tabTouched, setTabTouched] = useState(false);
@@ -67,13 +69,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     onError: () => Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.followFailed')),
   });
 
-  const handleFollowToggle = () => {
-    if (isFollowing) {
-      unfollowMutation.mutate();
-    } else {
-      followMutation.mutate();
-    }
-  };
+  const handleFollowToggle = () => requireAuth(() => (isFollowing ? unfollowMutation : followMutation).mutate());
 
   const handleShare = async () => {
     if (!business) return;

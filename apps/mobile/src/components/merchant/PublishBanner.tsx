@@ -3,6 +3,8 @@ import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
+import { useAuthStore } from '@/store/authStore';
 import { useCurrentBusiness } from '@/hooks/useMerchant';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 import type { MerchantStackParamList } from '@/types/merchant';
@@ -21,7 +23,9 @@ export default function PublishBanner({ title, needBusiness, screen, personal }:
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { business, isSuccess } = useCurrentBusiness();
-  if (!isSuccess) return null;
+  const requireAuth = useRequireAuth();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  if (isAuthenticated && !isSuccess) return null;
 
   const publishAsBusiness = () => {
     if (business) {
@@ -48,7 +52,7 @@ export default function PublishBanner({ title, needBusiness, screen, personal }:
   };
 
   return (
-    <TouchableOpacity style={styles.banner} onPress={onPress} accessibilityRole="button">
+    <TouchableOpacity style={styles.banner} onPress={() => requireAuth(onPress)} accessibilityRole="button">
       <Ionicons name="add-circle-outline" size={22} color={colors.primary} />
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>{title}</Text>

@@ -11,6 +11,7 @@ import { usersApi } from '@/api/users';
 import { ListingCard } from '@/components/cards';
 import ErrorState from '@/components/common/ErrorState';
 import ScreenHeader from '@/components/marketplace/ScreenHeader';
+import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useAuthStore } from '@/store/authStore';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 import type { HomeStackParamList } from '@/types';
@@ -21,6 +22,7 @@ export default function SellerProfileScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<StackNavigationProp<HomeStackParamList, 'SellerProfile'>>();
   const { id } = useRoute<RouteProp<HomeStackParamList, 'SellerProfile'>>().params;
+  const requireAuth = useRequireAuth();
   const myId = useAuthStore((s) => s.user?.id);
 
   const { data: seller, isLoading, isError, refetch } = useQuery({
@@ -84,11 +86,13 @@ export default function SellerProfileScreen() {
             style={styles.contact}
             accessibilityRole="button"
             onPress={() =>
-              (navigation as any).navigate('MessagesTab', {
-                screen: 'Chat',
-                initial: false,
-                params: { userId: seller.id, userName: name, userAvatar: seller.avatar },
-              })
+              requireAuth(() =>
+                (navigation as any).navigate('MessagesTab', {
+                  screen: 'Chat',
+                  initial: false,
+                  params: { userId: seller.id, userName: name, userAvatar: seller.avatar },
+                }),
+              )
             }
           >
             <Ionicons name="chatbubble-outline" size={18} color={colors.white} />

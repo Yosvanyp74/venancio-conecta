@@ -19,6 +19,8 @@ const queryClient = new QueryClient({
 // Al salir o cambiar de cuenta se borra lo descargado: no debe verse con otro usuario.
 useAuthStore.subscribe((state, prev) => {
   if (prev.user && prev.user.id !== state.user?.id) queryClient.clear();
+  // Un visitante que entra sigue donde estaba: se vuelve a pedir lo que depende de la cuenta.
+  else if (!prev.user && state.user) queryClient.invalidateQueries();
 });
 
 // La API traduce algunos textos (p. ej. categorías): al cambiar de idioma se vuelven a pedir.
