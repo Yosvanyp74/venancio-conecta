@@ -76,6 +76,14 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 
 **Comerciante en el móvil:** la misma app muestra la pestaña «Meu negócio» (`BusinessTab`) a quien tenga algún negocio (`GET /businesses/mine`, hook `useCurrentBusiness`; el negocio activo se recuerda en `store/merchantStore.ts`). Pantallas en `src/screens/merchant` (resumen, pedidos con tablero e historial, detalle con acciones según `nextStatuses`, productos con stock rápido y fotos, cupones, vagas con candidaturas, ajustes de pedidos/horario/perfil), API en `src/api/merchant.ts`, tipos en `src/types/merchant.ts`. Los pedidos nuevos llegan por el socket (`MerchantRealtimeSync` en `AppNavigator`, que invalida las consultas `['merchant', …]`) y la pestaña muestra una insignia con los pendientes. Textos en `marketplace.merchant.*`, compartidos con web-business.
 
+## Categorías, eventos y perfiles
+
+- `GET /categories` devuelve principales y subcategorías en una sola lista, con `listingsCount` contado al momento (incluye las subcategorías). En las pantallas usar `rootCategories`, `childCategories` y `groupedCategories` de `@shared/types`, nunca la lista tal cual. Filtrar por una categoría incluye sus subcategorías (`common/utils/category-tree.ts`).
+- La búsqueda de negocios mira nombre, descripción y productos a la venta (`common/utils/business-search.ts`).
+- `GET /users/:id` solo da el perfil público (`PublicProfile`); email, teléfono y estado los ven el propio usuario y la administración.
+- Eventos: los listados públicos piden `upcoming=true`; `currentAttendees` se calcula (la columna no se mantiene) y la respuesta del usuario está en `GET /events/:id/rsvp`. Todavía no hay pantalla para crear eventos.
+- Calendario en el móvil: `utils/eventCalendar.ts` usa `expo-calendar/legacy` (la API nueva no funciona en Expo Go) y reconoce el evento por título y hora de inicio.
+
 ## Identidad visual
 
 Fuente única de color en `packages/brand/tokens.js`: **Erva** (verde yerba mate, primario), **Cuia** (ámbar, acento) y neutros cálidos (`neutral`: crema → carbón). Los consumen `apps/mobile/src/theme`, `apps/web-client/tailwind.config.js` y `apps/web-admin/tailwind.config.js` (donde `primary`, `accent` y `gray` apuntan a estos tokens). Para cambiar la paleta se edita solo ese archivo. No usar colores crudos de Tailwind (`blue-*`, `purple-*`) ni hex sueltos, salvo los de marcas sociales.
