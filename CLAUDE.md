@@ -84,6 +84,14 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 - Eventos: los listados públicos piden `upcoming=true`; `currentAttendees` se calcula (la columna no se mantiene) y la respuesta del usuario está en `GET /events/:id/rsvp`. El comerciante los gestiona en «Mi negocio» (`GET /events/manage/:businessId?period=upcoming|past|cancelled`); al cancelar, reactivar o cambiar fecha o lugar, `EventsService` avisa a los asistentes (`events/event-notices.ts`). web-business aún no tiene esta sección.
 - Calendario en el móvil: `utils/eventCalendar.ts` usa `expo-calendar/legacy` (la API nueva no funciona en Expo Go) y recuerda cada evento guardado (AsyncStorage `calendar:event:<id>`). `useCalendarSync` lo mueve, lo quita o lo repone cuando el organizador cambia, cancela o reactiva el evento; solo ocurre con la app abierta o al volver a ella.
 
+## Trabajos por días
+
+- `Job` tiene dos dueños posibles: un negocio (`businessId`) o, si `type` es `DAILY`, una persona (`userId`, con su propio `cityId`). Todo permiso pasa por `ownerOf()` en `jobs.service.ts`; en las pantallas `job.business` puede faltar.
+- Rutas: `POST /jobs/day`, `PATCH /jobs/day/:id`, `POST /jobs/day/:id/close|reopen`, `GET /jobs/mine`, `GET /jobs/:id/my-application`. Los días viajan como `AAAA-MM-DD` y se guardan a mediodía de la zona de la ciudad; `salaryMin` es el pago por persona y día (null = a convenir). Máximo 3 abiertos por persona.
+- Vencen al acabar el último día (`expiresAt`, que filtran los listados) y pasan a `FILLED` al aceptar a tantas personas como `positions`. Avisos `JOB_APPLICATION` con `data.audience` `owner` | `applicant` (solo en los trabajos por días).
+- Entre particulares no se da correo ni teléfono: el contacto es por el chat. Denuncias con `jobId` en `POST /reports` (`ReportModal` en el móvil); el admin puede borrar el empleo desde Reportes.
+- Móvil: `MyDayJobs`, `DayJobForm` y `DayJobApplicants` en la pestaña Perfil; se llega también desde Empleos y desde «Nueva publicación». La categoría de anuncios `empleos` está oculta (`isVisible: false`). La web los muestra, pero aún no permite publicarlos.
+
 ## Identidad visual
 
 Fuente única de color en `packages/brand/tokens.js`: **Erva** (verde yerba mate, primario), **Cuia** (ámbar, acento) y neutros cálidos (`neutral`: crema → carbón). Los consumen `apps/mobile/src/theme`, `apps/web-client/tailwind.config.js` y `apps/web-admin/tailwind.config.js` (donde `primary`, `accent` y `gray` apuntan a estos tokens). Para cambiar la paleta se edita solo ese archivo. No usar colores crudos de Tailwind (`blue-*`, `purple-*`) ni hex sueltos, salvo los de marcas sociales.
