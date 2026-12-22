@@ -30,9 +30,9 @@ async function bootstrap() {
 
   // CORS (los mismos orígenes para la API HTTP y para Socket.IO)
   const allowedOrigins = [
-    configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),
-    configService.get<string>('ADMIN_URL', 'http://localhost:3002'),
-    configService.get<string>('BUSINESS_URL', 'http://localhost:3003'),
+    configService.get<string>('FRONTEND_URL', 'http://localhost:4201'),
+    configService.get<string>('ADMIN_URL', 'http://localhost:4202'),
+    configService.get<string>('BUSINESS_URL', 'http://localhost:4203'),
     'http://10.43.101.186',
   ];
   app.useWebSocketAdapter(new CorsIoAdapter(app, allowedOrigins));
@@ -69,7 +69,7 @@ async function bootstrap() {
   }
 
   // Iniciar servidor
-  const port = configService.get<number>('PORT', 3001);
+  const port = configService.get<number>('PORT', 4200);
   await app.listen(port);
   logger.log(
     `🚀 Venancio Conecta API running on http://localhost:${port}/${apiPrefix}`,

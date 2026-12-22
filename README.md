@@ -6,9 +6,9 @@ Super App para ciudad local que centraliza marketplace, directorio de negocios, 
 
 | Componente | Tecnología | Puerto |
 |---|---|---|
-| Backend API | NestJS 10 + PostgreSQL 15 + Prisma + Redis | 3001 |
-| Web Client | Next.js 14 (App Router) + Tailwind + shadcn/ui | 3000 |
-| Web Admin | Next.js 14 + Tailwind + Recharts + TanStack Table | 3002 |
+| Backend API | NestJS 10 + PostgreSQL 15 + Prisma + Redis | 4200 |
+| Web Client | Next.js 14 (App Router) + Tailwind + shadcn/ui | 4201 |
+| Web Admin | Next.js 14 + Tailwind + Recharts + TanStack Table | 4202 |
 | Mobile | React Native (Expo) + React Navigation | — |
 
 ## Requisitos Previos
@@ -47,7 +47,7 @@ npx prisma db seed
 npm run start:dev
 ```
 
-La API estará disponible en `http://localhost:3001/api`
+La API estará disponible en `http://localhost:4200/api`
 
 ## Estructura del Proyecto
 

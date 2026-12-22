@@ -4,9 +4,9 @@
   "private": true,
   "description": "Panel del comerciante de Venancio Conecta",
   "scripts": {
-    "dev": "next dev -p 3003",
+    "dev": "next dev -p 4203",
     "build": "next build",
-    "start": "next start -p 3003",
+    "start": "next start -p 4203",
     "typecheck": "tsc --noEmit"
   },
   "packageManager": "pnpm@10.28.2",

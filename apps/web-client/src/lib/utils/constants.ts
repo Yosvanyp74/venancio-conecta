@@ -1,5 +1,5 @@
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Venancio Conecta';
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4200/api';
 // Ciudad activa (multi-ciudad): se envía al backend en la cabecera X-City
 export const CITY_SLUG = process.env.NEXT_PUBLIC_CITY || 'venancio-aires';
 

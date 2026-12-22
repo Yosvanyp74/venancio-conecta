@@ -11,7 +11,7 @@ export interface OrderEventPayload {
   status: string;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4200/api';
 export const WS_URL = `${API_URL.replace(/\/api\/?$/, '')}/orders`;
 const MAX_AUTH_RETRIES = 3;
 

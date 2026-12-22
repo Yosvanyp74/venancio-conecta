@@ -668,7 +668,7 @@ export class AdminService {
     });
 
     // No hay servicio de correo: el admin comparte el enlace manualmente.
-    const frontendUrl = this.config.get<string>('app.frontendUrl', 'http://localhost:3000');
+    const frontendUrl = this.config.get<string>('app.frontendUrl', 'http://localhost:4201');
     const inviteUrl = `${frontendUrl}/register?invite=${invitation.token}&email=${encodeURIComponent(email)}`;
 
     return {

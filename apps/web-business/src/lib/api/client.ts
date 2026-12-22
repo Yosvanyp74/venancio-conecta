@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4200/api';
 export const CITY_SLUG = process.env.NEXT_PUBLIC_CITY || 'venancio-aires';
 export const TOKEN_KEY = 'business-token';
 export const REFRESH_KEY = 'business-refresh-token';
