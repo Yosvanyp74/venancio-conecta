@@ -10,12 +10,12 @@ Super app para una ciudad local: marketplace, directorio de negocios, bolsa de t
 
 | Carpeta | Stack | Puerto |
 |---|---|---|
-| `apps/backend/` | NestJS 11, Prisma 6, PostgreSQL, Redis, Bull, Socket.IO | 3001 (prefijo `/api`, Swagger) |
-| `apps/web-client/` | Next.js 14 (App Router), Tailwind, Zustand, react-query | 3000 |
-| `apps/web-admin/` | Next.js 14, Tailwind, Recharts, TanStack Table | 3002 |
-| `apps/web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, configuración) | 3003 |
+| `apps/backend/` | NestJS 11, Prisma 6, PostgreSQL, Redis, Bull, Socket.IO | 4200 (prefijo `/api`, Swagger) |
+| `apps/web-client/` | Next.js 14 (App Router), Tailwind, Zustand, react-query | 4201 |
+| `apps/web-admin/` | Next.js 14, Tailwind, Recharts, TanStack Table | 4202 |
+| `apps/web-business/` | Next.js 14 — panel del comerciante (pedidos, catálogo, cupones, vagas, configuración) | 4203 |
 | `apps/mobile/` | Expo 58, React Native 0.88, React Navigation (se prueba en Expo Go, que solo abre la última SDK: al salir una SDK nueva hay que subirla) | n/a |
-| `packages/types/` | Tipos TS compartidos por las cuatro apps (enums, usuarios, negocio, catálogo, contenido, mensajes, marketplace, admin). Alias `@packages/types` | n/a |
+| `packages/types/` | Tipos TS compartidos por las cuatro apps (enums, usuarios, negocio, catálogo, contenido, mensajes, marketplace, admin). Alias `@shared/types` | n/a |
 | `packages/i18n/` | Traducciones compartidas | n/a |
 | `packages/brand/` | Tokens de color (`tokens.js`) y logo | n/a |
 | `packages/assets/` | Iconos de categorías (webp) compartidos por mobile y web-client | n/a |
@@ -24,7 +24,7 @@ Super app para una ciudad local: marketplace, directorio de negocios, bolsa de t
 
 ## Comandos
 
-Infraestructura (Postgres 17 en 5432, Redis 7 en host 6380):
+Infraestructura (Postgres 17 en el puerto 5434 del host, Redis 7 en el 6380; el bloque 4200–4203 es de este proyecto para no chocar con otros):
 
 ```bash
 docker compose up -d
@@ -45,7 +45,7 @@ Webs: `cd apps/web-client`, `cd apps/web-admin` o `cd apps/web-business`, luego 
 
 Verificar claves i18n (usadas en las apps y paridad pt/es): `node packages/i18n/check-keys.mjs`.
 
-Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` compilan app nativa).
+Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm android` compilan app nativa). En desarrollo la app deduce la IP del Mac desde Metro (`src/utils/devHost.ts`) y usa el puerto 4200; `EXPO_PUBLIC_API_URL` / `EXPO_PUBLIC_SOCKET_URL` solo hacen falta para otro servidor, para el modo túnel o en un build.
 
 ## Backend
 
@@ -53,7 +53,7 @@ Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm andro
 - Código transversal en `src/common` (guards, decorators, filters, interceptors, pipes, utils); config tipada en `src/config`.
 - Esquema de datos en `apps/backend/prisma/schema.prisma`: tras cambiarlo, crear migración con `pnpm prisma migrate dev` y mantener `seed.ts` coherente.
 - Auth con JWT + Passport; validación con class-validator.
-- Las subidas locales van a `apps/backend/uploads/` (no versionar contenido real).
+- Las subidas locales van a `apps/backend/uploads/` (no versionar contenido real). En la base se guarda solo la ruta (`/uploads/...`); `UploadUrlsInterceptor` (global) la acorta al recibir y antepone al responder la dirección por la que llegó el cliente, o `APP_URL` si está definida (obligatoria en producción). Lo que sale sin pasar por HTTP (push, sockets) lleva la ruta corta. Toda imagen subida pasa por `uploads/image-optimizer.ts` (sharp; los HEIC se decodifican con `heic-decode`): WebP de 1600 px como máximo, girada y sin metadatos (GPS), y las de anuncios con miniatura `-thumb.webp` (`ListingImage.thumbnail`). `pnpm uploads:optimize [--apply]` convierte las fotos de anuncios antiguas.
 
 ## Marketplace (pedidos)
 
@@ -62,7 +62,7 @@ Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm andro
 - El negocio vende online si `acceptsOrders` y está VERIFIED (y su ciudad tiene `hasMarketplace`). Notificaciones NEW_ORDER / ORDER_UPDATE en el idioma del destinatario.
 - Rutas de gestión del dueño: `GET /products/manage/:businessId`, `/coupons/manage/:businessId`, `/jobs/manage/:businessId` (todos los estados; los listados públicos solo muestran lo activo). Propiedad con `common/utils/business-access.ts`.
 - Tiempo real: `OrdersGateway` (Socket.IO, namespace `/orders`; auth con el JWT de acceso en `auth.token`, verificada en un middleware). Cada usuario entra a su sala `user:<id>` y el comerciante envía `business:subscribe` con su negocio. Eventos `order:new` (solo negocio) y `order:updated` (cliente y negocio) con `{ orderId, number, status }`: solo avisan, las pantallas vuelven a pedir los datos a la API. Hooks: `apps/web-business/src/lib/realtime.ts`, `apps/web-client/src/lib/realtime.ts`, `apps/mobile/src/utils/ordersSocket.ts`. El polling sigue como respaldo (lento si hay conexión, 15–20 s si no). Los orígenes CORS salen de `main.ts` y se comparten con la API HTTP (`CorsIoAdapter`).
-- Push (Expo): `POST/DELETE /notifications/devices` registra/da de baja el token (`DeviceToken`, único: si el móvil cambia de cuenta pasa a la nueva). Toda notificación creada con `NotificationsService.create/createBulk` dispara además un push vía `notifications/push.service.ts` (API de Expo, sin esperar ni lanzar; respeta `User.pushNotifications`; desactiva los tokens `DeviceNotRegistered`). `EXPO_ACCESS_TOKEN` es opcional. Los pedidos incluyen `data.audience` (`business` | `customer`) para decidir a qué pantalla lleva el aviso. En el móvil: `utils/pushNotifications.ts` (`usePushNotifications` en `AppNavigator`; baja el token en `logout`). Limitaciones: no funciona en simuladores, en Android requiere build de desarrollo (Expo Go ya no recibe push remotos desde SDK 53) y hace falta `extra.eas.projectId` en `app.json` para obtener el token.
+- Push (Expo): `POST/DELETE /notifications/devices` registra/da de baja el token (`DeviceToken`, único: si el móvil cambia de cuenta pasa a la nueva). Toda notificación creada con `NotificationsService.create/createBulk` dispara además un push vía `notifications/push.service.ts` (API de Expo, sin esperar ni lanzar; respeta `User.pushNotifications`; desactiva los tokens `DeviceNotRegistered`). `EXPO_ACCESS_TOKEN` es opcional. Los pedidos incluyen `data.audience` (`business` | `customer`) para decidir a qué pantalla lleva el aviso. En el móvil: `utils/pushNotifications.ts` (`usePushNotifications` en `AppNavigator`; baja el token en `logout`). Limitaciones: no funciona en simuladores, en Android requiere build de desarrollo (Expo Go no recibe push remotos desde SDK 53; en iPhone sí funciona con Expo Go) y el token sale del `extra.eas.projectId` de `app.json` (proyecto de EAS `@yosvanyp74/venancio-conecta`). Los mensajes de chat también generan aviso y push (`MessagesService` → `NotificationsService.createOrReplaceUnread`, que agrupa los avisos sin leer por remitente).
 - El resumen del comerciante agrupa las ventas por día en la zona horaria de su ciudad (`City.timezone`, utilidades en `common/utils/timezone.ts`).
 
 ## Multi-ciudad
@@ -97,7 +97,7 @@ Nunca tragar errores en silencio: en móvil usar `ErrorState` (listas/detalle) o
 ## Convenciones
 
 - Al añadir o cambiar un endpoint, actualizar los tipos en `packages/types/` y los clientes de `apps/mobile/src/api` y web que lo consuman.
-- Los tipos de dominio viven **solo** en `packages/types/` (siguen el esquema Prisma; los `Decimal` llegan como string → `Money`). Cada app los reexporta desde su `src/types/index.ts` (`export * from '@packages/types'`) y solo guarda ahí lo propio (navegación en mobile, alias del panel en web-business). Los enums son objetos `as const` + tipo unión del mismo nombre (`UserRole.ADMIN` y `role: UserRole`). El alias `@shared/types` está en el `tsconfig` de cada app y en `apps/mobile/babel.config.js`; si cambias el esquema Prisma, actualiza `packages/types/enums.ts` y el modelo afectado.
+- Los tipos de dominio viven **solo** en `packages/types/` (siguen el esquema Prisma; los `Decimal` llegan como string → `Money`). Cada app los reexporta desde su `src/types/index.ts` (`export * from '@shared/types'`) y solo guarda ahí lo propio (navegación en mobile, alias del panel en web-business). Los enums son objetos `as const` + tipo unión del mismo nombre (`UserRole.ADMIN` y `role: UserRole`). El alias `@shared/types` está en el `tsconfig` de cada app y en `apps/mobile/babel.config.js`; si cambias el esquema Prisma, actualiza `packages/types/enums.ts` y el modelo afectado.
 - Textos de UI vía i18n, no hardcodeados.
 - Credenciales de `docker-compose.yml` son solo para desarrollo local.
 - El proyecto se desarrolló antes con Codex; el historial de git es corto, así que conviene revisar `git status` antes de empezar.

@@ -62,14 +62,14 @@ Al commitear conviene separar los cambios del usuario de los del port, o pregunt
 - `businesses`: `GET /businesses/mine`; el DTO acepta los campos de marketplace y `logo`/`coverImage`.
 - `uploads`: carpeta `products`.
 - `main.ts`:
-  - CORS para `BUSINESS_URL` (por defecto `http://localhost:3003`) y la cabecera `X-City` permitida.
+  - CORS para `BUSINESS_URL` (por defecto `http://localhost:4203`) y la cabecera `X-City` permitida.
   - Archivos estáticos en `/uploads/` y helmet con `crossOriginResourcePolicy: cross-origin`.
 - `.env.example` gana `BUSINESS_URL`. El `.env` real no se tocó.
 - **Bugs que ya existían y se corrigieron**:
   - `search.service.ts` daba 500 en toda búsqueda porque usaba campos inexistentes (`isActive`, `deadline`, `city` en eventos y empleos).
   - Las imágenes subidas daban 404 porque no se servían como estáticos.
 
-### Panel del comerciante (`web-business/`, nuevo, puerto 3003)
+### Panel del comerciante (`web-business/`, nuevo, puerto 4203)
 
 - Next 14 + react-query + zustand + recharts. Base copiada de web-admin: tailwind con tokens de marca, i18n, toasts.
 - Pantallas:
@@ -151,9 +151,9 @@ Siguen pendientes: (1) pagos online (requieren credenciales y decisiones de Merc
 ```bash
 docker compose up -d
 cd backend && pnpm install && pnpm prisma migrate deploy && pnpm start:dev
-cd web-business && pnpm install && pnpm dev   # http://localhost:3003  (comercio@venancioconecta.com)
-cd web-client && pnpm dev                      # http://localhost:3000
-cd web-admin && pnpm dev                       # http://localhost:3002
+cd web-business && pnpm install && pnpm dev   # http://localhost:4203  (comercio@venancioconecta.com)
+cd web-client && pnpm dev                      # http://localhost:4201
+cd web-admin && pnpm dev                       # http://localhost:4202
 cd mobile && pnpm start
 ```
 
@@ -189,3 +189,23 @@ Las apps pasaron a `apps/` y lo compartido a `packages/`:
 ## 8. Mobile en Expo SDK 58 (21/12/2026)
 
 `apps/mobile` pasó de la SDK 54 (RN 0.81) a la **58** (RN 0.88, React 19.3, Reanimated 4.7 + `react-native-worklets`, TypeScript 6), porque Expo Go de la App Store solo abre la última SDK (58 desde el 14/12). Cambios de código: `splash` pasó al plugin `expo-splash-screen` en `app.json`; se quitó `baseUrl` de `tsconfig` (obsoleto en TS 6; los `paths` son relativos); el plugin de reanimated ya no va en `babel.config.js` (lo añade `babel-preset-expo`); los `onRefresh={refetch}` y `onPress={handleSubmit(...)}` devuelven `void` por los tipos estrictos de RN 0.88; el ref de `TextInput` usa `ComponentRef`. `expo-doctor` 20/20, `tsc` y `expo export` OK; la UI no se ha visto.
+
+## 9. Puertos propios (21/12/2026)
+
+Para no chocar con otros proyectos (que usan 3000–3002 y 5432): API **4200**, web-client **4201**, web-admin **4202**, web-business **4203**, Postgres **5434** (host; el contenedor sigue en 5432 por dentro), Redis 6380. Cambiados en `docker-compose.yml`, `apps/backend` (`.env.example`, `main.ts`, `app.config.ts`), `package.json` y `next.config.js` de las webs y los valores por defecto de `API_URL` en web y mobile. Los `.env` locales (backend, `web-*/.env.local`, `mobile/.env`) se actualizaron a mano: quien tenga el repo clonado debe cambiar `PORT`, `DATABASE_URL` y las URLs. En Expo Go no hay que configurar la IP: la app la deduce desde Metro.
+
+## 10. Push del chat y proyecto de EAS (21/12/2026)
+
+- Cada mensaje de chat crea (o actualiza, si ya hay uno sin leer de ese remitente) un aviso `NEW_MESSAGE` en el idioma del destinatario y manda push; al tocarlo, la app abre el chat. Los adjuntos muestran un texto genérico. Un fallo del aviso no impide enviar el mensaje.
+- `eas init` creó el proyecto `@yosvanyp74/venancio-conecta` (projectId en `apps/mobile/app.json`, `owner: yosvanyp74`). Con eso el push funciona en iPhone con Expo Go. Pendiente para Android: proyecto de Firebase + `google-services.json` + clave FCM en EAS, y un build de desarrollo (Expo Go no recibe push remotos en Android).
+
+## 11. IP automática y fotos en el teléfono (21/12/2026)
+
+- La app móvil deduce la IP del Mac desde Metro (`apps/mobile/src/utils/devHost.ts`).
+- Las fotos se guardaban con `http://localhost:…`, que el teléfono no puede abrir. Ahora se guarda la ruta y la API completa la dirección en cada respuesta; lo antiguo se corrige al leer, sin migración. `DELETE /uploads` ya no acepta rutas fuera de `uploads/`.
+
+## 12. Fotos optimizadas y arreglos vistos en el iPhone (22/12/2026)
+
+- Las fotos se guardan en WebP (máx. 1600 px, sin GPS) y las de anuncios con miniatura de 480 px. Límite de subida 12 MB, comprobado al recibir; `folder` solo admite las carpetas de `UploadFolder`.
+- `GET /listings/mine` (todos los estados) y `GET /listings/favorites/ids`; `GET /listings` ya aplica `userId` y `businessId`. No se puede guardar en favoritos un anuncio propio.
+- Pendiente antes de producción: `DELETE /uploads` no comprueba de quién es el archivo.
