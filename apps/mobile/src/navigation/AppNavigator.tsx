@@ -33,6 +33,9 @@ import BusinessDetailScreen from '@/screens/businesses/BusinessDetailScreen';
 import EventsScreen from '@/screens/events/EventsScreen';
 import EventDetailScreen from '@/screens/events/EventDetailScreen';
 import JobsScreen from '@/screens/jobs/JobsScreen';
+import DayJobApplicantsScreen from '@/screens/jobs/DayJobApplicantsScreen';
+import DayJobFormScreen from '@/screens/jobs/DayJobFormScreen';
+import MyDayJobsScreen from '@/screens/jobs/MyDayJobsScreen';
 import JobDetailScreen from '@/screens/jobs/JobDetailScreen';
 import CouponsScreen from '@/screens/coupons/CouponsScreen';
 import CouponDetailScreen from '@/screens/coupons/CouponDetailScreen';
@@ -143,6 +146,10 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="Profile" component={ProfileScreen} />
     <ProfileStack.Screen name="EditProfile" component={EditProfileScreen} />
     <ProfileStack.Screen name="MyListings" component={MyListingsScreen} />
+    <ProfileStack.Screen name="MyDayJobs" component={MyDayJobsScreen} />
+    <ProfileStack.Screen name="DayJobForm" component={DayJobFormScreen} />
+    <ProfileStack.Screen name="DayJobApplicants" component={DayJobApplicantsScreen} />
+    <ProfileStack.Screen name="JobDetail" component={JobDetailScreen as any} />
     <ProfileStack.Screen name="ListingDetail" component={ListingDetailScreen as any} />
     <ProfileStack.Screen name="SellerProfile" component={SellerProfileScreen as any} />
     <ProfileStack.Screen name="BusinessDetail" component={BusinessDetailScreen as any} />

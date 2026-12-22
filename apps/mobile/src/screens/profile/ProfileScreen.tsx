@@ -29,6 +29,7 @@ interface MenuItem {
 const menuItems: MenuItem[] = [
   { icon: 'receipt-outline', labelKey: 'marketplace.myOrders.title', screen: 'MyOrders' },
   { icon: 'list-outline', labelKey: 'mobile.profile.myListings', screen: 'MyListings' },
+  { icon: 'people-outline', labelKey: 'mobile.dayJobs.mine', screen: 'MyDayJobs' },
   { icon: 'heart-outline', labelKey: 'mobile.profile.favorites', screen: 'Favorites' },
   { icon: 'add-circle-outline', labelKey: 'mobile.profile.createListing', screen: 'CreateListing' },
   { icon: 'storefront-outline', labelKey: 'mobile.profile.createBusiness', screen: 'CreateBusiness' },

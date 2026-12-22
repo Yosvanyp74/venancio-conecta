@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { Job } from '@/types';
-import { formatPrice } from '@/utils/format';
+import { formatDayRange, formatPrice, fullName } from '@/utils/format';
 
 interface JobCardProps {
   job: Job;
@@ -13,22 +13,28 @@ interface JobCardProps {
 
 const JobCard: React.FC<JobCardProps> = ({ job, onPress }) => {
   const { t } = useTranslation();
-  const salaryRange =
-    job.showSalary && (job.salaryMin || job.salaryMax)
+  const isDaily = job.type === 'DAILY';
+  const author = job.business?.name ?? (job.user ? fullName(job.user.firstName, job.user.lastName) : null);
+  const image = job.business?.logo ?? job.user?.avatar;
+  const salaryRange = isDaily
+    ? job.salaryMin
+      ? t('mobile.dayJobs.perDay', { amount: formatPrice(job.salaryMin, job.salaryCurrency) })
+      : t('mobile.dayJobs.payToAgree')
+    : job.showSalary && (job.salaryMin || job.salaryMax)
       ? job.salaryMin && job.salaryMax
         ? `${formatPrice(job.salaryMin, job.salaryCurrency)} - ${formatPrice(job.salaryMax, job.salaryCurrency)}`
         : job.salaryMin
-          ? `Desde ${formatPrice(job.salaryMin, job.salaryCurrency)}`
-          : `Hasta ${formatPrice(job.salaryMax!, job.salaryCurrency)}`
+          ? t('mobile.jobDetail.from', { amount: formatPrice(job.salaryMin, job.salaryCurrency) })
+          : t('mobile.jobDetail.upTo', { amount: formatPrice(job.salaryMax!, job.salaryCurrency) })
       : null;
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
-      {job.business?.logo ? (
-        <Image source={{ uri: job.business.logo }} style={styles.logo} resizeMode="cover" />
+      {image ? (
+        <Image source={{ uri: image }} style={styles.logo} resizeMode="cover" />
       ) : (
         <View style={[styles.logo, styles.logoPlaceholder]}>
-          <Ionicons name="briefcase-outline" size={20} color={colors.textMuted} />
+          <Ionicons name={isDaily ? 'people-outline' : 'briefcase-outline'} size={20} color={colors.textMuted} />
         </View>
       )}
 
@@ -37,9 +43,9 @@ const JobCard: React.FC<JobCardProps> = ({ job, onPress }) => {
           {job.title}
         </Text>
 
-        {job.business?.name && (
+        {!!author && (
           <Text style={styles.businessName} numberOfLines={1}>
-            {job.business.name}
+            {author}
           </Text>
         )}
 
@@ -47,6 +53,16 @@ const JobCard: React.FC<JobCardProps> = ({ job, onPress }) => {
           <View style={styles.tag}>
             <Text style={styles.tagText}>{t(`mobile.enums.jobType.${job.type}`, { defaultValue: job.type })}</Text>
           </View>
+          {isDaily && !!job.startDate && (
+            <View style={styles.tag}>
+              <Text style={styles.tagText}>{formatDayRange(job.startDate, job.endDate)}</Text>
+            </View>
+          )}
+          {isDaily && (
+            <View style={styles.tag}>
+              <Text style={styles.tagText}>{t('mobile.dayJobs.people', { count: job.positions ?? 1 })}</Text>
+            </View>
+          )}
           {job.isRemote && (
             <View style={[styles.tag, styles.remoteTag]}>
               <Ionicons name="globe-outline" size={10} color={colors.success} />

@@ -13,6 +13,22 @@ export function formatDateTime(dateString: string): string {
   return format(date, 'dd MMM yyyy HH:mm', { locale: getDateLocale() });
 }
 
+/** Un día o un intervalo: «10 ene» o «10 ene – 14 ene». */
+export function formatDayRange(start: string, end?: string | null): string {
+  const day = (s: string) => {
+    const date = parseISO(s);
+    return isValid(date) ? format(date, 'd MMM', { locale: getDateLocale() }) : '';
+  };
+  const first = day(start);
+  const last = end ? day(end) : first;
+  return first === last ? first : `${first} – ${last}`;
+}
+
+/** Fecha local como AAAA-MM-DD, para la API. */
+export function toDayKey(date: Date): string {
+  return format(date, 'yyyy-MM-dd');
+}
+
 export function formatRelativeDate(dateString: string): string {
   const date = parseISO(dateString);
   if (!isValid(date)) return '';

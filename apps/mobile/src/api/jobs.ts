@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { Job, JobApplication, PaginatedResponse } from '../types';
+import type { DayJobApplicant, DayJobRequest, Job, PaginatedResponse } from '../types';
 
 export const jobsApi = {
   getAll: (params?: Record<string, unknown>) =>
@@ -8,24 +8,22 @@ export const jobsApi = {
   getById: (id: string) =>
     apiClient.get<Job>(`/jobs/${id}`).then((r) => r.data),
 
-  create: (data: Record<string, unknown>) =>
-    apiClient.post<Job>('/jobs', data).then((r) => r.data),
-
-  update: (id: string, data: Record<string, unknown>) =>
-    apiClient.patch<Job>(`/jobs/${id}`, data).then((r) => r.data),
-
-  delete: (id: string) =>
-    apiClient.delete(`/jobs/${id}`).then((r) => r.data),
-
   apply: (id: string, data: { coverLetter?: string; resumeUrl?: string }) =>
     apiClient.post(`/jobs/${id}/apply`, data).then((r) => r.data),
 
-  getApplications: (id: string) =>
-    apiClient.get<JobApplication[]>(`/jobs/${id}/applications`).then((r) => r.data),
+  getMyApplication: (id: string) =>
+    apiClient.get<{ status: string | null }>(`/jobs/${id}/my-application`).then((r) => r.data),
+};
 
-  getMyApplications: () =>
-    apiClient.get<JobApplication[]>('/jobs/my-applications').then((r) => r.data),
-
-  updateApplicationStatus: (applicationId: string, data: { status: string; notes?: string }) =>
-    apiClient.patch(`/jobs/applications/${applicationId}/status`, data).then((r) => r.data),
+/** Trabajos por días: los publica cualquier persona, sin negocio. */
+export const dayJobsApi = {
+  mine: () => apiClient.get<Job[]>('/jobs/mine').then((r) => r.data),
+  create: (data: DayJobRequest) => apiClient.post<Job>('/jobs/day', data).then((r) => r.data),
+  update: (id: string, data: DayJobRequest) => apiClient.patch<Job>(`/jobs/day/${id}`, data).then((r) => r.data),
+  close: (id: string) => apiClient.post<Job>(`/jobs/day/${id}/close`).then((r) => r.data),
+  reopen: (id: string) => apiClient.post<Job>(`/jobs/day/${id}/reopen`).then((r) => r.data),
+  applicants: (id: string) =>
+    apiClient.get<PaginatedResponse<DayJobApplicant>>(`/jobs/${id}/applications`, { params: { limit: 100 } }).then((r) => r.data),
+  answer: (applicationId: string, status: 'ACCEPTED' | 'REJECTED') =>
+    apiClient.patch(`/jobs/applications/${applicationId}/status`, { status }).then((r) => r.data),
 };

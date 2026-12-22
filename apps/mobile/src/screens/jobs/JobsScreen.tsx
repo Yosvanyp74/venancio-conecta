@@ -25,10 +25,11 @@ type Props = StackScreenProps<HomeStackParamList, 'Jobs'>;
 
 const LIMIT = 20;
 
-type FilterKey = 'all' | 'full_time' | 'part_time' | 'remote';
+type FilterKey = 'all' | 'daily' | 'full_time' | 'part_time' | 'remote';
 
 const FILTERS: { key: FilterKey; labelKey: string }[] = [
   { key: 'all', labelKey: 'mobile.jobs.filterAll' },
+  { key: 'daily', labelKey: 'mobile.enums.jobType.DAILY' },
   { key: 'full_time', labelKey: 'mobile.jobs.filterFullTime' },
   { key: 'part_time', labelKey: 'mobile.jobs.filterPartTime' },
   { key: 'remote', labelKey: 'mobile.jobs.filterRemote' },
@@ -41,6 +42,8 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
 
   const getFilterParams = (filter: FilterKey): Record<string, unknown> => {
     switch (filter) {
+      case 'daily':
+        return { type: 'DAILY' };
       case 'full_time':
         return { type: 'FULL_TIME' };
       case 'part_time':
@@ -132,6 +135,13 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
         title={t('mobile.jobs.publish')}
         needBusiness={t('mobile.jobs.needBusinessMessage')}
         screen="MerchantJobForm"
+        personal={{
+          hint: t('mobile.dayJobs.publishHint'),
+          question: t('mobile.dayJobs.publishQuestion'),
+          businessLabel: t('mobile.dayJobs.forBusiness'),
+          label: t('mobile.dayJobs.forMe'),
+          onPress: () => (navigation as any).navigate('ProfileTab', { screen: 'DayJobForm', initial: false }),
+        }}
       />
 
       {/* List */}

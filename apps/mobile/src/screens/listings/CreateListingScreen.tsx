@@ -215,6 +215,17 @@ const CreateListingScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          {/* Quien busca ayudantes no vende nada: va al formulario de trabajos por días. */}
+          <TouchableOpacity
+            style={styles.dayJobLink}
+            onPress={() => (navigation as any).navigate('ProfileTab', { screen: 'DayJobForm', initial: false })}
+            accessibilityRole="button"
+          >
+            <Ionicons name="people-outline" size={22} color={colors.primary} />
+            <Text style={styles.dayJobText}>{t('mobile.dayJobs.fromListing')}</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+
           {/* Image Picker */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('mobile.createListing.photos')} ({selectedImages.length}/{maxImages})</Text>
@@ -525,6 +536,16 @@ const styles = StyleSheet.create({
     ...typography.h3,
     color: colors.text,
   },
+  dayJobLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.primarySoft,
+  },
+  dayJobText: { ...typography.bodySmall, fontWeight: '600', color: colors.primary, flex: 1 },
   formContent: {
     padding: spacing.md,
   },

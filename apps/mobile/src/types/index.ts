@@ -63,6 +63,10 @@ export type ProfileStackParamList = {
   Profile: undefined;
   EditProfile: undefined;
   MyListings: undefined;
+  MyDayJobs: undefined;
+  DayJobForm: { id: string } | undefined;
+  DayJobApplicants: { id: string; title: string };
+  JobDetail: { id: string };
   ListingDetail: { id: string };
   SellerProfile: { id: string };
   BusinessDetail: { id: string };

@@ -3,17 +3,19 @@ import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { borderRadius, colors, spacing, typography } from '@/theme';
-import { formatDateTime } from '@/utils/format';
+import { formatDate, formatDateTime } from '@/utils/format';
 
 interface Props {
   label: string;
   value: Date;
   onChange: (date: Date) => void;
   minimumDate?: Date;
+  /** `date`: solo el día. */
+  mode?: 'date' | 'datetime';
 }
 
 /** Fecha y hora con el selector del sistema (en iPhone va integrado; en Android son dos diálogos). */
-export default function DateTimeField({ label, value, onChange, minimumDate }: Props) {
+export default function DateTimeField({ label, value, onChange, minimumDate, mode = 'datetime' }: Props) {
   const { i18n } = useTranslation();
 
   const openAndroid = () => {
@@ -23,6 +25,10 @@ export default function DateTimeField({ label, value, onChange, minimumDate }: P
       minimumDate,
       onChange: (dateEvent, day) => {
         if (dateEvent.type !== 'set' || !day) return;
+        if (mode === 'date') {
+          onChange(day);
+          return;
+        }
         DateTimePickerAndroid.open({
           value,
           mode: 'time',
@@ -44,7 +50,7 @@ export default function DateTimeField({ label, value, onChange, minimumDate }: P
       {Platform.OS === 'ios' ? (
         <DateTimePicker
           value={value}
-          mode="datetime"
+          mode={mode}
           display="compact"
           minimumDate={minimumDate}
           locale={i18n.language?.startsWith('es') ? 'es' : 'pt-BR'}
@@ -56,7 +62,7 @@ export default function DateTimeField({ label, value, onChange, minimumDate }: P
         />
       ) : (
         <TouchableOpacity style={styles.button} onPress={openAndroid} accessibilityRole="button">
-          <Text style={styles.value}>{formatDateTime(value.toISOString())}</Text>
+          <Text style={styles.value}>{mode === 'date' ? formatDate(value.toISOString()) : formatDateTime(value.toISOString())}</Text>
         </TouchableOpacity>
       )}
     </View>

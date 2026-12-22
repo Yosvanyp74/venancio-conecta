@@ -12,16 +12,18 @@ interface Props {
   /** Por qué hace falta un negocio, para quien no tiene ninguno. */
   needBusiness: string;
   screen: keyof MerchantStackParamList;
+  /** Además del negocio, se puede publicar a título personal: se pregunta antes. */
+  personal?: { hint: string; question: string; businessLabel: string; label: string; onPress: () => void };
 }
 
 /** Acceso desde una lista pública (empleos, eventos) al formulario de «Mi negocio». */
-export default function PublishBanner({ title, needBusiness, screen }: Props) {
+export default function PublishBanner({ title, needBusiness, screen, personal }: Props) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { business, isSuccess } = useCurrentBusiness();
   if (!isSuccess) return null;
 
-  const onPress = () => {
+  const publishAsBusiness = () => {
     if (business) {
       navigation.navigate('BusinessTab', { screen, initial: false });
       return;
@@ -36,12 +38,21 @@ export default function PublishBanner({ title, needBusiness, screen }: Props) {
     ]);
   };
 
+  const onPress = () => {
+    if (!personal) return publishAsBusiness();
+    Alert.alert(title, personal.question, [
+      { text: personal.label, onPress: personal.onPress },
+      { text: personal.businessLabel, onPress: publishAsBusiness },
+      { text: t('mobile.common.cancel'), style: 'cancel' },
+    ]);
+  };
+
   return (
     <TouchableOpacity style={styles.banner} onPress={onPress} accessibilityRole="button">
       <Ionicons name="add-circle-outline" size={22} color={colors.primary} />
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>{title}</Text>
-        <Text style={styles.hint}>{t('mobile.publish.hint')}</Text>
+        <Text style={styles.hint}>{personal?.hint ?? t('mobile.publish.hint')}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </TouchableOpacity>

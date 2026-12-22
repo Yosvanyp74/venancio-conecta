@@ -108,7 +108,8 @@
       "PART_TIME": "Medio tiempo",
       "CONTRACT": "Contrato",
       "FREELANCE": "Freelance",
-      "INTERNSHIP": "Pasantía"
+      "INTERNSHIP": "Pasantía",
+      "DAILY": "Por días"
     },
     "condition": {
       "new": "Nuevo",
@@ -364,7 +365,82 @@
     "coverLetterPlaceholder": "Cuéntanos por qué eres la persona ideal...",
     "submit": "Enviar postulación",
     "applySuccess": "Tu postulación se envió correctamente.",
-    "applyFailed": "No se pudo enviar la postulación."
+    "applyFailed": "No se pudo enviar la postulación.",
+    "closed": "Ya no está disponible",
+    "applied": {
+      "PENDING": "Ya te postulaste",
+      "INTERVIEW": "Te llaman a entrevista",
+      "ACCEPTED": "Te aceptaron",
+      "REJECTED": "No fuiste elegido"
+    }
+  },
+  "dayJobs": {
+    "mine": "Mis trabajos por días",
+    "new": "Nuevo trabajo por días",
+    "edit": "Editar trabajo",
+    "publishHint": "Para tu negocio o por unos días",
+    "publishQuestion": "¿Para quién es?",
+    "forBusiness": "Para mi negocio",
+    "forMe": "Necesito ayuda por unos días",
+    "fromListing": "¿Buscas ayudantes? Publica un trabajo por días",
+    "title": "¿Qué hay que hacer?",
+    "titlePlaceholder": "Ej.: Coger fumo, fundir una placa",
+    "description": "Detalles del trabajo",
+    "descriptionPlaceholder": "Horario, tareas, qué hay que llevar...",
+    "firstDay": "Primer día",
+    "lastDay": "Último día",
+    "positions": "¿Cuántas personas?",
+    "pay": "Pago por persona y día (R$)",
+    "payToAgree": "Pago a convenir",
+    "meals": "Incluye comida",
+    "transport": "Incluye transporte",
+    "location": "Localidad",
+    "locationPlaceholder": "Ej.: Linha Travessa",
+    "formNotice": "No pongas la dirección exacta: dásela por el chat a quien aceptes. Solo pueden trabajar mayores de 18 años y el acuerdo es directamente entre ustedes.",
+    "endBeforeStart": "El último día no puede ser anterior al primero.",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "mineEmpty": "Aún no has publicado ningún trabajo por días.",
+    "perDay": "{{amount}} por día",
+    "people_one": "{{count}} persona",
+    "people_other": "{{count}} personas",
+    "interested_one": "{{count}} interesado",
+    "interested_other": "{{count}} interesados",
+    "noInterested": "Todavía no hay interesados.",
+    "seeInterested": "Ver interesados",
+    "interestedAction": "Me interesa",
+    "interestSent": "Le avisamos a quien lo publicó. También puedes escribirle por el chat.",
+    "message": "Mensaje (opcional)",
+    "messagePlaceholder": "Cuéntale tu experiencia o qué días puedes...",
+    "adultsOnly": "Al enviarlo confirmas que tienes 18 años o más.",
+    "safety": "El acuerdo es directamente entre ustedes. Confirma por el chat el pago, el horario y la dirección antes de ir. Solo para mayores de 18 años.",
+    "memberSince": "En la app desde {{date}}",
+    "chat": "Escribir",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "close": "Cerrar",
+    "reopen": "Reabrir",
+    "repeat": "Publicar otra vez",
+    "state": {
+      "open": "Abierto",
+      "filled": "Completo",
+      "closed": "Cerrado",
+      "expired": "Terminado"
+    }
+  },
+  "report": {
+    "action": "Denunciar este empleo",
+    "title": "¿Qué pasa con este empleo?",
+    "types": {
+      "SCAM": "Parece una estafa",
+      "MISLEADING": "La información es falsa",
+      "INAPPROPRIATE": "Es ofensivo o ilegal",
+      "SPAM": "Es publicidad o está repetido",
+      "OTHER": "Es por otro motivo"
+    },
+    "comment": "Cuéntanos más (opcional)",
+    "sentTitle": "Gracias por avisar",
+    "sent": "Nuestro equipo lo va a revisar.",
+    "failed": "No se pudo enviar la denuncia."
   },
   "createListing": {
     "validation": {

@@ -71,7 +71,9 @@ type PushData = {
   type?: string;
   orderId?: string;
   eventId?: string;
-  audience?: 'business' | 'customer';
+  jobId?: string;
+  jobTitle?: string;
+  audience?: 'business' | 'customer' | 'owner' | 'applicant';
   senderId?: string;
   senderName?: string;
   senderAvatar?: string | null;
@@ -91,6 +93,11 @@ function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: 
   }
   if (data.type === 'EVENT_REMINDER' && data.eventId) {
     return { tab: 'HomeTab', screen: 'EventDetail', params: { id: data.eventId } };
+  }
+  if (data.type === 'JOB_APPLICATION' && data.jobId) {
+    return data.audience === 'owner'
+      ? { tab: 'ProfileTab', screen: 'DayJobApplicants', params: { id: data.jobId, title: data.jobTitle ?? '' } }
+      : { tab: 'HomeTab', screen: 'JobDetail', params: { id: data.jobId } };
   }
   if (data.type === 'NEW_MESSAGE' && data.senderId) {
     return {
@@ -121,6 +128,7 @@ export function usePushNotifications(hasBusiness: boolean) {
     const sub = Notifications.addNotificationReceivedListener(() => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['merchant'] });
+      queryClient.invalidateQueries({ queryKey: ['dayJobs'] });
     });
     return () => sub.remove();
   }, [queryClient]);
