@@ -14,7 +14,6 @@ describe('Subida de fotos', () => {
 
   beforeAll(() => {
     fs.mkdirSync(path.join(root, 'uploads', 'listings'), { recursive: true });
-    fs.writeFileSync(path.join(root, 'secreto.txt'), 'x');
     jest.spyOn(process, 'cwd').mockReturnValue(root);
     service = new UploadsService({} as any);
   });
@@ -28,7 +27,7 @@ describe('Subida de fotos', () => {
   const fileOf = (buffer: Buffer, originalname = 'foto.jpg') =>
     ({ originalname, mimetype: 'image/jpeg', size: buffer.length, buffer }) as any;
 
-  it('convierte a WebP reducido con miniatura, y al borrar quita las dos', async () => {
+  it('convierte a WebP reducido con miniatura', async () => {
     const big = await photo(4000, 3000).jpeg().toBuffer();
     const { url } = await service.uploadImage(fileOf(big), 'listings' as any, 'u1');
     expect(url).toMatch(/^\/uploads\/listings\/\d+-[0-9a-f]{32}\.webp$/);
@@ -36,11 +35,6 @@ describe('Subida de fotos', () => {
     expect([meta.format, meta.width, meta.height]).toEqual(['webp', 1600, 1200]);
     const thumb = path.join(root, thumbnailPathOf(url)!);
     expect((await sharp(fs.readFileSync(thumb)).metadata()).width).toBe(480);
-
-    await service.deleteFile(`http://192.168.1.5:4200${url}`);
-    expect(fs.existsSync(path.join(root, url))).toBe(false);
-    expect(fs.existsSync(thumb)).toBe(false);
-    await expect(service.deleteFile(url)).resolves.toBeUndefined();
   });
 
   it('endereza la foto, no agranda las pequeñas y quita los metadatos', async () => {
@@ -57,13 +51,6 @@ describe('Subida de fotos', () => {
     await expect(service.uploadImage(fake, 'listings' as any, 'u1')).rejects.toBeInstanceOf(BadRequestException);
     const ok = fileOf(await photo(10, 10).jpeg().toBuffer());
     await expect(service.uploadImage(ok, '../..' as any, 'u1')).rejects.toBeInstanceOf(BadRequestException);
-  });
-
-  it('no permite borrar fuera de la carpeta de subidas', async () => {
-    for (const bad of ['/uploads/../secreto.txt', '/uploads/', 'https://otra.com/uploads/a.jpg']) {
-      await expect(service.deleteFile(bad)).rejects.toBeInstanceOf(BadRequestException);
-    }
-    expect(fs.existsSync(path.join(root, 'secreto.txt'))).toBe(true);
   });
 
   it.each([

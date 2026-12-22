@@ -1,4 +1,3 @@
-import { uploadPathOf } from '../../common/utils/upload-urls';
 import {
   Injectable,
   BadRequestException,
@@ -93,23 +92,6 @@ export class UploadsService {
     this.validateDocument(file);
     this.validateFolder(folder);
     return this.saveFile(file, folder, userId);
-  }
-
-  async deleteFile(fileUrl: string): Promise<void> {
-    const uploadPath = uploadPathOf(fileUrl);
-    const filePath = uploadPath && path.resolve(this.uploadsDir, uploadPath.replace(/^\/uploads\//, ''));
-    // Nunca salir de la carpeta de subidas (p. ej. /uploads/../.env).
-    if (!filePath || !filePath.startsWith(this.uploadsDir + path.sep)) {
-      throw new BadRequestException('Archivo inválido');
-    }
-    try {
-      const thumbnail = thumbnailPathOf(uploadPath);
-      if (thumbnail) await fs.rm(path.join(this.uploadsDir, thumbnail.replace(/^\/uploads\//, '')), { force: true });
-      await fs.unlink(filePath);
-    } catch (error) {
-      // Que ya no exista no es un fallo.
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    }
   }
 
   // Llega por la URL: sin esto, `?folder=../..` escribiría fuera de uploads.

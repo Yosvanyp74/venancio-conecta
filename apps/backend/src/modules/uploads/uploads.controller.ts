@@ -1,8 +1,6 @@
 import {
   Controller,
   Post,
-  Delete,
-  Body,
   UseGuards,
   UseInterceptors,
   UploadedFile,
@@ -18,7 +16,7 @@ import {
 } from '@nestjs/swagger';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { MAX_DOCUMENT_SIZE, MAX_IMAGE_SIZE, UploadsService } from './uploads.service';
-import { UploadFolder, DeleteFileDto } from './dto';
+import { UploadFolder } from './dto';
 import { JwtAuthGuard } from '../../common/guards';
 import { CurrentUser } from '../../common/decorators';
 
@@ -93,11 +91,5 @@ export class UploadsController {
     @CurrentUser('id') userId: string,
   ) {
     return this.uploadsService.uploadDocument(file, folder || UploadFolder.DOCUMENTS, userId);
-  }
-
-  @Delete()
-  @ApiOperation({ summary: 'Eliminar un archivo' })
-  deleteFile(@Body() dto: DeleteFileDto) {
-    return this.uploadsService.deleteFile(dto.fileUrl);
   }
 }

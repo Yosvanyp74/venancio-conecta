@@ -9,7 +9,4 @@ export const uploadsApi = {
 
   uploadDocument: (formData: FormData) =>
     apiClient.post<{ url: string }>('/uploads/document', formData).then((r) => r.data),
-
-  deleteFile: (fileUrl: string) =>
-    apiClient.delete('/uploads', { data: { fileUrl } }).then((r) => r.data),
 };

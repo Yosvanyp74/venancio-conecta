@@ -22,9 +22,3 @@ export class UploadImageDto {
   @IsString()
   entityId?: string;
 }
-
-export class DeleteFileDto {
-  @ApiProperty()
-  @IsString()
-  fileUrl: string;
-}
