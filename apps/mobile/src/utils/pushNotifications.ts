@@ -96,6 +96,9 @@ export function routeForNotice(data: NoticeData, hasBusiness: boolean): { tab: s
     return { tab: 'HomeTab', screen: 'EventDetail', params: { id: data.eventId } };
   }
   if (data.type === 'JOB_APPLICATION' && data.jobId) {
+    if (data.audience === 'business' && hasBusiness) {
+      return { tab: 'BusinessTab', screen: 'MerchantApplications', params: { jobId: data.jobId, title: data.jobTitle ?? '' } };
+    }
     return data.audience === 'owner'
       ? { tab: 'ProfileTab', screen: 'DayJobApplicants', params: { id: data.jobId, title: data.jobTitle ?? '' } }
       : { tab: 'HomeTab', screen: 'JobDetail', params: { id: data.jobId } };

@@ -67,6 +67,9 @@ export default function MerchantJobsScreen({ navigation }: Props) {
                   <Text style={styles.pillText}>{t('marketplace.merchant.jobs.applications', { count: j.applicationsCount })}</Text>
                 </TouchableOpacity>
                 <View style={{ flex: 1 }} />
+                <TouchableOpacity style={styles.link} onPress={() => navigation.navigate('MerchantJobForm', { job: j })} accessibilityRole="button">
+                  <Text style={[styles.linkText, { color: colors.primary }]}>{t('common.actions.edit')}</Text>
+                </TouchableOpacity>
                 {j.status === 'ACTIVE' && (
                   <>
                     <TouchableOpacity style={styles.link} onPress={() => change.mutate({ id: j.id, next: 'FILLED' })}>
@@ -87,7 +90,7 @@ export default function MerchantJobsScreen({ navigation }: Props) {
           )}
         />
       )}
-      <Fab label={t('marketplace.merchant.jobs.new')} onPress={() => navigation.navigate('MerchantJobForm')} />
+      <Fab label={t('marketplace.merchant.jobs.new')} onPress={() => navigation.navigate('MerchantJobForm', {})} />
     </SafeAreaView>
   );
 }
@@ -98,7 +101,7 @@ const styles = StyleSheet.create({
   muted: { ...typography.caption, color: colors.textSecondary },
   card: { backgroundColor: colors.white, borderRadius: borderRadius.lg, padding: spacing.md, marginBottom: spacing.sm, gap: 4, ...shadows.sm },
   name: { ...typography.body, fontWeight: '600', color: colors.text },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.full, paddingHorizontal: spacing.md, paddingVertical: 6 },
   pillText: { ...typography.caption, fontWeight: '600', color: colors.primary },
   link: { paddingHorizontal: spacing.sm, paddingVertical: 6 },

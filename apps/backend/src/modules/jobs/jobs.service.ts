@@ -17,7 +17,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { addDaysToKey, dayKeyInTz, DEFAULT_TIMEZONE, startOfZonedDay } from '../../common/utils/timezone';
 import { notExpired } from '../../common/utils/not-expired';
 import { AlertsService } from '../alerts/alerts.service';
-import { answerNotice, interestNotice } from './job-notices';
+import { answerNotice, applicationNotice, businessAnswerNotice, interestNotice } from './job-notices';
 import { CreateDayJobDto, CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
 
 /** Trabajos por días abiertos a la vez por persona: frena el abuso sin estorbar a quien contrata. */
@@ -276,7 +276,10 @@ export class JobsService {
   async apply(jobId: string, userId: string, dto: ApplyJobDto) {
     const job = await this.prisma.job.findUnique({
       where: { id: jobId },
-      include: { business: { select: { userId: true } }, user: { select: { language: true } } },
+      include: {
+        business: { select: { userId: true, user: { select: { language: true } } } },
+        user: { select: { language: true } },
+      },
     });
     if (!job) throw new NotFoundException('Empleo no encontrado');
     if (job.status !== 'ACTIVE' || (job.expiresAt && job.expiresAt <= new Date())) {
@@ -304,8 +307,14 @@ export class JobsService {
     // Incrementar contador
     await this.prisma.job.update({ where: { id: jobId }, data: { applicationsCount: { increment: 1 } } });
 
-    if (job.type === 'DAILY' && job.userId) {
-      const name = `${application.user.firstName} ${application.user.lastName}`.trim();
+    const name = `${application.user.firstName} ${application.user.lastName}`.trim();
+    if (job.business) {
+      await this.notify(job.business.userId, applicationNotice(job.title, name, job.business.user.language), {
+        jobId,
+        jobTitle: job.title,
+        audience: 'business',
+      });
+    } else if (job.userId) {
       await this.notify(job.userId, interestNotice(job.title, name, job.user?.language), {
         jobId,
         jobTitle: job.title,
@@ -368,7 +377,7 @@ export class JobsService {
   async updateApplicationStatus(applicationId: string, userId: string, dto: UpdateApplicationStatusDto) {
     const application = await this.prisma.jobApplication.findUnique({
       where: { id: applicationId },
-      include: { job: { include: { business: { select: { userId: true } } } }, user: { select: { language: true } } },
+      include: { job: { include: { business: { select: { userId: true, name: true } } } }, user: { select: { language: true } } },
     });
     if (!application) throw new NotFoundException('Aplicación no encontrada');
     if (ownerOf(application.job) !== userId) {
@@ -384,15 +393,18 @@ export class JobsService {
     });
 
     const { job } = application;
-    if (job.type === 'DAILY' && application.status !== dto.status) {
-      if (dto.status === 'ACCEPTED') {
+    if (application.status !== dto.status) {
+      if (job.type === 'DAILY' && dto.status === 'ACCEPTED') {
         const accepted = await this.prisma.jobApplication.count({ where: { jobId: job.id, status: 'ACCEPTED' } });
         // Con todas las personas, deja de mostrarse solo.
         if (accepted >= job.positions) {
           await this.prisma.job.updateMany({ where: { id: job.id, status: 'ACTIVE' }, data: { status: 'FILLED' } });
         }
       }
-      const text = answerNotice(dto.status, job.title, application.user.language);
+      const { language } = application.user;
+      const text = job.business
+        ? businessAnswerNotice(dto.status, job.title, job.business.name, language)
+        : answerNotice(dto.status, job.title, language);
       if (text) await this.notify(application.userId, text, { jobId: job.id, jobTitle: job.title, audience: 'applicant' });
     }
     return updated;

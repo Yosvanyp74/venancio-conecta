@@ -277,7 +277,11 @@
       "location": "Ubicación",
       "salaryMin": "Salario mínimo (R$)",
       "salaryMax": "Salario máximo (R$)",
-      "positions": "Puestos"
+      "positions": "Puestos",
+      "edit": "Editar empleo",
+      "updated": "Empleo actualizado",
+      "badSalary": "Escribe el salario con números.",
+      "salaryOrder": "El salario máximo no puede ser menor que el mínimo."
     },
     "events": {
       "new": "Nuevo evento",

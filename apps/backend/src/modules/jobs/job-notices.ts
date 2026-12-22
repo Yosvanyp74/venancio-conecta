@@ -9,6 +9,30 @@ export function interestNotice(jobTitle: string, name: string, language?: string
     : { title: 'Alguém quer trabalhar com você', message: `${name} tem interesse em "${jobTitle}".` };
 }
 
+/** Aviso al dueño del negocio: hay una candidatura nueva. */
+export function applicationNotice(jobTitle: string, name: string, language?: string | null) {
+  return lang(language) === 'es'
+    ? { title: 'Nueva postulación', message: `${name} se postuló a «${jobTitle}».` }
+    : { title: 'Nova candidatura', message: `${name} se candidatou a "${jobTitle}".` };
+}
+
+/** Respuesta del negocio a una candidatura. Los demás estados no se avisan. */
+export function businessAnswerNotice(status: string, jobTitle: string, business: string, language?: string | null) {
+  const texts = {
+    es: {
+      INTERVIEW: { title: 'Quieren entrevistarte', message: `${business} quiere hablar contigo sobre «${jobTitle}». Se pondrán en contacto.` },
+      ACCEPTED: { title: '¡Te seleccionaron!', message: `${business} aceptó tu postulación a «${jobTitle}». Se pondrán en contacto.` },
+      REJECTED: { title: 'Respuesta a tu postulación', message: `${business} siguió con otra persona para «${jobTitle}».` },
+    },
+    pt: {
+      INTERVIEW: { title: 'Querem entrevistar você', message: `${business} quer conversar com você sobre "${jobTitle}". Entrarão em contato.` },
+      ACCEPTED: { title: 'Você foi selecionado!', message: `${business} aceitou sua candidatura a "${jobTitle}". Entrarão em contato.` },
+      REJECTED: { title: 'Resposta à sua candidatura', message: `${business} seguiu com outra pessoa para "${jobTitle}".` },
+    },
+  };
+  return (texts[lang(language)] as Record<string, { title: string; message: string }>)[status];
+}
+
 /** Aviso al interesado cuando lo aceptan o no. Los demás estados no se avisan. */
 export function answerNotice(status: string, jobTitle: string, language?: string | null) {
   const texts = {

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Briefcase, Plus, Users } from 'lucide-react';
+import { Briefcase, Pencil, Plus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BusinessLayout } from '@/components/layout/BusinessLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -78,28 +78,51 @@ function JobsContent() {
   const [viewing, setViewing] = useState<Job | null>(null);
   const empty = { title: '', description: '', type: 'FULL_TIME' as JobType, location: business.city, isRemote: false, salaryMin: '', salaryMax: '', positions: 1 };
   const [form, setForm] = useState(empty);
+  // Empleo que se está editando; null = nuevo
+  const [editing, setEditing] = useState<Job | null>(null);
+  const openForm = (job: Job | null) => {
+    setEditing(job);
+    setForm(
+      job
+        ? {
+            title: job.title,
+            description: job.description,
+            type: job.type,
+            location: job.location,
+            isRemote: job.isRemote,
+            salaryMin: job.salaryMin == null ? '' : String(Number(job.salaryMin)),
+            salaryMax: job.salaryMax == null ? '' : String(Number(job.salaryMax)),
+            positions: job.positions ?? 1,
+          }
+        : empty,
+    );
+    setCreating(true);
+  };
   const set = (k: keyof typeof empty, v: string | number | boolean) => setForm((f) => ({ ...f, [k]: v }));
 
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['jobs', business.id, status], queryFn: () => jobsApi.list(business.id, status) });
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['jobs', business.id] });
 
-  const create = useMutation({
-    mutationFn: () =>
-      jobsApi.create({
-        businessId: business.id,
+  const save = useMutation({
+    mutationFn: () => {
+      const data = {
         title: form.title,
         description: form.description,
         type: form.type,
         location: form.location,
         isRemote: form.isRemote,
-        salaryMin: form.salaryMin ? Number(form.salaryMin) : undefined,
-        salaryMax: form.salaryMax ? Number(form.salaryMax) : undefined,
         positions: Number(form.positions) || 1,
-      }),
+      };
+      // Al editar, un salario vacío se quita.
+      const amount = (text: string) => (text ? Number(text) : editing ? null : undefined);
+      const salary = { salaryMin: amount(form.salaryMin), salaryMax: amount(form.salaryMax) };
+      return editing
+        ? jobsApi.update(editing.id, { ...data, ...salary })
+        : jobsApi.create({ businessId: business.id, ...data, ...salary });
+    },
     onSuccess: () => {
-      notifySuccess(t('marketplace.merchant.jobs.created'));
+      notifySuccess(t(editing ? 'marketplace.merchant.jobs.updated' : 'marketplace.merchant.jobs.created'));
       setCreating(false);
-      setForm(empty);
       invalidate();
     },
     onError: (error) => notifyError('action', error),
@@ -117,7 +140,7 @@ function JobsContent() {
           <h1 className="text-2xl font-bold text-gray-900">{t('marketplace.merchant.nav.jobs')}</h1>
           <p className="text-sm text-gray-500">{t('marketplace.merchant.jobs.subtitle')}</p>
         </div>
-        <button className="btn-primary" onClick={() => setCreating(true)}>
+        <button className="btn-primary" onClick={() => openForm(null)}>
           <Plus className="mr-1 h-4 w-4" /> {t('marketplace.merchant.jobs.new')}
         </button>
       </div>
@@ -155,6 +178,9 @@ function JobsContent() {
                 <button className="btn-secondary px-3 py-1.5 text-xs" onClick={() => setViewing(job)}>
                   <Users className="mr-1 h-3.5 w-3.5" /> {t('marketplace.merchant.jobs.applications', { count: job.applicationsCount })}
                 </button>
+                <button className="btn-secondary px-3 py-1.5 text-xs" onClick={() => openForm(job)}>
+                  <Pencil className="mr-1 h-3.5 w-3.5" /> {t('common.actions.edit')}
+                </button>
                 <select
                   value={job.status}
                   onChange={(e) => changeStatus.mutate({ id: job.id, status: e.target.value })}
@@ -179,20 +205,20 @@ function JobsContent() {
 
       <Modal
         open={creating}
-        title={t('marketplace.merchant.jobs.new')}
+        title={t(editing ? 'marketplace.merchant.jobs.edit' : 'marketplace.merchant.jobs.new')}
         onClose={() => setCreating(false)}
         footer={
           <>
             <button className="btn-secondary" onClick={() => setCreating(false)}>
               {t('common.actions.cancel')}
             </button>
-            <button className="btn-primary" type="submit" form="job-form" disabled={create.isPending}>
-              {t('common.actions.publish')}
+            <button className="btn-primary" type="submit" form="job-form" disabled={save.isPending}>
+              {t(editing ? 'common.actions.save' : 'common.actions.publish')}
             </button>
           </>
         }
       >
-        <form id="job-form" className="grid gap-4 text-sm sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
+        <form id="job-form" className="grid gap-4 text-sm sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <label className="sm:col-span-2">
             <span className="mb-1 block font-medium text-gray-700">{t('marketplace.merchant.jobs.title')}</span>
             <input className="input-field" required minLength={3} value={form.title} onChange={(e) => set('title', e.target.value)} />
@@ -221,7 +247,7 @@ function JobsContent() {
           </label>
           <label>
             <span className="mb-1 block font-medium text-gray-700">{t('marketplace.merchant.jobs.salaryMax')}</span>
-            <input className="input-field" type="number" min={0} value={form.salaryMax} onChange={(e) => set('salaryMax', e.target.value)} />
+            <input className="input-field" type="number" min={form.salaryMin || 0} value={form.salaryMax} onChange={(e) => set('salaryMax', e.target.value)} />
           </label>
           <label>
             <span className="mb-1 block font-medium text-gray-700">{t('marketplace.merchant.jobs.positions')}</span>

@@ -41,7 +41,7 @@ export type MerchantStackParamList = {
   MerchantCoupons: undefined;
   MerchantCouponForm: undefined;
   MerchantJobs: undefined;
-  MerchantJobForm: undefined;
+  MerchantJobForm: { job?: MerchantJob } | undefined;
   MerchantApplications: { jobId: string; title: string };
   MerchantEvents: undefined;
   MerchantEventForm: { id?: string } | undefined;

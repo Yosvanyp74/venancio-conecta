@@ -156,12 +156,14 @@ export class UpdateJobDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(200)
   title?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   description?: string;
 
   @ApiPropertyOptional()
@@ -175,14 +177,14 @@ export class UpdateJobDto {
   @IsNumber()
   @Min(0)
   @Type(() => Number)
-  salaryMin?: number;
+  salaryMin?: number | null;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsNumber()
   @Min(0)
   @Type(() => Number)
-  salaryMax?: number;
+  salaryMax?: number | null;
 
   @ApiPropertyOptional()
   @IsOptional()
