@@ -6,6 +6,11 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
+import { Event, Prisma } from '@prisma/client';
+import { getOwnedBusiness } from '../../common/utils/business-access';
+import { NotificationsService } from '../notifications/notifications.service';
+import { notificationLang } from '../orders/order-status';
+import { EventChange, eventNotice } from './event-notices';
 import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
@@ -20,6 +25,26 @@ const withAttendees = <T extends { _count: { rsvps: number } }>(event: T) => ({
   currentAttendees: event._count.rsvps,
 });
 
+function checkDates(startDate: Date, endDate: Date) {
+  if (endDate < startDate) throw new BadRequestException('El evento no puede terminar antes de empezar');
+  return { startDate, endDate };
+}
+
+/** Qué hay que avisar a los asistentes tras un cambio; nada si el evento ya pasó o no afecta a su asistencia. */
+function noticeFor(before: Event, after: Event): EventChange | null {
+  if (eventHasEnded(after)) return null;
+  if (before.status !== after.status) {
+    if (after.status === 'CANCELLED') return 'cancelled';
+    return before.status === 'CANCELLED' && after.status === 'PUBLISHED' ? 'reactivated' : null;
+  }
+  if (after.status !== 'PUBLISHED') return null;
+  const moved =
+    before.startDate.getTime() !== after.startDate.getTime() ||
+    before.location !== after.location ||
+    before.address !== after.address;
+  return moved ? 'updated' : null;
+}
+
 @Injectable()
 export class EventsService {
   private readonly logger = new Logger(EventsService.name);
@@ -28,6 +53,7 @@ export class EventsService {
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
     private readonly cities: CitiesService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(userId: string, dto: CreateEventDto) {
@@ -39,11 +65,15 @@ export class EventsService {
     }
 
     const { startDate, endDate, ...rest } = dto;
+    if (!dto.isOnline && !dto.location?.trim()) throw new BadRequestException('Indica el lugar del evento');
+    const dates = checkDates(new Date(startDate), new Date(endDate ?? startDate));
+    if (eventHasEnded(dates)) throw new BadRequestException('La fecha del evento ya pasó');
+
     return this.prisma.event.create({
       data: {
         ...rest,
-        startDate: new Date(startDate),
-        endDate: endDate ? new Date(endDate) : new Date(startDate),
+        location: dto.location?.trim() || 'Online',
+        ...dates,
         status: 'PUBLISHED',
         cityId: await this.cities.cityIdForCreate(),
       } as any,
@@ -150,17 +180,82 @@ export class EventsService {
     }
 
     const data: any = { ...dto };
-    if (dto.startDate) data.startDate = new Date(dto.startDate);
-    if (dto.endDate) data.endDate = new Date(dto.endDate);
+    if (dto.startDate || dto.endDate) {
+      const start = dto.startDate ? new Date(dto.startDate) : event.startDate;
+      // Si solo cambia el inicio, se conserva la duración.
+      const end = dto.endDate
+        ? new Date(dto.endDate)
+        : new Date(start.getTime() + event.endDate.getTime() - event.startDate.getTime());
+      Object.assign(data, checkDates(start, end));
+    }
 
-    return this.prisma.event.update({
+    const updated = await this.prisma.event.update({
       where: { id },
       data,
       include: {
         business: { select: { id: true, name: true } },
-        _count: { select: { rsvps: true } },
+        _count: { select: { rsvps: { where: { status: 'GOING' } } } },
       },
     });
+
+    const change = noticeFor(event, updated);
+    if (change) await this.notifyAttendees(updated, change, userId);
+    return withAttendees(updated);
+  }
+
+  /** Avisa a quienes van o les interesa. Un aviso fallido no deshace el cambio del evento. */
+  private async notifyAttendees(event: Event, change: EventChange, authorId: string) {
+    try {
+      const rsvps = await this.prisma.eventRsvp.findMany({
+        where: { eventId: event.id, status: { in: ['GOING', 'INTERESTED'] }, userId: { not: authorId } },
+        select: { userId: true, user: { select: { language: true } } },
+      });
+      for (const lang of ['pt', 'es'] as const) {
+        const userIds = rsvps.filter((r) => notificationLang(r.user.language) === lang).map((r) => r.userId);
+        if (userIds.length === 0) continue;
+        await this.notifications.createBulk(userIds, {
+          type: 'EVENT_REMINDER',
+          ...eventNotice(change, event, lang),
+          data: { eventId: event.id, change },
+          actionUrl: `/events/${event.id}`,
+        });
+      }
+    } catch (error) {
+      this.logger.error(`No se pudo avisar a los asistentes del evento ${event.id}`, error as Error);
+    }
+  }
+
+  /** Panel del comerciante: eventos de su negocio, por periodo. */
+  async findForOwner(
+    businessId: string,
+    user: { id: string; role: string },
+    period: 'upcoming' | 'past' | 'cancelled' = 'upcoming',
+    page = DEFAULT_PAGE,
+    limit = DEFAULT_LIMIT,
+  ): Promise<PaginatedResult<any>> {
+    await getOwnedBusiness(this.prisma, businessId, user);
+    const take = Math.min(limit, MAX_LIMIT);
+    const where: Prisma.EventWhereInput = {
+      businessId,
+      ...(period === 'cancelled'
+        ? { status: 'CANCELLED' }
+        : { status: { not: 'CANCELLED' }, ...(period === 'past' ? { NOT: notEndedWhere() } : notEndedWhere()) }),
+    };
+    const [events, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        skip: (page - 1) * take,
+        take,
+        orderBy: { startDate: period === 'upcoming' ? 'asc' : 'desc' },
+        include: { _count: { select: { rsvps: { where: { status: 'GOING' } } } } },
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+    const totalPages = Math.ceil(total / take);
+    return {
+      data: events.map(withAttendees),
+      meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+    };
   }
 
   async remove(id: string, userId: string, userRole: string) {

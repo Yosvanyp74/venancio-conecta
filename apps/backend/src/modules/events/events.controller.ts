@@ -7,6 +7,7 @@ import {
   Delete,
   Body,
   Param,
+  ParseEnumPipe,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -15,6 +16,8 @@ import { EventsService } from './events.service';
 import { CreateEventDto, UpdateEventDto, RsvpEventDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards';
 import { CurrentUser, Public } from '../../common/decorators';
+
+const EVENT_PERIODS = { upcoming: 'upcoming', past: 'past', cancelled: 'cancelled' } as const;
 
 @ApiTags('Events')
 @Controller('events')
@@ -64,6 +67,21 @@ export class EventsController {
         isFree: isFree === 'true' ? true : isFree === 'false' ? false : undefined,
       },
     );
+  }
+
+  @Get('manage/:businessId')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Eventos del negocio (dueño, panel del comerciante)' })
+  @ApiQuery({ name: 'period', required: false, enum: ['upcoming', 'past', 'cancelled'] })
+  findForOwner(
+    @Param('businessId') businessId: string,
+    @CurrentUser() user: { id: string; role: string },
+    @Query('period', new ParseEnumPipe(EVENT_PERIODS, { optional: true })) period?: keyof typeof EVENT_PERIODS,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.eventsService.findForOwner(businessId, user, period, page ? +page : undefined, limit ? +limit : undefined);
   }
 
   @Get(':id')

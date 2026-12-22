@@ -174,12 +174,12 @@
     "empty": "Nenhum evento encontrado",
     "filterUpcoming": "Próximos",
     "filterWeek": "Esta semana",
-    "filterFree": "Grátis"
+    "filterFree": "Grátis",
+    "publish": "Publicar um evento",
+    "needBusinessMessage": "Os eventos são publicados em nome de um negócio. Cadastre o seu e você poderá publicá-los na aba «Meu negócio»."
   },
   "jobs": {
     "publish": "Publicar uma vaga",
-    "publishHint": "Pelo seu negócio",
-    "needBusinessTitle": "Você precisa de um negócio",
     "needBusinessMessage": "As vagas são publicadas em nome de um negócio. Cadastre o seu e aparecerá a aba «Meu negócio», de onde você poderá publicá-las.",
     "title": "Empregos",
     "empty": "Nenhuma vaga encontrada",
@@ -339,7 +339,8 @@
     "cancelRsvp": "Cancelar presença",
     "rsvp": "Eu vou",
     "rsvpFailed": "Não foi possível confirmar a presença",
-    "cancelFailed": "Não foi possível cancelar a presença"
+    "cancelFailed": "Não foi possível cancelar a presença",
+    "cancelled": "Este evento foi cancelado"
   },
   "jobDetail": {
     "from": "A partir de {{amount}}",
@@ -456,5 +457,9 @@
       "state": "Informe o estado",
       "email": "E-mail inválido"
     }
+  },
+  "publish": {
+    "hint": "Pelo seu negócio",
+    "needBusinessTitle": "Você precisa de um negócio"
   }
 }

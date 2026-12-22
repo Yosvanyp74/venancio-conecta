@@ -70,6 +70,7 @@ export async function unregisterPush(): Promise<void> {
 type PushData = {
   type?: string;
   orderId?: string;
+  eventId?: string;
   audience?: 'business' | 'customer';
   senderId?: string;
   senderName?: string;
@@ -87,6 +88,9 @@ function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: 
       return { tab: 'BusinessTab', screen: 'MerchantOrderDetail', params: { id: data.orderId } };
     }
     return { tab: 'ProfileTab', screen: 'OrderDetail', params: { id: data.orderId } };
+  }
+  if (data.type === 'EVENT_REMINDER' && data.eventId) {
+    return { tab: 'HomeTab', screen: 'EventDetail', params: { id: data.eventId } };
   }
   if (data.type === 'NEW_MESSAGE' && data.senderId) {
     return {

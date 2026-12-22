@@ -21,6 +21,7 @@ const LINKS: { icon: keyof typeof Ionicons.glyphMap; key: string; screen: keyof 
   { icon: 'cube-outline', key: 'products', screen: 'MerchantProducts' },
   { icon: 'ticket-outline', key: 'coupons', screen: 'MerchantCoupons' },
   { icon: 'briefcase-outline', key: 'jobs', screen: 'MerchantJobs' },
+  { icon: 'calendar-outline', key: 'events', screen: 'MerchantEvents' },
   { icon: 'settings-outline', key: 'settings', screen: 'MerchantSettings' },
 ];
 

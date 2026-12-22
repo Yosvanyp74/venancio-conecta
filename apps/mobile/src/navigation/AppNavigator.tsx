@@ -56,6 +56,8 @@ import MerchantProductsScreen from '@/screens/merchant/MerchantProductsScreen';
 import MerchantProductFormScreen from '@/screens/merchant/MerchantProductFormScreen';
 import MerchantCouponsScreen from '@/screens/merchant/MerchantCouponsScreen';
 import MerchantCouponFormScreen from '@/screens/merchant/MerchantCouponFormScreen';
+import MerchantEventsScreen from '@/screens/merchant/MerchantEventsScreen';
+import MerchantEventFormScreen from '@/screens/merchant/MerchantEventFormScreen';
 import MerchantJobsScreen from '@/screens/merchant/MerchantJobsScreen';
 import MerchantJobFormScreen from '@/screens/merchant/MerchantJobFormScreen';
 import MerchantApplicationsScreen from '@/screens/merchant/MerchantApplicationsScreen';
@@ -171,6 +173,8 @@ const MerchantStackNavigator: React.FC = () => (
     <MerchantStack.Screen name="MerchantJobs" component={MerchantJobsScreen} />
     <MerchantStack.Screen name="MerchantJobForm" component={MerchantJobFormScreen} />
     <MerchantStack.Screen name="MerchantApplications" component={MerchantApplicationsScreen} />
+    <MerchantStack.Screen name="MerchantEvents" component={MerchantEventsScreen} />
+    <MerchantStack.Screen name="MerchantEventForm" component={MerchantEventFormScreen} />
     <MerchantStack.Screen name="MerchantSettings" component={MerchantSettingsScreen} />
   </MerchantStack.Navigator>
 );

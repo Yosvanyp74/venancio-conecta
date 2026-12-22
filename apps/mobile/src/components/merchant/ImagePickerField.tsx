@@ -10,7 +10,7 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 interface Props {
   value: string[];
   onChange: (urls: string[]) => void;
-  folder: 'products' | 'businesses';
+  folder: 'products' | 'businesses' | 'events';
   max?: number;
   size?: number;
 }

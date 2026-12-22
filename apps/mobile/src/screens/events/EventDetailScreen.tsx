@@ -142,6 +142,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     );
   }
 
+  const isCancelled = event.status === 'CANCELLED';
   const hasEnded = eventEnd(event) < new Date();
   // Sin hora de fin la API devuelve fin = inicio: no se repite.
   const showEnd = new Date(event.endDate) > new Date(event.startDate);
@@ -183,7 +184,7 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             </View>
           </View>
 
-          {!hasEnded && (
+          {!hasEnded && (!isCancelled || inCalendar) && (
             <TouchableOpacity
               style={[styles.calendarButton, inCalendar && styles.calendarButtonSaved]}
               onPress={handleCalendar}
@@ -326,7 +327,9 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
       {/* Bottom RSVP Button */}
       <View style={styles.bottomBar}>
-        {hasEnded ? (
+        {isCancelled ? (
+          <Text style={[styles.endedText, { color: colors.error }]}>{t('mobile.eventDetail.cancelled')}</Text>
+        ) : hasEnded ? (
           <Text style={styles.endedText}>{t('mobile.eventDetail.ended')}</Text>
         ) : rsvpQuery.isError ? (
           <TouchableOpacity style={styles.rsvpButton} onPress={() => { void rsvpQuery.refetch(); }}>

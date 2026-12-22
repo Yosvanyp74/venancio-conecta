@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import PublishBanner from '@/components/merchant/PublishBanner';
 import { eventsApi } from '@/api/events';
 import { EventCard } from '@/components/cards';
 import type { HomeStackParamList, Event } from '@/types';
@@ -142,6 +143,12 @@ const EventsScreen: React.FC<Props> = ({ navigation }) => {
           </TouchableOpacity>
         ))}
       </View>
+
+      <PublishBanner
+        title={t('mobile.events.publish')}
+        needBusiness={t('mobile.events.needBusinessMessage')}
+        screen="MerchantEventForm"
+      />
 
       {/* List */}
       {isLoading ? (

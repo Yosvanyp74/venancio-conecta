@@ -155,6 +155,7 @@
       "products": "Produtos",
       "coupons": "Cupons",
       "jobs": "Vagas",
+      "events": "Eventos",
       "settings": "Configurações"
     },
     "login": {
@@ -277,6 +278,41 @@
       "salaryMin": "Salário mínimo (R$)",
       "salaryMax": "Salário máximo (R$)",
       "positions": "Vagas"
+    },
+    "events": {
+      "new": "Novo evento",
+      "edit": "Editar evento",
+      "empty": "Nenhum evento aqui",
+      "period": {
+        "upcoming": "Próximos",
+        "past": "Passados",
+        "cancelled": "Cancelados"
+      },
+      "attendees_one": "{{count}} participante",
+      "attendees_other": "{{count}} participantes",
+      "attendeesOf": "{{going}} de {{max}} vagas",
+      "cancelTitle": "Cancelar o evento?",
+      "cancelMessage": "\"{{title}}\" deixará de aparecer no app e avisaremos quem ia participar.",
+      "cancel": "Cancelar evento",
+      "keep": "Não",
+      "reactivate": "Reativar",
+      "cover": "Imagem de capa",
+      "title": "Título",
+      "description": "Descrição",
+      "start": "Começa",
+      "hasEnd": "Informar horário de término",
+      "end": "Termina",
+      "startPast": "A data de início já passou.",
+      "endBeforeStart": "O evento deve terminar depois de começar.",
+      "online": "Evento online",
+      "link": "Link do evento",
+      "location": "Local",
+      "locationPlaceholder": "Ex.: Praça Central",
+      "address": "Endereço (opcional)",
+      "free": "Entrada gratuita",
+      "price": "Preço (R$)",
+      "capacity": "Vagas (vazio = sem limite)",
+      "notifyHint": "Se você mudar a data ou o local, avisaremos os participantes e o calendário deles será corrigido."
     },
     "settings": {
       "saved": "Alterações salvas",

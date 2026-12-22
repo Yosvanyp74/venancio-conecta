@@ -6,6 +6,7 @@ import {
   IsEnum,
   IsBoolean,
   IsDateString,
+  IsUrl,
   Min,
   MaxLength,
 } from 'class-validator';
@@ -43,6 +44,22 @@ export class CreateEventDto {
   @IsOptional()
   @IsString()
   location?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  address?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isOnline?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  onlineLink?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -111,6 +128,22 @@ export class UpdateEventDto {
   @IsOptional()
   @IsString()
   location?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  address?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isOnline?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  onlineLink?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

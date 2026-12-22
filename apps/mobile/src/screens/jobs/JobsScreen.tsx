@@ -9,17 +9,16 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
-  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
-import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import { colors, spacing, typography, shadows } from '@/theme';
 import { jobsApi } from '@/api/jobs';
 import { JobCard } from '@/components/cards';
+import PublishBanner from '@/components/merchant/PublishBanner';
 import { Chips } from '@/components/merchant/ui';
-import { useCurrentBusiness } from '@/hooks/useMerchant';
 import type { HomeStackParamList, Job } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'Jobs'>;
@@ -39,21 +38,6 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
-
-  const { business, isSuccess: businessesReady } = useCurrentBusiness();
-
-  // Las vagas las publica un negocio: quien no tiene ninguno va antes a registrarlo.
-  const handlePublish = () => {
-    const openTab = (tab: string, screen: string) => (navigation as any).navigate(tab, { screen, initial: false });
-    if (business) {
-      openTab('BusinessTab', 'MerchantJobForm');
-      return;
-    }
-    Alert.alert(t('mobile.jobs.needBusinessTitle'), t('mobile.jobs.needBusinessMessage'), [
-      { text: t('mobile.common.cancel'), style: 'cancel' },
-      { text: t('mobile.profile.createBusiness'), onPress: () => openTab('ProfileTab', 'CreateBusiness') },
-    ]);
-  };
 
   const getFilterParams = (filter: FilterKey): Record<string, unknown> => {
     switch (filter) {
@@ -144,16 +128,11 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
         onChange={setActiveFilter}
       />
 
-      {businessesReady && (
-        <TouchableOpacity style={styles.publish} onPress={handlePublish} accessibilityRole="button">
-          <Ionicons name="add-circle-outline" size={22} color={colors.primary} />
-          <View style={styles.publishTexts}>
-            <Text style={styles.publishTitle}>{t('mobile.jobs.publish')}</Text>
-            <Text style={styles.publishHint}>{t('mobile.jobs.publishHint')}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-        </TouchableOpacity>
-      )}
+      <PublishBanner
+        title={t('mobile.jobs.publish')}
+        needBusiness={t('mobile.jobs.needBusinessMessage')}
+        screen="MerchantJobForm"
+      />
 
       {/* List */}
       {isLoading ? (
@@ -205,28 +184,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     ...typography.h3,
     color: colors.text,
-  },
-  publish: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginHorizontal: spacing.md,
-    marginBottom: spacing.md,
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    backgroundColor: colors.primarySoft,
-  },
-  publishTexts: {
-    flex: 1,
-  },
-  publishTitle: {
-    ...typography.body,
-    fontWeight: '600',
-    color: colors.primary,
-  },
-  publishHint: {
-    ...typography.caption,
-    color: colors.textSecondary,
   },
   listContent: {
     paddingHorizontal: spacing.md,

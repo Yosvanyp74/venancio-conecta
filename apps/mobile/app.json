@@ -40,7 +40,8 @@
           "calendarPermission": "O Venancio Conecta usa o calendário para salvar os eventos que você escolher, saber se já estão salvos e removê-los se você cancelar.",
           "remindersPermission": false
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "venancioconecta",
     "extra": {

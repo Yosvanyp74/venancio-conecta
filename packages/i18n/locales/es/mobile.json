@@ -174,12 +174,12 @@
     "empty": "No se encontraron eventos",
     "filterUpcoming": "Próximos",
     "filterWeek": "Esta semana",
-    "filterFree": "Gratis"
+    "filterFree": "Gratis",
+    "publish": "Publicar un evento",
+    "needBusinessMessage": "Los eventos se publican en nombre de un negocio. Registra el tuyo y podrás publicarlos desde la pestaña «Mi negocio»."
   },
   "jobs": {
     "publish": "Publicar un empleo",
-    "publishHint": "Desde tu negocio",
-    "needBusinessTitle": "Necesitas un negocio",
     "needBusinessMessage": "Los empleos se publican en nombre de un negocio. Registra el tuyo y aparecerá la pestaña «Mi negocio», desde donde podrás publicarlos.",
     "title": "Empleos",
     "empty": "No se encontraron empleos",
@@ -339,7 +339,8 @@
     "cancelRsvp": "Cancelar asistencia",
     "rsvp": "Asistiré",
     "rsvpFailed": "No se pudo confirmar la asistencia",
-    "cancelFailed": "No se pudo cancelar la asistencia"
+    "cancelFailed": "No se pudo cancelar la asistencia",
+    "cancelled": "Este evento fue cancelado"
   },
   "jobDetail": {
     "from": "Desde {{amount}}",
@@ -456,5 +457,9 @@
       "state": "Escribe el estado",
       "email": "Email inválido"
     }
+  },
+  "publish": {
+    "hint": "Desde tu negocio",
+    "needBusinessTitle": "Necesitas un negocio"
   }
 }

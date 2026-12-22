@@ -30,6 +30,8 @@ export type MerchantJob = Job & { applicationsCount: number; positions: number }
 export type JobApplication = MerchantJobApplication;
 export type Page<T> = PaginatedResponse<T>;
 
+export type EventPeriod = 'upcoming' | 'past' | 'cancelled';
+
 export type MerchantStackParamList = {
   MerchantHome: undefined;
   MerchantOrders: undefined;
@@ -41,5 +43,7 @@ export type MerchantStackParamList = {
   MerchantJobs: undefined;
   MerchantJobForm: undefined;
   MerchantApplications: { jobId: string; title: string };
+  MerchantEvents: undefined;
+  MerchantEventForm: { id?: string } | undefined;
   MerchantSettings: undefined;
 };

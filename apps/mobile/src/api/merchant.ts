@@ -1,6 +1,7 @@
 import apiClient from './client';
 import { prepareImage, type PickedImage } from '../utils/prepareImage';
 import type {
+  EventPeriod,
   JobApplication,
   MerchantBusiness,
   MerchantCoupon,
@@ -11,7 +12,7 @@ import type {
   Page,
   ProductInput,
 } from '@/types/merchant';
-import type { OrderStatus } from '@/types';
+import type { Event, OrderStatus } from '@/types';
 
 export const merchantBusinessApi = {
   mine: async (): Promise<MerchantBusiness[]> => (await apiClient.get('/businesses/mine')).data,
@@ -71,10 +72,18 @@ export const merchantJobsApi = {
   },
 };
 
+export const merchantEventsApi = {
+  list: async (businessId: string, period: EventPeriod): Promise<Page<Event>> =>
+    (await apiClient.get(`/events/manage/${businessId}`, { params: { period, limit: 100 } })).data,
+  create: async (data: Record<string, unknown>): Promise<Event> => (await apiClient.post('/events', data)).data,
+  update: async (id: string, data: Record<string, unknown>): Promise<Event> =>
+    (await apiClient.patch(`/events/${id}`, data)).data,
+};
+
 /** Sube una imagen local (uri del selector) y devuelve la URL pública. */
 export async function uploadMerchantImage(
   asset: PickedImage,
-  folder: 'products' | 'businesses',
+  folder: 'products' | 'businesses' | 'events',
 ): Promise<string> {
   const form = new FormData();
   form.append('file', (await prepareImage(asset)) as any);
