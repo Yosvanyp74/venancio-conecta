@@ -79,7 +79,8 @@ export default function CreateListingPage() {
     try {
       const payload = {
         ...data,
-        price: data.price ? Number(data.price) : 0,
+        condition: data.condition || undefined,
+        city: data.city || undefined,
         imageUrls: images,
       };
       const listing = await listingsApi.create(payload);
@@ -184,7 +185,8 @@ export default function CreateListingPage() {
               id="price"
               type="number"
               step="0.01"
-              {...register('price')}
+              min={0}
+              {...register('price', { setValueAs: (v) => (v === '' ? 0 : Number(v)) })}
               className="input-field"
               placeholder="0.00"
             />
@@ -263,7 +265,7 @@ export default function CreateListingPage() {
             {submitLoading ? t('web.createListing.publishing') : t('web.createListing.publish')}
           </button>
           <button type="button" onClick={() => router.back()} className="btn-secondary px-6">
-            Cancelar
+            {t('common.actions.cancel')}
           </button>
         </div>
       </form>

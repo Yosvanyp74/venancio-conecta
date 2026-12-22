@@ -69,7 +69,8 @@
     "max100": "Máximo de 100 caracteres",
     "passwordMismatch": "As senhas não coincidem",
     "selectCategory": "Selecione uma categoria",
-    "pricePositive": "O preço deve ser positivo"
+    "pricePositive": "O preço deve ser positivo",
+    "selectType": "Selecione um tipo"
   },
   "createListing": {
     "title": "Novo anúncio",

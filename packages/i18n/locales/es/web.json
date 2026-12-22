@@ -69,7 +69,8 @@
     "max100": "Máximo 100 caracteres",
     "passwordMismatch": "Las contraseñas no coinciden",
     "selectCategory": "Selecciona una categoría",
-    "pricePositive": "El precio debe ser positivo"
+    "pricePositive": "El precio debe ser positivo",
+    "selectType": "Selecciona un tipo"
   },
   "createListing": {
     "title": "Nueva publicación",
