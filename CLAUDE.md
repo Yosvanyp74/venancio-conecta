@@ -49,7 +49,7 @@ Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm andro
 
 ## Backend
 
-- Módulos en `apps/backend/src/modules/`: admin, auth, businesses, categories, cities, coupons, events, jobs, listings, messages, notifications, orders, payments (solo DTOs, sin implementar), products, reports, reviews, search, settings, uploads, users. Cada uno con controller/service/dto.
+- Módulos en `apps/backend/src/modules/`: admin, alerts, auth, businesses, categories, cities, coupons, events, jobs, listings, messages, notifications, orders, payments (solo DTOs, sin implementar), products, reports, reviews, search, settings, uploads, users, utilities. Cada uno con controller/service/dto.
 - Código transversal en `src/common` (guards, decorators, filters, interceptors, pipes, utils); config tipada en `src/config`.
 - Esquema de datos en `apps/backend/prisma/schema.prisma`: tras cambiarlo, crear migración con `pnpm prisma migrate dev` y mantener `seed.ts` coherente.
 - Auth con JWT + Passport; validación con class-validator.
@@ -91,6 +91,24 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 - Vencen al acabar el último día (`expiresAt`, que filtran los listados) y pasan a `FILLED` al aceptar a tantas personas como `positions`. Avisos `JOB_APPLICATION` con `data.audience` `owner` | `applicant` (solo en los trabajos por días).
 - Entre particulares no se da correo ni teléfono: el contacto es por el chat. Denuncias con `jobId` en `POST /reports` (`ReportModal` en el móvil); el admin puede borrar el empleo desde Reportes.
 - Móvil: `MyDayJobs`, `DayJobForm` y `DayJobApplicants` en la pestaña Perfil; se llega también desde Empleos y desde «Nueva publicación». La categoría de anuncios `empleos` está oculta (`isVisible: false`). La web los muestra, pero aún no permite publicarlos.
+
+## Utilidad pública
+
+- Módulo `utilities`: farmacias y sus guardias (`PharmacyDuty`, de un instante a otro), líneas de ómnibus (salidas `HH:MM` en hora local, por tipo de día) y teléfonos, todo por ciudad. `GET /utilities` devuelve lo público en una respuesta; se carga en web-admin → Utilidad pública (ADMIN y MODERATOR).
+- Los números nacionales de emergencia están en `packages/types/utilities.ts` (`EMERGENCY_NUMBERS`), junto con la lógica compartida (`dutiesNow`, `nextDepartures`). No cargar datos locales sin fuente: los teléfonos y horarios de los PDF de `docs/negocio` son ejemplos inventados.
+- Móvil: `UtilitiesCard` en Inicio y `PublicUtilitiesScreen`. La respuesta se guarda en AsyncStorage y sirve sin internet. Si no hay guardia vigente se dice; nunca se muestra una farmacia que no toca.
+
+## Alertas, caducidad y barrios
+
+- Alertas (`alerts`, `SavedAlert`): «avísame cuando publiquen…» un empleo (palabra, solo por días) o un anuncio (palabra, categoría con sus subcategorías, precio máximo). `AlertsService.notifyNewJob/notifyNewListing` se llaman al publicar y al aprobar un anuncio en moderación; nunca lanzan. La comparación (`alert-match.ts`) ignora acentos, plural, género y palabras vacías. Aviso `ALERT_MATCH` con `jobId` o `listingId`. Máximo 10 por persona. En las pantallas: `AlertButton` con lo que se estaba buscando.
+- Anuncios: duran 30 días (`listing-expiry.ts`), `expiresAt` null = no caduca. Todo listado público debe incluir `notExpired()` (`common/utils/not-expired.ts`). Se renuevan con `POST /listings/:id/renew`; `ListingExpiryService` revisa cada hora y avisa 3 días antes (`LISTING_UPDATE`), solo de 9 a 20 h de la ciudad. En las pantallas, `listingExpiry()` de `@shared/types`.
+- Barrios: `City.neighborhoods` (se editan en web-admin → Ciudades), `Listing.neighborhood` (debe ser uno de ellos) y `User.neighborhood`. `NeighborhoodPicker` no aparece si la ciudad no tiene barrios. Solo clasifican anuncios; la web todavía no los usa.
+
+## Visitantes en el móvil
+
+- La app se abre sin cuenta. `Auth` es una pantalla modal por encima de `App`; al entrar se vuelve a donde se estaba. Toda acción que necesite cuenta va dentro de `useRequireAuth()`, toda consulta privada lleva `enabled` con la sesión y las pestañas privadas se envuelven con `withAccount` (`GuestGate`).
+- La sesión se abre con el usuario guardado en el teléfono (`sessionUser`), sin esperar a la red; un fallo de red nunca cierra la sesión, solo un 401 que no se puede renovar. Al cerrarla cambia `sessionId` y la navegación empieza de cero.
+- `WelcomeScreen` sale una vez (AsyncStorage `welcomeSeen`) y no a quien ya tenía sesión.
 
 ## Identidad visual
 
