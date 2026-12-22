@@ -20,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing, typography, borderRadius } from '@/theme';
 import { businessesApi } from '@/api/businesses';
+import { groupedCategories } from '@/types';
 import { categoriesApi } from '@/api/categories';
 import { slugify } from '@/utils/format';
 import Input from '@/components/common/Input';
@@ -212,7 +213,7 @@ export default function CreateBusinessScreen() {
             <>
               <Text style={styles.label}>{t('mobile.createBusiness.categories')}</Text>
               <View style={styles.chipRow}>
-                {categories.map((c) => {
+                {groupedCategories(categories).map((c) => {
                   const active = categoryIds.includes(c.id);
                   return (
                     <TouchableOpacity

@@ -11,6 +11,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
+import { groupedCategories } from '@/types';
 import type { Listing, Category } from '@/types';
 import { LISTING_TYPES, CONDITIONS } from '@/lib/utils/constants';
 import { notifyError } from '@/lib/notify';
@@ -142,8 +143,8 @@ export default function ListingsPage() {
                 title={t('web.listings.filterByCategory')}
               >
                 <option value="">{t('web.listings.all')}</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>{cat.name}</option>
+                {groupedCategories(categories).map((cat) => (
+                  <option key={cat.id} value={cat.id}>{cat.parentId ? `\u00a0\u00a0\u00a0${cat.name}` : cat.name}</option>
                 ))}
               </select>
             </div>

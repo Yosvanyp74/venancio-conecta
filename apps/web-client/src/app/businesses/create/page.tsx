@@ -12,6 +12,7 @@ import { categoriesApi } from '@/lib/api/search';
 import { useAuthStore } from '@/lib/store/authStore';
 import { slugify } from '@/lib/utils/format';
 import { cn } from '@/lib/utils';
+import { groupedCategories } from '@/types';
 import type { Category } from '@/types';
 import { brand } from '../../../../../../packages/brand/tokens';
 
@@ -186,7 +187,7 @@ export default function CreateBusinessPage() {
           <div>
             <span className={label}>{t('mobile.createBusiness.categories')}</span>
             <div className="flex flex-wrap gap-2">
-              {categories.map((c) => {
+              {groupedCategories(categories).map((c) => {
                 const active = categoryIds.includes(c.id);
                 return (
                   <button

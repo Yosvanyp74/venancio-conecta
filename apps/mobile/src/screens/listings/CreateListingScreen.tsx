@@ -31,6 +31,7 @@ import { prepareImage } from '@/utils/prepareImage';
 import { categoriesApi } from '@/api/categories';
 import { settingsApi, DEFAULT_MAX_IMAGES } from '@/api/settings';
 import { useTranslation } from 'react-i18next';
+import { groupedCategories } from '@/types';
 import type { HomeStackParamList } from '@/types';
 
 type NavigationProp = StackNavigationProp<HomeStackParamList>;
@@ -470,7 +471,7 @@ const CreateListingScreen: React.FC = () => {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>{t('mobile.createListing.selectCategory')}</Text>
             <FlatList
-              data={categories ?? []}
+              data={groupedCategories(categories)}
               keyExtractor={(item) => item.id}
               renderItem={({ item }) => (
                 <TouchableOpacity
@@ -483,6 +484,7 @@ const CreateListingScreen: React.FC = () => {
                   <Text
                     style={[
                       styles.modalOptionText,
+                      !!item.parentId && styles.modalOptionChild,
                       selectedCategoryId === item.id && styles.modalOptionTextActive,
                     ]}
                   >
@@ -704,6 +706,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm + 2,
     borderBottomWidth: 1,
     borderBottomColor: colors.borderLight,
+  },
+  modalOptionChild: {
+    paddingLeft: spacing.lg,
+    color: colors.textSecondary,
   },
   modalOptionText: {
     ...typography.body,

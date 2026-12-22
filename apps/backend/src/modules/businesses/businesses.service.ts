@@ -11,6 +11,7 @@ import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT, CACHE_TTL } from '../../common/
 import { PaginatedResult } from '../../common/interfaces';
 import { CreateBusinessDto, UpdateBusinessDto, VerifyBusinessDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
+import { withDescendants } from '../../common/utils/category-tree';
 import { CitiesService } from '../cities/cities.service';
 
 @Injectable()
@@ -73,6 +74,7 @@ export class BusinessesService {
       city?: string;
       plan?: string;
       isFeatured?: boolean;
+      categoryId?: string;
     },
     language: SupportedLanguage = 'pt',
   ): Promise<PaginatedResult<any>> {
@@ -94,6 +96,13 @@ export class BusinessesService {
     if (filters?.city) where.city = { contains: filters.city, mode: 'insensitive' };
     if (filters?.plan) where.plan = filters.plan;
     if (filters?.isFeatured !== undefined) where.isFeatured = filters.isFeatured;
+    if (filters?.categoryId) {
+      const ids = withDescendants(
+        await this.prisma.category.findMany({ select: { id: true, parentId: true } }),
+        filters.categoryId,
+      );
+      where.categories = { some: { categoryId: { in: ids } } };
+    }
 
     const [businesses, total] = await Promise.all([
       this.prisma.business.findMany({

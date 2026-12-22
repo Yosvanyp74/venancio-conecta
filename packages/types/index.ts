@@ -5,6 +5,7 @@ export * from './common';
 export * from './users';
 export * from './business';
 export * from './catalog';
+export * from './category-tree';
 export * from './content';
 export * from './messaging';
 export * from './marketplace';

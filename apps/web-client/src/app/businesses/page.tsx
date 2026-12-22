@@ -10,6 +10,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { groupedCategories } from '@/types';
 import type { Business, Category } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
@@ -90,8 +91,8 @@ export default function BusinessesPage() {
           title={t('common.listings.categoryLabel')}
         >
           <option value="">{t('common.businesses.allCategories')}</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>{cat.name}</option>
+          {groupedCategories(categories).map((cat) => (
+            <option key={cat.id} value={cat.id}>{cat.parentId ? `\u00a0\u00a0\u00a0${cat.name}` : cat.name}</option>
           ))}
         </select>
       </div>

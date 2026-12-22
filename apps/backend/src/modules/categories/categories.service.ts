@@ -4,9 +4,12 @@ import {
   ConflictException,
   Logger,
 } from '@nestjs/common';
+import type { Category } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { CATEGORIES_CACHE_TTL } from '../../common/constants';
+import { CitiesService } from '../cities/cities.service';
+import { withDescendants } from '../../common/utils/category-tree';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto';
 import { localizeCategory, localizeCategoryList, SupportedLanguage } from '../../common/utils/language';
 
@@ -17,6 +20,7 @@ export class CategoriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
+    private readonly cities: CitiesService,
   ) {}
 
   // ──────────────────────────────────────────
@@ -71,7 +75,7 @@ export class CategoriesService {
     // Intentar cache
     const cached = await this.redisService.get<string>(cacheKey);
     if (cached) {
-      return localizeCategoryList(JSON.parse(cached), language);
+      return localizeCategoryList(await this.withListingCounts(JSON.parse(cached) as Category[]), language);
     }
 
     const where: any = {};
@@ -96,7 +100,25 @@ export class CategoriesService {
       CATEGORIES_CACHE_TTL,
     );
 
-    return localizeCategoryList(categories, language);
+    return localizeCategoryList(await this.withListingCounts(categories), language);
+  }
+
+  /**
+   * Anuncios activos de cada categoría sumando los de sus subcategorías, en la ciudad de la petición.
+   * Se cuenta siempre al momento: el resto de la categoría sí viene de la caché.
+   */
+  private async withListingCounts<T extends { id: string; parentId: string | null }>(categories: T[]) {
+    const cityId = await this.cities.cityFilterId();
+    const groups = await this.prisma.listing.groupBy({
+      by: ['categoryId'],
+      where: { deletedAt: null, status: 'ACTIVE', ...(cityId ? { cityId } : {}) },
+      _count: { _all: true },
+    });
+    const own = new Map(groups.map((g) => [g.categoryId, g._count._all]));
+    return categories.map((c) => ({
+      ...c,
+      listingsCount: withDescendants(categories, c.id).reduce((sum, id) => sum + (own.get(id) ?? 0), 0),
+    }));
   }
 
   // ──────────────────────────────────────────

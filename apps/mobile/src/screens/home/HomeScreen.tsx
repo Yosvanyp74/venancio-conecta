@@ -29,6 +29,7 @@ import { BusinessCard } from '@/components/cards';
 import { EventCard } from '@/components/cards';
 import { JobCard } from '@/components/cards';
 import { useAuthStore } from '@/store/authStore';
+import { rootCategories } from '@/types';
 import type { HomeStackParamList, Category, Listing, Business, Event, Job } from '@/types';
 import CategoryGlyph from '@/components/common/CategoryGlyph';
 import BrandLogo from '@/components/common/BrandLogo';
@@ -266,7 +267,7 @@ const HomeScreen: React.FC = () => {
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
           ) : (
             <FlatList
-              data={categories ?? []}
+              data={rootCategories(categories)}
               keyExtractor={(item) => item.id}
               renderItem={renderCategoryItem}
               horizontal

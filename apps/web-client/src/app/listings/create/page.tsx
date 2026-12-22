@@ -12,6 +12,7 @@ import { categoriesApi, uploadsApi } from '@/lib/api/search';
 import { useAuthStore } from '@/lib/store/authStore';
 import { LISTING_TYPES, CONDITIONS } from '@/lib/utils/constants';
 import { useTranslation } from 'react-i18next';
+import { groupedCategories } from '@/types';
 import type { Category } from '@/types';
 
 export default function CreateListingPage() {
@@ -197,8 +198,8 @@ export default function CreateListingPage() {
             </label>
             <select id="categoryId" {...register('categoryId')} className="input-field">
               <option value="">{t('web.createListing.select')}</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              {groupedCategories(categories).map((cat) => (
+                <option key={cat.id} value={cat.id}>{cat.parentId ? `\u00a0\u00a0\u00a0${cat.name}` : cat.name}</option>
               ))}
             </select>
             {errors.categoryId && <p className="mt-1 text-xs text-red-500">{errors.categoryId.message}</p>}

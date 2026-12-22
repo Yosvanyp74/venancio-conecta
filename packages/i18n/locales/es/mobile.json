@@ -74,9 +74,18 @@
   "categories": {
     "title": "Categorías",
     "empty": "No hay categorías disponibles",
-    "listingsCount": "{{formatted}} publicaciones"
+    "listingsCount_one": "{{formatted}} publicación",
+    "listingsCount_other": "{{formatted}} publicaciones"
+  },
+  "sellerProfile": {
+    "title": "Perfil del vendedor",
+    "memberSince": "Miembro desde el {{date}}",
+    "message": "Enviar mensaje",
+    "listings": "Publicaciones",
+    "empty": "No tiene publicaciones activas."
   },
   "categoryListings": {
+    "all": "Todo",
     "emptyTitle": "Sin publicaciones",
     "emptyMessage": "Todavía no hay publicaciones en esta categoría"
   },

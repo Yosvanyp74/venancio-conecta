@@ -12,6 +12,7 @@ import { ListingCard } from '@/components/listings/ListingCard';
 import { BusinessCard } from '@/components/businesses/BusinessCard';
 import { EventCard } from '@/components/events/EventCard';
 import { CategoryIcon } from '@/components/categories/CategoryIcon';
+import { rootCategories } from '@/types';
 import type { Listing, Business, Event, Category } from '@/types';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { settingsApi, type PublicSettings } from '@/lib/api/settings';
@@ -64,7 +65,7 @@ export default function HomePage() {
         if (listingsRes.status === 'fulfilled') setListings(listingsRes.value.data || []);
         if (businessesRes.status === 'fulfilled') setBusinesses(businessesRes.value.data || []);
         if (eventsRes.status === 'fulfilled') setEvents(eventsRes.value.data || []);
-        if (categoriesRes.status === 'fulfilled') setCategories(categoriesRes.value?.slice(0, 8) || []);
+        if (categoriesRes.status === 'fulfilled') setCategories(rootCategories(categoriesRes.value ?? []).slice(0, 8));
       } catch {
         setLoadFailed(true);
       } finally {

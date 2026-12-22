@@ -13,6 +13,7 @@ import { SettingsService } from '../settings/settings.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { thumbnailPathOf } from '../uploads/image-optimizer';
+import { withDescendants } from '../../common/utils/category-tree';
 import { CreateListingDto, UpdateListingDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
 
@@ -106,7 +107,14 @@ export class ListingsService {
         { description: { contains: filters.query, mode: 'insensitive' } },
       ];
     }
-    if (filters?.categoryId) where.categoryId = filters.categoryId;
+    if (filters?.categoryId) {
+      // Una categoría principal incluye también lo publicado en sus subcategorías.
+      const ids = withDescendants(
+        await this.prisma.category.findMany({ select: { id: true, parentId: true } }),
+        filters.categoryId,
+      );
+      where.categoryId = { in: ids };
+    }
     if (filters?.type) where.type = filters.type;
     if (filters?.city) where.city = { contains: filters.city, mode: 'insensitive' };
     if (filters?.condition) where.condition = filters.condition;

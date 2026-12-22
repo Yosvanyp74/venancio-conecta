@@ -21,6 +21,7 @@ import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { categoriesApi } from '@/api/categories';
 import { ListingCard } from '@/components/cards';
+import { groupedCategories } from '@/types';
 import type { HomeStackParamList, Listing, Category } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -240,7 +241,7 @@ const ListingsScreen: React.FC = () => {
           <View style={[styles.modalContent, { maxHeight: '60%' }]}>
             <Text style={styles.modalTitle}>{t('mobile.listings.category')}</Text>
             <FlatList
-              data={categories ?? []}
+              data={groupedCategories(categories)}
               keyExtractor={(item) => item.id}
               renderItem={({ item }) => (
                 <TouchableOpacity
@@ -253,6 +254,7 @@ const ListingsScreen: React.FC = () => {
                   <Text
                     style={[
                       styles.modalOptionText,
+                      !!item.parentId && styles.modalOptionChild,
                       selectedCategoryId === item.id && styles.modalOptionTextActive,
                     ]}
                   >
@@ -377,6 +379,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm + 2,
     borderBottomWidth: 1,
     borderBottomColor: colors.borderLight,
+  },
+  modalOptionChild: {
+    paddingLeft: spacing.lg,
+    color: colors.textSecondary,
   },
   modalOptionText: {
     ...typography.body,

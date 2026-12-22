@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  Image,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -17,7 +17,7 @@ import ErrorState from '@/components/common/ErrorState';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { categoriesApi } from '@/api/categories';
-import type { HomeStackParamList, Category } from '@/types';
+import { rootCategories, type HomeStackParamList, type Category } from '@/types';
 import { formatNumber } from '@/utils/format';
 import CategoryGlyph from '@/components/common/CategoryGlyph';
 
@@ -26,6 +26,8 @@ type NavigationProp = StackNavigationProp<HomeStackParamList, 'Categories'>;
 const NUM_COLUMNS = 3;
 const ITEM_GAP = spacing.sm;
 const PADDING = spacing.md;
+// Ancho fijo: con flex, la última fila incompleta se estiraría.
+const CARD_WIDTH = (Dimensions.get('window').width - PADDING * 2 - ITEM_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 
 const CategoriesScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
@@ -89,7 +91,7 @@ const CategoriesScreen: React.FC = () => {
 
       {isError && <ErrorState onRetry={refetch} />}
       <FlatList
-        data={categories ?? []}
+        data={rootCategories(categories)}
         keyExtractor={(item) => item.id}
         renderItem={renderCategoryItem}
         numColumns={NUM_COLUMNS}
@@ -141,11 +143,12 @@ const styles = StyleSheet.create({
     marginBottom: ITEM_GAP,
   },
   card: {
-    flex: 1,
+    width: CARD_WIDTH,
     alignItems: 'center',
     backgroundColor: colors.white,
     borderRadius: borderRadius.lg,
-    padding: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
     ...shadows.sm,
   },
   categoryImage: {
@@ -177,6 +180,7 @@ const styles = StyleSheet.create({
   listingsCount: {
     ...typography.caption,
     color: colors.textSecondary,
+    textAlign: 'center',
   },
   emptyContainer: {
     alignItems: 'center',

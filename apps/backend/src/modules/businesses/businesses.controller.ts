@@ -42,6 +42,7 @@ export class BusinessesController {
   @ApiQuery({ name: 'city', required: false })
   @ApiQuery({ name: 'plan', required: false })
   @ApiQuery({ name: 'isFeatured', required: false })
+  @ApiQuery({ name: 'categoryId', required: false })
   @ApiQuery({ name: 'lang', required: false })
   findAll(
     @Query('page') page?: string,
@@ -54,12 +55,13 @@ export class BusinessesController {
     @Query('isFeatured') isFeatured?: string,
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
+    @Query('categoryId') categoryId?: string,
   ) {
     const language = resolveLanguage(lang, acceptLanguage);
     return this.businessesService.findAll(
       page ? +page : undefined,
       limit ? +limit : undefined,
-      { search, status, type, city, plan, isFeatured: isFeatured === 'true' ? true : isFeatured === 'false' ? false : undefined },
+      { search, status, type, city, plan, isFeatured: isFeatured === 'true' ? true : isFeatured === 'false' ? false : undefined, categoryId },
       language,
     );
   }

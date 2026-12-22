@@ -198,6 +198,7 @@
     "ctaSecondary": "Publique grátis"
   },
   "categories": {
+    "all": "Tudo",
     "title": "Categorias",
     "subtitle": "Explore todas as categorias disponíveis",
     "emptyTitle": "Sem publicações nesta categoria",

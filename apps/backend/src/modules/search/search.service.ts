@@ -1,3 +1,4 @@
+import { withDescendants } from '../../common/utils/category-tree';
 import { Injectable } from '@nestjs/common';
 import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -41,7 +42,10 @@ export class SearchService {
         ];
       }
       if (city) where.city = searchCondition ? { contains: city, mode: 'insensitive' as const } : city;
-      if (categoryId) where.categoryId = categoryId;
+      if (categoryId) {
+        const all = await this.prisma.category.findMany({ select: { id: true, parentId: true } });
+        where.categoryId = { in: withDescendants(all, categoryId) };
+      }
 
       const [listings, listingsCount] = await Promise.all([
         this.prisma.listing.findMany({

@@ -19,6 +19,7 @@ export interface Category {
   order: number;
   isActive: boolean;
   isVisible?: boolean;
+  /** Anuncios activos, incluidas las subcategorías (en `GET /categories`). */
   listingsCount?: number;
   createdAt?: string;
   updatedAt?: string;

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { categoriesApi } from '@/lib/api/search';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { CategoryIcon } from '@/components/categories/CategoryIcon';
+import { rootCategories } from '@/types';
 import type { Category } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
@@ -32,7 +33,7 @@ export default function CategoriesPage() {
       <p className="mt-1 text-sm text-gray-500">{t('common.categories.subtitle')}</p>
 
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-        {categories.map((cat) => (
+        {rootCategories(categories).map((cat) => (
           <Link
             key={cat.id}
             href={`/categories/${cat.slug}`}

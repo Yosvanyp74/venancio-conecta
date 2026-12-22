@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ErrorState from '@/components/common/ErrorState';
 import {
@@ -10,15 +10,18 @@ import {
   ActivityIndicator,
   Dimensions,
   RefreshControl,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius } from '@/theme';
+import { categoriesApi } from '@/api/categories';
 import { listingsApi } from '@/api/listings';
 import { ListingCard } from '@/components/cards';
+import { childCategories } from '@/types';
 import type { HomeStackParamList, Listing } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -33,7 +36,17 @@ const PAGE_LIMIT = 20;
 const CategoryListingsScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteType>();
-  const { categoryId, categoryName } = route.params;
+  const { categoryId: rootId, categoryName } = route.params;
+  // Subcategoría elegida arriba; sin elegir se ve todo lo de la categoría.
+  const [subcategoryId, setSubcategoryId] = useState<string | null>(null);
+  const categoryId = subcategoryId ?? rootId;
+
+  const { data: categories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => categoriesApi.getAll(),
+  });
+  const subcategories = childCategories(categories, rootId);
+  const title = categories?.find((c) => c.id === rootId)?.name ?? categoryName;
   const { t } = useTranslation();
 
   const {
@@ -91,10 +104,31 @@ const CategoryListingsScreen: React.FC = () => {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
-          {categoryName}
+          {title}
         </Text>
         <View style={{ width: 40 }} />
       </View>
+
+      {subcategories.length > 0 && (
+        <View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            {[{ id: null, name: t('mobile.categoryListings.all') }, ...subcategories].map((c) => {
+              const active = c.id === subcategoryId;
+              return (
+                <TouchableOpacity
+                  key={c.id ?? 'all'}
+                  style={[styles.chip, active && styles.chipActive]}
+                  onPress={() => setSubcategoryId(c.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{c.name}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
@@ -158,6 +192,28 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     textAlign: 'center',
+  },
+  chips: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: spacing.sm,
+  },
+  chip: {
+    backgroundColor: colors.backgroundSecondary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.xl,
+  },
+  chipActive: {
+    backgroundColor: colors.primary,
+  },
+  chipText: {
+    ...typography.bodySmall,
+    color: colors.text,
+  },
+  chipTextActive: {
+    color: colors.white,
+    fontWeight: '600',
   },
   loadingContainer: {
     flex: 1,

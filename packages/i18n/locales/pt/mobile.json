@@ -74,9 +74,18 @@
   "categories": {
     "title": "Categorias",
     "empty": "Não há categorias disponíveis",
-    "listingsCount": "{{formatted}} anúncios"
+    "listingsCount_one": "{{formatted}} anúncio",
+    "listingsCount_other": "{{formatted}} anúncios"
+  },
+  "sellerProfile": {
+    "title": "Perfil do vendedor",
+    "memberSince": "Membro desde {{date}}",
+    "message": "Enviar mensagem",
+    "listings": "Anúncios",
+    "empty": "Não há anúncios ativos."
   },
   "categoryListings": {
+    "all": "Tudo",
     "emptyTitle": "Sem anúncios",
     "emptyMessage": "Ainda não há anúncios nesta categoria"
   },
