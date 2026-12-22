@@ -40,6 +40,13 @@ export interface User {
 /** Datos mínimos de un usuario embebidos en otras respuestas. */
 export type UserSummary = Pick<User, 'id' | 'firstName' | 'lastName' | 'avatar'>;
 
+/** Lo que ve cualquiera de otra persona en `GET /users/:id` (sin contacto ni datos de la cuenta). */
+export type PublicProfile = Pick<
+  User,
+  | 'id' | 'firstName' | 'lastName' | 'avatar' | 'coverImage' | 'bio' | 'city' | 'state' | 'country'
+  | 'totalListings' | 'totalSales' | 'averageRating' | 'totalReviews' | 'createdAt'
+>;
+
 export interface LoginRequest {
   email: string;
   password: string;

@@ -211,7 +211,12 @@ const ListingDetailScreen: React.FC = () => {
 
           {/* Seller Info */}
           {listing.user && (
-            <TouchableOpacity style={styles.sellerRow} activeOpacity={0.7}>
+            <TouchableOpacity
+              style={styles.sellerRow}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              onPress={() => navigation.push('SellerProfile', { id: listing.user!.id })}
+            >
               {listing.user.avatar ? (
                 <Image source={{ uri: listing.user.avatar }} style={styles.sellerAvatar} />
               ) : (
@@ -221,9 +226,9 @@ const ListingDetailScreen: React.FC = () => {
               )}
               <View style={styles.sellerInfo}>
                 <Text style={styles.sellerName}>{sellerName}</Text>
-                <View style={styles.starsRow}>
-                  {renderStars(listing.user.averageRating ?? 0)}
-                </View>
+                {!!listing.user.averageRating && (
+                  <View style={styles.starsRow}>{renderStars(listing.user.averageRating)}</View>
+                )}
               </View>
               <Text style={styles.viewProfile}>{t('mobile.listingDetail.viewProfile')}</Text>
             </TouchableOpacity>

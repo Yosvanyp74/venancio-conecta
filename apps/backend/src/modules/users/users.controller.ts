@@ -93,9 +93,17 @@ export class UsersController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Obtener usuario por ID' })
-  async findById(@Param('id') id: string) {
-    return this.usersService.findById(id);
+  @ApiOperation({ summary: 'Perfil público de un usuario (completo para él mismo y para administración)' })
+  async findById(
+    @Param('id') id: string,
+    @CurrentUser('id') viewerId: string,
+    @CurrentUser('role') viewerRole: string,
+  ) {
+    const user = await this.usersService.findById(id);
+    if (viewerId === id || viewerRole === UserRole.ADMIN || viewerRole === UserRole.MODERATOR) return user;
+    // Los datos de contacto y de la cuenta no son públicos: para hablar está el chat.
+    const { email, phone, role, status, emailVerified, phoneVerified, ...publicProfile } = user;
+    return publicProfile;
   }
 
   @Get(':id/listings')

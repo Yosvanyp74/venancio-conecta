@@ -39,6 +39,7 @@ import SearchScreen from '@/screens/search/SearchScreen';
 import ConversationsScreen from '@/screens/messages/ConversationsScreen';
 import ChatScreen from '@/screens/messages/ChatScreen';
 import ProfileScreen from '@/screens/profile/ProfileScreen';
+import SellerProfileScreen from '@/screens/profile/SellerProfileScreen';
 import EditProfileScreen from '@/screens/profile/EditProfileScreen';
 import MyListingsScreen from '@/screens/profile/MyListingsScreen';
 import FavoritesScreen from '@/screens/profile/FavoritesScreen';
@@ -69,6 +70,7 @@ const HomeStackNavigator: React.FC = () => (
   <HomeStack.Navigator screenOptions={{ headerShown: false }}>
     <HomeStack.Screen name="Home" component={HomeScreen} />
     <HomeStack.Screen name="ListingDetail" component={ListingDetailScreen} />
+    <HomeStack.Screen name="SellerProfile" component={SellerProfileScreen} />
     <HomeStack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
     <HomeStack.Screen name="EventDetail" component={EventDetailScreen} />
     <HomeStack.Screen name="JobDetail" component={JobDetailScreen} />
@@ -94,6 +96,7 @@ const SearchStackNavigator: React.FC = () => (
   <SearchStack.Navigator screenOptions={{ headerShown: false }}>
     <SearchStack.Screen name="Search" component={SearchScreen} />
     <SearchStack.Screen name="ListingDetail" component={ListingDetailScreen} />
+    <SearchStack.Screen name="SellerProfile" component={SellerProfileScreen as any} />
     <SearchStack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
     <SearchStack.Screen name="Cart" component={CartScreen as any} />
     <SearchStack.Screen name="OrderDetail" component={OrderDetailScreen as any} />
@@ -138,6 +141,7 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="EditProfile" component={EditProfileScreen} />
     <ProfileStack.Screen name="MyListings" component={MyListingsScreen} />
     <ProfileStack.Screen name="ListingDetail" component={ListingDetailScreen as any} />
+    <ProfileStack.Screen name="SellerProfile" component={SellerProfileScreen as any} />
     <ProfileStack.Screen name="BusinessDetail" component={BusinessDetailScreen as any} />
     <ProfileStack.Screen name="Favorites" component={FavoritesScreen} />
     <ProfileStack.Screen name="Settings" component={SettingsScreen} />

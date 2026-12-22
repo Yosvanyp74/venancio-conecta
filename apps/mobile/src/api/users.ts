@@ -1,12 +1,12 @@
 import apiClient from './client';
-import type { UpdateProfileRequest, User } from '../types';
+import type { PublicProfile, UpdateProfileRequest, User } from '../types';
 
 export const usersApi = {
   getProfile: () =>
     apiClient.get<User>('/users/profile/me').then((r) => r.data),
 
   getById: (id: string) =>
-    apiClient.get<User>(`/users/${id}`).then((r) => r.data),
+    apiClient.get<PublicProfile>(`/users/${id}`).then((r) => r.data),
 
   updateProfile: (data: UpdateProfileRequest) =>
     apiClient.patch<User>('/users/profile', data).then((r) => r.data),
