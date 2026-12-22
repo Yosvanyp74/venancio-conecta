@@ -1,8 +1,8 @@
 import apiClient from './client';
 
 export const uploadsApi = {
-  uploadImage: (formData: FormData) =>
-    apiClient.post<{ url: string }>('/uploads/image', formData).then((r) => r.data),
+  uploadImage: (formData: FormData, folder: 'listings' | 'profiles' = 'listings') =>
+    apiClient.post<{ url: string }>('/uploads/image', formData, { params: { folder } }).then((r) => r.data),
 
   uploadImages: (formData: FormData) =>
     apiClient.post<{ urls: string[] }>('/uploads/images', formData).then((r) => r.data),

@@ -27,6 +27,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { uploadsApi } from '@/api/uploads';
+import { prepareImage } from '@/utils/prepareImage';
 import { categoriesApi } from '@/api/categories';
 import { settingsApi, DEFAULT_MAX_IMAGES } from '@/api/settings';
 import { useTranslation } from 'react-i18next';
@@ -125,31 +126,12 @@ const CreateListingScreen: React.FC = () => {
       let imageUrls: string[] = [];
 
       if (selectedImages.length > 0) {
-        const formData = new FormData();
-        selectedImages.forEach((image, index) => {
-          const uri = image.uri;
-          const cleanUri = uri.split('?')[0];
-          const parts = cleanUri.split('.');
-          const ext = (parts[parts.length - 1] || 'jpg').toLowerCase();
-
-          const mimeByExt: Record<string, string> = {
-            jpg: 'image/jpeg',
-            jpeg: 'image/jpeg',
-            png: 'image/png',
-            webp: 'image/webp',
-            gif: 'image/gif',
-            heic: 'image/heic',
-            heif: 'image/heif',
-          };
-
-          formData.append('files', {
-            uri,
-            name: image.fileName || `image_${index}.${ext}`,
-            type: image.mimeType || mimeByExt[ext] || 'image/jpeg',
-          } as any);
-        });
-
         try {
+          const formData = new FormData();
+          // De una en una para no gastar memoria con varias fotos grandes a la vez.
+          for (const image of selectedImages) {
+            formData.append('files', (await prepareImage(image)) as any);
+          }
           const result = await uploadsApi.uploadImages(formData);
           imageUrls = result.urls ?? [];
         } catch (uploadErr: any) {
@@ -186,8 +168,8 @@ const CreateListingScreen: React.FC = () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
-      quality: 0.8,
-      // JPEG en vez de HEIC: el servidor lo procesa mucho más rápido.
+      // Original en JPEG (no HEIC); prepareImage la reduce y comprime una sola vez.
+      quality: 1,
       preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
       selectionLimit: Math.max(maxImages - selectedImages.length, 1),
     });

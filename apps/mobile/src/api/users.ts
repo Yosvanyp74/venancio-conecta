@@ -11,8 +11,8 @@ export const usersApi = {
   updateProfile: (data: UpdateProfileRequest) =>
     apiClient.patch<User>('/users/profile', data).then((r) => r.data),
 
-  updateAvatar: (formData: FormData) =>
-    apiClient.patch('/users/avatar', formData).then((r) => r.data),
+  updateAvatar: (avatarUrl: string) =>
+    apiClient.patch<Pick<User, 'id' | 'avatar'>>('/users/avatar', { avatarUrl }).then((r) => r.data),
 
   changePassword: (data: { currentPassword: string; newPassword: string }) =>
     apiClient.patch('/users/password', data).then((r) => r.data),

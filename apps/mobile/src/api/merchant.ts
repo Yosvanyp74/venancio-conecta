@@ -1,4 +1,5 @@
 import apiClient from './client';
+import { prepareImage, type PickedImage } from '../utils/prepareImage';
 import type {
   JobApplication,
   MerchantBusiness,
@@ -70,20 +71,13 @@ export const merchantJobsApi = {
   },
 };
 
-const MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' };
-
 /** Sube una imagen local (uri del selector) y devuelve la URL pública. */
 export async function uploadMerchantImage(
-  asset: { uri: string; fileName?: string | null; mimeType?: string | null },
+  asset: PickedImage,
   folder: 'products' | 'businesses',
 ): Promise<string> {
-  const ext = (asset.uri.split('?')[0].split('.').pop() || 'jpg').toLowerCase();
   const form = new FormData();
-  form.append('file', {
-    uri: asset.uri,
-    name: asset.fileName || `image.${ext}`,
-    type: asset.mimeType || MIME[ext] || 'image/jpeg',
-  } as any);
+  form.append('file', (await prepareImage(asset)) as any);
   const { data } = await apiClient.post<{ url: string }>('/uploads/image', form, { params: { folder } });
   return data.url;
 }

@@ -22,6 +22,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 import { usersApi } from '@/api/users';
+import { uploadsApi } from '@/api/uploads';
+import { prepareImage } from '@/utils/prepareImage';
 import { useAuthStore } from '@/store/authStore';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { fullName, getInitials } from '@/utils/format';
@@ -66,7 +68,8 @@ function EditProfileScreen() {
   const updateMutation = useMutation({
     mutationFn: (data: EditProfileFormData) => usersApi.updateProfile(data),
     onSuccess: (updatedUser) => {
-      setUser(updatedUser);
+      // La respuesta no trae las estadísticas del perfil: se conservan las que ya había.
+      setUser({ ...user, ...updatedUser });
       Alert.alert(t('mobile.common.success'), t('mobile.editProfile.updated'));
       navigation.goBack();
     },
@@ -86,25 +89,20 @@ function EditProfileScreen() {
       mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.8,
-      // JPEG en vez de HEIC: el servidor lo procesa mucho más rápido.
+      // Original en JPEG (no HEIC); prepareImage la reduce y comprime una sola vez.
+      quality: 1,
       preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
     });
 
     if (result.canceled) return;
 
-    const asset = result.assets[0];
-    const formData = new FormData();
-    formData.append('avatar', {
-      uri: asset.uri,
-      type: 'image/jpeg',
-      name: 'avatar.jpg',
-    } as any);
-
     try {
       setAvatarUploading(true);
-      const updatedUser = await usersApi.updateAvatar(formData);
-      setUser(updatedUser);
+      const formData = new FormData();
+      formData.append('file', (await prepareImage(result.assets[0])) as any);
+      const { url } = await uploadsApi.uploadImage(formData, 'profiles');
+      const { avatar } = await usersApi.updateAvatar(url);
+      if (user) setUser({ ...user, avatar });
     } catch {
       Alert.alert(t('mobile.common.error'), t('mobile.editProfile.uploadFailed'));
     } finally {
