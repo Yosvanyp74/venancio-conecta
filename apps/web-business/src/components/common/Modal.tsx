@@ -23,7 +23,8 @@ export function Modal({ open, title, onClose, children, footer, size = 'md' }: M
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center">
+    // !mt-0: las páginas usan space-y-*, que también empujaría el fondo.
+    <div className="fixed inset-0 z-50 !mt-0 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center">
       <div
         role="dialog"
         aria-modal="true"
