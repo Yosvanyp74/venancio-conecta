@@ -1,4 +1,4 @@
-import { businessTextSearch } from '../../common/utils/business-search';
+import { businessTextSearch, foldText, textSearch } from '../../common/utils/text-search';
 import { withDescendants } from '../../common/utils/category-tree';
 import { notExpired } from '../../common/utils/not-expired';
 import { Injectable } from '@nestjs/common';
@@ -27,23 +27,14 @@ export class SearchService {
       return { results: {}, total: 0 };
     }
 
-    const searchCondition = q
-      ? { contains: q, mode: 'insensitive' as const }
-      : undefined;
-
     // Ciudad activa (cabecera X-City); sin cabecera no se filtra
     const cityId = await this.cities.cityFilterId();
 
     if (entity === SearchEntity.ALL || entity === SearchEntity.LISTINGS) {
       const where: any = { status: 'ACTIVE', deletedAt: null, AND: [notExpired()] };
       if (cityId) where.cityId = cityId;
-      if (searchCondition) {
-        where.OR = [
-          { title: searchCondition },
-          { description: searchCondition },
-        ];
-      }
-      if (city) where.city = searchCondition ? { contains: city, mode: 'insensitive' as const } : city;
+      if (q) where.id = await textSearch(this.prisma, 'listings', q);
+      if (city) where.city = q ? { contains: city, mode: 'insensitive' as const } : city;
       if (categoryId) {
         const all = await this.prisma.category.findMany({ select: { id: true, parentId: true } });
         where.categoryId = { in: withDescendants(all, categoryId) };
@@ -75,7 +66,7 @@ export class SearchService {
     if (entity === SearchEntity.ALL || entity === SearchEntity.BUSINESSES) {
       const where: any = { deletedAt: null, status: { notIn: ['SUSPENDED', 'REJECTED'] } };
       if (cityId) where.cityId = cityId;
-      if (q) where.OR = businessTextSearch(q);
+      if (q) where.id = await businessTextSearch(this.prisma, q);
       if (city) where.city = { contains: city, mode: 'insensitive' as const };
 
       const [businesses, businessesCount] = await Promise.all([
@@ -100,12 +91,7 @@ export class SearchService {
         startDate: { gte: new Date() },
       };
       if (cityId) where.cityId = cityId;
-      if (searchCondition) {
-        where.OR = [
-          { title: searchCondition },
-          { description: searchCondition },
-        ];
-      }
+      if (q) where.id = await textSearch(this.prisma, 'events', q);
       if (city) where.location = { contains: city, mode: 'insensitive' as const };
 
       const [events, eventsCount] = await Promise.all([
@@ -130,12 +116,7 @@ export class SearchService {
         AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }] }],
       };
       if (cityId) where.AND.push({ OR: [{ business: { cityId } }, { cityId }] });
-      if (searchCondition) {
-        where.OR = [
-          { title: searchCondition },
-          { description: searchCondition },
-        ];
-      }
+      if (q) where.id = await textSearch(this.prisma, 'jobs', q);
       if (city) where.location = { contains: city, mode: 'insensitive' as const };
 
       const [jobs, jobsCount] = await Promise.all([
@@ -194,22 +175,18 @@ export class SearchService {
 
     const [listings, businesses, categories, history] = await Promise.all([
       this.prisma.listing.findMany({
-        where: { status: 'ACTIVE' as any, deletedAt: null, title: searchCondition, ...notExpired() },
+        where: { status: 'ACTIVE' as any, deletedAt: null, id: await textSearch(this.prisma, 'listings', q), ...notExpired() },
         select: { title: true },
         take: 3,
         distinct: ['title'],
       }),
       this.prisma.business.findMany({
-        where: { status: 'VERIFIED' as any, name: searchCondition },
+        where: { status: 'VERIFIED' as any, id: await businessTextSearch(this.prisma, q) },
         select: { name: true },
         take: 3,
         distinct: ['name'],
       }),
-      this.prisma.category.findMany({
-        where: { OR: [{ nameEs: searchCondition }, { namePt: searchCondition }] },
-        select: { nameEs: true, namePt: true },
-        take: 3,
-      }),
+      this.prisma.category.findMany({ select: { nameEs: true, namePt: true } }),
       userId
         ? this.prisma.searchHistory.findMany({
             where: { userId, query: searchCondition },
@@ -225,7 +202,9 @@ export class SearchService {
     history.forEach((h: any) => suggestions.add(h.query));
     listings.forEach((l) => suggestions.add(l.title));
     businesses.forEach((b) => suggestions.add(b.name));
-    categories.forEach((c) => {
+    const wanted = foldText(q.trim());
+    const matching = categories.filter((c) => [c.nameEs, c.namePt].some((n) => foldText(n ?? '').includes(wanted)));
+    matching.slice(0, 3).forEach((c) => {
       const localized = localizeCategoryName(c, language);
       if (localized) suggestions.add(localized);
     });

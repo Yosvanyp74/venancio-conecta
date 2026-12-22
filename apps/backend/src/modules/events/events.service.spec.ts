@@ -57,9 +57,10 @@ describe('EventsService', () => {
   it('aplica los filtros de próximos, fecha límite y gratis junto a la búsqueda', async () => {
     const { service, prisma } = setup();
     const before = at(48);
+    (prisma as any).$queryRaw = jest.fn().mockResolvedValue([{ id: 'e1' }]);
     await service.findAll(1, 20, { search: 'feira', upcoming: true, startsBefore: before, isFree: true });
     const { where } = prisma.event.findMany.mock.calls[0][0];
-    expect(where.OR).toHaveLength(2); // la búsqueda
+    expect(where.id).toEqual({ in: ['e1'] }); // la búsqueda
     expect(where.AND[0].OR).toHaveLength(2); // que no haya terminado
     expect(where).toMatchObject({ startDate: { lte: before }, isFree: true });
   });

@@ -1,3 +1,4 @@
+import { textSearch } from '../../common/utils/text-search';
 import {
   Injectable,
   NotFoundException,
@@ -106,10 +107,7 @@ export class EventsService {
     if (cityId) where.cityId = cityId;
 
     if (filters?.search) {
-      where.OR = [
-        { title: { contains: filters.search, mode: 'insensitive' } },
-        { description: { contains: filters.search, mode: 'insensitive' } },
-      ];
+      where.id = await textSearch(this.prisma, 'events', filters.search);
     }
     if (filters?.type) where.type = filters.type;
     if (filters?.status) where.status = filters.status;

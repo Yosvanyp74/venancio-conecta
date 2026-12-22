@@ -1,3 +1,4 @@
+import { textSearch } from '../../common/utils/text-search';
 import {
   BadRequestException,
   Injectable,
@@ -192,10 +193,7 @@ export class JobsService {
     if (cityId) where.AND.push({ OR: [{ business: { cityId } }, { cityId }] });
 
     if (filters?.search) {
-      where.OR = [
-        { title: { contains: filters.search, mode: 'insensitive' } },
-        { description: { contains: filters.search, mode: 'insensitive' } },
-      ];
+      where.id = await textSearch(this.prisma, 'jobs', filters.search);
     }
     if (filters?.type) where.type = filters.type;
     if (filters?.location) where.location = { contains: filters.location, mode: 'insensitive' };

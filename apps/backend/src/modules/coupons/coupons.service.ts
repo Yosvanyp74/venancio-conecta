@@ -1,3 +1,4 @@
+import { textSearch } from '../../common/utils/text-search';
 import {
   Injectable,
   NotFoundException,
@@ -80,10 +81,7 @@ export class CouponsService {
     if (cityId) where.business = { cityId };
 
     if (filters?.search) {
-      where.OR = [
-        { title: { contains: filters.search, mode: 'insensitive' } },
-        { code: { contains: filters.search, mode: 'insensitive' } },
-      ];
+      where.id = await textSearch(this.prisma, 'coupons', filters.search);
     }
     if (filters?.type) where.type = filters.type;
     if (filters?.businessId) where.businessId = filters.businessId;

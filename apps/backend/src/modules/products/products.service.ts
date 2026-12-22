@@ -1,3 +1,4 @@
+import { textSearch } from '../../common/utils/text-search';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -29,10 +30,7 @@ export class ProductsService {
     if (filters.section) where.section = filters.section;
     if (filters.featured) where.isFeatured = true;
     if (filters.search) {
-      where.OR = [
-        { name: { contains: filters.search, mode: 'insensitive' } },
-        { description: { contains: filters.search, mode: 'insensitive' } },
-      ];
+      where.id = await textSearch(this.prisma, 'products', filters.search);
     }
 
     const [data, total] = await Promise.all([
@@ -71,7 +69,7 @@ export class ProductsService {
       where: {
         businessId,
         deletedAt: null,
-        ...(search ? { name: { contains: search, mode: 'insensitive' } } : {}),
+        ...(search ? { id: await textSearch(this.prisma, 'products', search) } : {}),
       },
       orderBy: [{ section: 'asc' }, { order: 'asc' }, { name: 'asc' }],
     });

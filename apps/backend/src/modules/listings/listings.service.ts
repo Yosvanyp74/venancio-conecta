@@ -1,3 +1,4 @@
+import { textSearch } from '../../common/utils/text-search';
 import {
   Injectable,
   NotFoundException,
@@ -112,10 +113,7 @@ export class ListingsService {
     if (cityId) where.cityId = cityId;
 
     if (filters?.query) {
-      where.OR = [
-        { title: { contains: filters.query, mode: 'insensitive' } },
-        { description: { contains: filters.query, mode: 'insensitive' } },
-      ];
+      where.id = await textSearch(this.prisma, 'listings', filters.query);
     }
     if (filters?.categoryId) {
       // Una categoría principal incluye también lo publicado en sus subcategorías.
