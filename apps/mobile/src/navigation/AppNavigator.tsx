@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { merchantOrdersApi } from '@/api/merchant';
 import { useCurrentBusiness } from '@/hooks/useMerchant';
+import { useCalendarSync } from '@/hooks/useCalendarSync';
 import { useSyncLanguage } from '@/hooks/useSyncLanguage';
 import { useOrdersRealtime } from '@/utils/ordersSocket';
 import { usePushNotifications } from '@/utils/pushNotifications';
@@ -224,6 +225,7 @@ const AppNavigator: React.FC = () => {
   const { business } = useCurrentBusiness();
   usePushNotifications(!!business);
   useSyncLanguage();
+  useCalendarSync();
   // Insignia con los pedidos nuevos sin atender (comparte caché con el tablero de pedidos).
   const { data: pending } = useQuery({
     queryKey: ['merchant', 'orders', business?.id, 'active'],

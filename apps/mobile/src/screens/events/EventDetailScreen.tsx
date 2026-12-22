@@ -50,7 +50,8 @@ const EventDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const calendarKey = ['event', id, 'calendar'];
   const { data: calendarState } = useQuery({
-    queryKey: calendarKey,
+    // Con la versión del evento: si el organizador lo cambia, se revisa el calendario otra vez.
+    queryKey: [...calendarKey, event?.updatedAt],
     queryFn: () => getCalendarState(event!),
     enabled: !!event,
   });

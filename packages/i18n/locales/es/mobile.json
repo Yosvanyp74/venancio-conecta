@@ -342,6 +342,12 @@
     "cancelFailed": "No se pudo cancelar la asistencia",
     "cancelled": "Este evento fue cancelado"
   },
+  "calendarSync": {
+    "title": "Actualizamos tu calendario",
+    "moved": "«{{title}}» cambió: ahora es el {{date}}. Ya está corregido en tu calendario.",
+    "removed": "«{{title}}» fue cancelado y lo quitamos de tu calendario.",
+    "restored": "«{{title}}» se realizará el {{date}} y volvimos a ponerlo en tu calendario."
+  },
   "jobDetail": {
     "from": "Desde {{amount}}",
     "upTo": "Hasta {{amount}}",
