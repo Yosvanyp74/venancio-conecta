@@ -24,6 +24,7 @@ import type { MerchantStackParamList } from '@/types/merchant';
 
 // === Screen imports ===
 import { withAccount } from '@/components/common/GuestGate';
+import AlertsScreen from '@/screens/alerts/AlertsScreen';
 import HomeScreen from '@/screens/home/HomeScreen';
 import CategoriesScreen from '@/screens/home/CategoriesScreen';
 import CategoryListingsScreen from '@/screens/home/CategoryListingsScreen';
@@ -158,6 +159,7 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="SellerProfile" component={SellerProfileScreen as any} />
     <ProfileStack.Screen name="BusinessDetail" component={BusinessDetailScreen as any} />
     <ProfileStack.Screen name="Favorites" component={FavoritesScreen} />
+    <ProfileStack.Screen name="Alerts" component={AlertsScreen} />
     <ProfileStack.Screen name="Settings" component={SettingsScreen} />
     <ProfileStack.Screen name="Notifications" component={NotificationsScreen} />
     <ProfileStack.Screen name="CreateListing" component={CreateListingScreen} />

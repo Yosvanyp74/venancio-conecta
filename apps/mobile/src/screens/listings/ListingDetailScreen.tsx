@@ -20,9 +20,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
+import RenewListing from '@/components/listings/RenewListing';
 import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate, fullName } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
+import { listingExpiry } from '@/types';
 import type { HomeStackParamList } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -202,6 +204,12 @@ const ListingDetailScreen: React.FC = () => {
             <Text style={styles.negotiable}>{t('mobile.listingDetail.negotiable')}</Text>
           )}
 
+          {isOwn ? (
+            <RenewListing listing={listing} />
+          ) : (
+            listingExpiry(listing).state === 'expired' && <Text style={styles.negotiable}>{t('mobile.expiry.expiredPublic')}</Text>
+          )}
+
           {/* Condition Badge */}
           {listing.condition && (
             <View style={styles.conditionBadge}>
@@ -285,13 +293,13 @@ const ListingDetailScreen: React.FC = () => {
           </View>
 
           {/* Location */}
-          {(listing.city || listing.state) && (
+          {(listing.neighborhood || listing.city || listing.state) && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{t('mobile.listingDetail.location')}</Text>
               <View style={styles.locationRow}>
                 <Ionicons name="location-outline" size={18} color={colors.textSecondary} />
                 <Text style={styles.locationText}>
-                  {[listing.city, listing.state].filter(Boolean).join(', ')}
+                  {[listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ')}
                 </Text>
               </View>
             </View>

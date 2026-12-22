@@ -22,6 +22,7 @@ interface City {
   primaryColor?: string | null;
   accentColor?: string | null;
   contactEmail?: string | null;
+  neighborhoods: string[];
   isActive: boolean;
   isDefault: boolean;
   hasMarketplace: boolean;
@@ -34,7 +35,7 @@ interface City {
 
 const BRAZIL_TIMEZONES = ['America/Sao_Paulo', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha', 'America/Cuiaba', 'America/Fortaleza', 'America/Bahia', 'America/Belem'];
 const FEATURES = ['hasMarketplace', 'hasListings', 'hasJobs', 'hasEvents', 'hasCoupons'] as const;
-type FormState = Omit<City, 'id' | '_count' | 'latitude' | 'longitude'> & { latitude: string; longitude: string };
+type FormState = Omit<City, 'id' | '_count' | 'latitude' | 'longitude' | 'neighborhoods'> & { neighborhoods: string; latitude: string; longitude: string };
 
 const emptyForm: FormState = {
   name: '',
@@ -47,6 +48,7 @@ const emptyForm: FormState = {
   primaryColor: '',
   accentColor: '',
   contactEmail: '',
+  neighborhoods: '',
   isActive: true,
   isDefault: false,
   hasMarketplace: true,
@@ -84,6 +86,7 @@ export default function CitiesPage() {
         primaryColor: form.primaryColor || undefined,
         accentColor: form.accentColor || undefined,
         contactEmail: form.contactEmail || undefined,
+        neighborhoods: form.neighborhoods.split(/[\n,;]+/).map((n) => n.trim()).filter(Boolean),
       };
       if (editing && editing !== 'new') return apiClient.patch(`/cities/${editing.id}`, body);
       return apiClient.post('/cities', body);
@@ -120,6 +123,7 @@ export default function CitiesPage() {
             primaryColor: city.primaryColor ?? '',
             accentColor: city.accentColor ?? '',
             contactEmail: city.contactEmail ?? '',
+            neighborhoods: (city.neighborhoods ?? []).join('\n'),
           },
     );
   };
@@ -252,6 +256,11 @@ export default function CitiesPage() {
                 <label>
                   <span className="mb-1 block font-medium text-gray-700">{t('marketplace.admin.cities.accentColor')}</span>
                   <input className="input-field font-mono" pattern="#[0-9A-Fa-f]{6}" placeholder="#E0A23B" value={form.accentColor ?? ''} onChange={(e) => set('accentColor', e.target.value)} />
+                </label>
+                <label className="sm:col-span-2">
+                  <span className="mb-1 block font-medium text-gray-700">{t('marketplace.admin.cities.neighborhoods')}</span>
+                  <textarea className="input-field" rows={5} value={form.neighborhoods} onChange={(e) => set('neighborhoods', e.target.value)} />
+                  <span className="mt-1 block text-xs text-gray-500">{t('marketplace.admin.cities.neighborhoodsHint')}</span>
                 </label>
                 <fieldset className="space-y-2 sm:col-span-2">
                   <legend className="mb-1 font-medium text-gray-700">{t('marketplace.admin.cities.featuresTitle')}</legend>

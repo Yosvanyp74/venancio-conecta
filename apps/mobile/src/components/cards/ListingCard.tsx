@@ -3,7 +3,7 @@ import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { useTranslation } from 'react-i18next';
-import { Listing } from '@/types';
+import { Listing, listingExpiry } from '@/types';
 import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate } from '@/utils/format';
 
@@ -21,7 +21,8 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
   const hasImage = listing.images && listing.images.length > 0;
   const [imageFailed, setImageFailed] = useState(false);
   const imageUri = hasImage && !imageFailed ? listing.images![0].thumbnail || listing.images![0].url : null;
-  const locationText = listing.city || listing.location || '';
+  const locationText = listing.neighborhood || listing.city || listing.location || '';
+  const expired = listingExpiry(listing).state === 'expired';
 
   if (horizontal) {
     return (
@@ -111,9 +112,9 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
           </TouchableOpacity>
         )}
 
-        {showStatus && listing.status !== 'ACTIVE' && (
+        {showStatus && (expired || listing.status !== 'ACTIVE') && (
           <View style={styles.statusBadge}>
-            <Text style={styles.featuredText}>{t(`mobile.enums.listingStatus.${listing.status}`)}</Text>
+            <Text style={styles.featuredText}>{expired ? t('mobile.expiry.badge') : t(`mobile.enums.listingStatus.${listing.status}`)}</Text>
           </View>
         )}
       </View>

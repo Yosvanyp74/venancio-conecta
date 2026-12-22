@@ -25,6 +25,7 @@ import { usersApi } from '@/api/users';
 import { uploadsApi } from '@/api/uploads';
 import { prepareImage } from '@/utils/prepareImage';
 import { useAuthStore } from '@/store/authStore';
+import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { fullName, getInitials } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
@@ -37,6 +38,7 @@ const makeEditProfileSchema = (t: (key: string) => string) =>
     bio: z.string().optional(),
     city: z.string().optional(),
     state: z.string().optional(),
+    neighborhood: z.string().nullish(),
   });
 
 type EditProfileFormData = z.infer<ReturnType<typeof makeEditProfileSchema>>;
@@ -62,6 +64,7 @@ function EditProfileScreen() {
       bio: user?.bio ?? '',
       city: user?.city ?? '',
       state: user?.state ?? '',
+      neighborhood: user?.neighborhood ?? null,
     },
   });
 
@@ -133,7 +136,7 @@ function EditProfileScreen() {
               options?.multiline && styles.multilineInput,
               errors[fieldName] && styles.inputError,
             ]}
-            value={value}
+            value={value ?? ''}
             onChangeText={onChange}
             onBlur={onBlur}
             placeholder={label}
@@ -210,6 +213,13 @@ function EditProfileScreen() {
         {renderField('bio', t('mobile.editProfile.bio'), { multiline: true })}
         {renderField('city', t('mobile.editProfile.city'))}
         {renderField('state', t('mobile.editProfile.state'))}
+        <Controller
+          control={control}
+          name="neighborhood"
+          render={({ field: { onChange, value } }) => (
+            <NeighborhoodPicker variant="field" label={t('mobile.neighborhood.yours')} value={value} onChange={(n) => onChange(n ?? null)} />
+          )}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );

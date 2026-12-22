@@ -22,6 +22,9 @@ export const listingsApi = {
   delete: (id: string) =>
     apiClient.delete(`/listings/${id}`).then((r) => r.data),
 
+  renew: (id: string) =>
+    apiClient.post<Pick<Listing, 'id' | 'status' | 'expiresAt'>>(`/listings/${id}/renew`).then((r) => r.data),
+
   favorite: (id: string) =>
     apiClient.post(`/listings/${id}/favorite`).then((r) => r.data),
 

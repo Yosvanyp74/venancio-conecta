@@ -260,5 +260,11 @@
     "markAll": "Marcar todas como lidas",
     "empty": "Você não tem notificações",
     "emptyHint": "Avisaremos quando houver novidades."
+  },
+  "expiry": {
+    "expired": "Expirou: ninguém mais vê.",
+    "left_one": "Expira em {{count}} dia",
+    "left_other": "Expira em {{count}} dias",
+    "renew": "Renovar"
   }
 }

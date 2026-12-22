@@ -9,7 +9,8 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { ListingCard } from '@/components/listings/ListingCard';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
-import type { Listing } from '@/types';
+import { listingsApi } from '@/lib/api/listings';
+import { listingExpiry, type Listing } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
 
@@ -18,7 +19,20 @@ export default function MyListingsPage() {
   const { user, isInitialized } = useAuthStore();
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [renewing, setRenewing] = useState<string | null>(null);
   const { t } = useTranslation();
+
+  const renew = async (id: string) => {
+    setRenewing(id);
+    try {
+      const { expiresAt } = await listingsApi.renew(id);
+      setListings((prev) => prev.map((l) => (l.id === id ? { ...l, expiresAt } : l)));
+    } catch (e) {
+      notifyError('action', e);
+    } finally {
+      setRenewing(null);
+    }
+  };
 
   useEffect(() => {
     if (!isInitialized) return;
@@ -53,9 +67,22 @@ export default function MyListingsPage() {
         <div className="flex justify-center py-20"><LoadingSpinner size="lg" /></div>
       ) : listings.length > 0 ? (
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {listings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
-          ))}
+          {listings.map((listing) => {
+            const { state, days } = listingExpiry(listing);
+            return (
+              <div key={listing.id} className="space-y-2">
+                <ListingCard listing={listing} />
+                {state !== 'ok' && (
+                  <div className="rounded-lg bg-accent-50 p-3 text-sm text-accent-900">
+                    <p>{state === 'expired' ? t('web.expiry.expired') : t('web.expiry.left', { count: days })}</p>
+                    <button className="btn-primary mt-2 w-full" disabled={renewing === listing.id} onClick={() => renew(listing.id)}>
+                      {t('web.expiry.renew')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <EmptyState

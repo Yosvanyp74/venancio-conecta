@@ -19,6 +19,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { searchApi } from '@/api/search';
+import AlertButton from '@/components/alerts/AlertButton';
+import { useAuthStore } from '@/store/authStore';
 import { ListingCard } from '@/components/cards';
 import { BusinessCard } from '@/components/cards';
 import type { SearchStackParamList, Listing, Business } from '@/types';
@@ -45,6 +47,7 @@ const SearchScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [activeTab, setActiveTab] = useState('all');
@@ -61,7 +64,7 @@ const SearchScreen: React.FC = () => {
   const { data: recent } = useQuery({
     queryKey: ['search', 'recent'],
     queryFn: () => searchApi.getRecent(),
-    enabled: !query && !submittedQuery,
+    enabled: isAuthenticated && !query && !submittedQuery,
   });
 
   // Suggestions (while typing)
@@ -244,6 +247,7 @@ const SearchScreen: React.FC = () => {
           <Text style={styles.emptySubtitle}>
             {t('mobile.search.noResultsFor', { query: submittedQuery })}
           </Text>
+          <AlertButton initial={{ kind: 'LISTING', keyword: submittedQuery.slice(0, 60) }} />
         </View>
       ) : (
         <FlatList
@@ -288,6 +292,7 @@ const SearchScreen: React.FC = () => {
             );
           }}
           contentContainerStyle={styles.resultsList}
+          ListFooterComponent={activeTab === 'business' ? undefined : <AlertButton initial={{ kind: 'LISTING', keyword: submittedQuery.slice(0, 60) }} />}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}

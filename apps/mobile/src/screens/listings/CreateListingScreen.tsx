@@ -30,6 +30,8 @@ import { uploadsApi } from '@/api/uploads';
 import { prepareImage } from '@/utils/prepareImage';
 import { categoriesApi } from '@/api/categories';
 import { settingsApi, DEFAULT_MAX_IMAGES } from '@/api/settings';
+import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
+import { useAuthStore } from '@/store/authStore';
 import { useTranslation } from 'react-i18next';
 import { groupedCategories } from '@/types';
 import type { HomeStackParamList } from '@/types';
@@ -48,6 +50,7 @@ const makeListingSchema = (t: (key: string) => string) =>
     condition: z.string().optional(),
     city: z.string().optional(),
     state: z.string().optional(),
+    neighborhood: z.string().optional(),
   });
 
 type ListingFormData = z.infer<ReturnType<typeof makeListingSchema>>;
@@ -112,6 +115,7 @@ const CreateListingScreen: React.FC = () => {
       condition: undefined,
       city: '',
       state: '',
+      neighborhood: useAuthStore.getState().user?.neighborhood ?? undefined,
     },
   });
 
@@ -423,6 +427,15 @@ const CreateListingScreen: React.FC = () => {
           {/* Location */}
           <View style={styles.section}>
             <Text style={styles.label}>{t('mobile.createListing.locationLabel')}</Text>
+            <Controller
+              control={control}
+              name="neighborhood"
+              render={({ field: { onChange, value } }) => (
+                <View style={{ marginBottom: spacing.sm }}>
+                  <NeighborhoodPicker variant="field" value={value} onChange={onChange} />
+                </View>
+              )}
+            />
             <Controller
               control={control}
               name="city"

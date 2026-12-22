@@ -20,6 +20,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius } from '@/theme';
 import { categoriesApi } from '@/api/categories';
 import { listingsApi } from '@/api/listings';
+import AlertButton from '@/components/alerts/AlertButton';
+import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
 import { ListingCard } from '@/components/cards';
 import { childCategories } from '@/types';
 import type { HomeStackParamList, Listing } from '@/types';
@@ -40,6 +42,7 @@ const CategoryListingsScreen: React.FC = () => {
   // Subcategoría elegida arriba; sin elegir se ve todo lo de la categoría.
   const [subcategoryId, setSubcategoryId] = useState<string | null>(null);
   const categoryId = subcategoryId ?? rootId;
+  const [neighborhood, setNeighborhood] = useState<string>();
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
@@ -59,9 +62,9 @@ const CategoryListingsScreen: React.FC = () => {
     refetch,
     isRefetching,
   } = useInfiniteQuery({
-    queryKey: ['listings', 'category', categoryId],
+    queryKey: ['listings', 'category', categoryId, neighborhood],
     queryFn: ({ pageParam = 1 }) =>
-      listingsApi.getAll({ categoryId, page: pageParam, limit: PAGE_LIMIT }),
+      listingsApi.getAll({ categoryId, neighborhood, page: pageParam, limit: PAGE_LIMIT }),
     getNextPageParam: (lastPage) =>
       lastPage.meta.page < lastPage.meta.totalPages
         ? lastPage.meta.page + 1
@@ -130,6 +133,10 @@ const CategoryListingsScreen: React.FC = () => {
         </View>
       )}
 
+      <View style={styles.filters}>
+        <NeighborhoodPicker variant="chip" value={neighborhood} onChange={setNeighborhood} />
+      </View>
+
       {isLoading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -162,6 +169,7 @@ const CategoryListingsScreen: React.FC = () => {
               <Text style={styles.emptySubtitle}>
                 {t('mobile.categoryListings.emptyMessage')}
               </Text>
+              <AlertButton initial={{ kind: 'LISTING', categoryId }} />
             </View>
           }
         />
@@ -192,6 +200,11 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     textAlign: 'center',
+  },
+  filters: {
+    flexDirection: 'row',
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
   },
   chips: {
     paddingHorizontal: spacing.md,

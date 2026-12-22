@@ -369,7 +369,9 @@
         "hasCoupons": "Cupones"
       },
       "timezone": "Zona horaria",
-      "timezoneHint": "Define cuándo empieza el día en el resumen de ventas del comercio (p. ej. America/Sao_Paulo)."
+      "timezoneHint": "Define cuándo empieza el día en el resumen de ventas del comercio (p. ej. America/Sao_Paulo).",
+      "neighborhoods": "Barrios",
+      "neighborhoodsHint": "Uno por línea. Con ellos se clasifican y filtran los anuncios; si lo dejas vacío, el filtro no aparece."
     },
     "businesses": {
       "city": "Ciudad",

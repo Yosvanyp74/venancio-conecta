@@ -614,5 +614,57 @@
       "title": "Para o dia a dia",
       "message": "Farmácia de plantão, ônibus e telefones úteis, também sem internet."
     }
+  },
+  "alerts": {
+    "title": "Meus alertas",
+    "new": "Novo alerta",
+    "emptyTitle": "A gente avisa você",
+    "empty": "Diga o que procura e você recebe um aviso assim que alguém publicar.",
+    "formTitle": "Avise-me quando publicarem…",
+    "kind": {
+      "JOB": "Vagas",
+      "LISTING": "Anúncios"
+    },
+    "keyword": "O que você procura?",
+    "keywordJob": "Ex.: vendedor",
+    "keywordListing": "Ex.: moto Honda",
+    "dailyOnly": "Só trabalhos por dia",
+    "anyJobHint": "Se deixar vazio, avisamos de todas.",
+    "category": "Categoria",
+    "anyCategory": "Qualquer uma",
+    "maxPrice": "Preço máximo (opcional)",
+    "badPrice": "Digite um número",
+    "save": "Criar alerta",
+    "savedTitle": "Alerta criado",
+    "saved": "Avisaremos assim que publicarem algo assim. Ele fica em Perfil › Meus alertas.",
+    "saveFailed": "Não foi possível criar o alerta.",
+    "removeFailed": "Não foi possível excluir o alerta.",
+    "remove": "Excluir",
+    "removeTitle": "Excluir alerta",
+    "removeConfirm": "Você deixará de receber avisos de \"{{name}}\".",
+    "anyJob": "Qualquer vaga",
+    "anyDaily": "Qualquer trabalho por dia",
+    "ctaJob": "Avise-me de novas vagas",
+    "ctaListing": "Avise-me quando publicarem algo assim"
+  },
+  "neighborhood": {
+    "title": "Bairro",
+    "all": "Todos os bairros",
+    "none": "Não informar",
+    "choose": "Escolha o bairro",
+    "mine": "Seu bairro",
+    "yours": "Seu bairro"
+  },
+  "expiry": {
+    "badge": "Expirado",
+    "expired": "Expirou: ninguém mais vê.",
+    "left_one": "Expira em {{count}} dia",
+    "left_other": "Expira em {{count}} dias",
+    "renew": "Renovar",
+    "renewing": "Renovando…",
+    "renewedTitle": "Renovado!",
+    "renewed": "Seu anúncio continuará visível até {{date}}.",
+    "failed": "Não foi possível renovar.",
+    "expiredPublic": "Este anúncio expirou: pode não estar mais disponível."
   }
 }

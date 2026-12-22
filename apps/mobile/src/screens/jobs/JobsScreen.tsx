@@ -17,6 +17,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, shadows } from '@/theme';
 import { jobsApi } from '@/api/jobs';
 import { JobCard } from '@/components/cards';
+import AlertButton from '@/components/alerts/AlertButton';
 import PublishBanner from '@/components/merchant/PublishBanner';
 import { Chips } from '@/components/merchant/ui';
 import type { HomeStackParamList, Job } from '@/types';
@@ -143,6 +144,8 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
           onPress: () => (navigation as any).navigate('ProfileTab', { screen: 'DayJobForm', initial: false }),
         }}
       />
+
+      <AlertButton initial={{ kind: 'JOB', dailyOnly: activeFilter === 'daily' }} />
 
       {/* List */}
       {isLoading ? (

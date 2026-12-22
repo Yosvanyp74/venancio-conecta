@@ -16,6 +16,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
+import { useCurrentBusiness } from '@/hooks/useMerchant';
+import { routeForNotice } from '@/utils/pushNotifications';
 import { notificationsApi } from '@/api/notifications';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { formatRelativeDate } from '@/utils/format';
@@ -23,20 +25,27 @@ import type { Notification } from '@/types';
 
 const getNotificationIcon = (type: string): keyof typeof Ionicons.glyphMap => {
   switch (type) {
-    case 'MESSAGE':
+    case 'ALERT_MATCH':
+      return 'notifications-circle-outline';
+    case 'LISTING_UPDATE':
+      return 'time-outline';
+    case 'JOB_APPLICATION':
+      return 'briefcase-outline';
+    case 'EVENT_REMINDER':
+      return 'calendar-outline';
+    case 'NEW_MESSAGE':
       return 'chatbubble-outline';
-    case 'LISTING':
+    case 'LISTING_SOLD':
       return 'pricetag-outline';
-    case 'REVIEW':
+    case 'NEW_REVIEW':
       return 'star-outline';
-    case 'ORDER':
+    case 'NEW_ORDER':
+    case 'ORDER_UPDATE':
       return 'cart-outline';
-    case 'PAYMENT':
-      return 'wallet-outline';
-    case 'SYSTEM':
+    case 'SYSTEM_ANNOUNCEMENT':
       return 'information-circle-outline';
-    case 'PROMOTION':
-      return 'megaphone-outline';
+    case 'COUPON_AVAILABLE':
+      return 'ticket-outline';
     default:
       return 'notifications-outline';
   }
@@ -44,7 +53,8 @@ const getNotificationIcon = (type: string): keyof typeof Ionicons.glyphMap => {
 
 function NotificationsScreen() {
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
+  const { business } = useCurrentBusiness();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -117,6 +127,8 @@ function NotificationsScreen() {
           if (!item.isRead) {
             markAsReadMutation.mutate(item.id);
           }
+          const target = routeForNotice({ ...item.data, type: item.type }, !!business);
+          if (target) navigation.navigate(target.tab, { screen: target.screen, params: target.params, initial: false });
         }}
         onLongPress={() => handleLongPress(item)}
         activeOpacity={0.7}

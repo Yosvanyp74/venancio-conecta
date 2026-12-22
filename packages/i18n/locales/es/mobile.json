@@ -614,5 +614,57 @@
       "title": "Para el día a día",
       "message": "Farmacia de guardia, ómnibus y teléfonos útiles, también sin internet."
     }
+  },
+  "alerts": {
+    "title": "Mis alertas",
+    "new": "Nueva alerta",
+    "emptyTitle": "Te avisamos nosotros",
+    "empty": "Dinos qué buscas y recibirás un aviso en cuanto alguien lo publique.",
+    "formTitle": "Avísame cuando publiquen…",
+    "kind": {
+      "JOB": "Empleos",
+      "LISTING": "Anuncios"
+    },
+    "keyword": "¿Qué buscas?",
+    "keywordJob": "Ej.: vendedor",
+    "keywordListing": "Ej.: moto Honda",
+    "dailyOnly": "Solo trabajos por días",
+    "anyJobHint": "Si lo dejas vacío, te avisamos de todos.",
+    "category": "Categoría",
+    "anyCategory": "Cualquiera",
+    "maxPrice": "Precio máximo (opcional)",
+    "badPrice": "Escribe un número",
+    "save": "Crear alerta",
+    "savedTitle": "Alerta creada",
+    "saved": "Te avisaremos en cuanto publiquen algo así. La encuentras en Perfil › Mis alertas.",
+    "saveFailed": "No se pudo crear la alerta.",
+    "removeFailed": "No se pudo eliminar la alerta.",
+    "remove": "Eliminar",
+    "removeTitle": "Eliminar alerta",
+    "removeConfirm": "Dejarás de recibir avisos de «{{name}}».",
+    "anyJob": "Cualquier empleo",
+    "anyDaily": "Cualquier trabajo por días",
+    "ctaJob": "Avísame de nuevos empleos",
+    "ctaListing": "Avísame cuando publiquen algo así"
+  },
+  "neighborhood": {
+    "title": "Barrio",
+    "all": "Todos los barrios",
+    "none": "Sin indicar",
+    "choose": "Elige el barrio",
+    "mine": "Tu barrio",
+    "yours": "Tu barrio"
+  },
+  "expiry": {
+    "badge": "Caducada",
+    "expired": "Caducó: ya nadie la ve.",
+    "left_one": "Caduca en {{count}} día",
+    "left_other": "Caduca en {{count}} días",
+    "renew": "Renovar",
+    "renewing": "Renovando…",
+    "renewedTitle": "¡Renovada!",
+    "renewed": "Tu publicación seguirá visible hasta el {{date}}.",
+    "failed": "No se pudo renovar.",
+    "expiredPublic": "Esta publicación caducó: puede que ya no esté disponible."
   }
 }

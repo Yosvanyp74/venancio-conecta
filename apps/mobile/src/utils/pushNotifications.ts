@@ -67,12 +67,13 @@ export async function unregisterPush(): Promise<void> {
   }
 }
 
-type PushData = {
+export type NoticeData = {
   type?: string;
   orderId?: string;
   eventId?: string;
   jobId?: string;
   jobTitle?: string;
+  listingId?: string;
   audience?: 'business' | 'customer' | 'owner' | 'applicant';
   senderId?: string;
   senderName?: string;
@@ -83,8 +84,8 @@ type PushData = {
 const avatarUrl = (avatar?: string | null) =>
   avatar?.startsWith('/') ? `${SOCKET_URL}${avatar}` : (avatar ?? undefined);
 
-/** Pantalla a la que lleva cada aviso al tocarlo. */
-function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: string; params?: object } {
+/** Pantalla a la que lleva un aviso al tocarlo, en el push o en la lista. `null` si no tiene ninguna propia. */
+export function routeForNotice(data: NoticeData, hasBusiness: boolean): { tab: string; screen: string; params?: object } | null {
   if (data.orderId && (data.type === 'NEW_ORDER' || data.type === 'ORDER_UPDATE')) {
     if (data.audience === 'business' && hasBusiness) {
       return { tab: 'BusinessTab', screen: 'MerchantOrderDetail', params: { id: data.orderId } };
@@ -99,6 +100,12 @@ function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: 
       ? { tab: 'ProfileTab', screen: 'DayJobApplicants', params: { id: data.jobId, title: data.jobTitle ?? '' } }
       : { tab: 'HomeTab', screen: 'JobDetail', params: { id: data.jobId } };
   }
+  if (data.type === 'ALERT_MATCH' && (data.jobId || data.listingId)) {
+    return data.jobId
+      ? { tab: 'HomeTab', screen: 'JobDetail', params: { id: data.jobId } }
+      : { tab: 'HomeTab', screen: 'ListingDetail', params: { id: data.listingId } };
+  }
+  if (data.type === 'LISTING_UPDATE' && data.listingId) return { tab: 'ProfileTab', screen: 'MyListings' };
   if (data.type === 'NEW_MESSAGE' && data.senderId) {
     return {
       tab: 'MessagesTab',
@@ -106,12 +113,12 @@ function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: 
       params: { userId: data.senderId, userName: data.senderName ?? '', userAvatar: avatarUrl(data.senderAvatar) },
     };
   }
-  return { tab: 'ProfileTab', screen: 'Notifications' };
+  return null;
 }
 
 /**
- * Registra el dispositivo al entrar y lleva a la pantalla correcta cuando se toca un aviso
- * (también si la app estaba cerrada). Se monta una sola vez dentro del navegador autenticado.
+ * Registra el dispositivo al iniciar sesión y lleva a la pantalla correcta cuando se toca un aviso
+ * (también si la app estaba cerrada). Se monta una sola vez dentro del navegador de la app.
  */
 export function usePushNotifications(hasBusiness: boolean, userId?: string) {
   const navigation = useNavigation<any>();
@@ -131,6 +138,7 @@ export function usePushNotifications(hasBusiness: boolean, userId?: string) {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['merchant'] });
       queryClient.invalidateQueries({ queryKey: ['dayJobs'] });
+      queryClient.invalidateQueries({ queryKey: ['myListings'] });
     });
     return () => sub.remove();
   }, [queryClient]);
@@ -141,8 +149,8 @@ export function usePushNotifications(hasBusiness: boolean, userId?: string) {
     if (handled.current === id) return;
     handled.current = id;
 
-    const data = (lastResponse.notification.request.content.data ?? {}) as PushData;
-    const target = routeFor(data, hasBusiness);
+    const data = (lastResponse.notification.request.content.data ?? {}) as NoticeData;
+    const target = routeForNotice(data, hasBusiness) ?? { tab: 'ProfileTab', screen: 'Notifications' };
     navigation.navigate('App', {
       screen: target.tab,
       // initial: false deja la pantalla principal de la pestaña debajo, para poder volver.

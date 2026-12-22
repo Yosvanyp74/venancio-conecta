@@ -20,6 +20,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { categoriesApi } from '@/api/categories';
+import AlertButton from '@/components/alerts/AlertButton';
+import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
 import { ListingCard } from '@/components/cards';
 import { groupedCategories } from '@/types';
 import type { HomeStackParamList, Listing, Category } from '@/types';
@@ -47,6 +49,7 @@ const ListingsScreen: React.FC = () => {
 
   const [sortBy, setSortBy] = useState(SORT_OPTIONS[0].value);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(initialCategoryId);
+  const [neighborhood, setNeighborhood] = useState<string>();
   const [showSortModal, setShowSortModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
 
@@ -67,10 +70,11 @@ const ListingsScreen: React.FC = () => {
     refetch,
     isRefetching,
   } = useInfiniteQuery({
-    queryKey: ['listings', 'list', selectedCategoryId, sortBy],
+    queryKey: ['listings', 'list', selectedCategoryId, neighborhood, sortBy],
     queryFn: ({ pageParam = 1 }) =>
       listingsApi.getAll({
         categoryId: selectedCategoryId,
+        neighborhood,
         page: pageParam,
         limit: PAGE_LIMIT,
         sortBy: sortField,
@@ -156,6 +160,7 @@ const ListingsScreen: React.FC = () => {
             <Ionicons name="close-circle" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         )}
+        <NeighborhoodPicker variant="chip" value={neighborhood} onChange={setNeighborhood} />
       </View>
 
       {/* Listings List */}
@@ -191,6 +196,7 @@ const ListingsScreen: React.FC = () => {
               <Text style={styles.emptySubtitle}>
                 {t('mobile.listings.emptyFiltered')}
               </Text>
+              <AlertButton initial={{ kind: 'LISTING', categoryId: selectedCategoryId }} />
             </View>
           }
         />
@@ -296,6 +302,7 @@ const styles = StyleSheet.create({
   },
   filterBar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,

@@ -17,6 +17,7 @@ import type { StackNavigationProp } from '@react-navigation/stack';
 
 import { listingsApi } from '@/api/listings';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import RenewListing from '@/components/listings/RenewListing';
 import ListingCard from '@/components/cards/ListingCard';
 import type { Listing, PaginatedResponse, ProfileStackParamList } from '@/types';
 
@@ -104,6 +105,7 @@ function MyListingsScreen() {
                 showStatus
                 onPress={() => navigation.navigate('ListingDetail', { id: item.id })}
               />
+              <RenewListing listing={item} />
             </View>
           )}
           numColumns={2}

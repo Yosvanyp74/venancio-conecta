@@ -26,6 +26,11 @@ export const listingsApi = {
     await apiClient.delete(`/listings/${id}`);
   },
 
+  renew: async (id: string): Promise<Pick<Listing, 'id' | 'expiresAt'>> => {
+    const res = await apiClient.post(`/listings/${id}/renew`);
+    return res.data;
+  },
+
   getFavoriteIds: async (): Promise<string[]> => {
     const res = await apiClient.get('/listings/favorites/ids');
     return res.data;

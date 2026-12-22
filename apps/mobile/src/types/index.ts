@@ -74,6 +74,7 @@ export type ProfileStackParamList = {
   SellerProfile: { id: string };
   BusinessDetail: { id: string };
   Favorites: undefined;
+  Alerts: undefined;
   Settings: undefined;
   Notifications: undefined;
   CreateListing: undefined;
