@@ -7,6 +7,7 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { usersApi } from '@/lib/api/users';
 import { uploadsApi } from '@/lib/api/search';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { NeighborhoodSelect } from '@/components/common/NeighborhoodSelect';
 import { useTranslation } from 'react-i18next';
 
 export default function EditProfilePage() {
@@ -23,6 +24,7 @@ export default function EditProfilePage() {
     bio: '',
     city: '',
     state: '',
+    neighborhood: '',
   });
 
   useEffect(() => {
@@ -38,6 +40,7 @@ export default function EditProfilePage() {
       bio: user.bio || '',
       city: user.city || '',
       state: user.state || '',
+      neighborhood: user.neighborhood || '',
     });
   }, [user, isInitialized, router]);
 
@@ -47,7 +50,7 @@ export default function EditProfilePage() {
     setError('');
     setSuccess('');
     try {
-      await usersApi.updateProfile(form);
+      await usersApi.updateProfile({ ...form, neighborhood: form.neighborhood || null });
       await loadUser();
       setSuccess(t('users.updateSuccess'));
     } catch (err: any) {
@@ -201,6 +204,13 @@ export default function EditProfilePage() {
             />
           </div>
         </div>
+
+        <NeighborhoodSelect
+          variant="field"
+          label={t('mobile.neighborhood.yours')}
+          value={form.neighborhood}
+          onChange={(neighborhood) => setForm((f) => ({ ...f, neighborhood }))}
+        />
 
         <div className="flex gap-3 pt-4">
           <button type="submit" disabled={loading} className="btn-primary flex-1 py-2.5">

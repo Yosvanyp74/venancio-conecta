@@ -57,7 +57,8 @@
     "removeCondition": "Remover filtro de condição",
     "emptyTitle": "Nenhum anúncio encontrado",
     "emptyDescription": "Tente ajustar os filtros ou busque outra coisa",
-    "clearFilters": "Limpar filtros"
+    "clearFilters": "Limpar filtros",
+    "removeNeighborhood": "Remover filtro de bairro"
   },
   "validation": {
     "emailInvalid": "E-mail inválido",

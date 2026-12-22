@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ImagePlus, X, Upload } from 'lucide-react';
 import { makeCreateListingSchema, type CreateListingFormData } from '@/lib/validations/listing.schema';
@@ -12,6 +12,7 @@ import { categoriesApi, uploadsApi } from '@/lib/api/search';
 import { useAuthStore } from '@/lib/store/authStore';
 import { LISTING_TYPES, CONDITIONS } from '@/lib/utils/constants';
 import { useTranslation } from 'react-i18next';
+import { NeighborhoodSelect } from '@/components/common/NeighborhoodSelect';
 import { groupedCategories } from '@/types';
 import type { Category } from '@/types';
 
@@ -29,6 +30,9 @@ export default function CreateListingPage() {
 
   const {
     register,
+    control,
+    getValues,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<CreateListingFormData>({
@@ -48,6 +52,12 @@ export default function CreateListingPage() {
       .then((res) => setCategories(res || []))
       .catch(() => setError(t('web.common.loadError')));
   }, [user, isInitialized, router, t]);
+
+  // Se propone el barrio del perfil, sin pisar uno ya elegido.
+  const myNeighborhood = user?.neighborhood;
+  useEffect(() => {
+    if (myNeighborhood && getValues('neighborhood') === undefined) setValue('neighborhood', myNeighborhood);
+  }, [myNeighborhood, getValues, setValue]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -81,6 +91,7 @@ export default function CreateListingPage() {
         ...data,
         condition: data.condition || undefined,
         city: data.city || undefined,
+        neighborhood: data.neighborhood || undefined,
         imageUrls: images,
       };
       const listing = await listingsApi.create(payload);
@@ -234,6 +245,12 @@ export default function CreateListingPage() {
             </select>
           </div>
         </div>
+
+        <Controller
+          control={control}
+          name="neighborhood"
+          render={({ field }) => <NeighborhoodSelect variant="field" value={field.value} onChange={field.onChange} />}
+        />
 
         {/* Location */}
         <div>

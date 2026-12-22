@@ -10,6 +10,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { NeighborhoodSelect } from '@/components/common/NeighborhoodSelect';
 import { useTranslation } from 'react-i18next';
 import { groupedCategories } from '@/types';
 import type { Listing, Category } from '@/types';
@@ -31,6 +32,7 @@ export default function ListingsPage() {
   const categoryId = searchParams.get('category') || '';
   const type = searchParams.get('type') || '';
   const condition = searchParams.get('condition') || '';
+  const neighborhood = searchParams.get('neighborhood') || '';
   const search = searchParams.get('q') || '';
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
@@ -43,6 +45,7 @@ export default function ListingsPage() {
       if (categoryId) params.categoryId = categoryId;
       if (type) params.type = type;
       if (condition) params.condition = condition;
+      if (neighborhood) params.neighborhood = neighborhood;
       if (search) params.search = search;
       if (minPrice) params.minPrice = Number(minPrice);
       if (maxPrice) params.maxPrice = Number(maxPrice);
@@ -56,7 +59,7 @@ export default function ListingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, categoryId, type, condition, search, minPrice, maxPrice]);
+  }, [page, categoryId, type, condition, neighborhood, search, minPrice, maxPrice]);
 
   useEffect(() => {
     fetchListings();
@@ -81,7 +84,7 @@ export default function ListingsPage() {
     router.push('/listings');
   };
 
-  const hasActiveFilters = categoryId || type || condition || minPrice || maxPrice;
+  const hasActiveFilters = categoryId || type || condition || neighborhood || minPrice || maxPrice;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -98,11 +101,11 @@ export default function ListingsPage() {
           className="btn-secondary flex items-center gap-2 lg:hidden"
         >
           <SlidersHorizontal className="h-4 w-4" />
-          Filtros
+          {t('web.listings.filters')}
         </button>
       </div>
 
-      <div className="mt-6 flex gap-8">
+      <div className="mt-6 flex flex-col gap-8 lg:flex-row">
         {/* Sidebar Filters */}
         <aside className={`${showFilters ? 'block' : 'hidden'} w-full lg:block lg:w-64 lg:flex-shrink-0`}>
           <div className="space-y-6 rounded-xl bg-white p-6 shadow-sm">
@@ -148,6 +151,8 @@ export default function ListingsPage() {
                 ))}
               </select>
             </div>
+
+            <NeighborhoodSelect variant="filter" value={neighborhood} onChange={(v) => updateFilter('neighborhood', v)} />
 
             {/* Type */}
             <div>
@@ -230,6 +235,18 @@ export default function ListingsPage() {
                     onClick={() => updateFilter('type', '')}
                     aria-label={t('web.listings.removeType')}
                     title={t('web.listings.removeType')}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              )}
+              {neighborhood && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
+                  {neighborhood}
+                  <button
+                    onClick={() => updateFilter('neighborhood', '')}
+                    aria-label={t('web.listings.removeNeighborhood')}
+                    title={t('web.listings.removeNeighborhood')}
                   >
                     <X className="h-3 w-3" />
                   </button>

@@ -1,7 +1,5 @@
 'use client';
 
-'use client';
-
 import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { Heart, MapPin, Eye } from 'lucide-react';
@@ -74,16 +72,16 @@ export function ListingCard({ listing, onFavorite }: ListingCardProps) {
             <span className="text-xs text-green-600 font-medium">{t('common.listingCard.negotiable')}</span>
           )}
 
-          <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
-            <div className="flex items-center gap-1">
-              {listing.city && (
+          <div className="flex items-center justify-between gap-2 mt-2 text-xs text-gray-500">
+            <div className="flex min-w-0 items-center gap-1">
+              {(listing.neighborhood || listing.city) && (
                 <>
-                  <MapPin className="h-3 w-3" />
-                  <span className="truncate max-w-[120px]">{listing.city}</span>
+                  <MapPin className="h-3 w-3 flex-shrink-0" />
+                  <span className="truncate">{listing.neighborhood || listing.city}</span>
                 </>
               )}
             </div>
-            <span>{formatRelativeDate(listing.createdAt)}</span>
+            <span className="text-right">{formatRelativeDate(listing.createdAt)}</span>
           </div>
         </div>
       </div>

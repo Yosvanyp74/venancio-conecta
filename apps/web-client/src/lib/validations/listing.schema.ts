@@ -13,6 +13,7 @@ export const makeCreateListingSchema = (t: T) =>
     isNegotiable: z.boolean().optional(),
     city: z.string().optional(),
     state: z.string().optional(),
+    neighborhood: z.string().optional(),
     condition: z.string().optional(),
     quantity: z.number().min(1).optional(),
   });

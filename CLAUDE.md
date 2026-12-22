@@ -102,7 +102,7 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 
 - Alertas (`alerts`, `SavedAlert`): «avísame cuando publiquen…» un empleo (palabra, solo por días) o un anuncio (palabra, categoría con sus subcategorías, precio máximo). `AlertsService.notifyNewJob/notifyNewListing` se llaman al publicar y al aprobar un anuncio en moderación; nunca lanzan. La comparación (`alert-match.ts`) ignora acentos, plural, género y palabras vacías. Aviso `ALERT_MATCH` con `jobId` o `listingId`. Máximo 10 por persona. En las pantallas: `AlertButton` con lo que se estaba buscando.
 - Anuncios: duran 30 días (`listing-expiry.ts`), `expiresAt` null = no caduca. Todo listado público debe incluir `notExpired()` (`common/utils/not-expired.ts`). Se renuevan con `POST /listings/:id/renew`; `ListingExpiryService` revisa cada hora y avisa 3 días antes (`LISTING_UPDATE`), solo de 9 a 20 h de la ciudad. En las pantallas, `listingExpiry()` de `@shared/types`.
-- Barrios: `City.neighborhoods` (se editan en web-admin → Ciudades), `Listing.neighborhood` (debe ser uno de ellos) y `User.neighborhood`. `NeighborhoodPicker` no aparece si la ciudad no tiene barrios. Solo clasifican anuncios; la web todavía no los usa.
+- Barrios: `City.neighborhoods` (se editan en web-admin → Ciudades), `Listing.neighborhood` (debe ser uno de ellos) y `User.neighborhood`. Los selectores (`NeighborhoodPicker` en el móvil) no aparecen si la ciudad no tiene barrios. Solo clasifican anuncios. En la web, `NeighborhoodSelect` (filtro en `/listings?neighborhood=`, publicar y editar perfil).
 
 ## Visitantes en el móvil
 

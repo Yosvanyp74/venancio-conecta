@@ -85,6 +85,7 @@ export default function ListingDetailPage() {
     );
   }
 
+  const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ') || listing.location;
   const imageUrls = listing.images?.map((img) => img.url) ?? [];
 
   return (
@@ -165,9 +166,9 @@ export default function ListingDetailPage() {
           <div className="rounded-xl bg-white p-6 shadow-sm">
             <h1 className="text-2xl font-bold text-gray-900">{listing.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-gray-500">
-              {listing.location && (
+              {place && (
                 <span className="flex items-center gap-1">
-                  <MapPin className="h-4 w-4" /> {listing.location}
+                  <MapPin className="h-4 w-4" /> {place}
                 </span>
               )}
               <span className="flex items-center gap-1">
