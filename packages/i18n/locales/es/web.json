@@ -6,7 +6,8 @@
     "back": "Volver",
     "share": "Compartir",
     "remote": "Remoto",
-    "actionError": "No se pudo completar la acción. Inténtalo de nuevo."
+    "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",
+    "linkCopied": "Enlace copiado"
   },
   "enums": {
     "listingType": {

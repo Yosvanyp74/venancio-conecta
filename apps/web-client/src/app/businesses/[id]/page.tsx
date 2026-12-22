@@ -19,6 +19,7 @@ import type { Business, Listing } from '@/types';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
+import { sharePage } from '@/lib/share';
 
 export default function BusinessDetailPage() {
   const { t } = useTranslation();
@@ -150,7 +151,7 @@ export default function BusinessDetailPage() {
             <Link href={`/messages/${business.userId}`} className="btn-secondary">
               <MessageCircle className="mr-1 h-4 w-4" /> {t('common.businessDetail.message')}
             </Link>
-            <button className="btn-secondary" aria-label={t('common.actions.share')} title={t('common.actions.share')}>
+            <button onClick={() => sharePage(business.name)} className="btn-secondary" aria-label={t('common.actions.share')} title={t('common.actions.share')}>
               <Share2 className="h-4 w-4" />
             </button>
           </div>

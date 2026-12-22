@@ -17,6 +17,7 @@ import { SafeImage } from '@/components/common/SafeImage';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
+import { sharePage } from '@/lib/share';
 
 export default function ListingDetailPage() {
   const params = useParams();
@@ -227,7 +228,7 @@ export default function ListingDetailPage() {
                   {isFavorited ? t('common.listingDetail.saved') : t('common.listingDetail.save')}
                 </button>
               )}
-              <button className="btn-secondary w-full flex items-center justify-center gap-2">
+              <button onClick={() => sharePage(listing.title)} className="btn-secondary w-full flex items-center justify-center gap-2">
                 <Share2 className="h-4 w-4" />
                 {t('common.listingDetail.share')}
               </button>

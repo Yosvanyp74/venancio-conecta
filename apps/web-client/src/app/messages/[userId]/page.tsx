@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { ArrowLeft, Send, User } from 'lucide-react';
+import { usersApi } from '@/lib/api/users';
 import { messagesApi } from '@/lib/api/messages';
 import { useAuthStore } from '@/lib/store/authStore';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -49,13 +50,22 @@ export default function ChatPage() {
   useEffect(() => {
     if (!isInitialized) return;
     if (!user) {
-      router.push('/login');
+      router.push(`/login?redirect=/messages/${receiverId}`);
       return;
     }
     fetchMessages();
     const interval = setInterval(fetchMessages, 5000);
     return () => clearInterval(interval);
   }, [user, isInitialized, router, fetchMessages]);
+
+  // En una conversación nueva aún no hay mensajes de los que sacar el nombre.
+  useEffect(() => {
+    if (!user) return;
+    usersApi
+      .getById(receiverId)
+      .then((p) => setOtherUser((current) => current ?? { firstName: p.firstName, lastName: p.lastName, avatar: p.avatar ?? undefined }))
+      .catch((e) => console.error(e));
+  }, [receiverId, user]);
 
   useEffect(() => {
     // Solo desplaza la lista; scrollIntoView movía también toda la página.
