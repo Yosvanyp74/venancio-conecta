@@ -7,6 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { notificationsApi } from '@/api/notifications';
 import { storage } from '@/utils/storage';
+import { SOCKET_URL } from '@/utils/constants';
 
 const TOKEN_KEY = 'pushToken';
 
@@ -66,7 +67,18 @@ export async function unregisterPush(): Promise<void> {
   }
 }
 
-type PushData = { type?: string; orderId?: string; audience?: 'business' | 'customer' };
+type PushData = {
+  type?: string;
+  orderId?: string;
+  audience?: 'business' | 'customer';
+  senderId?: string;
+  senderName?: string;
+  senderAvatar?: string | null;
+};
+
+// El push lleva la ruta tal como está en la base; la API solo completa las respuestas HTTP.
+const avatarUrl = (avatar?: string | null) =>
+  avatar?.startsWith('/') ? `${SOCKET_URL}${avatar}` : (avatar ?? undefined);
 
 /** Pantalla a la que lleva cada aviso al tocarlo. */
 function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: string; params?: object } {
@@ -75,6 +87,13 @@ function routeFor(data: PushData, hasBusiness: boolean): { tab: string; screen: 
       return { tab: 'BusinessTab', screen: 'MerchantOrderDetail', params: { id: data.orderId } };
     }
     return { tab: 'ProfileTab', screen: 'OrderDetail', params: { id: data.orderId } };
+  }
+  if (data.type === 'NEW_MESSAGE' && data.senderId) {
+    return {
+      tab: 'MessagesTab',
+      screen: 'Chat',
+      params: { userId: data.senderId, userName: data.senderName ?? '', userAvatar: avatarUrl(data.senderAvatar) },
+    };
   }
   return { tab: 'ProfileTab', screen: 'Notifications' };
 }

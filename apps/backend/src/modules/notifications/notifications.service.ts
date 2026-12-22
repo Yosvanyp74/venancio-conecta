@@ -31,6 +31,41 @@ export class NotificationsService {
     return notification;
   }
 
+  /**
+   * Como `create`, pero agrupa por remitente: si el destinatario ya tiene un aviso sin leer de ese
+   * mismo remitente y tipo, lo actualiza en vez de añadir otra fila (una conversación de 20 mensajes
+   * no debe llenar la lista). El push sale igualmente con cada mensaje.
+   */
+  async createOrReplaceUnread(dto: CreateNotificationDto, senderId: string) {
+    const existing = await this.prisma.notification.findFirst({
+      where: {
+        userId: dto.userId,
+        type: dto.type as any,
+        isRead: false,
+        data: { path: ['senderId'], equals: senderId },
+      },
+      select: { id: true },
+    });
+    if (!existing) return this.create({ ...dto, data: { ...(dto.data ?? {}), senderId } });
+
+    const notification = await this.prisma.notification.update({
+      where: { id: existing.id },
+      data: {
+        title: dto.title,
+        message: dto.message,
+        data: { ...(dto.data ?? {}), senderId } as any,
+        actionUrl: dto.actionUrl,
+        createdAt: new Date(),
+      },
+    });
+    void this.push.sendToUser(dto.userId, {
+      title: dto.title,
+      body: dto.message,
+      data: { ...(dto.data ?? {}), senderId, type: dto.type, notificationId: notification.id, actionUrl: dto.actionUrl },
+    });
+    return notification;
+  }
+
   async createBulk(userIds: string[], data: Omit<CreateNotificationDto, 'userId'>) {
     const result = await this.prisma.notification.createMany({
       data: userIds.map((userId) => ({ ...data, userId })) as any[],

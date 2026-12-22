@@ -9,6 +9,8 @@ import { RedisService } from '../../redis/redis.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { SendMessageDto } from './dto';
+import { NotificationsService } from '../notifications/notifications.service';
+import { notificationLang } from '../orders/order-status';
 
 @Injectable()
 export class MessagesService {
@@ -17,6 +19,7 @@ export class MessagesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async sendMessage(senderId: string, dto: SendMessageDto) {
@@ -38,7 +41,55 @@ export class MessagesService {
       },
     });
 
+    await this.notifyReceiver(message, receiver.language);
     return message;
+  }
+
+  /** Aviso (y push) al destinatario. Un fallo aquí nunca debe impedir el envío del mensaje. */
+  private async notifyReceiver(
+    message: {
+      id: string;
+      senderId: string;
+      receiverId: string;
+      type: string;
+      content: string;
+      sender: { id: string; firstName: string; lastName: string; avatar: string | null };
+    },
+    receiverLanguage?: string | null,
+  ) {
+    if (message.senderId === message.receiverId) return;
+    try {
+      const lang = notificationLang(receiverLanguage);
+      const senderName = `${message.sender.firstName} ${message.sender.lastName}`.trim();
+      const LABELS: Record<string, { es: string; pt: string }> = {
+        IMAGE: { es: 'Te envió una foto', pt: 'Enviou uma foto' },
+        AUDIO: { es: 'Te envió un audio', pt: 'Enviou um áudio' },
+        DOCUMENT: { es: 'Te envió un documento', pt: 'Enviou um documento' },
+        LOCATION: { es: 'Te compartió una ubicación', pt: 'Compartilhou uma localização' },
+      };
+      const preview = LABELS[message.type]
+        ? LABELS[message.type][lang]
+        : message.content.length > 140
+          ? `${message.content.slice(0, 137)}...`
+          : message.content;
+      await this.notifications.createOrReplaceUnread(
+        {
+          userId: message.receiverId,
+          type: 'NEW_MESSAGE',
+          title: senderName,
+          message: preview,
+          data: {
+            senderName,
+            senderAvatar: message.sender.avatar,
+            messageId: message.id,
+          },
+          actionUrl: `/messages/${message.senderId}`,
+        },
+        message.senderId,
+      );
+    } catch (error) {
+      this.logger.error(`No se pudo notificar el mensaje ${message.id}`, error as Error);
+    }
   }
 
   async getConversations(userId: string, page = DEFAULT_PAGE, limit = DEFAULT_LIMIT): Promise<PaginatedResult<any>> {
