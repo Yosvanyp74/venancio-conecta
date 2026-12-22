@@ -2,7 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { storage } from '../utils/storage';
 import { API_URL, CITY_SLUG } from '../utils/constants';
-import { useAuthStore } from '../store/authStore';
+
+// authStore se registra aquí: importarlo crearía un ciclo (authStore → api/auth → client).
+let onSessionExpired: () => void = () => {};
+export const setOnSessionExpired = (handler: () => void) => {
+  onSessionExpired = handler;
+};
 
 const apiClient = axios.create({
   baseURL: API_URL,
@@ -54,7 +59,7 @@ apiClient.interceptors.response.use(
         await storage.removeItem('accessToken');
         await storage.removeItem('refreshToken');
         // Limpiar estado de auth para redirigir al login sin llamar la API
-        useAuthStore.setState({ user: null, isAuthenticated: false });
+        onSessionExpired();
         return Promise.reject(error);
       }
     }

@@ -1,7 +1,17 @@
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001/api';
+import Constants from 'expo-constants';
+import { API_PORT, devHostFrom } from './devHost';
+
+// En desarrollo la API corre en el mismo Mac que Metro: se usa su IP, que cambia con la red.
+// EXPO_PUBLIC_API_URL solo hace falta para apuntar a otro servidor (o en un build).
+const devHost = __DEV__ ? devHostFrom(Constants.expoConfig?.hostUri) : null;
+if (__DEV__ && !devHost && !process.env.EXPO_PUBLIC_API_URL) {
+  console.warn('[api] No se pudo deducir la IP del Mac (¿modo túnel?). Define EXPO_PUBLIC_API_URL en apps/mobile/.env');
+}
+
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || `http://${devHost ?? 'localhost'}:${API_PORT}/api`;
 // Ciudad activa (multi-ciudad): se envía al backend en la cabecera X-City
 export const CITY_SLUG = process.env.EXPO_PUBLIC_CITY || 'venancio-aires';
-export const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001';
+export const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || API_URL.replace(/\/api\/?$/, '');
 
 export const PAGINATION = {
   DEFAULT_LIMIT: 20,

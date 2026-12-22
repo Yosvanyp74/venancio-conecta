@@ -35,6 +35,12 @@
       ],
       "expo-notifications"
     ],
-    "scheme": "venancioconecta"
+    "scheme": "venancioconecta",
+    "extra": {
+      "eas": {
+        "projectId": "1a27ec3e-66ae-44f9-ab96-415a919f59fd"
+      }
+    },
+    "owner": "yosvanyp74"
   }
 }

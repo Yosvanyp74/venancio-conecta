@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { storage } from '../utils/storage';
 import { authApi } from '../api/auth';
+import { setOnSessionExpired } from '../api/client';
 import { unregisterPush } from '../utils/pushNotifications';
 import type { User, LoginRequest, RegisterRequest } from '../types';
 
@@ -65,3 +66,6 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   setUser: (user) => set({ user }),
 }));
+
+// Sesión caducada y sin poder renovarse: volver al login.
+setOnSessionExpired(() => useAuthStore.setState({ user: null, isAuthenticated: false }));
