@@ -21,7 +21,8 @@
       "FREELANCE": "Freelance",
       "INTERNSHIP": "Pasantía",
       "TEMPORARY": "Temporal",
-      "CONTRACT": "Contrato"
+      "CONTRACT": "Contrato",
+      "DAILY": "Por días"
     },
     "condition": {
       "NEW": "Nuevo",
@@ -104,7 +105,8 @@
     "emptyDescription": "Vuelve pronto para ver nuevas oportunidades",
     "salaryFrom": "Desde {{amount}}",
     "salaryUpTo": "Hasta {{amount}}",
-    "perPeriod": "/ {{period}}"
+    "perPeriod": "/ {{period}}",
+    "perDay": "{{amount}} por día"
   },
   "jobDetail": {
     "description": "Descripción del puesto",

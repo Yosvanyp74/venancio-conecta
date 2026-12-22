@@ -444,7 +444,9 @@
       "dismiss": "Descartar",
       "empty": "Nenhum relatório encontrado",
       "resolvePrompt": "Informe a resolução para este relatório:",
-      "dismissPrompt": "Informe o motivo para descartar este relatório:"
+      "dismissPrompt": "Informe o motivo para descartar este relatório:",
+      "deleteJob": "Excluir vaga",
+      "deleteJobConfirm": "Excluir \"{{title}}\"? Será apagada com as candidaturas e esta denúncia. Não é possível desfazer."
     },
     "categories": {
       "title": "Categorias",

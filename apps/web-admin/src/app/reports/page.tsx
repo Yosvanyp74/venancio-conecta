@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle, XCircle, AlertTriangle, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -106,6 +106,20 @@ export default function ReportsPage() {
     }
   };
 
+  // La denuncia se borra con el empleo: por eso se avisa antes.
+  const handleDeleteJob = async (report: Report) => {
+    if (!report.job || !window.confirm(t('common.admin.reports.deleteJobConfirm', { title: report.job.title }))) return;
+    setActionLoadingId(report.id);
+    try {
+      await adminApi.deleteJob(report.job.id);
+      await fetchReports();
+    } catch (error) {
+      notifyError('action', error);
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
   const truncate = (text: string, max: number) =>
     text.length > max ? `${text.slice(0, max)}…` : text;
 
@@ -188,8 +202,9 @@ export default function ReportsPage() {
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                       <span className="font-medium">{report.type}</span>
+                      {report.job && <span className="ml-1 text-gray-900">{truncate(report.job.title, 40)}</span>}
                       <span className="ml-1 text-gray-400">
-                        #{(report.listingId ?? report.userId ?? report.businessId ?? report.reviewId ?? report.messageId ?? report.id).slice(0, 8)}
+                        #{(report.listingId ?? report.userId ?? report.businessId ?? report.reviewId ?? report.messageId ?? report.jobId ?? report.id).slice(0, 8)}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
@@ -217,6 +232,16 @@ export default function ReportsPage() {
                             <XCircle className="h-4 w-4" />
                             {t('common.admin.reports.dismiss')}
                           </button>
+                          {report.job && (
+                            <button
+                              onClick={() => handleDeleteJob(report)}
+                              disabled={actionLoadingId === report.id}
+                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              {t('common.admin.reports.deleteJob')}
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <span className="text-xs text-gray-400">

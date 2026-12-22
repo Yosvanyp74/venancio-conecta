@@ -15,14 +15,14 @@ import { notifyError } from '@/lib/notify';
 interface Job {
   id: string;
   title: string;
-  company: string;
-  city: string;
-  jobType: string;
+  location: string;
+  type: string;
   salaryMin: number;
   salaryMax: number;
   status: string;
-  business?: { name: string };
-  user: { firstName: string; lastName: string };
+  business?: { name: string } | null;
+  // Solo en los trabajos por días: los publica una persona
+  user?: { firstName: string; lastName: string } | null;
   createdAt: string;
 }
 
@@ -156,19 +156,19 @@ export default function JobsPage() {
                               {job.title}
                             </div>
                             <div className="text-sm text-gray-500">
-                              {job.user.firstName} {job.user.lastName}
+                              {job.user ? `${job.user.firstName} ${job.user.lastName}` : ''}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {job.business?.name || job.company || t('common.status.notAvailable')}
+                        {job.business?.name || t('common.status.notAvailable')}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {job.city || t('common.status.notAvailable')}
+                        {job.location || t('common.status.notAvailable')}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {job.jobType}
+                        {t(`web.enums.jobType.${job.type}`, { defaultValue: job.type })}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {formatSalaryRange(job.salaryMin, job.salaryMax)}

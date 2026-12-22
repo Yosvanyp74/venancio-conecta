@@ -155,6 +155,10 @@ export const adminApi = {
     await apiClient.patch(`/reports/${id}/dismiss`);
   },
 
+  deleteJob: async (id: string): Promise<void> => {
+    await apiClient.delete(`/jobs/${id}`);
+  },
+
   // Reviews
   getReviews: async (params?: Record<string, unknown>): Promise<PaginatedResponse<Review>> => {
     const res = await apiClient.get('/admin/reviews', { params });

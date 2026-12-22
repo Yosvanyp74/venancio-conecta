@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { jobsApi } from '@/lib/api/jobs';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { formatRelativeDate, formatSalary } from '@/lib/utils/format';
+import { formatRelativeDate, formatSalary, formatShortDate } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
@@ -95,6 +95,9 @@ export default function JobDetailPage() {
                     {job.business.name}
                   </Link>
                 )}
+                {!job.business && job.user && (
+                  <p className="text-sm text-gray-600">{job.user.firstName} {job.user.lastName}</p>
+                )}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {job.type && (
                     <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
@@ -108,6 +111,9 @@ export default function JobDetailPage() {
                   )}
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                  {job.startDate && job.endDate && (
+                    <span>{formatShortDate(job.startDate)} – {formatShortDate(job.endDate)}</span>
+                  )}
                   {job.location && (
                     <span className="flex items-center gap-1">
                       <MapPin className="h-4 w-4" /> {job.location}

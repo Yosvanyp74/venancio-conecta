@@ -57,6 +57,7 @@ export function slugify(text: string): string {
 }
 
 type SalaryJob = {
+  type?: string;
   showSalary?: boolean;
   salaryMin?: number | string | null;
   salaryMax?: number | string | null;
@@ -68,6 +69,7 @@ export function formatSalary(job: SalaryJob, t: (key: string, opts?: Record<stri
   const min = job.salaryMin ? Number(job.salaryMin) : 0;
   const max = job.salaryMax ? Number(job.salaryMax) : 0;
   if (job.showSalary === false || (!min && !max)) return '';
+  if (job.type === 'DAILY') return t('web.jobs.perDay', { amount: formatPrice(min, job.salaryCurrency || 'BRL') });
   const money = (n: number) => formatPrice(n, job.salaryCurrency || 'BRL');
   if (min && max) return `${money(min)} - ${money(max)}`;
   if (min) return t('web.jobs.salaryFrom', { amount: money(min) });

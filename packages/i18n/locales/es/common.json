@@ -444,7 +444,9 @@
       "dismiss": "Descartar",
       "empty": "No se encontraron reportes",
       "resolvePrompt": "Ingrese la resolución para este reporte:",
-      "dismissPrompt": "Ingrese la razón para descartar este reporte:"
+      "dismissPrompt": "Ingrese la razón para descartar este reporte:",
+      "deleteJob": "Eliminar empleo",
+      "deleteJobConfirm": "¿Eliminar «{{title}}»? Se borrará con sus postulaciones y esta denuncia. No se puede deshacer."
     },
     "categories": {
       "title": "Categorías",
@@ -561,7 +563,20 @@
         "items": "Items",
         "percent": "%"
       },
-      "months": ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+      "months": [
+        "Ene",
+        "Feb",
+        "Mar",
+        "Abr",
+        "May",
+        "Jun",
+        "Jul",
+        "Ago",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dic"
+      ],
       "distribution": {
         "listings": "Publicaciones",
         "businesses": "Negocios",
