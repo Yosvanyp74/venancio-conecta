@@ -295,7 +295,12 @@ export class ListingsService {
     return favorites.map((f) => f.listingId);
   }
 
-  async getMyFavorites(userId: string, page = DEFAULT_PAGE, limit = DEFAULT_LIMIT): Promise<PaginatedResult<any>> {
+  async getMyFavorites(
+    userId: string,
+    page = DEFAULT_PAGE,
+    limit = DEFAULT_LIMIT,
+    language: SupportedLanguage = 'pt',
+  ): Promise<PaginatedResult<any>> {
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
 
@@ -321,7 +326,7 @@ export class ListingsService {
     return {
       data: favorites.map((f) => ({
         ...f.listing,
-        category: localizeCategory(f.listing.category, 'pt'),
+        category: localizeCategory(f.listing.category, language),
       })),
       meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
     };

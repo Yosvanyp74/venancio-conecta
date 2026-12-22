@@ -1,11 +1,13 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { merchantOrdersApi } from '@/api/merchant';
 import { useCurrentBusiness } from '@/hooks/useMerchant';
+import { useSyncLanguage } from '@/hooks/useSyncLanguage';
 import { useOrdersRealtime } from '@/utils/ordersSocket';
 import { usePushNotifications } from '@/utils/pushNotifications';
 import { colors } from '@/theme';
@@ -197,6 +199,9 @@ const TAB_ICONS: Record<
   ProfileTab: { focused: 'person', unfocused: 'person-outline' },
 };
 
+// Al salir de Perfil se vuelve a su pantalla principal, salvo con un formulario a medias.
+const PROFILE_FORMS = ['EditProfile', 'CreateListing', 'CreateBusiness'];
+
 const TAB_LABEL_KEYS: Record<keyof AppTabParamList, string> = {
   HomeTab: 'mobile.tabs.home',
   SearchTab: 'mobile.tabs.search',
@@ -210,6 +215,7 @@ const AppNavigator: React.FC = () => {
   const { t } = useTranslation();
   const { business } = useCurrentBusiness();
   usePushNotifications(!!business);
+  useSyncLanguage();
   // Insignia con los pedidos nuevos sin atender (comparte caché con el tablero de pedidos).
   const { data: pending } = useQuery({
     queryKey: ['merchant', 'orders', business?.id, 'active'],
@@ -245,7 +251,13 @@ const AppNavigator: React.FC = () => {
           options={{ tabBarBadge: pending ? pending : undefined, tabBarBadgeStyle: { backgroundColor: colors.secondary } }}
         />
       )}
-      <Tab.Screen name="ProfileTab" component={ProfileStackNavigator} />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileStackNavigator}
+        options={({ route }) => ({
+          popToTopOnBlur: !PROFILE_FORMS.includes(getFocusedRouteNameFromRoute(route) ?? 'Profile'),
+        })}
+      />
     </Tab.Navigator>
     </>
   );

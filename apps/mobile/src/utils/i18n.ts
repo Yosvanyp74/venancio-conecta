@@ -33,6 +33,11 @@ if (!i18n.isInitialized) {
       interpolation: { escapeValue: false },
       returnNull: false,
     });
+} else if (__DEV__) {
+  // Al editar una traducción Metro vuelve a ejecutar este archivo: sin esto saldría la clave hasta recargar.
+  for (const [lang, bundles] of Object.entries(resources)) {
+    for (const [ns, bundle] of Object.entries(bundles)) i18n.addResourceBundle(lang, ns, bundle, true, true);
+  }
 }
 
 export { STORAGE_KEY as I18N_STORAGE_KEY };

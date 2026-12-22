@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import RootNavigator from '@/navigation';
 import { useAuthStore } from '@/store/authStore';
-import '@/utils/i18n';
+import i18n from '@/utils/i18n';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,6 +19,11 @@ const queryClient = new QueryClient({
 // Al salir o cambiar de cuenta se borra lo descargado: no debe verse con otro usuario.
 useAuthStore.subscribe((state, prev) => {
   if (prev.user && prev.user.id !== state.user?.id) queryClient.clear();
+});
+
+// La API traduce algunos textos (p. ej. categorías): al cambiar de idioma se vuelven a pedir.
+i18n.on('languageChanged', () => {
+  queryClient.invalidateQueries();
 });
 
 export default function App() {

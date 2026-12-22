@@ -117,8 +117,15 @@ export class ListingsController {
     @CurrentUser('id') userId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('lang') lang?: string,
+    @Headers('accept-language') acceptLanguage?: string,
   ) {
-    return this.listingsService.getMyFavorites(userId, page ? +page : undefined, limit ? +limit : undefined);
+    return this.listingsService.getMyFavorites(
+      userId,
+      page ? +page : undefined,
+      limit ? +limit : undefined,
+      resolveLanguage(lang, acceptLanguage),
+    );
   }
 
   @Get(':id')

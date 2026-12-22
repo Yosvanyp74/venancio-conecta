@@ -69,7 +69,7 @@ async function main() {
   // Crear categorías principales
   const categories = [
     {
-      nameEs: 'Vehiculos',
+      nameEs: 'Vehículos',
       namePt: 'Veículos',
       slug: 'vehiculos',
       icon: 'car',
@@ -85,7 +85,7 @@ async function main() {
       order: 2,
     },
     {
-      nameEs: 'Electronica',
+      nameEs: 'Electrónica',
       namePt: 'Eletrônica',
       slug: 'electronica',
       icon: 'phone-portrait-outline',
@@ -267,7 +267,7 @@ async function main() {
         order: 4,
       },
       {
-        nameEs: 'Accesorios Electronicos',
+        nameEs: 'Accesorios Electrónicos',
         namePt: 'Acessórios Eletrônicos',
         slug: 'accesorios-electronicos',
         order: 5,
@@ -307,7 +307,7 @@ async function main() {
   if (serviciosCat) {
     const subCats = [
       {
-        nameEs: 'Plomeria',
+        nameEs: 'Plomería',
         namePt: 'Hidráulica',
         slug: 'plomeria',
         order: 1,
@@ -331,13 +331,13 @@ async function main() {
         order: 4,
       },
       {
-        nameEs: 'Clases y Tutorias',
+        nameEs: 'Clases y Tutorías',
         namePt: 'Aulas e Tutorias',
         slug: 'clases-tutorias',
         order: 5,
       },
       {
-        nameEs: 'Diseno y Tecnologia',
+        nameEs: 'Diseño y Tecnología',
         namePt: 'Design e Tecnologia',
         slug: 'diseno-tecnologia',
         order: 6,

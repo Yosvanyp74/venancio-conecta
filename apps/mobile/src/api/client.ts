@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
+import i18n from 'i18next';
 import { storage } from '../utils/storage';
 import { API_URL, CITY_SLUG } from '../utils/constants';
 
@@ -17,7 +18,8 @@ const apiClient = axios.create({
 // Request interceptor — attach JWT
 apiClient.interceptors.request.use(async (config) => {
   const token = await storage.getItem<string>('accessToken');
-  const language = (await AsyncStorage.getItem('vc-lang')) || 'pt';
+  // i18n manda: al cambiar de idioma, AsyncStorage puede tardar un instante en guardarlo.
+  const language = i18n.language || (await AsyncStorage.getItem('vc-lang')) || 'pt';
 
   // For FormData, let the adapter set multipart boundary automatically.
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {

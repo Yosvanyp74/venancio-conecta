@@ -131,7 +131,8 @@ export function usePushNotifications(hasBusiness: boolean) {
     const target = routeFor(data, hasBusiness);
     navigation.navigate('App', {
       screen: target.tab,
-      params: { screen: target.screen, params: target.params },
+      // initial: false deja la pantalla principal de la pestaña debajo, para poder volver.
+      params: { screen: target.screen, params: target.params, initial: false },
     });
   }, [lastResponse, hasBusiness, navigation]);
 }

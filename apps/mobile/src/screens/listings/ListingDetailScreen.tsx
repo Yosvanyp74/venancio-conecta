@@ -331,6 +331,7 @@ const ListingDetailScreen: React.FC = () => {
               if (listing.user) {
                 (navigation as any).navigate('MessagesTab', {
                   screen: 'Chat',
+                  initial: false,
                   params: {
                     userId: listing.user.id,
                     userName: fullName(listing.user.firstName, listing.user.lastName),

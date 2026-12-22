@@ -217,7 +217,7 @@ const HomeScreen: React.FC = () => {
               style={styles.headerIcon}
               accessibilityLabel={t('mobile.home.notifications')}
               onPress={() =>
-                (navigation as any).getParent()?.navigate('ProfileTab', { screen: 'Notifications' })
+                (navigation as any).getParent()?.navigate('ProfileTab', { screen: 'Notifications', initial: false })
               }
             >
               <Ionicons name="notifications-outline" size={24} color={colors.text} />
