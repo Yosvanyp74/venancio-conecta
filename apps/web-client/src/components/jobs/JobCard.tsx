@@ -3,7 +3,7 @@
 import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { MapPin, Clock, DollarSign, Briefcase } from 'lucide-react';
-import { formatRelativeDate, formatSalary, formatShortDate } from '@/lib/utils/format';
+import { formatRelativeDate, formatDayRange, formatSalary } from '@/lib/utils/format';
 import type { Job } from '@/types';
 import { useTranslation } from 'react-i18next';
 
@@ -42,7 +42,7 @@ export function JobCard({ job }: { job: Job }) {
                 {t(`web.enums.jobType.${job.type}`, { defaultValue: job.type })}
               </span>
               {job.startDate && job.endDate && (
-                <span>{formatShortDate(job.startDate)} – {formatShortDate(job.endDate)}</span>
+                <span>{formatDayRange(job.startDate, job.endDate)}</span>
               )}
               {job.location && (
                 <span className="flex items-center gap-1">

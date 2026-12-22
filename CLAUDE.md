@@ -90,7 +90,7 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 - Rutas: `POST /jobs/day`, `PATCH /jobs/day/:id`, `POST /jobs/day/:id/close|reopen`, `GET /jobs/mine`, `GET /jobs/:id/my-application`. Los días viajan como `AAAA-MM-DD` y se guardan a mediodía de la zona de la ciudad; `salaryMin` es el pago por persona y día (null = a convenir). Máximo 3 abiertos por persona.
 - Vencen al acabar el último día (`expiresAt`, que filtran los listados) y pasan a `FILLED` al aceptar a tantas personas como `positions`. Avisos `JOB_APPLICATION` con `data.audience` `owner` (particular) | `business` (dueño del negocio) | `applicant`, en los dos tipos de empleo.
 - Entre particulares no se da correo ni teléfono: el contacto es por el chat. Denuncias con `jobId` en `POST /reports` (`ReportModal` en el móvil); el admin puede borrar el empleo desde Reportes.
-- Móvil: `MyDayJobs`, `DayJobForm` y `DayJobApplicants` en la pestaña Perfil; se llega también desde Empleos y desde «Nueva publicación». La categoría de anuncios `empleos` está oculta (`isVisible: false`). La web los muestra, pero aún no permite publicarlos.
+- Móvil: `MyDayJobs`, `DayJobForm` y `DayJobApplicants` en la pestaña Perfil; se llega también desde Empleos y desde «Nueva publicación». La categoría de anuncios `empleos` está oculta (`isVisible: false`). En la web: `/profile/day-jobs` (lista, `new`, `[id]` interesados, `[id]/edit`), con los textos de `mobile.dayJobs.*`.
 
 ## Utilidad pública
 

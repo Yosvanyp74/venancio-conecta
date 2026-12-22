@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, Briefcase } from 'lucide-react';
+import Link from 'next/link';
+import { Search, Briefcase, Plus } from 'lucide-react';
 import { jobsApi } from '@/lib/api/jobs';
 import { JobCard } from '@/components/jobs/JobCard';
 import { Pagination } from '@/components/common/Pagination';
@@ -55,9 +56,14 @@ export default function JobsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">{t('web.jobs.title')}</h1>
-        <p className="mt-1 text-sm text-gray-500">{t('web.jobs.subtitle')}</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">{t('web.jobs.title')}</h1>
+          <p className="mt-1 text-sm text-gray-500">{t('web.jobs.subtitle')}</p>
+        </div>
+        <Link href="/profile/day-jobs/new" className="btn-primary">
+          <Plus className="mr-1 h-4 w-4" /> {t('web.dayJobs.publish')}
+        </Link>
       </div>
 
       {/* Filters */}

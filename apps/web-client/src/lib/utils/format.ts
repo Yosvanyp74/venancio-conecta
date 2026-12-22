@@ -29,6 +29,12 @@ export function formatShortDate(date: string | Date): string {
   return format(d, 'dd/MM/yyyy');
 }
 
+/** «10/01/2027 – 14/01/2027», o un solo día si empieza y termina el mismo. */
+export function formatDayRange(start: string, end: string): string {
+  const [first, last] = [formatShortDate(start), formatShortDate(end)];
+  return first === last ? first : `${first} – ${last}`;
+}
+
 export function formatRelativeDate(date: string | Date): string {
   const d = typeof date === 'string' ? parseISO(date) : date;
   if (!isValid(d)) return '';

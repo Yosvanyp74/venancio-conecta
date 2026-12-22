@@ -267,5 +267,12 @@
     "left_one": "Caduca en {{count}} día",
     "left_other": "Caduca en {{count}} días",
     "renew": "Renovar"
+  },
+  "dayJobs": {
+    "publish": "Publicar trabajo por días",
+    "emptyHint": "¿Necesitas ayuda por unos días? Publícalo gratis y elige a quien venga.",
+    "noInterestedHint": "Te avisaremos cuando alguien se interese.",
+    "notFound": "Este trabajo no existe o no es tuyo.",
+    "interestSent": "Interés enviado"
   }
 }

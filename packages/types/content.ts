@@ -82,7 +82,7 @@ export interface Job {
   expiresAt?: string | null;
   createdAt: string;
   updatedAt?: string;
-  business?: Pick<Business, 'id' | 'name' | 'slug' | 'logo'> & Partial<Pick<Business, 'city'>>;
+  business?: Pick<Business, 'id' | 'name' | 'slug' | 'logo'> & Partial<Pick<Business, 'city' | 'userId'>>;
   user?: Pick<User, 'id' | 'firstName' | 'lastName'> & { avatar?: string | null; createdAt?: string } | null;
   _count?: { applications: number };
 }

@@ -8,6 +8,7 @@ import { notificationsApi } from '@/lib/api/notifications';
 import { useAuthStore } from '@/lib/store/authStore';
 import { formatRelativeDate } from '@/lib/utils/format';
 import { notifyError } from '@/lib/notify';
+import { noticeRoute } from '@/lib/noticeRoute';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
@@ -52,7 +53,8 @@ export default function NotificationsPage() {
         notifyError('action', e);
       }
     }
-    if (n.actionUrl) router.push(n.actionUrl);
+    const route = noticeRoute(n);
+    if (route) router.push(route);
   };
 
   const markAll = async () => {

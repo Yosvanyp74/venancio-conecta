@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { create } from 'zustand';
+import { apiErrorMessage } from '@/lib/api/marketplace';
 
 type ToastKind = 'error' | 'success';
 
@@ -34,4 +35,12 @@ export function notifyError(kind: 'load' | 'action' = 'action', error?: unknown)
 
 export function notifySuccess(message: string) {
   useToastStore.getState().show(message, 'success');
+}
+
+/** Fallo con el motivo que da la API («Las fechas ya pasaron»…), o el aviso general si no da ninguno. */
+export function notifyReason(error: unknown) {
+  const reason = apiErrorMessage(error);
+  if (!reason) return notifyError('action', error);
+  console.error(error);
+  useToastStore.getState().show(reason, 'error');
 }

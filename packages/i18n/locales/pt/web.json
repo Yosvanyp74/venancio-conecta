@@ -267,5 +267,12 @@
     "left_one": "Expira em {{count}} dia",
     "left_other": "Expira em {{count}} dias",
     "renew": "Renovar"
+  },
+  "dayJobs": {
+    "publish": "Publicar trabalho por dia",
+    "emptyHint": "Precisa de ajuda por alguns dias? Publique de graça e escolha quem vem.",
+    "noInterestedHint": "Avisaremos quando alguém tiver interesse.",
+    "notFound": "Este trabalho não existe ou não é seu.",
+    "interestSent": "Interesse enviado"
   }
 }

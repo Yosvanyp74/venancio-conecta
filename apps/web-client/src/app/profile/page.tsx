@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   User as UserIcon, Mail, Phone, MapPin, Calendar, Settings, Edit,
-  ShoppingBag, Heart, Store, ChevronRight,
+  CalendarDays, ShoppingBag, Heart, Store, ChevronRight,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/authStore';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -29,6 +29,7 @@ export default function ProfilePage() {
 
   const menuItems = [
     { icon: ShoppingBag, label: t('users.myListingsTitle'), href: '/profile/listings' },
+    { icon: CalendarDays, label: t('mobile.dayJobs.mine'), href: '/profile/day-jobs' },
     { icon: Heart, label: t('users.favoritesTitle'), href: '/profile/favorites' },
     { icon: Store, label: t('web.users.registerBusiness'), href: '/businesses/create' },
     { icon: Settings, label: t('users.settingsTitle'), href: '/profile/settings' },
