@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Lock, Bell, Shield, LogOut } from 'lucide-react';
+import { ArrowLeft, Lock, Bell, Shield, LogOut, Trash2 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/authStore';
 import { usersApi } from '@/lib/api/users';
 import { useTranslation } from 'react-i18next';
@@ -133,6 +134,14 @@ export default function SettingsPage() {
           <LogOut className="h-5 w-5" />
           <span className="text-sm font-medium">{t('users.logout')}</span>
         </button>
+
+        <Link
+          href="/delete-account"
+          className="flex w-full items-center gap-3 rounded-xl bg-white p-5 shadow-sm text-red-600 hover:bg-red-50 transition"
+        >
+          <Trash2 className="h-5 w-5" />
+          <span className="text-sm font-medium">{t('common.mobileSettings.actions.deleteAccount')}</span>
+        </Link>
       </div>
     </div>
   );

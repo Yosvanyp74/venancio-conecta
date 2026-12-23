@@ -274,5 +274,22 @@
     "noInterestedHint": "Avisaremos quando alguém tiver interesse.",
     "notFound": "Este trabalho não existe ou não é seu.",
     "interestSent": "Interesse enviado"
+  },
+  "deleteAccount": {
+    "intro": "Aqui você pode excluir sua conta do {{name}}. Também é possível fazer isso no app, em Configurações.",
+    "removedTitle": "O que é apagado",
+    "removed": "Seu e-mail, telefone, endereço, fotos e demais dados pessoais. Também seus anúncios, trabalhos por dia, candidaturas, favoritos e alertas. Se você tiver um negócio, ele deixa de aparecer, com seus produtos, cupons, vagas e eventos.",
+    "keptTitle": "O que é mantido",
+    "kept": "Os pedidos, as avaliações que você fez e as mensagens que enviou, sem o seu nome, porque também são de outras pessoas. Nos pedidos recebidos pelo seu negócio, o nome do negócio é mantido.",
+    "beforeTitle": "Antes de excluir",
+    "before": "Se houver pedidos em andamento, seus ou do seu negócio, eles precisam terminar antes. Os que você fez e ainda não foram aceitos são cancelados automaticamente.",
+    "loginHint": "Para excluir sua conta, primeiro entre com ela.",
+    "account": "A conta que será excluída é",
+    "understood": "Entendo que meus dados serão apagados e não poderão ser recuperados.",
+    "submit": "Excluir minha conta",
+    "deleting": "Excluindo…",
+    "help": "Não consegue entrar na sua conta? Escreva para",
+    "doneTitle": "Conta excluída",
+    "done": "Sua conta e seus dados pessoais foram apagados. Se quiser voltar, pode se cadastrar com o mesmo e-mail."
   }
 }

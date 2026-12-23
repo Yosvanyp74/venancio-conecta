@@ -274,5 +274,22 @@
     "noInterestedHint": "Te avisaremos cuando alguien se interese.",
     "notFound": "Este trabajo no existe o no es tuyo.",
     "interestSent": "Interés enviado"
+  },
+  "deleteAccount": {
+    "intro": "Aquí puedes eliminar tu cuenta de {{name}}. También puedes hacerlo en la app, en Configuración.",
+    "removedTitle": "Qué se borra",
+    "removed": "Tu correo, teléfono, dirección, fotos y el resto de tus datos personales. También tus anuncios, trabajos por días, postulaciones, favoritos y alertas. Si tienes un negocio, deja de verse, con sus productos, cupones, empleos y eventos.",
+    "keptTitle": "Qué se conserva",
+    "kept": "Los pedidos, las valoraciones que diste y los mensajes que enviaste, sin tu nombre, porque también son de otras personas. En los pedidos recibidos por tu negocio se mantiene el nombre del negocio.",
+    "beforeTitle": "Antes de eliminarla",
+    "before": "Si tienes pedidos en curso, tuyos o de tu negocio, primero deben terminar. Los que hiciste y aún no se aceptaron se cancelan solos.",
+    "loginHint": "Para eliminar tu cuenta, primero inicia sesión con ella.",
+    "account": "Se eliminará la cuenta",
+    "understood": "Entiendo que se borrarán mis datos y que no se pueden recuperar.",
+    "submit": "Eliminar mi cuenta",
+    "deleting": "Eliminando…",
+    "help": "¿No puedes entrar en tu cuenta? Escríbenos a",
+    "doneTitle": "Cuenta eliminada",
+    "done": "Tu cuenta y tus datos personales se han borrado. Si quieres volver, puedes registrarte con el mismo correo."
   }
 }

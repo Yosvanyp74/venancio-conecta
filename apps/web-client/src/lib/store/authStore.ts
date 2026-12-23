@@ -14,11 +14,13 @@ interface AuthState {
   login: (data: LoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
+  /** Olvida la sesión en este navegador, sin avisar al servidor. */
+  clearSession: () => void;
   loadUser: () => Promise<void>;
   clearError: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
   isLoading: false,
@@ -63,6 +65,10 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch {
       // Ignore
     }
+    get().clearSession();
+  },
+
+  clearSession: () => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     set({ user: null, isAuthenticated: false });

@@ -22,6 +22,10 @@ export const usersApi = {
     return data;
   },
 
+  deleteAccount: async () => {
+    await apiClient.delete('/users/account');
+  },
+
   getMyListings: async (params?: Record<string, any>) => {
     const { data } = await apiClient.get('/listings/mine', { params });
     return data;

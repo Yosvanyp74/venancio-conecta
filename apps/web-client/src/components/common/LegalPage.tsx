@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { InfoPage } from './InfoPage';
@@ -24,6 +25,11 @@ export function LegalPage({ doc }: { doc: 'terms' | 'privacy' }) {
           <p className="mt-1">{s.body}</p>
         </section>
       ))}
+      {doc === 'privacy' && (
+        <Link href="/delete-account" className="inline-block text-primary-600 hover:underline">
+          {t('common.mobileSettings.actions.deleteAccount')}
+        </Link>
+      )}
       <section>
         <h2 className="text-lg font-semibold text-gray-900">{t('legal.contact')}</h2>
         {settings?.contactEmail ? (
