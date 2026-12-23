@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { AnalyticsData, TeamInvitation, CreatedInvitation, DashboardStats, User, Business, Listing, Report, Review, Category, PaginatedResponse } from '@/types';
+import type { MonetizationSettings, SubscriptionPlan, AnalyticsData, TeamInvitation, CreatedInvitation, DashboardStats, User, Business, Listing, Report, Review, Category, PaginatedResponse } from '@/types';
 
 // El backend devuelve `status`, `emailVerified` y `phoneVerified`; la UI usa banderas booleanas.
 function normalizeUser(u: any): User {
@@ -110,6 +110,13 @@ export const adminApi = {
   clearCache: async (): Promise<void> => {
     await apiClient.post('/admin/cache/clear');
   },
+
+  // Monetización
+  getMonetization: async (): Promise<MonetizationSettings> => (await apiClient.get('/monetization/admin')).data,
+  saveMonetization: async (settings: Omit<MonetizationSettings, 'plansActivatedAt'>): Promise<MonetizationSettings> =>
+    (await apiClient.put('/monetization/admin', settings)).data,
+  assignPlan: async (businessId: string, plan: SubscriptionPlan, lastDay?: string): Promise<Pick<Business, 'plan' | 'planExpiresAt'>> =>
+    (await apiClient.put(`/monetization/admin/businesses/${businessId}/plan`, { plan, lastDay: lastDay || null })).data,
 
   // Businesses
   getBusinesses: async (params?: Record<string, unknown>): Promise<PaginatedResponse<Business>> => {

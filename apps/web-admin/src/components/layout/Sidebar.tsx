@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Users, Building2, ShoppingBag, Calendar, Briefcase,
   Ticket, Star, Flag, FolderTree, Settings, Shield, ChevronLeft, ChevronRight,
-  BarChart3, Receipt, MapPinned, Bus,
+  BarChart3, Receipt, MapPinned, Bus, Coins,
 } from 'lucide-react';
 import { useAdminStore } from '@/lib/store/adminStore';
 import { cn } from '@/lib/utils';
@@ -26,6 +26,7 @@ const navItems = [
   { key: 'cities', href: '/cities', icon: MapPinned },
   { key: 'utilities', href: '/utilities', icon: Bus },
   { key: 'analytics', href: '/analytics', icon: BarChart3 },
+  { key: 'monetization', href: '/monetization', icon: Coins },
   { key: 'settings', href: '/settings', icon: Settings },
   { key: 'team', href: '/team', icon: Shield },
 ];
@@ -38,12 +39,12 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'fixed left-0 top-0 z-40 h-screen bg-sidebar text-white transition-all duration-300',
+        'fixed left-0 top-0 z-40 flex h-screen flex-col bg-sidebar text-white transition-all duration-300',
         sidebarOpen ? 'w-64' : 'w-20',
       )}
     >
       {/* Logo */}
-      <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
+      <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-white/10 px-4">
         {sidebarOpen && (
           <Link href="/dashboard" className="text-lg font-bold">
             <span className="text-primary-400">{t('common.appName')}</span>
@@ -59,7 +60,7 @@ export function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="mt-4 space-y-1 px-3">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {navItems.map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
           const label = t(`navigation.adminNav.${item.key}`);

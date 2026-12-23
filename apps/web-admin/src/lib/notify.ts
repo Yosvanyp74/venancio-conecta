@@ -29,6 +29,14 @@ export function notifyError(kind: 'load' | 'action', error?: unknown) {
   useToastStore.getState().show(i18n.t(`web.admin.errors.${kind}`), 'error');
 }
 
+/** Fallo con el motivo que da la API, o el aviso general si no da ninguno. */
+export function notifyReason(error: unknown) {
+  const message = (error as any)?.response?.data?.message;
+  if (typeof message !== 'string') return notifyError('action', error);
+  console.error(error);
+  notifyMessage(message);
+}
+
 export function notifySuccess(message: string) {
   useToastStore.getState().show(message, 'success');
 }

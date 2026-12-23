@@ -16,6 +16,7 @@ import {
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { PlanCard } from '@/components/businesses/PlanCard';
 import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
 import type { Business } from '@/types';
@@ -247,6 +248,8 @@ export default function BusinessDetailPage() {
             <p className="text-xs text-gray-500">{t('common.admin.businessDetail.events')}</p>
           </div>
         </div>
+
+        <PlanCard business={business} onChange={(plan) => setBusiness((prev) => (prev ? { ...prev, ...plan } : prev))} />
 
         {/* Actions */}
         <div className="bg-white rounded-lg shadow p-6">
