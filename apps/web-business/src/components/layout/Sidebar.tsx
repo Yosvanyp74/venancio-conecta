@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Gem,
   LayoutDashboard,
   Package,
   Receipt,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useBusinessStore } from '@/lib/store/businessStore';
+import { usePlan } from '@/lib/usePlan';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -31,6 +33,9 @@ export function Sidebar() {
   const pathname = usePathname();
   const { sidebarOpen, toggleSidebar } = useBusinessStore();
   const { t } = useTranslation();
+  const plan = usePlan().data;
+  // Con los planes apagados no hay nada que ver.
+  const items = plan?.enabled ? [...navItems, { key: 'plan', href: '/plan', icon: Gem }] : navItems;
 
   return (
     <aside
@@ -55,7 +60,7 @@ export function Sidebar() {
         </button>
       </div>
       <nav className="mt-4 space-y-1 px-3">
-        {navItems.map((item) => {
+        {items.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           const label = t(`marketplace.merchant.nav.${item.key}`);
           return (

@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
-import { merchantOrdersApi } from '@/api/merchant';
+import { merchantOrdersApi, merchantPlanApi } from '@/api/merchant';
 import ErrorState from '@/components/common/ErrorState';
 import { Card, SectionTitle, StatTile } from '@/components/merchant/ui';
 import { useCurrentBusiness } from '@/hooks/useMerchant';
@@ -37,7 +37,15 @@ export default function MerchantHomeScreen({ navigation }: Props) {
     enabled: !!business,
   });
 
+  const { data: plan } = useQuery({
+    queryKey: ['merchant', 'plan', business?.id],
+    queryFn: () => merchantPlanApi.get(business!.id),
+    enabled: !!business,
+  });
+
   if (!business) return null;
+  // Con los planes apagados no hay nada que ver.
+  const links = plan?.enabled ? [...LINKS, { icon: 'diamond-outline', key: 'plan', screen: 'MerchantPlan' } as const] : LINKS;
   const max = Math.max(1, ...(data?.series.slice(-14).map((d) => d.revenue) ?? [1]));
 
   return (
@@ -126,7 +134,7 @@ export default function MerchantHomeScreen({ navigation }: Props) {
 
         <SectionTitle>{t('marketplace.merchant.actions')}</SectionTitle>
         <Card style={{ padding: 0 }}>
-          {LINKS.map((l, i) => (
+          {links.map((l, i) => (
             <TouchableOpacity key={l.key} style={[styles.link, i > 0 && styles.linkBorder]} onPress={() => navigation.navigate(l.screen as any)}>
               <Ionicons name={l.icon} size={22} color={colors.primary} />
               <Text style={styles.linkText}>{t(`marketplace.merchant.nav.${l.key}`)}</Text>

@@ -12,12 +12,16 @@ import type {
   Page,
   ProductInput,
 } from '@/types/merchant';
-import type { Event, OrderStatus } from '@/types';
+import type { BusinessPlan, Event, OrderStatus } from '@/types';
 
 export const merchantBusinessApi = {
   mine: async (): Promise<MerchantBusiness[]> => (await apiClient.get('/businesses/mine')).data,
   update: async (id: string, data: Record<string, unknown>): Promise<MerchantBusiness> =>
     (await apiClient.patch(`/businesses/${id}`, data)).data,
+};
+
+export const merchantPlanApi = {
+  get: async (businessId: string): Promise<BusinessPlan> => (await apiClient.get(`/monetization/plans/${businessId}`)).data,
 };
 
 export const merchantOrdersApi = {
