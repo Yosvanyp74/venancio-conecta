@@ -55,7 +55,7 @@ export default function DayJobApplicantsPage() {
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-gray-900">{a.user.firstName} {a.user.lastName}</p>
+                  <Link href={`/users/${a.user.id}`} className="font-medium text-gray-900 hover:text-primary-600">{a.user.firstName} {a.user.lastName}</Link>
                   <p className="text-xs text-gray-500">{formatRelativeDate(a.createdAt)}</p>
                 </div>
                 <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">

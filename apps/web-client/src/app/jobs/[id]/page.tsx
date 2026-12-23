@@ -115,7 +115,9 @@ export default function JobDetailPage() {
                   </Link>
                 )}
                 {!job.business && job.user && (
-                  <p className="text-sm text-gray-600">{job.user.firstName} {job.user.lastName}</p>
+                  <Link href={`/users/${job.user.id}`} className="text-sm text-primary-600 hover:underline">
+                    {job.user.firstName} {job.user.lastName}
+                  </Link>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {job.type && (

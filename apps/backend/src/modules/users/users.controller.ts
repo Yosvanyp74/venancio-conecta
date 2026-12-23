@@ -23,8 +23,8 @@ import {
   ChangePasswordDto,
   UpdateUserStatusDto,
 } from './dto';
-import { JwtAuthGuard, RolesGuard } from '../../common/guards';
-import { CurrentUser, Roles } from '../../common/decorators';
+import { JwtAuthGuard, OptionalJwtAuthGuard, RolesGuard } from '../../common/guards';
+import { CurrentUser, Public, Roles } from '../../common/decorators';
 import { UserRole } from '@prisma/client';
 
 @ApiTags('Users')
@@ -93,11 +93,13 @@ export class UsersController {
   }
 
   @Get(':id')
+  @Public()
+  @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Perfil público de un usuario (completo para él mismo y para administración)' })
   async findById(
     @Param('id') id: string,
-    @CurrentUser('id') viewerId: string,
-    @CurrentUser('role') viewerRole: string,
+    @CurrentUser('id') viewerId?: string,
+    @CurrentUser('role') viewerRole?: string,
   ) {
     const user = await this.usersService.findById(id);
     if (viewerId === id || viewerRole === UserRole.ADMIN || viewerRole === UserRole.MODERATOR) return user;

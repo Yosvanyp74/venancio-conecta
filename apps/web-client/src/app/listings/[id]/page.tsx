@@ -240,7 +240,7 @@ export default function ListingDetailPage() {
           {listing.user && (
             <div className="rounded-xl bg-white p-6 shadow-sm">
               <h3 className="text-sm font-medium text-gray-500">{t('common.listingDetail.seller')}</h3>
-              <div className="mt-3 flex items-center gap-3">
+              <Link href={`/users/${listing.user.id}`} className="group mt-3 flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
                   {listing.user.avatar ? (
                     <Image
@@ -255,21 +255,23 @@ export default function ListingDetailPage() {
                   )}
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900">
+                  <p className="font-medium text-gray-900 group-hover:text-primary-600">
                     {listing.user.firstName} {listing.user.lastName}
                   </p>
                 </div>
-              </div>
+              </Link>
 
-              <div className="mt-4 space-y-2">
-                <Link
-                  href={`/messages/${listing.user.id}`}
-                  className="btn-primary w-full flex items-center justify-center gap-2"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  {t('common.listingDetail.sendMessage')}
-                </Link>
-              </div>
+              {user?.id !== listing.user.id && (
+                <div className="mt-4 space-y-2">
+                  <Link
+                    href={`/messages/${listing.user.id}`}
+                    className="btn-primary w-full flex items-center justify-center gap-2"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    {t('common.listingDetail.sendMessage')}
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 

@@ -9,6 +9,7 @@ describe('GET /users/:id', () => {
   it('no entrega email, teléfono ni estado de otra persona', async () => {
     const seen = await controller.findById('u1', 'otro', 'USER');
     expect(seen).toEqual({ id: 'u1', firstName: 'Ana', avatar: null });
+    expect(await controller.findById('u1')).toEqual(seen); // visitante sin cuenta
   });
 
   it('entrega todo al propio usuario y a los administradores', async () => {

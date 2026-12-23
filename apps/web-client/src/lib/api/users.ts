@@ -31,9 +31,4 @@ export const usersApi = {
     const { data } = await apiClient.get('/listings/favorites', { params });
     return data;
   },
-
-  getUserById: async (id: string) => {
-    const { data } = await apiClient.get(`/users/${id}`);
-    return data;
-  },
 };

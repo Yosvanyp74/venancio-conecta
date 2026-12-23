@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowLeft, Send, User } from 'lucide-react';
 import { usersApi } from '@/lib/api/users';
 import { messagesApi } from '@/lib/api/messages';
@@ -117,7 +118,9 @@ export default function ChatPage() {
           </div>
           <div>
             <p className="font-medium text-gray-900">
-              {otherUser ? `${otherUser.firstName} ${otherUser.lastName}` : 'Chat'}
+              <Link href={`/users/${receiverId}`} className="hover:text-primary-600">
+                {otherUser ? `${otherUser.firstName} ${otherUser.lastName}` : 'Chat'}
+              </Link>
             </p>
           </div>
         </div>
