@@ -4,7 +4,7 @@ describe('GET /users/:id', () => {
   const full = {
     id: 'u1', firstName: 'Ana', avatar: null, email: 'ana@x.com', phone: '51999', status: 'ACTIVE', role: 'USER',
   };
-  const controller = new UsersController({ findById: jest.fn().mockResolvedValue(full) } as any);
+  const controller = new UsersController({ findById: jest.fn().mockResolvedValue(full) } as any, {} as any);
 
   it('no entrega email, teléfono ni estado de otra persona', async () => {
     const seen = await controller.findById('u1', 'otro', 'USER');

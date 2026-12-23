@@ -17,6 +17,7 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
+import { AccountDeletionService } from './account-deletion.service';
 import { UsersService } from './users.service';
 import {
   UpdateProfileDto,
@@ -32,7 +33,10 @@ import { UserRole } from '@prisma/client';
 @UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly accountDeletion: AccountDeletionService,
+  ) {}
 
   @Get()
   @Roles(UserRole.ADMIN, UserRole.MODERATOR)
@@ -87,9 +91,9 @@ export class UsersController {
   }
 
   @Delete('account')
-  @ApiOperation({ summary: 'Eliminar cuenta (soft delete)' })
+  @ApiOperation({ summary: 'Eliminar la cuenta: retira lo publicado y borra los datos personales' })
   async deleteAccount(@CurrentUser('id') userId: string) {
-    return this.usersService.deleteAccount(userId);
+    return this.accountDeletion.deleteAccount(userId);
   }
 
   @Get(':id')

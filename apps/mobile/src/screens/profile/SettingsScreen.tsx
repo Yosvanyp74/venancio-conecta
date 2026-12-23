@@ -46,8 +46,10 @@ function SettingsScreen() {
     onSuccess: () => {
       logout();
     },
-    onError: () => {
-      Alert.alert(t('common.mobileSettings.alerts.errorTitle'), t('common.mobileSettings.alerts.deleteAccountFailed'));
+    onError: (error: any) => {
+      // 409: hay pedidos sin terminar, suyos o de su negocio.
+      const reason = error?.response?.status === 409 ? 'deleteAccountOpenOrders' : 'deleteAccountFailed';
+      Alert.alert(t('common.mobileSettings.alerts.errorTitle'), t(`common.mobileSettings.alerts.${reason}`));
     },
   });
 

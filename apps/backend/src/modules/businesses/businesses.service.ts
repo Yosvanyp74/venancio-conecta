@@ -14,6 +14,9 @@ import { localizeCategory, SupportedLanguage } from '../../common/utils/language
 import { businessTextSearch } from '../../common/utils/text-search';
 import { withDescendants } from '../../common/utils/category-tree';
 import { CitiesService } from '../cities/cities.service';
+import { EventsService } from '../events/events.service';
+import { ACTIVE_STATUSES } from '../orders/order-status';
+import { notEndedWhere } from '../../common/utils/event-time';
 
 @Injectable()
 export class BusinessesService {
@@ -23,6 +26,7 @@ export class BusinessesService {
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
     private readonly cities: CitiesService,
+    private readonly events: EventsService,
   ) {}
 
   async create(userId: string, dto: CreateBusinessDto) {
@@ -245,9 +249,38 @@ export class BusinessesService {
       throw new ForbiddenException('No tienes permisos para eliminar este negocio');
     }
 
-    await this.prisma.business.update({ where: { id }, data: { deletedAt: new Date() } });
-    await this.redisService.delPattern('businesses:*');
+    await this.assertNoOpenOrders([id]);
+    await this.retire(id, business.userId);
     return { message: 'Negocio eliminado correctamente' };
+  }
+
+  /** Un negocio con pedidos sin terminar no se puede eliminar: hay clientes esperando. */
+  async assertNoOpenOrders(businessIds: string[]) {
+    const open = await this.prisma.order.count({
+      where: { businessId: { in: businessIds }, status: { in: ['PENDING', ...ACTIVE_STATUSES] } },
+    });
+    if (open > 0) throw new ConflictException('El negocio tiene pedidos sin terminar: entrégalos o cancélalos antes');
+  }
+
+  /** Quita el negocio y todo lo que publica. Los pedidos y sus productos se conservan como historial. */
+  async retire(id: string, ownerId: string) {
+    // Por el servicio de eventos, para que se avise a quienes iban a asistir.
+    const events = await this.prisma.event.findMany({
+      where: { businessId: id, status: 'PUBLISHED', ...notEndedWhere() },
+      select: { id: true },
+    });
+    for (const event of events) await this.events.update(event.id, ownerId, 'USER', { status: 'CANCELLED' });
+
+    const now = new Date();
+    await this.prisma.$transaction([
+      this.prisma.event.updateMany({ where: { businessId: id, status: 'DRAFT' }, data: { status: 'CANCELLED' } }),
+      this.prisma.job.updateMany({ where: { businessId: id, status: 'ACTIVE' }, data: { status: 'CLOSED' } }),
+      this.prisma.coupon.updateMany({ where: { businessId: id, status: 'ACTIVE' }, data: { status: 'DISABLED' } }),
+      this.prisma.product.updateMany({ where: { businessId: id, deletedAt: null }, data: { deletedAt: now, isActive: false } }),
+      this.prisma.listing.updateMany({ where: { businessId: id, deletedAt: null }, data: { deletedAt: now } }),
+      this.prisma.business.update({ where: { id }, data: { deletedAt: now, acceptsOrders: false } }),
+    ]);
+    await this.redisService.delPattern('businesses:*');
   }
 
   async follow(businessId: string, userId: string) {

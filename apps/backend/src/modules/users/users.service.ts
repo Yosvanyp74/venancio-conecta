@@ -292,22 +292,6 @@ export class UsersService {
   }
 
   // ──────────────────────────────────────────
-  // ELIMINAR CUENTA (SOFT DELETE)
-  // ──────────────────────────────────────────
-  async deleteAccount(userId: string) {
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: { deletedAt: new Date() },
-    });
-
-    // Limpiar cache
-    await this.redisService.del(`user:${userId}:profile`);
-    await this.redisService.del(`refresh_token:${userId}`);
-
-    return { message: 'Cuenta eliminada correctamente' };
-  }
-
-  // ──────────────────────────────────────────
   // LISTINGS DE UN USUARIO
   // ──────────────────────────────────────────
   async getUserListings(

@@ -24,7 +24,7 @@ export class MessagesService {
 
   async sendMessage(senderId: string, dto: SendMessageDto) {
     const receiver = await this.prisma.user.findUnique({ where: { id: dto.receiverId } });
-    if (!receiver) throw new NotFoundException('Usuario destinatario no encontrado');
+    if (!receiver || receiver.deletedAt) throw new NotFoundException('Usuario destinatario no encontrado');
 
     const message = await this.prisma.message.create({
       data: {

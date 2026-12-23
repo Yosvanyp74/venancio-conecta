@@ -848,8 +848,9 @@
       "passwordChanged": "Senha alterada com sucesso.",
       "passwordChangeFailed": "Não foi possível alterar a senha. Verifique seus dados.",
       "deleteAccountTitle": "Excluir conta",
-      "deleteAccountConfirm": "Tem certeza de que deseja excluir sua conta? Esta ação não pode ser desfeita.",
-      "deleteAccountFailed": "Não foi possível excluir a conta. Tente novamente."
+      "deleteAccountConfirm": "Suas publicações e seu negócio, se tiver um, serão removidos e seus dados pessoais serão apagados. Não é possível desfazer.",
+      "deleteAccountFailed": "Não foi possível excluir a conta. Tente novamente.",
+      "deleteAccountOpenOrders": "Você tem pedidos em aberto, seus ou do seu negócio. Quando terminarem, poderá excluir a conta."
     },
     "password": {
       "title": "Alterar senha",

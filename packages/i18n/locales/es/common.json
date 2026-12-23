@@ -848,8 +848,9 @@
       "passwordChanged": "Contraseña cambiada correctamente.",
       "passwordChangeFailed": "No se pudo cambiar la contraseña. Verifica tus datos.",
       "deleteAccountTitle": "Eliminar cuenta",
-      "deleteAccountConfirm": "¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.",
-      "deleteAccountFailed": "No se pudo eliminar la cuenta. Intenta de nuevo."
+      "deleteAccountConfirm": "Se quitarán tus publicaciones y tu negocio, si tienes uno, y se borrarán tus datos personales. No se puede deshacer.",
+      "deleteAccountFailed": "No se pudo eliminar la cuenta. Intenta de nuevo.",
+      "deleteAccountOpenOrders": "Tienes pedidos sin terminar, tuyos o de tu negocio. Cuando terminen, podrás eliminar la cuenta."
     },
     "password": {
       "title": "Cambiar contraseña",
