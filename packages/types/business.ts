@@ -1,4 +1,4 @@
-import type { BusinessStatus, BusinessType } from './enums';
+import type { BusinessStatus, BusinessType, SubscriptionPlan } from './enums';
 import type { Money, OpeningHours } from './common';
 import type { Category } from './catalog';
 import type { User } from './users';
@@ -45,7 +45,8 @@ export interface Business {
   status: BusinessStatus;
   verifiedAt?: string | null;
   rejectionReason?: string | null;
-  plan?: string;
+  plan?: SubscriptionPlan;
+  planExpiresAt?: string | null;
   // Marketplace (pedidos online)
   acceptsOrders?: boolean;
   hasDelivery?: boolean;

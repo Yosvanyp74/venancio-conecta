@@ -13,6 +13,7 @@ import { getOwnedBusiness } from '../../common/utils/business-access';
 import { RedisService } from '../../redis/redis.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
+import { MonetizationService } from '../monetization/monetization.service';
 import { CreateCouponDto, UpdateCouponDto } from './dto';
 
 @Injectable()
@@ -23,6 +24,7 @@ export class CouponsService {
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
     private readonly cities: CitiesService,
+    private readonly monetization: MonetizationService,
   ) {}
 
   async create(userId: string, dto: CreateCouponDto) {
@@ -33,6 +35,8 @@ export class CouponsService {
     // Verificar código único
     const existing = await this.prisma.coupon.findUnique({ where: { code: dto.code.toUpperCase() } });
     if (existing) throw new ConflictException(`El código "${dto.code}" ya existe`);
+
+    await this.monetization.assertCanAddCoupon(business);
 
     const { startDate, endDate, ...rest } = dto;
     return this.prisma.coupon.create({
@@ -142,7 +146,7 @@ export class CouponsService {
   async update(id: string, userId: string, dto: UpdateCouponDto) {
     const coupon = await this.prisma.coupon.findUnique({
       where: { id },
-      include: { business: { select: { userId: true } } },
+      include: { business: true },
     });
     if (!coupon) throw new NotFoundException('Cupón no encontrado');
     if (coupon.business.userId !== userId) throw new ForbiddenException('No tienes permisos para editar este cupón');
@@ -150,6 +154,10 @@ export class CouponsService {
     const data: any = { ...dto };
     if (dto.startDate) data.startDate = new Date(dto.startDate);
     if (dto.endDate) data.endDate = new Date(dto.endDate);
+
+    // Reactivarlo o alargar uno vencido cuenta como poner uno más.
+    const isLive = (c: { status: string; endDate: Date }) => c.status === 'ACTIVE' && c.endDate > new Date();
+    if (!isLive(coupon) && isLive({ ...coupon, ...data })) await this.monetization.assertCanAddCoupon(coupon.business);
 
     return this.prisma.coupon.update({
       where: { id },

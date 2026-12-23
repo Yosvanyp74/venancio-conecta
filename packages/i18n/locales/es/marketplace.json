@@ -156,7 +156,8 @@
       "coupons": "Cupones",
       "jobs": "Empleos",
       "events": "Eventos",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "plan": "Plan"
     },
     "login": {
       "subtitle": "Panel del comerciante: pedidos, catálogo y promociones",
@@ -341,6 +342,42 @@
       "remote": "Trabajo remoto",
       "phone": "Teléfono",
       "timeFormat": "usa el formato HH:MM (ej. 08:00)"
+    },
+    "plan": {
+      "names": {
+        "FREE": "Gratis",
+        "BASIC": "Básico",
+        "PREMIUM": "Profesional",
+        "ENTERPRISE": "Marketplace"
+      },
+      "title": "Tu plan",
+      "test": "Modo de prueba: solo lo ves tú.",
+      "until": "Vence el {{date}}. Después vuelves al plan gratuito y no se borra nada.",
+      "grace": "Hasta el {{date}} no tienes ningún límite.",
+      "usage": "Lo que usas",
+      "products": "Productos a la venta",
+      "coupons": "Cupones activos",
+      "usageOf": "{{used}} de {{max}}",
+      "usageUnlimited": "{{used}} · sin límite",
+      "over": "Pasas del límite: puedes conservar todo, pero no añadir más.",
+      "orders": "Pedidos en línea",
+      "included": "Incluidos",
+      "notIncluded": "No incluidos",
+      "compare": "Planes disponibles",
+      "current": "Tu plan",
+      "perMonth": "{{price}}/mes",
+      "free": "Gratis",
+      "productsUpTo_one": "{{count}} producto a la venta",
+      "productsUpTo_other": "{{count}} productos a la venta",
+      "productsUnlimited": "Productos sin límite",
+      "couponsUpTo_one": "{{count}} cupón activo",
+      "couponsUpTo_other": "{{count}} cupones activos",
+      "couponsUnlimited": "Cupones sin límite",
+      "withOrders": "Pedidos en línea",
+      "withoutOrders": "Sin pedidos en línea",
+      "contact": "Para cambiar de plan, escríbenos a",
+      "contactSubject": "Cambiar el plan de {{name}}",
+      "off": "Los planes no están activos en este momento."
     }
   },
   "admin": {

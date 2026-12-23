@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -17,6 +18,7 @@ import {
   CreateTeamInvitationDto,
 } from './dto';
 import { DEFAULT_PAGE, DEFAULT_LIMIT } from '../../common/constants';
+import { MONETIZATION_KEY } from '../monetization/monetization.config';
 import { AlertsService } from '../alerts/alerts.service';
 import { freshExpiry } from '../listings/listing-expiry';
 import { localizeCategory } from '../../common/utils/language';
@@ -486,7 +488,13 @@ export class AdminService {
     return config;
   }
 
+  /** La monetización tiene su propia ruta, que comprueba los datos antes de guardar. */
+  private assertEditable(key: string) {
+    if (key === MONETIZATION_KEY) throw new BadRequestException('Usa /monetization/admin para cambiar esta configuración');
+  }
+
   async upsertConfig(dto: UpsertConfigDto, adminId: string) {
+    this.assertEditable(dto.key);
     const saved = await this.prisma.systemConfig.upsert({
       where: { key: dto.key },
       create: {
@@ -506,6 +514,7 @@ export class AdminService {
   }
 
   async deleteConfig(key: string) {
+    this.assertEditable(key);
     const config = await this.prisma.systemConfig.findUnique({ where: { key } });
     if (!config) throw new NotFoundException('Configuración no encontrada');
     await this.prisma.systemConfig.delete({ where: { key } });

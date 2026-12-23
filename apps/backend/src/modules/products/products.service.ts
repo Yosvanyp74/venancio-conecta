@@ -5,13 +5,17 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { DEFAULT_LIMIT, DEFAULT_PAGE, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { getOwnedBusiness } from '../../common/utils/business-access';
+import { MonetizationService } from '../monetization/monetization.service';
 import { AdjustStockDto, CreateProductDto, UpdateProductDto } from './dto';
 
 type AuthUser = { id: string; role: string };
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly monetization: MonetizationService,
+  ) {}
 
   /** Catálogo público de un negocio: solo productos activos de negocios que aceptan pedidos. */
   async findPublic(
@@ -76,13 +80,15 @@ export class ProductsService {
   }
 
   async create(dto: CreateProductDto, user: AuthUser) {
-    await getOwnedBusiness(this.prisma, dto.businessId, user);
+    const business = await getOwnedBusiness(this.prisma, dto.businessId, user);
     this.assertPrices(dto.price, dto.compareAtPrice);
+    if (dto.isActive !== false) await this.monetization.assertCanAddProduct(business);
     return this.prisma.product.create({ data: { ...dto, images: dto.images ?? [] } });
   }
 
   async update(id: string, dto: UpdateProductDto, user: AuthUser) {
-    const product = await this.getOwnedProduct(id, user);
+    const { business, ...product } = await this.getOwnedProduct(id, user);
+    if (dto.isActive && !product.isActive) await this.monetization.assertCanAddProduct(business);
     this.assertPrices(dto.price ?? Number(product.price), dto.compareAtPrice);
     return this.prisma.product.update({ where: { id }, data: dto });
   }
@@ -103,8 +109,8 @@ export class ProductsService {
   private async getOwnedProduct(id: string, user: AuthUser) {
     const product = await this.prisma.product.findFirst({ where: { id, deletedAt: null } });
     if (!product) throw new NotFoundException('Producto no encontrado');
-    await getOwnedBusiness(this.prisma, product.businessId, user);
-    return product;
+    const business = await getOwnedBusiness(this.prisma, product.businessId, user);
+    return { ...product, business };
   }
 
   private assertPrices(price: number, compareAtPrice?: number) {

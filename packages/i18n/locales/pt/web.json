@@ -217,6 +217,61 @@
     },
     "reports": {
       "resolutionTooShort": "Escreva uma resolução com pelo menos 10 caracteres."
+    },
+    "monetization": {
+      "title": "Monetização",
+      "subtitle": "O que é cobrado, desligado até você ativar. As mudanças valem ao salvar.",
+      "save": "Salvar alterações",
+      "saved": "Monetização salva",
+      "switchesTitle": "Interruptores",
+      "plansFeature": "Planos para negócios",
+      "state": {
+        "off": "Desligado",
+        "test": "Teste",
+        "on": "Ativo"
+      },
+      "stateHint": {
+        "off": "Ninguém vê os planos e nenhum negócio tem limites.",
+        "test": "Só os negócios das contas de teste veem os planos, com seus limites.",
+        "on": "Todos os negócios veem seu plano. Os que já existiam seguem sem limites durante o prazo de carência."
+      },
+      "manualHint": "A cobrança automática ainda não está pronta: o comerciante escreve para o e-mail da empresa e você atribui o plano na página do negócio.",
+      "confirmOn": "Os planos serão ativados para todos os negócios e os donos serão avisados. Continuar?",
+      "confirmOff": "Os limites serão removidos e ninguém verá os planos. Continuar?",
+      "activeSince": "Ativo desde {{date}}",
+      "graceDays": "Dias de carência para os negócios que já existem",
+      "testEmails": "Contas de teste",
+      "testEmailsHint": "Um e-mail por linha. Precisam ser contas já cadastradas.",
+      "plansTitle": "Planos",
+      "plansHint": "Deixe um limite vazio para não ter teto.",
+      "plan": "Plano",
+      "price": "Preço por mês (R$)",
+      "maxProducts": "Produtos à venda",
+      "maxCoupons": "Cupons ativos",
+      "onlineOrders": "Pedidos online",
+      "available": "É oferecido",
+      "unlimited": "Sem limite",
+      "ordersWarning": "Os negócios com um plano sem pedidos online deixarão de recebê-los, com um aviso.",
+      "companyTitle": "Dados da empresa",
+      "companyHint": "São obrigatórios para ativar algo pago. Para testar não são necessários.",
+      "legalName": "Razão social",
+      "cnpj": "CNPJ",
+      "address": "Endereço",
+      "email": "E-mail para os comerciantes",
+      "needsCompany": "Complete os dados da empresa antes de ativar os planos.",
+      "assign": {
+        "title": "Plano do negócio",
+        "current": "Plano atual",
+        "until": "até {{date}}",
+        "noExpiry": "sem data de término",
+        "expired": "venceu em {{date}}",
+        "plan": "Novo plano",
+        "lastDay": "Último dia (opcional)",
+        "submit": "Atribuir plano",
+        "saved": "Plano atribuído",
+        "hint": "Use para dar um plano de cortesia ou quando o comerciante pagar por fora. Ao vencer, volta ao grátis e nada é apagado.",
+        "offHint": "Os planos estão desligados: o comerciante ainda não verá."
+      }
     }
   },
   "home": {

@@ -30,6 +30,7 @@ import { SearchModule } from './modules/search/search.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { MonetizationModule } from './modules/monetization/monetization.module';
 import { CitiesModule } from './modules/cities/cities.module';
 import { ProductsModule } from './modules/products/products.module';
 import { OrdersModule } from './modules/orders/orders.module';
@@ -77,6 +78,7 @@ import { AppService } from './app.service';
     ReportsModule,
     AdminModule,
     SettingsModule,
+    MonetizationModule,
     CitiesModule,
     ProductsModule,
     OrdersModule,

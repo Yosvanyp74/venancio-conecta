@@ -1,0 +1,109 @@
+import { SubscriptionPlan } from '@prisma/client';
+import { DAY_MS } from '../listings/listing-expiry';
+
+export const MONETIZATION_KEY = 'monetization.settings';
+
+/** off: nadie lo ve ni se aplica · test: solo las cuentas de prueba · on: todos. */
+export const FEATURE_STATES = ['off', 'test', 'on'] as const;
+export type FeatureState = (typeof FEATURE_STATES)[number];
+
+export const PLAN_IDS = ['FREE', 'BASIC', 'PREMIUM', 'ENTERPRISE'] as const satisfies readonly SubscriptionPlan[];
+
+/** `null` = sin límite. Un campo nuevo solo se añade aquí si el servidor lo aplica. */
+export interface PlanConfig {
+  plan: SubscriptionPlan;
+  price: number;
+  maxProducts: number | null;
+  maxCoupons: number | null;
+  onlineOrders: boolean;
+  /** Se ofrece a los comercios. Quien ya lo tenga lo conserva aunque se retire. */
+  available: boolean;
+}
+
+export interface CompanyData {
+  legalName: string;
+  cnpj: string;
+  address: string;
+  email: string;
+}
+
+export interface MonetizationSettings {
+  features: { plans: FeatureState };
+  /** Cuándo pasó `plans` a «on»: desde ahí corre el plazo de gracia. */
+  plansActivatedAt: string | null;
+  graceDays: number;
+  testUserIds: string[];
+  company: CompanyData;
+  plans: PlanConfig[];
+}
+
+// Precios y límites de docs/negocio. Los pedidos con pago al recibir quedan en todos los planes.
+export const DEFAULT_MONETIZATION: MonetizationSettings = {
+  features: { plans: 'off' },
+  plansActivatedAt: null,
+  graceDays: 30,
+  testUserIds: [],
+  company: { legalName: '', cnpj: '', address: '', email: '' },
+  plans: [
+    { plan: 'FREE', price: 0, maxProducts: 5, maxCoupons: 1, onlineOrders: true, available: true },
+    { plan: 'BASIC', price: 49, maxProducts: 30, maxCoupons: 5, onlineOrders: true, available: true },
+    { plan: 'PREMIUM', price: 129, maxProducts: null, maxCoupons: null, onlineOrders: true, available: true },
+    // Su ventaja es el pago en línea, que aún no existe: no se ofrece.
+    { plan: 'ENTERPRISE', price: 249, maxProducts: null, maxCoupons: null, onlineOrders: true, available: false },
+  ],
+};
+
+export function withDefaults(stored: Partial<MonetizationSettings> | null | undefined): MonetizationSettings {
+  const d = DEFAULT_MONETIZATION;
+  return {
+    ...d,
+    ...stored,
+    features: { ...d.features, ...stored?.features },
+    company: { ...d.company, ...stored?.company },
+    plans: d.plans.map((p) => ({ ...p, ...stored?.plans?.find((s) => s.plan === p.plan) })),
+  };
+}
+
+/** CNPJ sin puntuación. Desde julio de 2026 los nuevos pueden llevar letras (menos los dos dígitos finales). */
+export const cleanCnpj = (value: string) => value.replace(/[.\-/\s]/g, '').toUpperCase();
+
+export function isValidCnpj(value: string): boolean {
+  const cnpj = cleanCnpj(value);
+  if (!/^[0-9A-Z]{12}\d{2}$/.test(cnpj) || /^(.)\1+$/.test(cnpj)) return false;
+  const digit = (length: number) => {
+    let sum = 0;
+    for (let i = length - 1, weight = 2; i >= 0; i--, weight = weight === 9 ? 2 : weight + 1) {
+      sum += (cnpj.charCodeAt(i) - 48) * weight;
+    }
+    const rest = sum % 11;
+    return rest < 2 ? 0 : 11 - rest;
+  };
+  return digit(12) === Number(cnpj[12]) && digit(13) === Number(cnpj[13]);
+}
+
+type PlannedBusiness = { userId: string; plan: SubscriptionPlan; planExpiresAt: Date | null; createdAt: Date };
+
+/** Un plan vencido vuelve a ser el gratuito. */
+export function currentPlan(business: Pick<PlannedBusiness, 'plan' | 'planExpiresAt'>, now = new Date()): SubscriptionPlan {
+  return business.planExpiresAt && business.planExpiresAt <= now ? 'FREE' : business.plan;
+}
+
+/** ¿Hay planes para este negocio? Con «test», solo si su dueño es una cuenta de prueba. */
+export function plansApply(s: MonetizationSettings, business: Pick<PlannedBusiness, 'userId'>): boolean {
+  return s.features.plans === 'on' || (s.features.plans === 'test' && s.testUserIds.includes(business.userId));
+}
+
+/** Los negocios anteriores a la activación siguen sin límites hasta esta fecha; `null` si ya pasó o no les toca. */
+export function graceUntil(s: MonetizationSettings, business: Pick<PlannedBusiness, 'createdAt'>, now = new Date()): Date | null {
+  if (s.features.plans !== 'on' || !s.plansActivatedAt) return null;
+  const activatedAt = new Date(s.plansActivatedAt);
+  const until = new Date(activatedAt.getTime() + s.graceDays * DAY_MS);
+  return business.createdAt < activatedAt && now < until ? until : null;
+}
+
+/** Límites que hay que aplicar ahora mismo; `null` si no hay ninguno. */
+export function activeLimits(s: MonetizationSettings, business: PlannedBusiness, now = new Date()): PlanConfig | null {
+  if (!plansApply(s, business) || graceUntil(s, business, now)) return null;
+  const plan = currentPlan(business, now);
+  return s.plans.find((p) => p.plan === plan)!;
+}

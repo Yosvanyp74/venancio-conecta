@@ -13,6 +13,7 @@ import { CreateBusinessDto, UpdateBusinessDto, VerifyBusinessDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
 import { businessTextSearch } from '../../common/utils/text-search';
 import { withDescendants } from '../../common/utils/category-tree';
+import { MonetizationService } from '../monetization/monetization.service';
 import { CitiesService } from '../cities/cities.service';
 import { EventsService } from '../events/events.service';
 import { ACTIVE_STATUSES } from '../orders/order-status';
@@ -27,6 +28,7 @@ export class BusinessesService {
     private readonly redisService: RedisService,
     private readonly cities: CitiesService,
     private readonly events: EventsService,
+    private readonly monetization: MonetizationService,
   ) {}
 
   async create(userId: string, dto: CreateBusinessDto) {
@@ -201,6 +203,8 @@ export class BusinessesService {
     if (business.userId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenException('No tienes permisos para editar este negocio');
     }
+
+    if (dto.acceptsOrders && !business.acceptsOrders) await this.monetization.assertCanTakeOrders(business);
 
     // Verificar slug si cambió
     if (dto.slug && dto.slug !== business.slug) {

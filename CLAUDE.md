@@ -49,7 +49,7 @@ Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm andro
 
 ## Backend
 
-- Módulos en `apps/backend/src/modules/`: admin, alerts, auth, businesses, categories, cities, coupons, events, jobs, listings, messages, notifications, orders, payments (solo DTOs, sin implementar), products, reports, reviews, search, settings, uploads, users, utilities. Cada uno con controller/service/dto.
+- Módulos en `apps/backend/src/modules/`: admin, alerts, auth, businesses, categories, cities, coupons, events, jobs, listings, messages, monetization, notifications, orders, payments (solo DTOs, sin implementar), products, reports, reviews, search, settings, uploads, users, utilities. Cada uno con controller/service/dto.
 - Código transversal en `src/common` (guards, decorators, filters, interceptors, pipes, utils); config tipada en `src/config`.
 - Esquema de datos en `apps/backend/prisma/schema.prisma`: tras cambiarlo, crear migración con `pnpm prisma migrate dev` y mantener `seed.ts` coherente.
 - Auth con JWT + Passport; validación con class-validator.
@@ -124,6 +124,13 @@ Idioma por defecto `pt` (Brasil), también `es`. Traducciones en `packages/i18n/
 ## Equipo del admin
 
 No hay servicio de correo: `POST /admin/team/invitations` crea la invitación y devuelve un enlace (`/register?invite=TOKEN&email=…`) que el admin comparte a mano. El token solo sirve para ese email, vence a los 7 días y al registrarse con él el usuario recibe el rol. Los ajustes de plataforma viven en `system_config` (clave `platform.settings`) y los lee `SettingsService` (caché en Redis, se invalida al guardar). Hoy se aplican `autoApproveListings` (si es `false`, las publicaciones nuevas quedan en `PENDING_APPROVAL`) y `maxImagesPerListing`; `GET /settings/public` expone los datos públicos. Un ajuste nuevo solo debe aparecer en el panel si el backend lo aplica.
+
+## Monetización (apagada)
+
+- La app sale gratis; lo que se cobra nace apagado y lo enciende un ADMIN en web-admin → Monetización, sin publicar código. Cada función tiene un estado `off | test | on` en `system_config` (`monetization.settings`, solo por `PUT /monetization/admin`): apagada no se ve ni se aplica (nada de «próximamente»), en `test` solo para las cuentas elegidas. Para `on` hacen falta los datos de la empresa con CNPJ válido (también los alfanuméricos). Una función o un límite nuevo solo se añade si el servidor lo aplica.
+- Planes de negocio (`Business.plan` + `planExpiresAt`; vencido = gratuito): la lógica pura está en `monetization/monetization.config.ts` (`activeLimits`) y los límites se comprueban con `MonetizationService.assertCan…` al crear o reactivar productos y cupones y al activar los pedidos. Pasarse del límite nunca borra ni oculta nada. Al encenderlos, los negocios que ya existían tienen `graceDays` de gracia. `PlanWatchService` (cada hora, de 9 a 20 h) avisa y cierra los pedidos en línea a quien su plan no los incluye.
+- El ADMIN asigna planes a mano en la ficha del negocio (cortesía o pago por fuera); aún no hay cobro automático.
+- El comerciante los ve en web-business (`/plan`, `usePlan`) y en el móvil (`MerchantPlanScreen`), solo si `enabled`. En el móvil sin precios ni compra: las tiendas exigen su propio pago para lo digital.
 
 ## Errores
 

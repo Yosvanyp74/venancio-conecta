@@ -81,3 +81,6 @@ export const OrderStatus = make([
   'PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED',
 ] as const);
 export type OrderStatus = keyof typeof OrderStatus;
+
+export const SubscriptionPlan = make(['FREE', 'BASIC', 'PREMIUM', 'ENTERPRISE'] as const);
+export type SubscriptionPlan = keyof typeof SubscriptionPlan;

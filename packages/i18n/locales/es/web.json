@@ -217,6 +217,61 @@
     },
     "reports": {
       "resolutionTooShort": "Escribe una resolución de al menos 10 caracteres."
+    },
+    "monetization": {
+      "title": "Monetización",
+      "subtitle": "Lo que se cobra, apagado hasta que lo enciendas. Los cambios se aplican al guardar.",
+      "save": "Guardar cambios",
+      "saved": "Monetización guardada",
+      "switchesTitle": "Interruptores",
+      "plansFeature": "Planes para negocios",
+      "state": {
+        "off": "Apagado",
+        "test": "Prueba",
+        "on": "Activo"
+      },
+      "stateHint": {
+        "off": "Nadie ve los planes y ningún negocio tiene límites.",
+        "test": "Solo los ven, con sus límites, los negocios de las cuentas de prueba.",
+        "on": "Todos los negocios ven su plan. Los que ya existían siguen sin límites durante el plazo de gracia."
+      },
+      "manualHint": "El cobro automático aún no está hecho: el comercio te escribe al correo de la empresa y tú le asignas el plan desde la ficha de su negocio.",
+      "confirmOn": "Se activarán los planes para todos los negocios y se avisará a sus dueños. ¿Continuar?",
+      "confirmOff": "Se quitarán los límites y nadie verá los planes. ¿Continuar?",
+      "activeSince": "Activo desde el {{date}}",
+      "graceDays": "Días de gracia para los negocios que ya existen",
+      "testEmails": "Cuentas de prueba",
+      "testEmailsHint": "Un correo por línea. Tienen que ser cuentas ya registradas.",
+      "plansTitle": "Planes",
+      "plansHint": "Deja vacío un límite para que no tenga tope.",
+      "plan": "Plan",
+      "price": "Precio al mes (R$)",
+      "maxProducts": "Productos a la venta",
+      "maxCoupons": "Cupones activos",
+      "onlineOrders": "Pedidos en línea",
+      "available": "Se ofrece",
+      "unlimited": "Sin límite",
+      "ordersWarning": "Los negocios con un plan sin pedidos en línea dejarán de recibirlos, con un aviso.",
+      "companyTitle": "Datos de la empresa",
+      "companyHint": "Son obligatorios para activar algo de pago. Para probar no hacen falta.",
+      "legalName": "Razón social",
+      "cnpj": "CNPJ",
+      "address": "Dirección",
+      "email": "Correo para los comercios",
+      "needsCompany": "Completa los datos de la empresa antes de activar los planes.",
+      "assign": {
+        "title": "Plan del negocio",
+        "current": "Plan actual",
+        "until": "hasta el {{date}}",
+        "noExpiry": "sin fecha de fin",
+        "expired": "venció el {{date}}",
+        "plan": "Plan nuevo",
+        "lastDay": "Último día (opcional)",
+        "submit": "Asignar plan",
+        "saved": "Plan asignado",
+        "hint": "Úsalo para regalar un plan o cuando el comercio te pague por fuera. Al vencer vuelve al gratuito y no se borra nada.",
+        "offHint": "Los planes están apagados: el comercio aún no lo verá."
+      }
     }
   },
   "home": {
