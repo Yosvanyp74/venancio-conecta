@@ -19,6 +19,9 @@ export const authApi = {
   login: async (email: string, password: string): Promise<AuthResponse> =>
     (await apiClient.post('/auth/login', { email, password })).data,
   me: async (): Promise<User> => (await apiClient.get('/auth/me')).data,
+  setLanguage: async (language: 'pt' | 'es') => {
+    await apiClient.patch('/users/profile', { language });
+  },
   logout: async () => {
     await apiClient.post('/auth/logout');
   },
