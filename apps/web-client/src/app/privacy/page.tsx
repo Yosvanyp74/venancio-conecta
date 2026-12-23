@@ -1,5 +1,5 @@
-import { ComingSoonPage } from '@/components/common/ComingSoonPage';
+import { LegalPage } from '@/components/common/LegalPage';
 
 export default function Page() {
-  return <ComingSoonPage titleKey="web.pages.privacyTitle" />;
+  return <LegalPage doc="privacy" />;
 }

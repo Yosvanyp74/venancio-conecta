@@ -1,0 +1,89 @@
+{
+  "draft": "Borrador en revisión: todavía no es la versión definitiva.",
+  "contact": "Contacto",
+  "contactEmpty": "Pronto publicaremos aquí el correo de contacto.",
+  "docs": {
+    "terms": {
+      "title": "Términos y condiciones",
+      "sections": [
+        {
+          "title": "Qué es {{name}}",
+          "body": "{{name}} es un punto de encuentro para las personas y los negocios de {{city}}: anuncios, tiendas, empleos, eventos y cupones. Conecta a las partes, pero no vende los productos ni presta los servicios que se publican."
+        },
+        {
+          "title": "Tu cuenta",
+          "body": "Puedes mirar sin cuenta. Para publicar, comprar o escribir a otras personas necesitas una, con datos verdaderos. Cuida tu contraseña: lo que se haga con tu cuenta se considera hecho por ti."
+        },
+        {
+          "title": "Lo que publicas",
+          "body": "Eres responsable de tus anuncios, fotos y mensajes. Lo que ofreces debe existir, ser tuyo o poder ofrecerse, y estar bien descrito. Los anuncios caducan a los 30 días y puedes renovarlos."
+        },
+        {
+          "title": "Lo que no se permite",
+          "body": "No se permite publicar nada ilegal, engañoso, ofensivo o que discrimine, ni enviar publicidad repetida, hacerse pasar por otra persona o usar los datos de otros para fines distintos del contacto."
+        },
+        {
+          "title": "Pedidos y pagos",
+          "body": "Cada pedido es un acuerdo entre quien compra y el negocio. Se paga directamente al negocio al retirar o recibir el pedido: {{name}} no cobra ni guarda dinero. Los cambios y devoluciones se tratan con el negocio, sin perjuicio de tus derechos como consumidor."
+        },
+        {
+          "title": "Empleos y trabajos por días",
+          "body": "Las condiciones, el pago y la seguridad del trabajo los acuerdan quien contrata y quien trabaja. {{name}} no es parte de ese acuerdo ni garantiza que se cumpla."
+        },
+        {
+          "title": "Información de utilidad pública",
+          "body": "Las farmacias de guardia, los horarios de ómnibus y los teléfonos pueden cambiar sin aviso. Confírmalos cuando sea importante."
+        },
+        {
+          "title": "Moderación",
+          "body": "Podemos revisar, ocultar o quitar publicaciones y suspender cuentas que no cumplan estas reglas. Si ves algo que no corresponde, avísanos."
+        },
+        {
+          "title": "Cambios y ley aplicable",
+          "body": "Podemos actualizar estos términos y publicaremos aquí la versión vigente. Se aplican las leyes de Brasil."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "sections": [
+        {
+          "title": "Qué datos guardamos",
+          "body": "Los de tu cuenta (nombre, correo, contraseña cifrada y, si los das, teléfono, foto, ciudad, barrio y descripción) y lo que haces en la app: publicaciones, mensajes, pedidos, postulaciones, favoritos, alertas, valoraciones y búsquedas."
+        },
+        {
+          "title": "Para qué los usamos",
+          "body": "Para que la app funcione: mostrar tus publicaciones, tramitar pedidos y postulaciones, enviarte avisos, mejorar las búsquedas y evitar abusos."
+        },
+        {
+          "title": "Qué ven los demás",
+          "body": "Tu perfil público muestra nombre, foto, ciudad, descripción, valoración y anuncios activos. No muestra tu correo ni tu teléfono."
+        },
+        {
+          "title": "Qué ve un negocio",
+          "body": "Si haces un pedido, el negocio ve tu nombre y el teléfono y la dirección que indiques. Si te postulas a un empleo de un negocio, este ve también tu correo y tu teléfono. En los trabajos por días entre particulares no se muestran: el contacto es por el chat."
+        },
+        {
+          "title": "Ubicación, fotos y calendario",
+          "body": "La ubicación solo se pide al registrar un negocio, para situarlo en el mapa. Al subir una foto borramos los datos ocultos que indican dónde se tomó. El calendario solo se usa si guardas un evento en él."
+        },
+        {
+          "title": "Servicios de terceros",
+          "body": "Los avisos al teléfono se envían a través de Expo y de los servicios de Apple o Google. Si abres una dirección en el mapa, se aplica la política de esa aplicación."
+        },
+        {
+          "title": "Tus derechos",
+          "body": "La ley brasileña de protección de datos (LGPD) te permite pedir una copia de tus datos, corregirlos o solicitar que se borren. Muchos puedes cambiarlos tú en tu perfil; para lo demás, escríbenos."
+        },
+        {
+          "title": "Si eliminas tu cuenta",
+          "body": "Se quitan tus publicaciones y tu negocio, y se borran tu correo, teléfono, dirección, fotos y el resto de tus datos personales. Se conservan sin tu nombre los pedidos, las valoraciones que diste y los mensajes que enviaste, porque también son de otras personas. Si tienes pedidos en curso, primero deben terminar. Lo borrado no se puede recuperar."
+        },
+        {
+          "title": "Cambios",
+          "body": "Si cambiamos esta política, publicaremos aquí la versión vigente."
+        }
+      ]
+    }
+  }
+}

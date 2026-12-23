@@ -14,16 +14,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import type { StackNavigationProp } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
 
 import { usersApi } from '@/api/users';
 import { useAuthStore } from '@/store/authStore';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import type { ProfileStackParamList } from '@/types';
 
 function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { t, i18n } = useTranslation();
-  const navigation = useNavigation();
+  const navigation = useNavigation<StackNavigationProp<ProfileStackParamList, 'Settings'>>();
   const { user, setUser, logout } = useAuthStore();
 
   const notificationsEnabled = user?.notificationsEnabled ?? true;
@@ -262,13 +264,13 @@ function SettingsScreen() {
             <Text style={styles.rowValue}>1.0.0</Text>
           </View>
           <View style={styles.divider} />
-          <TouchableOpacity style={styles.row}>
+          <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('Legal', { doc: 'terms' })}>
             <Ionicons name="document-text-outline" size={20} color={colors.text} />
             <Text style={styles.rowLabel}>{t('common.mobileSettings.actions.terms')}</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
           <View style={styles.divider} />
-          <TouchableOpacity style={styles.row}>
+          <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('Legal', { doc: 'privacy' })}>
             <Ionicons name="shield-checkmark-outline" size={20} color={colors.text} />
             <Text style={styles.rowLabel}>{t('common.mobileSettings.actions.privacy')}</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />

@@ -76,6 +76,7 @@ export type ProfileStackParamList = {
   Favorites: undefined;
   Alerts: undefined;
   Settings: undefined;
+  Legal: { doc: 'terms' | 'privacy' };
   Notifications: undefined;
   CreateListing: undefined;
   CreateBusiness: undefined;

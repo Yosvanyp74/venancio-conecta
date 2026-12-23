@@ -52,6 +52,7 @@ import EditProfileScreen from '@/screens/profile/EditProfileScreen';
 import MyListingsScreen from '@/screens/profile/MyListingsScreen';
 import FavoritesScreen from '@/screens/profile/FavoritesScreen';
 import SettingsScreen from '@/screens/profile/SettingsScreen';
+import LegalScreen from '@/screens/profile/LegalScreen';
 import NotificationsScreen from '@/screens/profile/NotificationsScreen';
 import CreateBusinessScreen from '@/screens/profile/CreateBusinessScreen';
 import CartScreen from '@/screens/marketplace/CartScreen';
@@ -161,6 +162,7 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="Favorites" component={FavoritesScreen} />
     <ProfileStack.Screen name="Alerts" component={AlertsScreen} />
     <ProfileStack.Screen name="Settings" component={SettingsScreen} />
+    <ProfileStack.Screen name="Legal" component={LegalScreen} />
     <ProfileStack.Screen name="Notifications" component={NotificationsScreen} />
     <ProfileStack.Screen name="CreateListing" component={CreateListingScreen} />
     <ProfileStack.Screen name="CreateBusiness" component={CreateBusinessScreen} />

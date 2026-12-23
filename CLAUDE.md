@@ -119,7 +119,7 @@ Logo (pin con dos hojas) en `packages/brand/logo/*.svg`; los PNG de `apps/mobile
 
 ## i18n
 
-Idioma por defecto `pt` (Brasil), también `es`. Traducciones en `packages/i18n/locales/{es,pt}/*.json`; el namespace `mobile` es de la app móvil, `web` de las webs y `marketplace` de todo lo de pedidos/catálogo/carrito/panel del comerciante (compartido por las cuatro apps). Claves con punto: `t('mobile.login.title')`, `t('web.jobs.title')`. El idioma en uso se guarda en la cuenta (`User.language`, el de los avisos) con `useSyncLanguage`, en el móvil, web-client y web-business: manda la última app usada. Toda cadena nueva va en **ambos** idiomas; los esquemas zod se construyen con `t` (ver `makeLoginSchema`).
+Idioma por defecto `pt` (Brasil), también `es`. Traducciones en `packages/i18n/locales/{es,pt}/*.json`; el namespace `mobile` es de la app móvil, `web` de las webs y `marketplace` de todo lo de pedidos/catálogo/carrito/panel del comerciante (compartido por las cuatro apps). `legal` son los Términos y la Privacidad (web `/terms` y `/privacy`, móvil `LegalScreen`): si cambia qué datos se guardan o quién los ve, actualizarlos. Claves con punto: `t('mobile.login.title')`, `t('web.jobs.title')`. El idioma en uso se guarda en la cuenta (`User.language`, el de los avisos) con `useSyncLanguage`, en el móvil, web-client y web-business: manda la última app usada. Toda cadena nueva va en **ambos** idiomas; los esquemas zod se construyen con `t` (ver `makeLoginSchema`).
 
 ## Equipo del admin
 
