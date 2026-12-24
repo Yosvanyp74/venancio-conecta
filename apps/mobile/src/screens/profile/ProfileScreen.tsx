@@ -10,8 +10,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { useQuery } from '@tanstack/react-query';
 import type { StackNavigationProp } from '@react-navigation/stack';
 
+import { merchantPlanApi } from '@/api/merchant';
+import { useCurrentBusiness } from '@/hooks/useMerchant';
 import { useAuthStore } from '@/store/authStore';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { fullName, getInitials } from '@/utils/format';
@@ -34,6 +37,7 @@ const menuItems: MenuItem[] = [
   { icon: 'heart-outline', labelKey: 'mobile.profile.favorites', screen: 'Favorites' },
   { icon: 'add-circle-outline', labelKey: 'mobile.profile.createListing', screen: 'CreateListing' },
   { icon: 'storefront-outline', labelKey: 'mobile.profile.createBusiness', screen: 'CreateBusiness' },
+  { icon: 'diamond-outline', labelKey: 'marketplace.merchant.plan.offerTitle', screen: 'Plans' },
   { icon: 'notifications-outline', labelKey: 'mobile.profile.notifications', screen: 'Notifications' },
   { icon: 'settings-outline', labelKey: 'mobile.profile.settings', screen: 'Settings' },
   { icon: 'create-outline', labelKey: 'mobile.profile.editProfile', screen: 'EditProfile' },
@@ -43,6 +47,24 @@ function ProfileScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { user, logout } = useAuthStore();
+  const { business, isSuccess: businessesLoaded } = useCurrentBusiness();
+  // Los planes solo aparecen si se venden en la app: con negocio, el suyo; sin él, los que se ofrecen.
+  const { data: plan } = useQuery({
+    queryKey: ['merchant', 'plan', business?.id],
+    queryFn: () => merchantPlanApi.get(business!.id),
+    enabled: !!business,
+  });
+  const { data: offer } = useQuery({
+    queryKey: ['plan-offer', user?.id],
+    queryFn: merchantPlanApi.offer,
+    enabled: !!user && businessesLoaded && !business,
+  });
+  const showPlans = business ? !!plan?.enabled && plan.mobile : !!offer?.enabled;
+  const items = menuItems.filter((item) => item.screen !== 'Plans' || showPlans);
+  const open = (screen: MenuItem['screen']) => {
+    if (screen === 'Plans' && business) return (navigation as any).navigate('BusinessTab', { screen: 'MerchantPlan', initial: false });
+    navigation.navigate(screen as any);
+  };
 
   const handleLogout = () => {
     Alert.alert(
@@ -113,11 +135,11 @@ function ProfileScreen() {
 
       {/* Menu Items */}
       <View style={styles.menuContainer}>
-        {menuItems.map((item) => (
+        {items.map((item) => (
           <TouchableOpacity
             key={item.screen}
             style={styles.menuItem}
-            onPress={() => navigation.navigate(item.screen as any)}
+            onPress={() => open(item.screen)}
             activeOpacity={0.7}
           >
             <View style={styles.menuIconContainer}>

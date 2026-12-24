@@ -12,7 +12,8 @@ import type {
   Page,
   ProductInput,
 } from '@/types/merchant';
-import type { BusinessPlan, Event, OrderStatus } from '@/types';
+import { webUrl } from '@/utils/constants';
+import type { BusinessPlan, Event, OpenedPayment, OrderStatus, PaymentAppLink, PlanOffer, SubscriptionPlan } from '@/types';
 
 export const merchantBusinessApi = {
   mine: async (): Promise<MerchantBusiness[]> => (await apiClient.get('/businesses/mine')).data,
@@ -22,6 +23,14 @@ export const merchantBusinessApi = {
 
 export const merchantPlanApi = {
   get: async (businessId: string): Promise<BusinessPlan> => (await apiClient.get(`/monetization/plans/${businessId}`)).data,
+  /** Para quien aún no tiene negocio. */
+  offer: async (): Promise<PlanOffer> => (await apiClient.get('/monetization/plans')).data,
+  /** Abre el pago de un mes; se paga en `paymentUrl`. */
+  buy: async (businessId: string, plan: SubscriptionPlan): Promise<OpenedPayment> => (await apiClient.post('/payments/plan', { businessId, plan })).data,
+  paymentUrl: async (id: string): Promise<string> => webUrl(((await apiClient.post(`/payments/${id}/app-link`)).data as PaymentAppLink).url),
+  cancelRenewal: async (businessId: string): Promise<void> => {
+    await apiClient.post(`/payments/subscription/${businessId}/cancel`);
+  },
 };
 
 export const merchantOrdersApi = {

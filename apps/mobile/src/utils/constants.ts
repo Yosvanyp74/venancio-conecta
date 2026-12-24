@@ -13,6 +13,9 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL || `http://${devHost ?? '
 export const CITY_SLUG = process.env.EXPO_PUBLIC_CITY || 'venancio-aires';
 export const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || API_URL.replace(/\/api\/?$/, '');
 
+/** Dirección de una de nuestras webs que da el servidor: en desarrollo viene con «localhost», que en el teléfono no es el Mac. */
+export const webUrl = (url: string) => (devHost ? url.replace('//localhost:', `//${devHost}:`) : url);
+
 export const PAGINATION = {
   DEFAULT_LIMIT: 20,
 };

@@ -71,6 +71,8 @@ import MerchantJobsScreen from '@/screens/merchant/MerchantJobsScreen';
 import MerchantJobFormScreen from '@/screens/merchant/MerchantJobFormScreen';
 import MerchantApplicationsScreen from '@/screens/merchant/MerchantApplicationsScreen';
 import MerchantPlanScreen from '@/screens/merchant/MerchantPlanScreen';
+import PaymentScreen from '@/screens/merchant/PaymentScreen';
+import PlansScreen from '@/screens/profile/PlansScreen';
 import MerchantSettingsScreen from '@/screens/merchant/MerchantSettingsScreen';
 
 // ============================================
@@ -169,6 +171,7 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="Notifications" component={NotificationsScreen} />
     <ProfileStack.Screen name="CreateListing" component={CreateListingScreen} />
     <ProfileStack.Screen name="CreateBusiness" component={CreateBusinessScreen} />
+    <ProfileStack.Screen name="Plans" component={PlansScreen} />
     <ProfileStack.Screen name="MyOrders" component={MyOrdersScreen} />
     <ProfileStack.Screen name="Cart" component={CartScreen as any} />
     <ProfileStack.Screen name="OrderDetail" component={OrderDetailScreen as any} />
@@ -195,6 +198,7 @@ const MerchantStackNavigator: React.FC = () => (
     <MerchantStack.Screen name="MerchantEvents" component={MerchantEventsScreen} />
     <MerchantStack.Screen name="MerchantEventForm" component={MerchantEventFormScreen} />
     <MerchantStack.Screen name="MerchantPlan" component={MerchantPlanScreen} />
+    <MerchantStack.Screen name="MerchantPayment" component={PaymentScreen} />
     <MerchantStack.Screen name="MerchantSettings" component={MerchantSettingsScreen} />
   </MerchantStack.Navigator>
 );

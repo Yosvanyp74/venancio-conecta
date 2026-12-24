@@ -35,6 +35,7 @@ export type { EventPeriod } from '@shared/types';
 export type MerchantStackParamList = {
   MerchantHome: undefined;
   MerchantPlan: undefined;
+  MerchantPayment: { id: string };
   MerchantOrders: undefined;
   MerchantOrderDetail: { id: string };
   MerchantProducts: undefined;
