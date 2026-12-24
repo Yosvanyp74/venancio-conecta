@@ -13,7 +13,7 @@ import type {
   ProductInput,
 } from '@/types/merchant';
 import { webUrl } from '@/utils/constants';
-import type { BusinessPlan, Event, OpenedPayment, OrderStatus, PaymentAppLink, PlanOffer, SubscriptionPlan } from '@/types';
+import type { BannerPlacement, BusinessAds, BusinessPlan, Event, OpenedPayment, OrderStatus, PaymentAppLink, PlanOffer, SubscriptionPlan } from '@/types';
 
 export const merchantBusinessApi = {
   mine: async (): Promise<MerchantBusiness[]> => (await apiClient.get('/businesses/mine')).data,
@@ -25,13 +25,22 @@ export const merchantPlanApi = {
   get: async (businessId: string): Promise<BusinessPlan> => (await apiClient.get(`/monetization/plans/${businessId}`)).data,
   /** Para quien aún no tiene negocio. */
   offer: async (): Promise<PlanOffer> => (await apiClient.get('/monetization/plans')).data,
-  /** Abre el pago de un mes; se paga en `paymentUrl`. */
+  /** Abre el pago de un mes; se paga en la pantalla `Payment`. */
   buy: async (businessId: string, plan: SubscriptionPlan): Promise<OpenedPayment> => (await apiClient.post('/payments/plan', { businessId, plan })).data,
-  paymentUrl: async (id: string): Promise<string> => webUrl(((await apiClient.post(`/payments/${id}/app-link`)).data as PaymentAppLink).url),
   cancelRenewal: async (businessId: string): Promise<void> => {
     await apiClient.post(`/payments/subscription/${businessId}/cancel`);
   },
 };
+
+export const merchantAdsApi = {
+  get: async (businessId: string): Promise<BusinessAds> => (await apiClient.get(`/ads/business/${businessId}`)).data,
+  buyBanner: async (data: {
+    businessId: string; title: string; image: string; link: string | null; placement: BannerPlacement; firstDay: string; weeks: number;
+  }): Promise<OpenedPayment> => (await apiClient.post('/payments/banner', data)).data,
+};
+
+/** Página para pagar algo ya abierto (plan, destacado o banner), con una clave temporal. */
+export const paymentUrl = async (id: string): Promise<string> => webUrl(((await apiClient.post(`/payments/${id}/app-link`)).data as PaymentAppLink).url);
 
 export const merchantOrdersApi = {
   summary: async (businessId: string): Promise<MerchantSummary> =>
@@ -93,10 +102,12 @@ export const merchantEventsApi = {
     (await apiClient.patch(`/events/${id}`, data)).data,
 };
 
+export type MerchantImageFolder = 'products' | 'businesses' | 'events' | 'banners';
+
 /** Sube una imagen local (uri del selector) y devuelve la URL pública. */
 export async function uploadMerchantImage(
   asset: PickedImage,
-  folder: 'products' | 'businesses' | 'events',
+  folder: MerchantImageFolder,
 ): Promise<string> {
   const form = new FormData();
   form.append('file', (await prepareImage(asset)) as any);

@@ -4,21 +4,24 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '@/api/marketplace';
-import { uploadMerchantImage } from '@/api/merchant';
+import { uploadMerchantImage, type MerchantImageFolder } from '@/api/merchant';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 interface Props {
   value: string[];
   onChange: (urls: string[]) => void;
-  folder: 'products' | 'businesses' | 'events';
+  folder: MerchantImageFolder;
   max?: number;
   size?: number;
+  /** Con él, la foto ocupa todo el ancho y se ve recortada a esa proporción. */
+  aspectRatio?: number;
 }
 
 /** Elige fotos de la galería, las sube al instante y guarda sus URLs. */
-export default function ImagePickerField({ value, onChange, folder, max = 5, size = 84 }: Props) {
+export default function ImagePickerField({ value, onChange, folder, max = 5, size = 84, aspectRatio }: Props) {
   const { t } = useTranslation();
   const [uploading, setUploading] = useState(false);
+  const box = aspectRatio ? ({ width: '100%', aspectRatio } as const) : { width: size, height: size };
 
   const add = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -50,8 +53,8 @@ export default function ImagePickerField({ value, onChange, folder, max = 5, siz
   return (
     <View style={styles.row}>
       {value.map((url, i) => (
-        <View key={url} style={{ width: size, height: size }}>
-          <Image source={{ uri: url }} style={[styles.img, { width: size, height: size }]} />
+        <View key={url} style={box}>
+          <Image source={{ uri: url }} style={[styles.img, box]} />
           <TouchableOpacity
             style={styles.remove}
             onPress={() => onChange(value.filter((_, j) => j !== i))}
@@ -63,7 +66,7 @@ export default function ImagePickerField({ value, onChange, folder, max = 5, siz
         </View>
       ))}
       {value.length < max && (
-        <TouchableOpacity style={[styles.add, { width: size, height: size }]} onPress={add} disabled={uploading} accessibilityRole="button">
+        <TouchableOpacity style={[styles.add, box]} onPress={add} disabled={uploading} accessibilityRole="button">
           {uploading ? (
             <ActivityIndicator color={colors.primary} />
           ) : (

@@ -7,6 +7,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '@/api/marketplace';
 import { merchantJobsApi } from '@/api/merchant';
+import HighlightButton from '@/components/ads/HighlightButton';
 import ErrorState from '@/components/common/ErrorState';
 import ScreenHeader from '@/components/marketplace/ScreenHeader';
 import { Chips, Fab } from '@/components/merchant/ui';
@@ -86,6 +87,7 @@ export default function MerchantJobsScreen({ navigation }: Props) {
                   </TouchableOpacity>
                 )}
               </View>
+              <HighlightButton kind="job" item={j} published={j.status === 'ACTIVE' && (!j.expiresAt || new Date(j.expiresAt) > new Date())} />
             </View>
           )}
         />

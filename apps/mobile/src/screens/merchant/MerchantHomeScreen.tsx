@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { StackScreenProps } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
-import { merchantOrdersApi, merchantPlanApi } from '@/api/merchant';
+import { merchantAdsApi, merchantOrdersApi, merchantPlanApi } from '@/api/merchant';
 import ErrorState from '@/components/common/ErrorState';
 import { Card, SectionTitle, StatTile } from '@/components/merchant/ui';
 import { useCurrentBusiness } from '@/hooks/useMerchant';
@@ -43,9 +43,20 @@ export default function MerchantHomeScreen({ navigation }: Props) {
     enabled: !!business,
   });
 
+  const { data: ads } = useQuery({
+    queryKey: ['merchant', 'ads', business?.id],
+    queryFn: () => merchantAdsApi.get(business!.id),
+    enabled: !!business,
+  });
+
   if (!business) return null;
-  // Con los planes apagados no hay nada que ver.
-  const links = plan?.enabled ? [...LINKS, { icon: 'diamond-outline', key: 'plan', screen: 'MerchantPlan' } as const] : LINKS;
+  // Con los planes o la publicidad apagados no hay nada que ver. Si no se vende en la app, solo la ve quien ya tiene algo publicado.
+  const showAds = !!ads?.enabled && (ads.mobile || !!ads.banners?.items.length || !!ads.highlights?.jobs.length);
+  const links: typeof LINKS = [
+    ...LINKS,
+    ...(showAds ? [{ icon: 'megaphone-outline', key: 'ads', screen: 'MerchantAds' } as const] : []),
+    ...(plan?.enabled ? [{ icon: 'diamond-outline', key: 'plan', screen: 'MerchantPlan' } as const] : []),
+  ];
   const max = Math.max(1, ...(data?.series.slice(-14).map((d) => d.revenue) ?? [1]));
 
   return (

@@ -54,7 +54,7 @@ export default function MerchantPlanScreen({ navigation }: StackScreenProps<Merc
   const onError = (e: unknown) => Alert.alert(t('mobile.common.error'), apiErrorMessage(e) ?? t('marketplace.merchant.errors.action'));
   const open = useMutation({
     mutationFn: (p: PlanConfig) => merchantPlanApi.buy(business!.id, p.plan),
-    onSuccess: ({ id }) => navigation.navigate('MerchantPayment', { id }),
+    onSuccess: ({ id }) => navigation.navigate('Payment', { id }),
     onError,
   });
   const cancel = useMutation({ mutationFn: () => merchantPlanApi.cancelRenewal(business!.id), onSuccess: () => refetch(), onError });

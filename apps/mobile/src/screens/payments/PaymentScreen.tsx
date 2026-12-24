@@ -6,13 +6,16 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { WebView } from 'react-native-webview';
 import { apiErrorMessage } from '@/api/marketplace';
-import { merchantPlanApi } from '@/api/merchant';
+import { paymentUrl } from '@/api/merchant';
 import ErrorState from '@/components/common/ErrorState';
 import ScreenHeader from '@/components/marketplace/ScreenHeader';
 import { colors } from '@/theme';
-import type { MerchantStackParamList } from '@/types/merchant';
 
-type Props = StackScreenProps<MerchantStackParamList, 'MerchantPayment'>;
+// Está en la pila de Perfil y en la del negocio.
+type Props = StackScreenProps<{ Payment: { id: string } }, 'Payment'>;
+
+/** Lo que puede cambiar al pagar un plan, un destacado o un banner. */
+const AFFECTED = [['merchant', 'plan'], ['merchant', 'ads'], ['merchant', 'jobs'], ['myListings'], ['listings'], ['jobs']];
 
 const originOf = (url: string) => /^https?:\/\/[^/?#]+/.exec(url)?.[0];
 
@@ -23,14 +26,13 @@ export default function PaymentScreen({ route, navigation }: Props) {
   const [failed, setFailed] = useState(false);
   const { data: url, error, refetch } = useQuery({
     queryKey: ['payment-link', route.params.id],
-    queryFn: () => merchantPlanApi.paymentUrl(route.params.id),
+    queryFn: () => paymentUrl(route.params.id),
     // Cada vez que se abre, una clave nueva; con la pantalla abierta no se cambia, o la página se recargaría a medio pago.
     gcTime: 0,
     staleTime: Infinity,
   });
 
-  // Al volver, el plan puede haber cambiado.
-  useEffect(() => () => void queryClient.invalidateQueries({ queryKey: ['merchant', 'plan'] }), [queryClient]);
+  useEffect(() => () => AFFECTED.forEach((queryKey) => void queryClient.invalidateQueries({ queryKey })), [queryClient]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>

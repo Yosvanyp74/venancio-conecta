@@ -17,8 +17,10 @@ import type { StackNavigationProp } from '@react-navigation/stack';
 
 import { listingsApi } from '@/api/listings';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import HighlightButton from '@/components/ads/HighlightButton';
 import RenewListing from '@/components/listings/RenewListing';
 import ListingCard from '@/components/cards/ListingCard';
+import { listingExpiry } from '@/types';
 import type { Listing, PaginatedResponse, ProfileStackParamList } from '@/types';
 
 type NavigationProp = StackNavigationProp<ProfileStackParamList, 'MyListings'>;
@@ -106,6 +108,7 @@ function MyListingsScreen() {
                 onPress={() => navigation.navigate('ListingDetail', { id: item.id })}
               />
               <RenewListing listing={item} />
+              <HighlightButton kind="listing" item={item} published={item.status === 'ACTIVE' && listingExpiry(item).state !== 'expired'} />
             </View>
           )}
           numColumns={2}

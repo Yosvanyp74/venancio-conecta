@@ -71,7 +71,9 @@ import MerchantJobsScreen from '@/screens/merchant/MerchantJobsScreen';
 import MerchantJobFormScreen from '@/screens/merchant/MerchantJobFormScreen';
 import MerchantApplicationsScreen from '@/screens/merchant/MerchantApplicationsScreen';
 import MerchantPlanScreen from '@/screens/merchant/MerchantPlanScreen';
-import PaymentScreen from '@/screens/merchant/PaymentScreen';
+import MerchantAdsScreen from '@/screens/merchant/MerchantAdsScreen';
+import MerchantBannerFormScreen from '@/screens/merchant/MerchantBannerFormScreen';
+import PaymentScreen from '@/screens/payments/PaymentScreen';
 import PlansScreen from '@/screens/profile/PlansScreen';
 import MerchantSettingsScreen from '@/screens/merchant/MerchantSettingsScreen';
 
@@ -172,6 +174,7 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="CreateListing" component={CreateListingScreen} />
     <ProfileStack.Screen name="CreateBusiness" component={CreateBusinessScreen} />
     <ProfileStack.Screen name="Plans" component={PlansScreen} />
+    <ProfileStack.Screen name="Payment" component={PaymentScreen} />
     <ProfileStack.Screen name="MyOrders" component={MyOrdersScreen} />
     <ProfileStack.Screen name="Cart" component={CartScreen as any} />
     <ProfileStack.Screen name="OrderDetail" component={OrderDetailScreen as any} />
@@ -198,7 +201,9 @@ const MerchantStackNavigator: React.FC = () => (
     <MerchantStack.Screen name="MerchantEvents" component={MerchantEventsScreen} />
     <MerchantStack.Screen name="MerchantEventForm" component={MerchantEventFormScreen} />
     <MerchantStack.Screen name="MerchantPlan" component={MerchantPlanScreen} />
-    <MerchantStack.Screen name="MerchantPayment" component={PaymentScreen} />
+    <MerchantStack.Screen name="MerchantAds" component={MerchantAdsScreen} />
+    <MerchantStack.Screen name="MerchantBannerForm" component={MerchantBannerFormScreen} />
+    <MerchantStack.Screen name="Payment" component={PaymentScreen} />
     <MerchantStack.Screen name="MerchantSettings" component={MerchantSettingsScreen} />
   </MerchantStack.Navigator>
 );
@@ -236,8 +241,8 @@ const TAB_ICONS: Record<
   ProfileTab: { focused: 'person', unfocused: 'person-outline' },
 };
 
-// Al salir de Perfil se vuelve a su pantalla principal, salvo con un formulario a medias.
-const PROFILE_FORMS = ['EditProfile', 'CreateListing', 'CreateBusiness'];
+// Al salir de Perfil se vuelve a su pantalla principal, salvo con un formulario o un pago a medias.
+const PROFILE_FORMS = ['EditProfile', 'CreateListing', 'CreateBusiness', 'Payment'];
 
 const TAB_LABEL_KEYS: Record<keyof AppTabParamList, string> = {
   HomeTab: 'mobile.tabs.home',

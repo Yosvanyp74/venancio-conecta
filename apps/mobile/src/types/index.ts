@@ -83,6 +83,7 @@ export type ProfileStackParamList = {
   CreateListing: undefined;
   CreateBusiness: undefined;
   Plans: undefined;
+  Payment: { id: string };
   MyOrders: undefined;
   Cart: undefined;
   OrderDetail: { id: string };
