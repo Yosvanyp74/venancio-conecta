@@ -1,13 +1,15 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { Business } from '@prisma/client';
+import { Business, Prisma, SubscriptionPlan } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { getOwnedBusiness } from '../../common/utils/business-access';
 import { addDaysToKey, DEFAULT_TIMEZONE, startOfZonedDay } from '../../common/utils/timezone';
 import { NotificationsService } from '../notifications/notifications.service';
+import { DAY_MS } from '../listings/listing-expiry';
+import { paymentsConnected, webhookSecret } from '../payments/mercadopago.config';
 import { AssignPlanDto, UpdateMonetizationDto } from './dto';
 import {
-  activeLimits, cleanCnpj, currentPlan, FEATURES, graceUntil, isValidCnpj, MONETIZATION_KEY, MonetizationSettings, plansApply, StoredMonetization, withDefaults,
+  activeLimits, addMonths, cleanCnpj, currentPlan, FEATURES, graceUntil, isValidCnpj, MONETIZATION_KEY, MonetizationSettings, plansApply, StoredMonetization, withDefaults,
 } from './monetization.config';
 import { adminErrors, limitMessage, planNotices } from './plan-texts';
 
@@ -39,7 +41,7 @@ export class MonetizationService {
       select: { email: true },
       orderBy: { email: 'asc' },
     });
-    return { ...settings, testEmails: users.map((u) => u.email) };
+    return { ...settings, testEmails: users.map((u) => u.email), payments: { connected: paymentsConnected(), webhook: webhookSecret() !== null } };
   }
 
   async update(dto: UpdateMonetizationDto, adminId: string, lang = 'pt') {
@@ -58,6 +60,17 @@ export class MonetizationService {
     });
     const missing = emails.filter((e) => !users.some((u) => u.email.toLowerCase() === e));
     if (missing.length) throw new BadRequestException(adminErrors.unknownEmails(missing, lang));
+
+    // Apagar los planes no detiene lo que Mercado Pago cobra cada mes: hay que cancelarlo antes.
+    if (rest.features.plans !== 'on' && previous.features.plans !== 'off') {
+      const live = await this.prisma.subscription.count({
+        where: {
+          status: { in: ['ACTIVE', 'PAUSED'] },
+          ...(rest.features.plans === 'test' ? { business: { userId: { notIn: users.map((u) => u.id) } } } : {}),
+        },
+      });
+      if (live) throw new BadRequestException(adminErrors.liveSubscriptions(live, lang));
+    }
 
     const turnedOn = rest.features.plans === 'on' && previous.features.plans !== 'on';
     const value = withDefaults({
@@ -130,6 +143,53 @@ export class MonetizationService {
     return updated;
   }
 
+  /**
+   * Un mes más del plan pagado. Si es el que ya tiene, se suma a lo que le queda; si es otro, empieza ahora y lo sustituye.
+   * Va dentro de la transacción del pago; `notify` se llama al terminarla.
+   */
+  async extendPlan(tx: Prisma.TransactionClient, businessId: string, plan: SubscriptionPlan, extraDays = 0) {
+    const business = await tx.business.findFirst({
+      where: { id: businessId, deletedAt: null },
+      include: { user: { select: { language: true } }, cityRef: { select: { timezone: true } } },
+    });
+    if (!business) throw new NotFoundException('Negocio no encontrado');
+    const now = new Date();
+    const same = currentPlan(business, now) === plan;
+    if (same && !business.planExpiresAt) throw new BadRequestException('El negocio ya tiene este plan sin fecha de fin');
+    const from = same ? business.planExpiresAt! : now;
+    const until = new Date(addMonths(from, 1).getTime() + extraDays * DAY_MS);
+    await tx.business.update({ where: { id: businessId }, data: { plan, planExpiresAt: until } });
+    return {
+      previousPlan: business.plan,
+      previousUntil: business.planExpiresAt?.toISOString() ?? null,
+      from: from.toISOString(),
+      until: until.toISOString(),
+      notify: () =>
+        this.notifications.create({
+          userId: business.userId,
+          type: 'SYSTEM_ANNOUNCEMENT',
+          ...planNotices.assigned(business.name, plan, until, business.cityRef?.timezone ?? DEFAULT_TIMEZONE, business.user.language),
+          data: { planBusinessId: businessId },
+        } as any),
+    };
+  }
+
+  /** Deshace un mes devuelto: quita solo ese tiempo, o recupera el plan de antes si nada cambió desde entonces. */
+  async takeBackPlan(
+    tx: Prisma.TransactionClient,
+    businessId: string,
+    paid: { plan: SubscriptionPlan; previousPlan?: SubscriptionPlan; previousUntil?: string | null; from?: string; until?: string },
+  ) {
+    const business = await tx.business.findUnique({ where: { id: businessId }, select: { plan: true, planExpiresAt: true } });
+    if (!business?.planExpiresAt || business.plan !== paid.plan || !paid.from || !paid.until) return;
+    const untouched = business.planExpiresAt.toISOString() === paid.until;
+    const data =
+      untouched && paid.previousPlan
+        ? { plan: paid.previousPlan, planExpiresAt: paid.previousUntil ? new Date(paid.previousUntil) : null }
+        : { planExpiresAt: new Date(business.planExpiresAt.getTime() - (Date.parse(paid.until) - Date.parse(paid.from))) };
+    await tx.business.update({ where: { id: businessId }, data });
+  }
+
   /** Lo que ve el comerciante. Con los planes apagados no se da ninguna pista de que existen. */
   async planForOwner(businessId: string, user: { id: string; role: string }) {
     const business = await getOwnedBusiness(this.prisma, businessId, user);
@@ -137,7 +197,14 @@ export class MonetizationService {
     if (!plansApply(s, business)) return { enabled: false as const };
 
     const plan = currentPlan(business);
-    const [products, coupons] = await Promise.all([this.countProducts(businessId), this.countCoupons(businessId)]);
+    const [products, coupons, subscription] = await Promise.all([
+      this.countProducts(businessId),
+      this.countCoupons(businessId),
+      this.prisma.subscription.findFirst({
+        where: { businessId, status: { in: ['PENDING', 'ACTIVE', 'PAUSED'] } },
+        select: { plan: true, status: true, price: true, nextBillingDate: true, checkoutUrl: true },
+      }),
+    ]);
     return {
       enabled: true as const,
       test: s.features.plans === 'test',
@@ -147,6 +214,8 @@ export class MonetizationService {
       usage: { products, coupons },
       limits: s.plans.find((p) => p.plan === plan)!,
       plans: s.plans.filter((p) => p.available || p.plan === plan),
+      subscription,
+      onlinePayment: paymentsConnected(),
       contactEmail: s.company.email || null,
     };
   }

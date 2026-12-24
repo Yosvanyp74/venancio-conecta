@@ -7,6 +7,7 @@ import { RedisService } from '../../redis/redis.service';
 import { BusinessesService } from '../businesses/businesses.service';
 import { ACTIVE_STATUSES } from '../orders/order-status';
 import { OrdersService } from '../orders/orders.service';
+import { SubscriptionsService } from '../payments/subscriptions.service';
 
 /** Un pedido aceptado que lleva este tiempo sin moverse no impide eliminar la cuenta. */
 const STALE_ORDER_MS = 7 * 24 * 60 * 60 * 1000;
@@ -36,6 +37,7 @@ export class AccountDeletionService {
     private readonly redis: RedisService,
     private readonly businesses: BusinessesService,
     private readonly orders: OrdersService,
+    private readonly subscriptions: SubscriptionsService,
   ) {}
 
   async deleteAccount(userId: string) {
@@ -49,6 +51,8 @@ export class AccountDeletionService {
       where: { userId, status: { in: ACTIVE_STATUSES }, updatedAt: { gte: new Date(Date.now() - STALE_ORDER_MS) } },
     });
     if (ongoing > 0) throw new ConflictException('Tienes pedidos en curso: espera a recibirlos para eliminar la cuenta');
+
+    for (const id of businessIds) await this.subscriptions.cancelForBusiness(id);
 
     const pending = await this.prisma.order.findMany({ where: { userId, status: 'PENDING' }, select: { id: true } });
     for (const { id } of pending) await this.orders.cancelByCustomer(id, { id: userId, role: user.role }, {});
@@ -67,8 +71,10 @@ export class AccountDeletionService {
     user: { id: string; avatar: string | null; coverImage: string | null },
     businesses: { id: string; logo: string | null; coverImage: string | null; images: { url: string }[]; products: { images: string[] }[] }[],
   ) {
-    const [banners, listingImages, applications] = await Promise.all([
+    const [banners, payments, listingImages, applications] = await Promise.all([
       this.prisma.banner.findMany({ where: { businessId: { in: businesses.map((b) => b.id) } }, select: { image: true } }),
+      // Banners sin pagar: su imagen solo está en el pago.
+      this.prisma.payment.findMany({ where: { userId: user.id, type: 'BANNER' }, select: { details: true } }),
       this.prisma.listingImage.findMany({ where: { listing: { userId: user.id } }, select: { url: true, thumbnail: true } }),
       this.prisma.jobApplication.findMany({ where: { userId: user.id }, select: { resumeUrl: true } }),
     ]);
@@ -76,6 +82,7 @@ export class AccountDeletionService {
       user.avatar,
       user.coverImage,
       ...banners.map((b) => b.image),
+      ...payments.map((p) => (p.details as { image?: string } | null)?.image ?? null),
       ...listingImages.flatMap((i) => [i.url, i.thumbnail]),
       ...applications.map((a) => a.resumeUrl),
       ...businesses.flatMap((b) => [b.logo, b.coverImage, ...b.images.map((i) => i.url), ...b.products.flatMap((p) => p.images)]),

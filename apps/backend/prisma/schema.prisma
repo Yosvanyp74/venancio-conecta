@@ -78,6 +78,7 @@ enum SubscriptionPlan {
 }
 
 enum SubscriptionStatus {
+  PENDING
   ACTIVE
   CANCELLED
   EXPIRED
@@ -546,6 +547,7 @@ model Business {
   coupons      Coupon[]
   followers    BusinessFollower[]
   subscription Subscription?
+  payments     Payment[]
   products     Product[]
   orders       Order[]
   cityRef      City?              @relation(fields: [cityId], references: [id], onDelete: SetNull)
@@ -1246,9 +1248,10 @@ model Subscription {
   endDate         DateTime
   nextBillingDate DateTime?
 
-  // Stripe/MercadoPago
-  externalId String? @unique
-  customerId String?
+  // Mercado Pago: id de la suscripción (preapproval) y dirección para autorizarla
+  externalId  String? @unique
+  customerId  String?
+  checkoutUrl String?
 
   // Cancelación
   cancelAtPeriodEnd Boolean   @default(false)
@@ -1272,37 +1275,46 @@ model Payment {
   userId         String
   subscriptionId String?
   orderId        String? @unique
+  // Negocio que lo contrata (vacío: un particular)
+  businessId     String?
 
   // Monto
   amount   Decimal @db.Decimal(10, 2)
   currency String  @default("BRL")
 
-  // Tipo de pago
+  // Qué se paga: HIGHLIGHT, BANNER o PLAN. `details` guarda lo contratado y, al entregarlo, lo que se creó
   type        String
   description String?
+  details     Json?
 
   // Método y estado
-  method PaymentMethod
+  method PaymentMethod @default(MERCADOPAGO)
   status PaymentStatus @default(PENDING)
 
   // Plataforma de pago
   externalId   String? @unique
   externalData Json?
+  // Cobrado pero sin entregar: hay que devolverlo
+  problem      String?
 
   // Fechas
-  paidAt     DateTime?
-  refundedAt DateTime?
+  expiresAt   DateTime?
+  fulfilledAt DateTime?
+  paidAt      DateTime?
+  refundedAt  DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   // Relaciones
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business     Business?     @relation(fields: [businessId], references: [id], onDelete: SetNull)
   subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
   order        Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([subscriptionId])
+  @@index([businessId])
   @@index([status])
   @@index([createdAt])
   @@map("payments")
@@ -1531,6 +1543,12 @@ model Banner {
 
   // Estado
   isActive Boolean @default(true)
+
+  // Los que paga un comercio se aprueban antes de salir: PENDING, APPROVED o REJECTED
+  review       String  @default("APPROVED")
+  rejectReason String?
+  // Semanas pagadas: si se aprueba tarde, se cuentan desde ese día
+  weeks        Int?
 
   // Estadísticas
   impressions Int @default(0)

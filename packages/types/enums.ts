@@ -84,3 +84,6 @@ export type OrderStatus = keyof typeof OrderStatus;
 
 export const SubscriptionPlan = make(['FREE', 'BASIC', 'PREMIUM', 'ENTERPRISE'] as const);
 export type SubscriptionPlan = keyof typeof SubscriptionPlan;
+
+export const SubscriptionStatus = make(['PENDING', 'ACTIVE', 'PAUSED', 'CANCELLED', 'EXPIRED'] as const);
+export type SubscriptionStatus = keyof typeof SubscriptionStatus;

@@ -1,9 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { getOwnedBusiness } from '../../common/utils/business-access';
 import { DEFAULT_TIMEZONE } from '../../common/utils/timezone';
 import { DAY_MS } from '../listings/listing-expiry';
 import { NotificationsService } from '../notifications/notifications.service';
+import { paymentsConnected } from '../payments/mercadopago.config';
 import { BannersService } from './banners.service';
 import { CreateHighlightDto } from './dto';
 import { featureApplies, pricesApply } from './monetization.config';
@@ -50,7 +52,7 @@ export class HighlightsService {
   async options(userId: string) {
     const s = await this.monetization.getSettings();
     if (!pricesApply(s, 'highlights', userId)) return { enabled: false as const };
-    return { enabled: true as const, prices: s.highlightPrices, contactEmail: s.company.email || null };
+    return { enabled: true as const, prices: s.highlightPrices, onlinePayment: paymentsConnected(), contactEmail: s.company.email || null };
   }
 
   /** Página «Publicidad» del comerciante: precios, sus empleos destacados y el resultado de sus banners. */
@@ -70,6 +72,7 @@ export class HighlightsService {
       enabled: true as const,
       highlights,
       banners,
+      onlinePayment: paymentsConnected(),
       contactEmail: s.company.email || null,
     };
   }
@@ -99,33 +102,39 @@ export class HighlightsService {
 
   async create(dto: CreateHighlightDto, adminId: string, lang = 'pt') {
     if (!dto.listingId === !dto.jobId) throw new BadRequestException(highlightErrors.oneTarget(lang));
+    const { highlight, notify } = await this.prisma.$transaction((tx) => this.grant(tx, dto, adminId, lang));
+    await notify();
+    return highlight;
+  }
+
+  /** Destaca dentro de una transacción, lo dé la administración (`createdBy`) o se haya pagado. `notify` se llama al terminarla. */
+  async grant(tx: Prisma.TransactionClient, dto: CreateHighlightDto, createdBy: string | null, lang = 'pt') {
     const now = new Date();
-    const target = dto.listingId ? await this.listingTarget(dto.listingId, now) : await this.jobTarget(dto.jobId!, now);
+    const target = await this.target(tx, dto, now);
     if (!target) throw new NotFoundException(highlightErrors.notActive(lang));
 
     const where = dto.listingId ? { listingId: dto.listingId } : { jobId: dto.jobId };
-    const last = await this.prisma.highlight.findFirst({ where: { ...where, endsAt: { gt: now } }, orderBy: { endsAt: 'desc' } });
+    const last = await tx.highlight.findFirst({ where: { ...where, endsAt: { gt: now } }, orderBy: { endsAt: 'desc' } });
     const startsAt = last?.endsAt ?? now;
     const endsAt = new Date(startsAt.getTime() + dto.days * DAY_MS);
 
-    const [highlight] = await this.prisma.$transaction([
-      this.prisma.highlight.create({ data: { ...where, startsAt, endsAt, createdBy: adminId } }),
-      // Un anuncio destacado no puede caducar antes de que acabe lo que se dio.
-      ...(dto.listingId
-        ? [this.prisma.listing.updateMany({ where: { id: dto.listingId, expiresAt: { lt: endsAt } }, data: { expiresAt: endsAt, expiryNoticeAt: null } })]
-        : []),
-      this.prisma.activityLog.create({
-        data: {
-          userId: adminId,
-          action: 'HIGHLIGHT_CREATED',
-          entityType: dto.listingId ? 'Listing' : 'Job',
-          entityId: dto.listingId ?? dto.jobId,
-          metadata: { days: dto.days, until: endsAt.toISOString() },
-        },
-      }),
-    ]);
+    const highlight = await tx.highlight.create({ data: { ...where, startsAt, endsAt, createdBy } });
+    // Un anuncio destacado no puede caducar antes de que acabe lo que se dio.
+    if (dto.listingId) {
+      await tx.listing.updateMany({ where: { id: dto.listingId, expiresAt: { lt: endsAt } }, data: { expiresAt: endsAt, expiryNoticeAt: null } });
+    }
+    await tx.activityLog.create({
+      data: {
+        userId: createdBy,
+        action: 'HIGHLIGHT_CREATED',
+        entityType: dto.listingId ? 'Listing' : 'Job',
+        entityId: dto.listingId ?? dto.jobId,
+        metadata: { days: dto.days, until: endsAt.toISOString() },
+      },
+    });
 
-    if (target.owner && featureApplies(await this.monetization.getSettings(), 'highlights', target.owner.id)) {
+    const notify = async () => {
+      if (!target.owner || !featureApplies(await this.monetization.getSettings(), 'highlights', target.owner.id)) return;
       await this.notifications.create({
         userId: target.owner.id,
         ...highlightNotice(dto.listingId ? 'listing' : 'job', target.title, endsAt, target.timezone ?? DEFAULT_TIMEZONE, target.owner.language),
@@ -133,8 +142,13 @@ export class HighlightsService {
           ? { type: 'LISTING_UPDATE', data: { listingId: dto.listingId } }
           : { type: 'SYSTEM_ANNOUNCEMENT', data: { highlightedJobId: dto.jobId } }),
       } as any);
-    }
-    return highlight;
+    };
+    return { highlight, notify };
+  }
+
+  /** El anuncio o empleo publicado que se quiere destacar y su dueño; `null` si ya no está publicado. */
+  target(db: Prisma.TransactionClient, dto: { listingId?: string; jobId?: string }, now = new Date()) {
+    return dto.listingId ? this.listingTarget(db, dto.listingId, now) : this.jobTarget(db, dto.jobId!, now);
   }
 
   async remove(id: string, adminId: string) {
@@ -155,24 +169,25 @@ export class HighlightsService {
     return { id };
   }
 
-  private async listingTarget(id: string, now: Date) {
-    const l = await this.prisma.listing.findFirst({
+  private async listingTarget(db: Prisma.TransactionClient, id: string, now: Date) {
+    const l = await db.listing.findFirst({
       where: { id, status: 'ACTIVE', deletedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-      select: { title: true, user: { select: { id: true, language: true } }, cityRef: { select: { timezone: true } } },
+      select: { title: true, businessId: true, user: { select: { id: true, language: true } }, cityRef: { select: { timezone: true } } },
     });
-    return l && { title: l.title, owner: l.user, timezone: l.cityRef?.timezone };
+    return l && { title: l.title, businessId: l.businessId, owner: l.user, timezone: l.cityRef?.timezone };
   }
 
-  private async jobTarget(id: string, now: Date) {
-    const j = await this.prisma.job.findFirst({
+  private async jobTarget(db: Prisma.TransactionClient, id: string, now: Date) {
+    const j = await db.job.findFirst({
       where: { id, status: 'ACTIVE', OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
       select: {
         title: true,
+        businessId: true,
         user: { select: { id: true, language: true } },
         homeCity: { select: { timezone: true } },
         business: { select: { user: { select: { id: true, language: true } }, cityRef: { select: { timezone: true } } } },
       },
     });
-    return j && { title: j.title, owner: j.business?.user ?? j.user, timezone: j.business?.cityRef?.timezone ?? j.homeCity?.timezone };
+    return j && { title: j.title, businessId: j.businessId, owner: j.business?.user ?? j.user, timezone: j.business?.cityRef?.timezone ?? j.homeCity?.timezone };
   }
 }

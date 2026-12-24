@@ -42,7 +42,7 @@ describe('HighlightsService', () => {
       highlight: { findMany: jest.fn().mockResolvedValue(rows), findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
       listing: { findFirst: jest.fn().mockResolvedValue({ title: 'Bici', user: { id: 'tester', language: 'es' }, cityRef: null }), updateMany: jest.fn() },
       activityLog: { create: jest.fn() },
-      $transaction: jest.fn().mockImplementation((ops) => Promise.all(ops)),
+      $transaction: jest.fn().mockImplementation((work) => work(prisma)),
     };
     const notifications: any = { create: jest.fn() };
     return { prisma, notifications, service: new HighlightsService(prisma, monetization(state), notifications, {} as any) };

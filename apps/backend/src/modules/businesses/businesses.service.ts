@@ -15,6 +15,7 @@ import { businessTextSearch } from '../../common/utils/text-search';
 import { withDescendants } from '../../common/utils/category-tree';
 import { MonetizationService } from '../monetization/monetization.service';
 import { CitiesService } from '../cities/cities.service';
+import { SubscriptionsService } from '../payments/subscriptions.service';
 import { EventsService } from '../events/events.service';
 import { ACTIVE_STATUSES } from '../orders/order-status';
 import { notEndedWhere } from '../../common/utils/event-time';
@@ -29,6 +30,7 @@ export class BusinessesService {
     private readonly cities: CitiesService,
     private readonly events: EventsService,
     private readonly monetization: MonetizationService,
+    private readonly subscriptions: SubscriptionsService,
   ) {}
 
   async create(userId: string, dto: CreateBusinessDto) {
@@ -268,6 +270,8 @@ export class BusinessesService {
 
   /** Quita el negocio y todo lo que publica. Los pedidos y sus productos se conservan como historial. */
   async retire(id: string, ownerId: string) {
+    // Lo primero: si no se puede dejar de cobrar, no se retira.
+    await this.subscriptions.cancelForBusiness(id);
     // Por el servicio de eventos, para que se avise a quienes iban a asistir.
     const events = await this.prisma.event.findMany({
       where: { businessId: id, status: 'PUBLISHED', ...notEndedWhere() },

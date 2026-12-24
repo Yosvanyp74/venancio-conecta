@@ -109,6 +109,15 @@ export function isValidCnpj(value: string): boolean {
   return digit(12) === Number(cnpj[12]) && digit(13) === Number(cnpj[13]);
 }
 
+/** El mismo día y hora `months` meses después; si ese mes no lo tiene, el último (31 de enero → 28 de febrero). */
+export function addMonths(date: Date, months: number): Date {
+  const result = new Date(date);
+  const day = result.getUTCDate();
+  result.setUTCMonth(result.getUTCMonth() + months);
+  if (result.getUTCDate() !== day) result.setUTCDate(0);
+  return result;
+}
+
 type PlannedBusiness = { userId: string; plan: SubscriptionPlan; planExpiresAt: Date | null; createdAt: Date };
 
 /** Un plan vencido vuelve a ser el gratuito. */

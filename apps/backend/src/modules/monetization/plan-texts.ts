@@ -33,6 +33,10 @@ export const adminErrors = {
       : 'Para cobrar são necessários os dados da empresa: razão social, CNPJ, endereço e e-mail',
   unknownEmails: (emails: string[], lang: Lang) =>
     lang === 'es' ? `No hay ninguna cuenta con este correo: ${emails.join(', ')}` : `Não há nenhuma conta com este e-mail: ${emails.join(', ')}`,
+  liveSubscriptions: (count: number, lang: Lang) =>
+    lang === 'es'
+      ? `Hay ${count} renovación(es) automática(s) en curso que seguirían cobrando. Cancélalas antes en «Pagos»`
+      : `Há ${count} renovação(ões) automática(s) em andamento que continuariam cobrando. Cancele antes em "Pagamentos"`,
   pastDate: (lang: Lang) => (lang === 'es' ? 'La fecha del plan ya pasó' : 'A data do plano já passou'),
 };
 

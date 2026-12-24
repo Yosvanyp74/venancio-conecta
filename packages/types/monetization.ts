@@ -1,6 +1,7 @@
 import type { Business } from './business';
 import type { Job } from './content';
-import type { SubscriptionPlan } from './enums';
+import type { Money } from './common';
+import type { PaymentMethod, PaymentStatus, SubscriptionPlan, SubscriptionStatus } from './enums';
 
 /** off: nadie lo ve · test: solo las cuentas de prueba · free: todos, sin precios · on: todos, de pago. */
 export type FeatureState = 'off' | 'test' | 'free' | 'on';
@@ -41,6 +42,8 @@ export interface MonetizationSettings {
   highlightPrices: HighlightPrices;
   /** Por semana. */
   bannerPrices: Record<BannerPlacement, number>;
+  /** Mercado Pago: si hay credenciales en el servidor y si se pueden comprobar sus avisos. Solo lectura. */
+  payments: { connected: boolean; webhook: boolean };
 }
 
 /** `GET /ads/banner`: lo que se muestra. Sin `link`, lleva a la ficha del negocio. */
@@ -62,6 +65,10 @@ export interface BannerResult {
   isActive: boolean;
   impressions: number;
   clicks: number;
+  /** Los que paga un comercio esperan aprobación. */
+  review: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejectReason: string | null;
+  weeks: number | null;
 }
 
 export interface AdminBanner extends BannerResult {
@@ -80,7 +87,7 @@ export interface AdminHighlight {
 }
 
 /** `GET /ads/highlights/options`: precios para destacar algo propio. */
-export type HighlightOptions = { enabled: false } | { enabled: true; prices: HighlightPrices; contactEmail: string | null };
+export type HighlightOptions = { enabled: false } | { enabled: true; prices: HighlightPrices; onlinePayment: boolean; contactEmail: string | null };
 
 /** `GET /ads/business/:businessId`: página «Publicidad» del comerciante. `prices: null` = modo gratis. */
 export type BusinessAds =
@@ -89,6 +96,8 @@ export type BusinessAds =
       enabled: true;
       highlights: { prices: HighlightPrices | null; jobs: (Pick<Job, 'id' | 'title'> & { featuredUntil: string })[] } | null;
       banners: { prices: Record<BannerPlacement, number> | null; items: BannerResult[] } | null;
+      /** Se paga aquí mismo; si no, escribiendo a `contactEmail`. */
+      onlinePayment: boolean;
       contactEmail: string | null;
     };
 
@@ -106,5 +115,61 @@ export type BusinessPlan =
       usage: { products: number; coupons: number };
       limits: PlanConfig;
       plans: PlanConfig[];
+      /** Renovación automática; `PENDING` = aún sin autorizar en Mercado Pago. */
+      subscription: { plan: SubscriptionPlan; status: SubscriptionStatus; price: Money; nextBillingDate: string | null; checkoutUrl: string | null } | null;
+      onlinePayment: boolean;
       contactEmail: string | null;
     };
+
+export type PaymentType = 'HIGHLIGHT' | 'BANNER' | 'PLAN';
+
+/** Al contratar (`POST /payments/highlight|banner|plan`). Se paga en `/payments/[id]`. */
+export interface OpenedPayment {
+  id: string;
+}
+
+/** `POST /payments/:id/pay`. De la tarjeta solo viaja el `token` que da el formulario de Mercado Pago. */
+export type PayInput =
+  | { method: 'PIX' }
+  | { method: 'CARD'; token: string; paymentMethodId: string; paymentTypeId: string; document: string };
+
+/** `GET /payments/:id` */
+export interface Payment {
+  id: string;
+  type: PaymentType;
+  status: PaymentStatus;
+  description: string | null;
+  amount: Money;
+  method: PaymentMethod;
+  businessId: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  refundedAt: string | null;
+  /** Pix por pagar: `code` es el «copia e cola» e `image`, el QR (PNG en base64). */
+  pix: { code: string; image: string | null; expiresAt: string } | null;
+  /** Tarjeta en revisión: aún no hay resultado. */
+  processing: boolean;
+  /** El último intento no se aprobó; se puede volver a intentar. */
+  rejected: boolean;
+  /** Todavía se puede pagar. */
+  payable: boolean;
+  /** Clave pública de Mercado Pago para el formulario de tarjeta; sin ella solo se ofrece Pix. */
+  cardKey: string | null;
+}
+
+export interface AdminPayment extends Payment {
+  /** Cobrado y sin entregar; el sistema sigue intentando devolverlo. */
+  problem: string | null;
+  externalId: string | null;
+  user: { id: string; firstName: string; lastName: string };
+  business: Pick<Business, 'id' | 'name'> | null;
+}
+
+export interface AdminSubscription {
+  id: string;
+  plan: SubscriptionPlan;
+  status: SubscriptionStatus;
+  price: Money;
+  nextBillingDate: string | null;
+  business: Pick<Business, 'id' | 'name'>;
+}

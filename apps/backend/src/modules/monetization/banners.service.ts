@@ -28,6 +28,7 @@ export class BannersService {
     const banners = await this.prisma.banner.findMany({
       where: {
         placement,
+        review: 'APPROVED',
         isActive: true,
         startDate: { lte: now },
         endDate: { gt: now },
@@ -56,7 +57,7 @@ export class BannersService {
       where: { businessId },
       orderBy: { startDate: 'desc' },
       take: 50,
-      select: { id: true, title: true, image: true, placement: true, startDate: true, endDate: true, isActive: true, impressions: true, clicks: true },
+      select: { id: true, title: true, image: true, placement: true, startDate: true, endDate: true, isActive: true, impressions: true, clicks: true, review: true, rejectReason: true, weeks: true },
     });
   }
 

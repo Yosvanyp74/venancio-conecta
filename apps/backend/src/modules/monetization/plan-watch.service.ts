@@ -58,7 +58,7 @@ export class PlanWatchService implements OnModuleInit, OnModuleDestroy {
         orderBy: { id: 'asc' },
         take: BATCH,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-        include: { user: { select: { language: true } }, cityRef: { select: { timezone: true } } },
+        include: { user: { select: { language: true } }, cityRef: { select: { timezone: true } }, subscription: { select: { status: true } } },
       });
       for (const b of businesses) {
         const tz = b.cityRef?.timezone ?? DEFAULT_TIMEZONE;
@@ -70,7 +70,8 @@ export class PlanWatchService implements OnModuleInit, OnModuleDestroy {
         if (grace) sent += await this.notice(b, `grace:${settings.plansActivatedAt}`, planNotices.grace(b.name, grace, tz, lang));
 
         const plan = currentPlan(b, now);
-        if (plan !== 'FREE' && b.planExpiresAt && b.planExpiresAt.getTime() - now.getTime() <= EXPIRY_NOTICE_DAYS * DAY_MS) {
+        // Con la renovación automática en marcha no hay nada que avisar.
+        if (plan !== 'FREE' && b.subscription?.status !== 'ACTIVE' && b.planExpiresAt && b.planExpiresAt.getTime() - now.getTime() <= EXPIRY_NOTICE_DAYS * DAY_MS) {
           sent += await this.notice(b, `expiring:${b.planExpiresAt.toISOString()}`, planNotices.expiring(b.name, plan, b.planExpiresAt, tz, lang));
         }
 
