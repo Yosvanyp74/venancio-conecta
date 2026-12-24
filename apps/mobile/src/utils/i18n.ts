@@ -38,6 +38,11 @@ if (!i18n.isInitialized) {
   for (const [lang, bundles] of Object.entries(resources)) {
     for (const [ns, bundle] of Object.entries(bundles)) i18n.addResourceBundle(lang, ns, bundle, true, true);
   }
+} else {
+  // Recarga en caliente (desarrollo): sin esto, los textos nuevos salen como claves hasta recargar.
+  for (const [lng, bundles] of Object.entries(resources)) {
+    for (const [ns, texts] of Object.entries(bundles)) i18n.addResourceBundle(lng, ns, texts, true, true);
+  }
 }
 
 export { STORAGE_KEY as I18N_STORAGE_KEY };
