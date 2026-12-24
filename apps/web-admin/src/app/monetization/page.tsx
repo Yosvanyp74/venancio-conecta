@@ -134,6 +134,18 @@ export default function MonetizationPage() {
                 </div>
                 <p className="mt-2 text-gray-600">{tr(feature === 'plans' ? `stateHint.${state}` : `hints.${feature}.${state}`)}</p>
                 {(state === 'test' || state === 'on') && <p className="mt-1 text-gray-600">{tr(feature === 'plans' ? 'manualHint' : 'adsHint')}</p>}
+                {feature === 'plans' && state !== 'off' && (
+                  <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3">
+                    <input
+                      type="checkbox" className="mt-0.5 h-4 w-4" checked={draft.mobilePlans}
+                      onChange={(e) => setDraft({ ...draft, mobilePlans: e.target.checked })}
+                    />
+                    <span>
+                      <span className="block font-medium text-gray-900">{tr('mobilePlans')}</span>
+                      <span className="text-gray-600">{tr('mobilePlansHint')}</span>
+                    </span>
+                  </label>
+                )}
                 {feature === 'plans' && data.features.plans === 'on' && data.plansActivatedAt && (
                   <p className="mt-1 text-xs text-gray-500">{tr('activeSince', { date: formatDate(data.plansActivatedAt) })}</p>
                 )}

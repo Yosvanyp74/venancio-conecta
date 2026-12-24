@@ -1,5 +1,8 @@
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Venancio Conecta';
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4200/api';
+const CONFIGURED_API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4200/api';
+// En desarrollo, abierta desde el teléfono por la IP del Mac, «localhost» sería el propio teléfono.
+export const API_URL =
+  process.env.NODE_ENV === 'development' && typeof window !== 'undefined' ? CONFIGURED_API.replace('//localhost:', `//${window.location.hostname}:`) : CONFIGURED_API;
 // Ciudad activa (multi-ciudad): se envía al backend en la cabecera X-City
 export const CITY_SLUG = process.env.NEXT_PUBLIC_CITY || 'venancio-aires';
 

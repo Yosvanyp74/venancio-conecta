@@ -37,25 +37,32 @@ function stateOf(p: Payment): keyof typeof LOOK {
 }
 
 /** Página de un pago: se paga aquí mismo y muestra cómo quedó. */
-export function PaymentResult({ id, email, backHref }: { id: string; email?: string; backHref: (payment: Payment) => string }) {
+export function PaymentResult({ id, email, backHref, onBack, api = paymentsApi }: {
+  id: string;
+  email?: string;
+  backHref?: string;
+  /** En lugar de `backHref`: dentro de la app móvil se vuelve cerrando la página. */
+  onBack?: () => void;
+  api?: Pick<typeof paymentsApi, 'pay' | 'get'>;
+}) {
   const { t } = useTranslation();
   const [started] = useState(() => Date.now());
   const { data: payment, isError, refetch } = useQuery({
     queryKey: ['payment', id],
-    queryFn: () => paymentsApi.get(id),
+    queryFn: () => api.get(id),
     refetchInterval: ({ state }) => ((state.data?.pix || state.data?.processing) && Date.now() - started < POLL_FOR_MS ? POLL_MS : false),
   });
 
   const queryClient = useQueryClient();
   const pay = useCallback(async (input: PayInput) => {
     try {
-      queryClient.setQueryData(['payment', id], await paymentsApi.pay(id, input));
+      queryClient.setQueryData(['payment', id], await api.pay(id, input));
     } catch (error) {
       notifyReason(error);
       // Puede haberse resuelto mientras tanto.
       await queryClient.invalidateQueries({ queryKey: ['payment', id] });
     }
-  }, [id, queryClient]);
+  }, [api, id, queryClient]);
 
   if (isError && !payment) {
     return (
@@ -76,12 +83,13 @@ export function PaymentResult({ id, email, backHref }: { id: string; email?: str
       <p className="text-gray-700">{payment.description}</p>
       <p className="text-lg font-semibold text-gray-900">{formatPrice(payment.amount)}</p>
       <p className="text-gray-600">
-        {t(state === 'paid' ? `marketplace.payments.paidHint.${payment.type}` : state === 'pix' ? 'marketplace.payments.checkout.pixHint' : `marketplace.payments.hint.${state}`)}
+        {t(state === 'paid' ? `marketplace.payments.paidHint.${payment.type}` : state === 'pix' ? `marketplace.payments.checkout.${onBack ? 'pixHintApp' : 'pixHint'}` : `marketplace.payments.hint.${state}`)}
       </p>
-      {payment.pix && <PixCode pix={payment.pix} />}
-      {payment.payable && !payment.pix && <PaymentMethods payment={payment} email={email} onPay={pay} />}
+      {payment.pix && <PixCode pix={payment.pix} qr={!onBack} />}
+      {payment.payable && !payment.pix && <PaymentMethods payment={payment} email={email ?? payment.payerEmail} onPay={pay} />}
       <div className="flex flex-wrap justify-center gap-2 pt-2">
-        <Link className="btn-secondary" href={backHref(payment)}>{t('common.actions.back')}</Link>
+        {backHref && <Link className="btn-secondary" href={backHref}>{t('common.actions.back')}</Link>}
+        {onBack && state === 'paid' && <button className="btn-primary w-full" onClick={onBack}>{t('marketplace.payments.backToApp')}</button>}
       </div>
     </div>
   );

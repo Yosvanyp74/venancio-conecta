@@ -308,7 +308,9 @@
       "paymentsTitle": "Cobrança com Mercado Pago",
       "connected": "Conectado. Em \"Teste\" e \"Pago\" a cobrança é online; em \"Teste\", só para as contas de teste.",
       "notConnected": "Não conectado: falta a credencial do Mercado Pago no servidor. Os preços aparecem, mas a contratação é por e-mail.",
-      "noWebhook": "Falta a chave dos avisos: os pagamentos são confirmados mesmo assim, mas podem demorar alguns minutos."
+      "noWebhook": "Falta a chave dos avisos: os pagamentos são confirmados mesmo assim, mas podem demorar alguns minutos.",
+      "mobilePlans": "Vender os planos também no app do celular",
+      "mobilePlansHint": "Mostra os preços e o pagamento com Pix ou cartão dentro do app. Antes de ligar para todos, confirme com a Apple e o Google quais condições e comissões se aplicam. Em modo de teste, só as contas de teste veem."
     },
     "ads": {
       "subtitle": "O que é anunciado. Você pode preparar aqui antes de ativar em \"Monetização\".",

@@ -378,7 +378,11 @@
       "withoutOrders": "Sem pedidos online",
       "contact": "Para mudar de plano, escreva para",
       "contactSubject": "Mudar o plano de {{name}}",
-      "off": "Os planos não estão ativos no momento."
+      "off": "Os planos não estão ativos no momento.",
+      "offerTitle": "Planos profissionais",
+      "offerIntro": "Mais produtos e cupons para vender mais na sua cidade.",
+      "needBusiness": "Os planos são para negócios. Cadastre o seu primeiro: é grátis.",
+      "createBusiness": "Cadastrar meu negócio"
     }
   },
   "admin": {
@@ -534,7 +538,10 @@
       "copied": "Código copiado",
       "until": "Vale até as {{time}}.",
       "cardError": "Não foi possível carregar o formulário de cartão. Recarregue a página ou pague com Pix.",
-      "secure": "Os dados do cartão vão direto para o Mercado Pago: nós não os vemos nem guardamos."
-    }
+      "secure": "Os dados do cartão vão direto para o Mercado Pago: nós não os vemos nem guardamos.",
+      "pixHintApp": "Copie o código e cole no app do seu banco, em Pix Copia e Cola. Depois volte aqui: a confirmação é automática, em alguns segundos."
+    },
+    "title": "Pagamento",
+    "backToApp": "Voltar para o app"
   }
 }

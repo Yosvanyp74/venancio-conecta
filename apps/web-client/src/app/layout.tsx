@@ -4,6 +4,7 @@ import { AuthProvider } from '@/components/providers/AuthProvider';
 import { I18nProvider } from '@/components/providers/I18nProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { SiteChrome } from '@/components/layout/SiteChrome';
 import { ToastHost } from '@/components/common/ToastHost';
 import './globals.css';
 
@@ -46,9 +47,9 @@ export default function RootLayout({
           <AuthProvider>
             <I18nProvider>
               <div className="flex min-h-screen flex-col">
-                <Header />
+                <SiteChrome><Header /></SiteChrome>
                 <main className="flex-1">{children}</main>
-                <Footer />
+                <SiteChrome><Footer /></SiteChrome>
                 <ToastHost />
               </div>
             </I18nProvider>

@@ -109,21 +109,36 @@ export function PaymentMethods({ payment, email, onPay }: { payment: Payment; em
   );
 }
 
-/** QR y código para copiar. */
-export function PixCode({ pix }: { pix: NonNullable<Payment['pix']> }) {
+/** Con la forma antigua de respaldo: la nueva no existe en páginas sin https ni en algunos navegadores dentro de apps. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+    document.body.appendChild(field);
+    field.select();
+    field.setSelectionRange(0, text.length);
+    const done = document.execCommand('copy');
+    field.remove();
+    return done;
+  }
+}
+
+/** QR y código para copiar. `qr={false}` en el teléfono: no puede escanear su propia pantalla. */
+export function PixCode({ pix, qr = true }: { pix: NonNullable<Payment['pix']>; qr?: boolean }) {
   const { t, i18n } = useTranslation();
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(pix.code);
-      notifySuccess(t('marketplace.payments.checkout.copied'));
-    } catch {
-      // Sin permiso para copiar: el código queda a la vista para seleccionarlo.
-    }
+    // Sin permiso para copiar, el código queda a la vista para seleccionarlo.
+    if (await copyText(pix.code)) notifySuccess(t('marketplace.payments.checkout.copied'));
   };
   return (
     <div className="space-y-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {pix.image && <img src={`data:image/png;base64,${pix.image}`} alt={t('marketplace.payments.checkout.qr')} className="mx-auto h-56 w-56" />}
+      {qr && pix.image && <img src={`data:image/png;base64,${pix.image}`} alt={t('marketplace.payments.checkout.qr')} className="mx-auto h-56 w-56" />}
       <p className="select-all break-all rounded-lg bg-gray-50 p-3 text-left font-mono text-xs text-gray-700">{pix.code}</p>
       <button className="btn-primary inline-flex w-full items-center justify-center gap-2" onClick={copy}>
         <Copy className="h-4 w-4" /> {t('marketplace.payments.checkout.copy')}
