@@ -7,6 +7,7 @@ import { JwtAuthGuard, RolesGuard } from '../../common/guards';
 import { resolveLanguage } from '../../common/utils/language';
 import { ListPaymentsDto, PayBannerDto, PayDto, PayHighlightDto, PayPlanDto, ReviewBannerDto, SubscribePlanDto } from './dto';
 import { MercadoPagoClient } from './mercadopago.client';
+import { PaymentKeyGuard } from './payment-key.guard';
 import { validSignature, webhookSecret } from './mercadopago.config';
 import { PaymentsService } from './payments.service';
 import { SubscriptionsService } from './subscriptions.service';
@@ -141,6 +142,30 @@ export class PaymentsController {
   @ApiOperation({ summary: 'Pagos de mi negocio' })
   business(@Param('businessId') businessId: string, @CurrentUser() user: User) {
     return this.payments.forBusiness(businessId, user);
+  }
+
+  // ---- Página de pago abierta dentro de la app móvil ----
+
+  @Post(':id/app-link')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Dirección temporal para pagar un plan dentro de la app, sin iniciar sesión en la página' })
+  appLink(@Param('id') id: string, @CurrentUser() user: User, @Headers('accept-language') language?: string) {
+    return this.payments.appLink(id, user, resolveLanguage(undefined, language));
+  }
+
+  @Get('app/:id')
+  @UseGuards(PaymentKeyGuard)
+  @ApiOperation({ summary: 'Un pago, con su clave temporal (`X-Payment-Key`)' })
+  async getWithKey(@Param('id') id: string, @CurrentUser() user: User & { email: string }) {
+    return { ...(await this.payments.get(id, user)), payerEmail: user.email };
+  }
+
+  @Post('app/:id/pay')
+  @UseGuards(PaymentKeyGuard)
+  @ApiOperation({ summary: 'Pagar con la clave temporal (`X-Payment-Key`)' })
+  async payWithKey(@Param('id') id: string, @Body() dto: PayDto, @CurrentUser() user: User & { email: string }, @Headers('accept-language') language?: string) {
+    return { ...(await this.payments.pay(id, dto, user, resolveLanguage(undefined, language))), payerEmail: user.email };
   }
 
   @Post(':id/pay')

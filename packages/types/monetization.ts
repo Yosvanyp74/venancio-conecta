@@ -36,6 +36,8 @@ export interface MonetizationSettings {
   features: Record<MonetizationFeature, FeatureState>;
   plansActivatedAt: string | null;
   graceDays: number;
+  /** Precios y pago de los planes también en la app móvil. */
+  mobilePlans: boolean;
   testEmails: string[];
   company: { legalName: string; cnpj: string; address: string; email: string };
   plans: PlanConfig[];
@@ -118,14 +120,24 @@ export type BusinessPlan =
       /** Renovación automática; `PENDING` = aún sin autorizar en Mercado Pago. */
       subscription: { plan: SubscriptionPlan; status: SubscriptionStatus; price: Money; nextBillingDate: string | null; checkoutUrl: string | null } | null;
       onlinePayment: boolean;
+      /** En la app móvil se ven los precios y se puede pagar. */
+      mobile: boolean;
       contactEmail: string | null;
     };
+
+/** `GET /monetization/plans`: en la app móvil, para quien aún no tiene negocio. */
+export type PlanOffer = { enabled: false } | { enabled: true; plans: PlanConfig[] };
 
 export type PaymentType = 'HIGHLIGHT' | 'BANNER' | 'PLAN';
 
 /** Al contratar (`POST /payments/highlight|banner|plan`). Se paga en `/payments/[id]`. */
 export interface OpenedPayment {
   id: string;
+}
+
+/** `POST /payments/:id/app-link`: página de pago que se abre dentro de la app; su clave dura 2 horas. */
+export interface PaymentAppLink {
+  url: string;
 }
 
 /** `POST /payments/:id/pay`. De la tarjeta solo viaja el `token` que da el formulario de Mercado Pago. */
@@ -155,6 +167,8 @@ export interface Payment {
   payable: boolean;
   /** Clave pública de Mercado Pago para el formulario de tarjeta; sin ella solo se ofrece Pix. */
   cardKey: string | null;
+  /** Solo al abrirlo con la clave de la app. */
+  payerEmail?: string;
 }
 
 export interface AdminPayment extends Payment {

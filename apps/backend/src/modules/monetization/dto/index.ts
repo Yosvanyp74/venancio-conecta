@@ -84,6 +84,9 @@ export class UpdateMonetizationDto {
   @IsInt() @Min(0) @Max(365)
   graceDays: number;
 
+  @IsBoolean()
+  mobilePlans: boolean;
+
   @IsArray() @ArrayMaxSize(50) @ArrayUnique() @IsEmail({}, { each: true })
   testEmails: string[];
 

@@ -30,18 +30,22 @@ async function bootstrap() {
   app.use(compression());
 
   // CORS (los mismos orígenes para la API HTTP y para Socket.IO)
-  const allowedOrigins = [
+  const allowedOrigins: (string | RegExp)[] = [
     configService.get<string>('FRONTEND_URL', 'http://localhost:4201'),
     configService.get<string>('ADMIN_URL', 'http://localhost:4202'),
     configService.get<string>('BUSINESS_URL', 'http://localhost:4203'),
     'http://10.43.101.186',
   ];
+  // En desarrollo, el teléfono abre las webs por la IP del Mac.
+  if (configService.get<string>('NODE_ENV') !== 'production') {
+    allowedOrigins.push(/^http:\/\/(10\.\d{1,3}|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}:420[1-3]$/);
+  }
   app.useWebSocketAdapter(new CorsIoAdapter(app, allowedOrigins));
   app.enableCors({
     origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language', 'X-City'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language', 'X-City', 'X-Payment-Key'],
   });
 
   // Registro inexistente → 404, duplicado → 409... en vez de un 500

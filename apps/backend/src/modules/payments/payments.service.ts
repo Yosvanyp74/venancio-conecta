@@ -1,6 +1,8 @@
+import { randomBytes } from 'crypto';
 import { BadGatewayException, BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Payment, PaymentMethod, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
 import { getOwnedBusiness } from '../../common/utils/business-access';
 import { addDaysToKey, dayKeyInTz, DEFAULT_TIMEZONE, startOfZonedDay } from '../../common/utils/timezone';
 import { HighlightsService } from '../monetization/highlights.service';
@@ -11,6 +13,7 @@ import { DeliveryService, PaymentType } from './delivery.service';
 import { ListPaymentsDto, PayBannerDto, PayDto, PayHighlightDto, PayPlanDto, ReviewBannerDto } from './dto';
 import { MercadoPagoClient, MercadoPagoError, MpOrder, MpPayment, orderAsPayment } from './mercadopago.client';
 import { paymentsConnected, publicKey } from './mercadopago.config';
+import { PAYMENT_KEY_SECONDS, PaymentKey, paymentKeyEntry } from './payment-key.guard';
 import { paymentErrors, paymentNotices, paymentTitles } from './payment-texts';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -66,6 +69,7 @@ export class PaymentsService {
     private readonly highlights: HighlightsService,
     private readonly delivery: DeliveryService,
     private readonly notifications: NotificationsService,
+    private readonly redis: RedisService,
   ) {}
 
   // ---- Contratar ----
@@ -162,6 +166,21 @@ export class PaymentsService {
     const expiresAt = new Date(Date.now() + CHECKOUT_HOURS * HOUR_MS);
     const payment = await this.prisma.payment.create({ data: { ...data, businessId: data.businessId ?? null, amount, details, expiresAt } });
     return { id: payment.id };
+  }
+
+  /**
+   * Dirección con la que la app abre la página de un pago. La clave va tras `#`: el navegador no la envía a ningún servidor ni queda en registros.
+   * Solo planes, y solo si se venden en la app (`mobilePlans`): las tiendas tienen sus propias reglas.
+   */
+  async appLink(id: string, user: User, lang: string) {
+    const payment = await this.prisma.payment.findUnique({ where: { id }, select: { userId: true, type: true } });
+    if (!payment || payment.userId !== user.id) throw new NotFoundException('Pago no encontrado');
+    const settings = await this.assertOpen('plans', user.id, lang);
+    if (payment.type !== 'PLAN' || !settings.mobilePlans) throw new ForbiddenException(paymentErrors.off(lang));
+    const key = randomBytes(32).toString('hex');
+    await this.redis.set(paymentKeyEntry(key), { paymentId: id, userId: user.id } satisfies PaymentKey, PAYMENT_KEY_SECONDS);
+    const site = (process.env.FRONTEND_URL || 'http://localhost:4201').replace(/\/+$/, '');
+    return { url: `${site}/pay/${id}?lang=${lang}#${key}` };
   }
 
   // ---- Pagar ----

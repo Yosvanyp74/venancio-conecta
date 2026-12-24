@@ -47,6 +47,8 @@ export interface MonetizationSettings {
   /** Cuándo pasó `plans` a «on»: desde ahí corre el plazo de gracia. */
   plansActivatedAt: string | null;
   graceDays: number;
+  /** Precios y pago de los planes también en la app móvil. Aparte, porque Apple y Google ponen condiciones a lo que se cobra en ella. */
+  mobilePlans: boolean;
   testUserIds: string[];
   company: CompanyData;
   plans: PlanConfig[];
@@ -60,6 +62,7 @@ export const DEFAULT_MONETIZATION: MonetizationSettings = {
   features: { plans: 'off', highlights: 'off', banners: 'off' },
   plansActivatedAt: null,
   graceDays: 30,
+  mobilePlans: false,
   testUserIds: [],
   company: { legalName: '', cnpj: '', address: '', email: '' },
   plans: [

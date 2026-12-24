@@ -9,7 +9,7 @@ import { DAY_MS } from '../listings/listing-expiry';
 import { paymentsConnected, webhookSecret } from '../payments/mercadopago.config';
 import { AssignPlanDto, UpdateMonetizationDto } from './dto';
 import {
-  activeLimits, addMonths, cleanCnpj, currentPlan, FEATURES, graceUntil, isValidCnpj, MONETIZATION_KEY, MonetizationSettings, plansApply, StoredMonetization, withDefaults,
+  activeLimits, addMonths, cleanCnpj, currentPlan, featureApplies, FEATURES, graceUntil, isValidCnpj, MONETIZATION_KEY, MonetizationSettings, plansApply, StoredMonetization, withDefaults,
 } from './monetization.config';
 import { adminErrors, limitMessage, planNotices } from './plan-texts';
 
@@ -216,8 +216,16 @@ export class MonetizationService {
       plans: s.plans.filter((p) => p.available || p.plan === plan),
       subscription,
       onlinePayment: paymentsConnected(),
+      mobile: s.mobilePlans,
       contactEmail: s.company.email || null,
     };
+  }
+
+  /** Planes para quien todavía no tiene negocio, en la app móvil. */
+  async mobileOffer(userId: string) {
+    const s = await this.getSettings();
+    if (!s.mobilePlans || !featureApplies(s, 'plans', userId)) return { enabled: false as const };
+    return { enabled: true as const, plans: s.plans.filter((p) => p.available) };
   }
 
   /** Impide poner a la venta un producto más de los que permite el plan. */

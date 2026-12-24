@@ -376,6 +376,49 @@ const isTestDb = /_tmp(\?|$)/.test(process.env.DATABASE_URL ?? '');
     expect((await plan()).expiresAt).toBe(first.expiresAt);
   });
 
+  it('en la app se paga con una clave que solo vale para ese pago', async () => {
+    const link = (id: string, token = merchant) => call('POST', `/payments/${id}/app-link`, token);
+    const keyed = (method: string, path: string, key: string, body?: object) => call(method, `/payments/app/${path}`, null, body, { 'X-Payment-Key': key });
+    const { id } = (await call('POST', '/payments/plan', merchant, { businessId, plan: 'BASIC' })).data;
+    const all = { plans: 'on', highlights: 'on', banners: 'on' };
+
+    // Apagado en la app: ni enlace ni precios, aunque en la web se venda.
+    expect((await link(id)).status).toBe(403);
+    expect((await plan()).mobile).toBe(false);
+    expect((await call('GET', '/monetization/plans', customer)).data).toEqual({ enabled: false });
+
+    settings.mobilePlans = true;
+    expect((await configure(all)).data.mobilePlans).toBe(true);
+    expect((await plan()).mobile).toBe(true);
+    const offer = (await call('GET', '/monetization/plans', customer)).data;
+    expect(offer.plans.map((p: any) => p.plan)).toEqual(['FREE', 'BASIC', 'PREMIUM']);
+    expect((await call('GET', '/monetization/plans')).status).toBe(401);
+
+    expect((await link(id, customer)).status).toBe(404);
+    const other = (await call('POST', '/payments/highlight', customer, { listingId: listings[1], days: 7 })).data.id;
+    expect((await link(other, customer)).status).toBe(403);
+
+    const { url } = (await link(id)).data as { url: string };
+    const [page, key] = url.split('#');
+    expect(page).toMatch(new RegExp(`/pay/${id}\\?lang=es$`));
+    expect(key).toMatch(/^[0-9a-f]{64}$/);
+    expect((await keyed('GET', id, key)).data).toMatchObject({ id, status: 'PENDING', payable: true, payerEmail: 'comercio@venancioconecta.com' });
+    for (const wrong of ['', 'x', key.replace(/.$/, (c) => (c === '0' ? '1' : '0'))]) expect((await keyed('GET', id, wrong)).status).toBe(401);
+    expect((await keyed('GET', other, key)).status).toBe(401);
+    expect((await call('GET', '/auth/me', key)).status).toBe(401);
+    expect((await call('GET', `/payments/${id}`, null, undefined, { 'X-Payment-Key': key })).status).toBe(401);
+
+    const before = Date.parse((await plan()).expiresAt);
+    expect((await keyed('POST', `${id}/pay`, key, { method: 'PIX' })).data.pix.code).toBeTruthy();
+    mp.paid(id);
+    expect((await keyed('GET', id, key)).data.status).toBe('COMPLETED');
+    expect((Date.parse((await plan()).expiresAt) - before) / DAY).toBeGreaterThan(27);
+    // La sesión del teléfono sigue abierta.
+    expect((await call('GET', '/auth/me', merchant)).status).toBe(200);
+    settings.mobilePlans = false;
+    await configure(all);
+  });
+
   it('la renovación automática cobra cada mes y se detiene al cancelar o borrar la cuenta', async () => {
     const subscribe = () => call('POST', '/payments/subscription', merchant, { businessId, plan: 'PREMIUM', payerEmail: 'comprador@example.test' });
     expect((await subscribe()).status).toBe(201);

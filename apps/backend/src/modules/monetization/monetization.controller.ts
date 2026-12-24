@@ -13,6 +13,12 @@ import { MonetizationService } from './monetization.service';
 export class MonetizationController {
   constructor(private readonly monetization: MonetizationService) {}
 
+  @Get('plans')
+  @ApiOperation({ summary: 'Planes que se ofrecen en la app a quien aún no tiene negocio (`enabled: false` si no se venden en ella)' })
+  offer(@CurrentUser('id') userId: string) {
+    return this.monetization.mobileOffer(userId);
+  }
+
   @Get('plans/:businessId')
   @ApiOperation({ summary: 'Plan, uso y límites de mi negocio (`enabled: false` si los planes están apagados)' })
   plan(@Param('businessId') businessId: string, @CurrentUser() user: { id: string; role: string }) {
