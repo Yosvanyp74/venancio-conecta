@@ -149,7 +149,7 @@ export class PaymentsController {
   @Post(':id/app-link')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Dirección temporal para pagar un plan dentro de la app, sin iniciar sesión en la página' })
+  @ApiOperation({ summary: 'Dirección temporal para pagar dentro de la app, sin iniciar sesión en la página' })
   appLink(@Param('id') id: string, @CurrentUser() user: User, @Headers('accept-language') language?: string) {
     return this.payments.appLink(id, user, resolveLanguage(undefined, language));
   }

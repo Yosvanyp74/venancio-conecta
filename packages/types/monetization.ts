@@ -38,6 +38,8 @@ export interface MonetizationSettings {
   graceDays: number;
   /** Precios y pago de los planes también en la app móvil. */
   mobilePlans: boolean;
+  /** Lo mismo con los destacados y los banners. */
+  mobileAds: boolean;
   testEmails: string[];
   company: { legalName: string; cnpj: string; address: string; email: string };
   plans: PlanConfig[];
@@ -89,7 +91,7 @@ export interface AdminHighlight {
 }
 
 /** `GET /ads/highlights/options`: precios para destacar algo propio. */
-export type HighlightOptions = { enabled: false } | { enabled: true; prices: HighlightPrices; onlinePayment: boolean; contactEmail: string | null };
+export type HighlightOptions = { enabled: false } | { enabled: true; prices: HighlightPrices; onlinePayment: boolean; mobile: boolean; contactEmail: string | null };
 
 /** `GET /ads/business/:businessId`: página «Publicidad» del comerciante. `prices: null` = modo gratis. */
 export type BusinessAds =
@@ -100,6 +102,8 @@ export type BusinessAds =
       banners: { prices: Record<BannerPlacement, number> | null; items: BannerResult[] } | null;
       /** Se paga aquí mismo; si no, escribiendo a `contactEmail`. */
       onlinePayment: boolean;
+      /** En la app móvil se ven los precios y se puede pagar. */
+      mobile: boolean;
       contactEmail: string | null;
     };
 

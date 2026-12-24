@@ -419,6 +419,48 @@ const isTestDb = /_tmp(\?|$)/.test(process.env.DATABASE_URL ?? '');
     await configure(all);
   });
 
+  it('los destacados y banners se pagan en la app con su propio interruptor', async () => {
+    const link = (id: string, token: string) => call('POST', `/payments/${id}/app-link`, token);
+    const all = { plans: 'on', highlights: 'on', banners: 'on' };
+    const highlight = (await call('POST', '/payments/highlight', customer, { listingId: listings[1], days: 7 })).data.id;
+    const firstDay = new Date(Date.now() + 5 * DAY).toISOString().slice(0, 10);
+    const banner = (await call('POST', '/payments/banner', merchant, {
+      businessId, title: 'Desde la app', image: '/uploads/banners/app.webp', placement: 'JOBS', firstDay, weeks: 1,
+    })).data.id;
+    const plan = (await call('POST', '/payments/plan', merchant, { businessId, plan: 'PREMIUM' })).data.id;
+    const mobile = async () => [
+      (await call('GET', '/ads/highlights/options', customer)).data.mobile,
+      (await call('GET', `/ads/business/${businessId}`, merchant)).data.mobile,
+    ];
+
+    // Vender los planes en la app no abre la publicidad, ni al revés.
+    settings.mobilePlans = true;
+    await configure(all);
+    expect(await mobile()).toEqual([false, false]);
+    expect((await link(highlight, customer)).status).toBe(403);
+    expect((await link(banner, merchant)).status).toBe(403);
+    settings.mobilePlans = false;
+    settings.mobileAds = true;
+    expect((await configure(all)).data.mobileAds).toBe(true);
+    expect(await mobile()).toEqual([true, true]);
+    expect((await link(plan, merchant)).status).toBe(403);
+    expect((await link(highlight, merchant)).status).toBe(404);
+
+    for (const [id, token] of [[highlight, customer], [banner, merchant]]) {
+      const key = (await link(id, token)).data.url.split('#')[1];
+      const keyed = (method: string, path: string, body?: object) => call(method, `/payments/app/${path}`, null, body, { 'X-Payment-Key': key });
+      expect((await keyed('POST', `${id}/pay`, { method: 'PIX' })).data.pix.code).toBeTruthy();
+      mp.paid(id);
+      expect((await keyed('GET', id)).data.status).toBe('COMPLETED');
+    }
+    const mine = (await call('GET', '/listings/mine', customer)).data;
+    expect((mine.data ?? mine).find((l: any) => l.id === listings[1]).isFeatured).toBe(true);
+    const { banners } = (await call('GET', `/ads/business/${businessId}`, merchant)).data;
+    expect(banners.items.find((b: any) => b.title === 'Desde la app')).toMatchObject({ review: 'PENDING', placement: 'JOBS' });
+    settings.mobileAds = false;
+    await configure(all);
+  });
+
   it('la renovación automática cobra cada mes y se detiene al cancelar o borrar la cuenta', async () => {
     const subscribe = () => call('POST', '/payments/subscription', merchant, { businessId, plan: 'PREMIUM', payerEmail: 'comprador@example.test' });
     expect((await subscribe()).status).toBe(201);

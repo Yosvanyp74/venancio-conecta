@@ -49,6 +49,8 @@ export interface MonetizationSettings {
   graceDays: number;
   /** Precios y pago de los planes también en la app móvil. Aparte, porque Apple y Google ponen condiciones a lo que se cobra en ella. */
   mobilePlans: boolean;
+  /** Lo mismo con los destacados y los banners. Apple los nombra en sus normas (3.1.3(g)), así que van con su propio interruptor. */
+  mobileAds: boolean;
   testUserIds: string[];
   company: CompanyData;
   plans: PlanConfig[];
@@ -63,6 +65,7 @@ export const DEFAULT_MONETIZATION: MonetizationSettings = {
   plansActivatedAt: null,
   graceDays: 30,
   mobilePlans: false,
+  mobileAds: false,
   testUserIds: [],
   company: { legalName: '', cnpj: '', address: '', email: '' },
   plans: [

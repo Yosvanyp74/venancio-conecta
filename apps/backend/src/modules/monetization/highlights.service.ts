@@ -52,7 +52,7 @@ export class HighlightsService {
   async options(userId: string) {
     const s = await this.monetization.getSettings();
     if (!pricesApply(s, 'highlights', userId)) return { enabled: false as const };
-    return { enabled: true as const, prices: s.highlightPrices, onlinePayment: paymentsConnected(), contactEmail: s.company.email || null };
+    return { enabled: true as const, prices: s.highlightPrices, onlinePayment: paymentsConnected(), mobile: s.mobileAds, contactEmail: s.company.email || null };
   }
 
   /** Página «Publicidad» del comerciante: precios, sus empleos destacados y el resultado de sus banners. */
@@ -73,6 +73,7 @@ export class HighlightsService {
       highlights,
       banners,
       onlinePayment: paymentsConnected(),
+      mobile: s.mobileAds,
       contactEmail: s.company.email || null,
     };
   }

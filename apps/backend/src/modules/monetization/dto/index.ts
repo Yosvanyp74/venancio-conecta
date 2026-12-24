@@ -87,6 +87,9 @@ export class UpdateMonetizationDto {
   @IsBoolean()
   mobilePlans: boolean;
 
+  @IsBoolean()
+  mobileAds: boolean;
+
   @IsArray() @ArrayMaxSize(50) @ArrayUnique() @IsEmail({}, { each: true })
   testEmails: string[];
 

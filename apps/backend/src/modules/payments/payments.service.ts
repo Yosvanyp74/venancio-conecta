@@ -31,6 +31,8 @@ const PAGE_SIZE = 30;
 /** Estados de Mercado Pago en los que aún se espera el resultado. */
 const WAITING = ['pending', 'in_process', 'authorized'];
 
+const FEATURE_OF: Record<PaymentType, Feature> = { PLAN: 'plans', HIGHLIGHT: 'highlights', BANNER: 'banners' };
+
 type User = { id: string; role: string };
 /** Lo que se guarda en `externalData`: las órdenes abiertas para un pago y cómo va la última. */
 type Attempts = { count: number; orders: string[]; status?: string; pix?: { code: string; image: string | null; expiresAt: string } | null };
@@ -170,13 +172,15 @@ export class PaymentsService {
 
   /**
    * Dirección con la que la app abre la página de un pago. La clave va tras `#`: el navegador no la envía a ningún servidor ni queda en registros.
-   * Solo planes, y solo si se venden en la app (`mobilePlans`): las tiendas tienen sus propias reglas.
+   * Solo lo que se vende en la app (`mobilePlans`, `mobileAds`): las tiendas tienen sus propias reglas.
    */
   async appLink(id: string, user: User, lang: string) {
     const payment = await this.prisma.payment.findUnique({ where: { id }, select: { userId: true, type: true } });
     if (!payment || payment.userId !== user.id) throw new NotFoundException('Pago no encontrado');
-    const settings = await this.assertOpen('plans', user.id, lang);
-    if (payment.type !== 'PLAN' || !settings.mobilePlans) throw new ForbiddenException(paymentErrors.off(lang));
+    const feature = FEATURE_OF[payment.type as PaymentType];
+    if (!feature) throw new ForbiddenException(paymentErrors.off(lang));
+    const settings = await this.assertOpen(feature, user.id, lang);
+    if (!(feature === 'plans' ? settings.mobilePlans : settings.mobileAds)) throw new ForbiddenException(paymentErrors.off(lang));
     const key = randomBytes(32).toString('hex');
     await this.redis.set(paymentKeyEntry(key), { paymentId: id, userId: user.id } satisfies PaymentKey, PAYMENT_KEY_SECONDS);
     const site = (process.env.FRONTEND_URL || 'http://localhost:4201').replace(/\/+$/, '');
