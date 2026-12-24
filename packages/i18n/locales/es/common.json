@@ -370,10 +370,8 @@
         "date": "Fecha",
         "location": "Ubicación",
         "rsvps": "RSVPs",
-        "status": "Estado",
-        "actions": "Acciones"
+        "status": "Estado"
       },
-      "viewDetail": "Ver detalle",
       "empty": "No se encontraron eventos."
     },
     "listings": {
@@ -546,12 +544,10 @@
         "business": "Negocio",
         "validity": "Validez",
         "redemptions": "Canjes",
-        "active": "Activo",
-        "actions": "Acciones"
+        "active": "Activo"
       },
       "active": "Activo",
       "inactive": "Inactivo",
-      "viewDetail": "Ver detalle",
       "empty": "No se encontraron cupones."
     },
     "analytics": {

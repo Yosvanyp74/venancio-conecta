@@ -370,10 +370,8 @@
         "date": "Data",
         "location": "Local",
         "rsvps": "RSVPs",
-        "status": "Status",
-        "actions": "Ações"
+        "status": "Status"
       },
-      "viewDetail": "Ver detalhes",
       "empty": "Nenhum evento encontrado."
     },
     "listings": {
@@ -546,12 +544,10 @@
         "business": "Negócio",
         "validity": "Validade",
         "redemptions": "Resgates",
-        "active": "Ativo",
-        "actions": "Ações"
+        "active": "Ativo"
       },
       "active": "Ativo",
       "inactive": "Inativo",
-      "viewDetail": "Ver detalhes",
       "empty": "Nenhum cupom encontrado."
     },
     "analytics": {

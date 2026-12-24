@@ -1,31 +1,17 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, Eye, ChevronLeft, ChevronRight, Ticket } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Ticket } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
-import { formatDate } from '@/lib/utils/format';
-import type { PaginatedResponse } from '@/types';
+import { formatDate, formatPrice } from '@/lib/utils/format';
+import type { Coupon, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
-
-interface Coupon {
-  id: string;
-  title: string;
-  description: string;
-  code: string;
-  discountType: string;
-  discountValue: number;
-  startDate: string;
-  endDate: string;
-  isActive: boolean;
-  business: { name: string };
-  _count?: { redemptions: number };
-  createdAt: string;
-}
 
 export default function CouponsPage() {
   const { t } = useTranslation();
@@ -76,10 +62,13 @@ export default function CouponsPage() {
     fetchCoupons();
   }, [page, search]);
 
-  const formatDiscount = (type: string, value: number) => {
-    if (type === 'PERCENTAGE') return `${value}%`;
-    return `$${value.toFixed(2)}`;
+  const formatDiscount = ({ type, discountValue }: Coupon) => {
+    if (type === 'PERCENTAGE') return `${Number(discountValue)}%`;
+    if (type === 'FIXED_AMOUNT') return formatPrice(discountValue);
+    return t(`mobile.enums.couponType.${type}`, { defaultValue: type });
   };
+  // El estado no cambia solo al vencer: hay que mirar también las fechas.
+  const isRunning = (c: Coupon) => c.status === 'ACTIVE' && new Date(c.startDate) <= new Date() && new Date(c.endDate) >= new Date();
 
   return (
     <AdminLayout>
@@ -137,9 +126,6 @@ export default function CouponsPage() {
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       {t('common.admin.coupons.table.active')}
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      {t('common.admin.coupons.table.actions')}
-                    </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -163,42 +149,37 @@ export default function CouponsPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {formatDiscount(coupon.discountType, coupon.discountValue)}
+                        {formatDiscount(coupon)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {coupon.business?.name || t('common.status.notAvailable')}
+                        {coupon.business ? (
+                          <Link href={`/businesses/${coupon.business.id}`} className="text-primary-700 hover:underline">{coupon.business.name}</Link>
+                        ) : (
+                          t('common.status.notAvailable')
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {formatDate(coupon.startDate)} - {formatDate(coupon.endDate)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {coupon._count?.redemptions || 0}
+                        {coupon._count?.usages || 0}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            coupon.isActive
+                            isRunning(coupon)
                               ? 'bg-green-100 text-green-800'
                               : 'bg-red-100 text-red-800'
                           }`}
                         >
-                          {coupon.isActive ? t('common.admin.coupons.active') : t('common.admin.coupons.inactive')}
+                          {isRunning(coupon) ? t('common.admin.coupons.active') : t('common.admin.coupons.inactive')}
                         </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <button
-                          onClick={() => router.push(`/coupons/${coupon.id}`)}
-                          className="text-primary-600 hover:text-primary-800 transition-colors"
-                          title={t('common.admin.coupons.viewDetail')}
-                        >
-                          <Eye className="h-5 w-5" />
-                        </button>
                       </td>
                     </tr>
                   ))}
                   {coupons.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="px-6 py-12 text-center text-sm text-gray-500">
+                      <td colSpan={7} className="px-6 py-12 text-center text-sm text-gray-500">
                         {t('common.admin.coupons.empty')}
                       </td>
                     </tr>

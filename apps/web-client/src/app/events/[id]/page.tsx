@@ -102,7 +102,7 @@ export default function EventDetailPage() {
           <div>
             {event.type && (
               <span className="mb-2 inline-block rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
-                {event.type}
+                {t(`mobile.enums.eventType.${event.type}`, { defaultValue: event.type })}
               </span>
             )}
             <h1 className="text-3xl font-bold text-gray-900">{event.title}</h1>

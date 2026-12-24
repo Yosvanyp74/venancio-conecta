@@ -1,30 +1,17 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, Eye, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
 import { formatDate } from '@/lib/utils/format';
-import type { PaginatedResponse } from '@/types';
+import type { Event, PaginatedResponse } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
-
-interface Event {
-  id: string;
-  title: string;
-  description: string;
-  type: string;
-  address: string;
-  startDate: string;
-  endDate: string;
-  status: string;
-  user: { firstName: string; lastName: string };
-  _count?: { rsvps: number };
-  createdAt: string;
-}
 
 export default function EventsPage() {
   const { t } = useTranslation();
@@ -128,9 +115,6 @@ export default function EventsPage() {
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       {t('common.admin.events.table.status')}
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      {t('common.admin.events.table.actions')}
-                    </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -145,20 +129,22 @@ export default function EventsPage() {
                             <div className="text-sm font-medium text-gray-900">
                               {event.title}
                             </div>
-                            <div className="text-sm text-gray-500">
-                              {event.user.firstName} {event.user.lastName}
-                            </div>
+                            {event.business && (
+                              <Link href={`/businesses/${event.business.id}`} className="text-sm text-primary-700 hover:underline">
+                                {event.business.name}
+                              </Link>
+                            )}
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {event.type}
+                        {t(`mobile.enums.eventType.${event.type}`, { defaultValue: event.type })}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {formatDate(event.startDate)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {event.address || '—'}
+                        {event.isOnline ? t('web.events.online') : event.address || event.location || '—'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {event._count?.rsvps || 0}
@@ -166,20 +152,11 @@ export default function EventsPage() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <StatusBadge status={event.status} />
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <button
-                          onClick={() => router.push(`/events/${event.id}`)}
-                          className="text-primary-600 hover:text-primary-800 transition-colors"
-                          title={t('common.admin.events.viewDetail')}
-                        >
-                          <Eye className="h-5 w-5" />
-                        </button>
-                      </td>
                     </tr>
                   ))}
                   {events.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-6 py-12 text-center text-sm text-gray-500">
+                      <td colSpan={6} className="px-6 py-12 text-center text-sm text-gray-500">
                         {t('common.admin.events.empty')}
                       </td>
                     </tr>

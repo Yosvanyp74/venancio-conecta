@@ -146,6 +146,7 @@ export interface Coupon {
   createdAt?: string;
   updatedAt?: string;
   business?: BusinessRef;
+  _count?: { usages: number };
 }
 
 // ---- Reseñas ----
