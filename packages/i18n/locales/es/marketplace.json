@@ -474,7 +474,12 @@
       "REJECTED": "No se aprobó"
     },
     "chooseJob": "Empleo",
-    "noActiveJobs": "Publica un empleo para poder destacarlo."
+    "noActiveJobs": "Publica un empleo para poder destacarlo.",
+    "off": "La publicidad no está activa en este momento.",
+    "highlightJobTitle": "Destacar mi empleo",
+    "badLink": "El enlace no es válido.",
+    "chooseFromJobs": "Elegir un empleo",
+    "linkHintApp": "Si lo dejas vacío, abre la ficha de tu negocio."
   },
   "payments": {
     "pay": "Pagar con Mercado Pago",

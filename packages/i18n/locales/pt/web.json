@@ -310,7 +310,9 @@
       "notConnected": "Não conectado: falta a credencial do Mercado Pago no servidor. Os preços aparecem, mas a contratação é por e-mail.",
       "noWebhook": "Falta a chave dos avisos: os pagamentos são confirmados mesmo assim, mas podem demorar alguns minutos.",
       "mobilePlans": "Vender os planos também no app do celular",
-      "mobilePlansHint": "Mostra os preços e o pagamento com Pix ou cartão dentro do app. Antes de ligar para todos, confirme com a Apple e o Google quais condições e comissões se aplicam. Em modo de teste, só as contas de teste veem."
+      "mobilePlansHint": "Mostra os preços e o pagamento com Pix ou cartão dentro do app. Antes de ligar para todos, confirme com a Apple e o Google quais condições e comissões se aplicam. Em modo de teste, só as contas de teste veem.",
+      "mobileAds": "Vender os destaques e banners também no app do celular",
+      "mobileAdsHint": "Mostra os preços e o pagamento com Pix ou cartão dentro do app. Atenção antes de ligar para todos: as regras da Apple citam a publicidade e os destaques exibidos no próprio app e pedem oferecer também o sistema de compra dela. Confirme com a Apple e o Google. Em modo de teste, só as contas de teste veem."
     },
     "ads": {
       "subtitle": "O que é anunciado. Você pode preparar aqui antes de ativar em \"Monetização\".",

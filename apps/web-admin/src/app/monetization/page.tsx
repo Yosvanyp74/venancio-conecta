@@ -152,6 +152,18 @@ export default function MonetizationPage() {
               </fieldset>
             );
           })}
+          {(['highlights', 'banners'] as const).some((f) => ['test', 'on'].includes(draft.features[f])) && (
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3">
+              <input
+                type="checkbox" className="mt-0.5 h-4 w-4" checked={draft.mobileAds}
+                onChange={(e) => setDraft({ ...draft, mobileAds: e.target.checked })}
+              />
+              <span>
+                <span className="block font-medium text-gray-900">{tr('mobileAds')}</span>
+                <span className="text-gray-600">{tr('mobileAdsHint')}</span>
+              </span>
+            </label>
+          )}
           <div className="rounded-lg bg-gray-50 p-3 text-gray-700">
             <p className="font-medium text-gray-900">{tr('paymentsTitle')}</p>
             <p>{tr(data.payments.connected ? 'connected' : 'notConnected')}</p>
