@@ -6,11 +6,15 @@ import { ArrowLeft, Plus, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { usersApi } from '@/lib/api/users';
 import { useAuthStore } from '@/lib/store/authStore';
+import { HighlightDialog } from '@/components/ads/HighlightDialog';
 import { ListingCard } from '@/components/listings/ListingCard';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { adsApi } from '@/lib/api/ads';
+import { formatDate } from '@/lib/utils/format';
 import { listingsApi } from '@/lib/api/listings';
 import { listingExpiry, type Listing } from '@/types';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { notifyError } from '@/lib/notify';
 
@@ -21,6 +25,9 @@ export default function MyListingsPage() {
   const [loading, setLoading] = useState(true);
   const [renewing, setRenewing] = useState<string | null>(null);
   const { t } = useTranslation();
+  // Apagado no hay ni botón: si falla la consulta, tampoco.
+  const { data: options } = useQuery({ queryKey: ['ads', 'options', user?.id], queryFn: adsApi.highlightOptions, enabled: !!user });
+  const [highlighting, setHighlighting] = useState<Listing | null>(null);
 
   const renew = async (id: string) => {
     setRenewing(id);
@@ -80,6 +87,14 @@ export default function MyListingsPage() {
                     </button>
                   </div>
                 )}
+                {options?.enabled && listing.status === 'ACTIVE' && state !== 'expired' && (
+                  <div className="text-sm">
+                    {listing.featuredUntil && <p className="mb-1 text-primary-800">{t('marketplace.ads.until', { date: formatDate(listing.featuredUntil) })}</p>}
+                    <button className="btn-secondary w-full" onClick={() => setHighlighting(listing)}>
+                      {t(`marketplace.ads.${listing.featuredUntil ? 'extendAction' : 'highlightAction'}`)}
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -93,6 +108,8 @@ export default function MyListingsPage() {
           onAction={() => router.push('/listings/create')}
         />
       )}
+
+      {highlighting && options?.enabled && <HighlightDialog listing={highlighting} options={options} onClose={() => setHighlighting(null)} />}
     </div>
   );
 }

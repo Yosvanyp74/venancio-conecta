@@ -17,6 +17,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { colors, spacing, typography, shadows } from '@/theme';
 import { jobsApi } from '@/api/jobs';
 import { JobCard } from '@/components/cards';
+import AdBanner from '@/components/ads/AdBanner';
 import AlertButton from '@/components/alerts/AlertButton';
 import PublishBanner from '@/components/merchant/PublishBanner';
 import { Chips } from '@/components/merchant/ui';
@@ -162,6 +163,7 @@ const JobsScreen: React.FC<Props> = ({ navigation }) => {
           contentContainerStyle={styles.listContent}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
+          ListHeaderComponent={<AdBanner placement="JOBS" style={{ marginBottom: spacing.md }} />}
           ListFooterComponent={renderFooter}
           ListEmptyComponent={renderEmpty}
           refreshControl={

@@ -31,11 +31,6 @@ export function ListingCard({ listing, onFavorite }: ListingCardProps) {
               {t('common.listingCard.featured')}
             </span>
           )}
-          {listing.isBoosted && (
-            <span className="absolute top-2 left-2 px-2 py-1 bg-primary-600 text-white text-xs font-semibold rounded-md">
-              {t('common.listingCard.boost')}
-            </span>
-          )}
           {onFavorite && (
             <button
               onClick={(e) => {

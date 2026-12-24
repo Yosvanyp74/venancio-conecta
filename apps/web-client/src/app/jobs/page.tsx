@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Search, Briefcase, Plus } from 'lucide-react';
 import { jobsApi } from '@/lib/api/jobs';
+import { AdBanner } from '@/components/ads/AdBanner';
 import { JobCard } from '@/components/jobs/JobCard';
 import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -93,6 +94,8 @@ export default function JobsPage() {
           ))}
         </select>
       </div>
+
+      <AdBanner placement="JOBS" className="mt-8" />
 
       {loading ? (
         <div className="flex justify-center py-20">

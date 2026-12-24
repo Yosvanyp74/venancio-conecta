@@ -8,6 +8,7 @@ import { listingsApi } from '@/lib/api/listings';
 import { businessesApi } from '@/lib/api/businesses';
 import { eventsApi } from '@/lib/api/events';
 import { categoriesApi } from '@/lib/api/search';
+import { AdBanner } from '@/components/ads/AdBanner';
 import { ListingCard } from '@/components/listings/ListingCard';
 import { BusinessCard } from '@/components/businesses/BusinessCard';
 import { EventCard } from '@/components/events/EventCard';
@@ -163,6 +164,8 @@ export default function HomePage() {
           <ErrorMessage onRetry={() => window.location.reload()} />
         </div>
       )}
+
+      <AdBanner placement="HOME" className="px-4 pt-8" />
 
       {/* Categories Section */}
       {categories.length > 0 && (

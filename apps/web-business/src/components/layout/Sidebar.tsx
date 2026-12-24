@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Gem,
+  Megaphone,
   LayoutDashboard,
   Package,
   Receipt,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useBusinessStore } from '@/lib/store/businessStore';
-import { usePlan } from '@/lib/usePlan';
+import { useAds, usePlan } from '@/lib/usePlan';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -34,8 +35,13 @@ export function Sidebar() {
   const { sidebarOpen, toggleSidebar } = useBusinessStore();
   const { t } = useTranslation();
   const plan = usePlan().data;
-  // Con los planes apagados no hay nada que ver.
-  const items = plan?.enabled ? [...navItems, { key: 'plan', href: '/plan', icon: Gem }] : navItems;
+  const ads = useAds().data;
+  // Lo que está apagado no se enseña.
+  const items = [
+    ...navItems,
+    ...(ads?.enabled ? [{ key: 'ads', href: '/ads', icon: Megaphone }] : []),
+    ...(plan?.enabled ? [{ key: 'plan', href: '/plan', icon: Gem }] : []),
+  ];
 
   return (
     <aside

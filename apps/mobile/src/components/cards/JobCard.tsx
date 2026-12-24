@@ -50,6 +50,12 @@ const JobCard: React.FC<JobCardProps> = ({ job, onPress }) => {
         )}
 
         <View style={styles.tagsRow}>
+          {job.isFeatured && (
+            <View style={[styles.tag, styles.featuredTag]}>
+              <Ionicons name="star" size={10} color={colors.white} />
+              <Text style={[styles.tagText, { color: colors.white }]}>{t('marketplace.ads.featured')}</Text>
+            </View>
+          )}
           <View style={styles.tag}>
             <Text style={styles.tagText}>{t(`mobile.enums.jobType.${job.type}`, { defaultValue: job.type })}</Text>
           </View>
@@ -136,6 +142,12 @@ const styles = StyleSheet.create({
     ...typography.tiny,
     color: colors.textSecondary,
     fontWeight: '500',
+  },
+  featuredTag: {
+    backgroundColor: colors.warning,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
   },
   remoteTag: {
     backgroundColor: '#ECFDF5',

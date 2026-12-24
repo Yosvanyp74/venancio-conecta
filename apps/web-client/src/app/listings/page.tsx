@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { listingsApi } from '@/lib/api/listings';
 import { categoriesApi } from '@/lib/api/search';
+import { AdBanner } from '@/components/ads/AdBanner';
 import { ListingCard } from '@/components/listings/ListingCard';
 import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -266,6 +267,8 @@ export default function ListingsPage() {
               )}
             </div>
           )}
+
+          <AdBanner placement="LISTINGS" className="mb-6" />
 
           {loading ? (
             <div className="flex justify-center py-20">

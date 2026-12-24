@@ -36,7 +36,4 @@ export const listingsApi = {
 
   getFavorites: (params?: Record<string, unknown>) =>
     apiClient.get<PaginatedResponse<Listing>>('/listings/favorites', { params }).then((r) => r.data),
-
-  boost: (id: string) =>
-    apiClient.post(`/listings/${id}/boost`).then((r) => r.data),
 };

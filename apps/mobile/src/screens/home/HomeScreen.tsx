@@ -22,6 +22,7 @@ import { categoriesApi } from '@/api/categories';
 import { businessesApi } from '@/api/businesses';
 import { eventsApi } from '@/api/events';
 import { jobsApi } from '@/api/jobs';
+import AdBanner from '@/components/ads/AdBanner';
 import UtilitiesCard from '@/components/utilities/UtilitiesCard';
 import ErrorState from '@/components/common/ErrorState';
 import { useTranslation } from 'react-i18next';
@@ -61,11 +62,10 @@ const HomeScreen: React.FC = () => {
 
   const {
     data: featuredData,
-    isLoading: featuredLoading,
     isError: featuredLoadingErr,
   } = useQuery({
     queryKey: ['listings', 'featured'],
-    queryFn: () => listingsApi.getAll({ isFeatured: true, limit: 6 }),
+    queryFn: () => listingsApi.getAll({ highlighted: true, limit: 6 }),
   });
 
   const {
@@ -74,7 +74,7 @@ const HomeScreen: React.FC = () => {
     isError: recentLoadingErr,
   } = useQuery({
     queryKey: ['listings', 'recent'],
-    queryFn: () => listingsApi.getAll({ limit: 6 }),
+    queryFn: () => listingsApi.getAll({ limit: 6, sort: 'newest' }),
   });
 
   const {
@@ -264,6 +264,8 @@ const HomeScreen: React.FC = () => {
 
         <UtilitiesCard onPress={() => navigation.navigate('PublicUtilities')} />
 
+        <AdBanner placement="HOME" style={{ marginHorizontal: spacing.md, marginTop: spacing.md }} />
+
         {/* Categories */}
         <View style={styles.section}>
           {renderSectionHeader(t('mobile.home.categories'), () => navigation.navigate('Categories'))}
@@ -281,14 +283,10 @@ const HomeScreen: React.FC = () => {
           )}
         </View>
 
-        {/* Destacados */}
-        <View style={styles.section}>
-          {renderSectionHeader(t('mobile.home.featured'), () => navigation.navigate('Listings', { categoryId: undefined }))}
-          {featuredLoading ? (
-            <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} />
-          ) : featuredListings.length === 0 ? (
-            <Text style={styles.emptyText}>{t('mobile.home.noFeatured')}</Text>
-          ) : (
+        {/* Destacados: solo si hay */}
+        {featuredListings.length > 0 && (
+          <View style={styles.section}>
+            {renderSectionHeader(t('mobile.home.featured'))}
             <FlatList
               data={featuredListings}
               keyExtractor={(item) => item.id}
@@ -297,8 +295,8 @@ const HomeScreen: React.FC = () => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: spacing.md }}
             />
-          )}
-        </View>
+          </View>
+        )}
 
         {/* Publicaciones recientes */}
         <View style={styles.section}>

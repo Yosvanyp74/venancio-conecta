@@ -9,3 +9,9 @@ export function usePlan() {
   const business = useCurrentBusiness();
   return useQuery({ queryKey: ['plan', business?.id], queryFn: () => planApi.get(business!.id), enabled: !!business, staleTime: 0 });
 }
+
+/** Publicidad del negocio actual; `enabled: false` mientras destacados y banners estén apagados. */
+export function useAds() {
+  const business = useCurrentBusiness();
+  return useQuery({ queryKey: ['ads', business?.id], queryFn: () => planApi.ads(business!.id), enabled: !!business, staleTime: 0 });
+}

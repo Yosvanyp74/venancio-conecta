@@ -2,6 +2,7 @@ import apiClient from './client';
 import type {
   AuthResponse,
   Business,
+  BusinessAds,
   BusinessPlan,
   Coupon,
   Event,
@@ -36,6 +37,7 @@ export const businessApi = {
 
 export const planApi = {
   get: async (businessId: string): Promise<BusinessPlan> => (await apiClient.get(`/monetization/plans/${businessId}`)).data,
+  ads: async (businessId: string): Promise<BusinessAds> => (await apiClient.get(`/ads/business/${businessId}`)).data,
 };
 
 export const ordersApi = {

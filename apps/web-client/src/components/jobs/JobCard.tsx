@@ -38,6 +38,9 @@ export function JobCard({ job }: { job: Job }) {
             )}
 
             <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-500">
+              {job.isFeatured && (
+                <span className="rounded-md bg-accent-500 px-2 py-1 font-semibold text-white">{t('marketplace.ads.featured')}</span>
+              )}
               <span className="px-2 py-1 bg-primary-50 text-primary-700 rounded-full font-medium">
                 {t(`web.enums.jobType.${job.type}`, { defaultValue: job.type })}
               </span>

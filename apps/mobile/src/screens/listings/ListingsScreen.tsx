@@ -20,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { categoriesApi } from '@/api/categories';
+import AdBanner from '@/components/ads/AdBanner';
 import AlertButton from '@/components/alerts/AlertButton';
 import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
 import { ListingCard } from '@/components/cards';
@@ -36,9 +37,9 @@ type RouteType = RouteProp<HomeStackParamList, 'Listings'>;
 const PAGE_LIMIT = 20;
 
 const SORT_OPTIONS = [
-  { labelKey: 'mobile.listings.sortRecent', value: 'createdAt:desc' },
-  { labelKey: 'mobile.listings.sortPriceAsc', value: 'price:asc' },
-  { labelKey: 'mobile.listings.sortPriceDesc', value: 'price:desc' },
+  { labelKey: 'mobile.listings.sortRecent', value: '' },
+  { labelKey: 'mobile.listings.sortPriceAsc', value: 'price_asc' },
+  { labelKey: 'mobile.listings.sortPriceDesc', value: 'price_desc' },
 ];
 
 const ListingsScreen: React.FC = () => {
@@ -58,7 +59,6 @@ const ListingsScreen: React.FC = () => {
     queryFn: () => categoriesApi.getAll(),
   });
 
-  const [sortField, sortOrder] = sortBy.split(':');
 
   const {
     data,
@@ -77,8 +77,7 @@ const ListingsScreen: React.FC = () => {
         neighborhood,
         page: pageParam,
         limit: PAGE_LIMIT,
-        sortBy: sortField,
-        sortOrder,
+        sort: sortBy || undefined,
       }),
     getNextPageParam: (lastPage) =>
       lastPage.meta.page < lastPage.meta.totalPages
@@ -181,6 +180,7 @@ const ListingsScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
+          ListHeaderComponent={<AdBanner placement="LISTINGS" style={{ marginBottom: spacing.md }} />}
           ListFooterComponent={renderFooter}
           refreshControl={
             <RefreshControl
