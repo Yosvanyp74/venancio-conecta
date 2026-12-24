@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -9,9 +10,16 @@ import { adminApi } from '@/lib/api/admin';
 import { notifyMessage, notifyReason, notifySuccess } from '@/lib/notify';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/utils/format';
-import type { FeatureState, MonetizationSettings, PlanConfig } from '@/types';
+import { BANNER_PLACEMENTS } from '@/types';
+import type { FeatureState, HighlightPrice, MonetizationFeature, MonetizationSettings, PlanConfig } from '@/types';
 
-const STATES: FeatureState[] = ['off', 'test', 'on'];
+const STATES: FeatureState[] = ['off', 'test', 'free', 'on'];
+/** Gratis para todos en los planes es tenerlos apagados. */
+const PLAN_STATES = STATES.filter((s) => s !== 'free');
+const isPublic = (state: FeatureState) => state === 'free' || state === 'on';
+const FEATURES: MonetizationFeature[] = ['plans', 'highlights', 'banners'];
+const ADS: MonetizationFeature[] = ['highlights', 'banners'];
+const HIGHLIGHT_KINDS = ['listing', 'job'] as const;
 const COMPANY = ['legalName', 'cnpj', 'address', 'email'] as const;
 
 export default function MonetizationPage() {
@@ -53,16 +61,27 @@ export default function MonetizationPage() {
     );
   }
 
-  const state = draft.features.plans;
   const setPlan = (id: PlanConfig['plan'], change: Partial<PlanConfig>) =>
     setDraft({ ...draft, plans: draft.plans.map((p) => (p.plan === id ? { ...p, ...change } : p)) });
 
+  const setPrices = (kind: (typeof HIGHLIGHT_KINDS)[number], prices: HighlightPrice[]) =>
+    setDraft({ ...draft, highlightPrices: { ...draft.highlightPrices, [kind]: prices } });
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const was = data.features.plans;
-    if (state === 'on' && COMPANY.some((k) => !draft.company[k].trim())) return notifyMessage(tr('needsCompany'));
-    if (state === 'on' && was !== 'on' && !window.confirm(tr('confirmOn'))) return;
-    if (state !== 'on' && was === 'on' && !window.confirm(tr('confirmOff'))) return;
+    const now = draft.features;
+    const was = data.features;
+    if (FEATURES.some((f) => now[f] === 'on') && COMPANY.some((k) => !draft.company[k].trim())) return notifyMessage(tr('needsCompany'));
+    // Los planes tienen su propio aviso: también ponen o quitan límites.
+    if (now.plans === 'on' && was.plans !== 'on' && !window.confirm(tr('confirmOn'))) return;
+    if (now.plans !== 'on' && was.plans === 'on' && !window.confirm(tr('confirmOff'))) return;
+    const names = (list: MonetizationFeature[]) => list.map((f) => tr(`${f}Feature`)).join(', ');
+    const turnedOn = ADS.filter((f) => isPublic(now[f]) && !isPublic(was[f]));
+    const turnedPaid = ADS.filter((f) => now[f] === 'on' && was[f] === 'free');
+    const turnedOff = ADS.filter((f) => !isPublic(now[f]) && isPublic(was[f]));
+    if (turnedOn.length && !window.confirm(tr('confirmOnAds', { features: names(turnedOn) }))) return;
+    if (turnedPaid.length && !window.confirm(tr('confirmPaidAds', { features: names(turnedPaid) }))) return;
+    if (turnedOff.length && !window.confirm(tr('confirmOffAds', { features: names(turnedOff) }))) return;
     save.mutate(draft);
   };
 
@@ -91,28 +110,36 @@ export default function MonetizationPage() {
 
         <section className="card space-y-4">
           <h2 className="text-lg font-semibold text-gray-900">{tr('switchesTitle')}</h2>
-          <fieldset>
-            <legend className="mb-2 font-medium text-gray-700">{tr('plansFeature')}</legend>
-            <div className="inline-flex overflow-hidden rounded-lg border border-gray-300">
-              {STATES.map((s) => (
-                <label
-                  key={s}
-                  className={cn(
-                    'cursor-pointer px-4 py-2 font-medium focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary-500',
-                    state !== s ? 'bg-white text-gray-600 hover:bg-gray-50' : s === 'on' ? 'bg-primary-600 text-white' : s === 'test' ? 'bg-accent-400 text-gray-900' : 'bg-gray-700 text-white',
-                  )}
-                >
-                  <input type="radio" name="plans" className="sr-only" checked={state === s} onChange={() => setDraft({ ...draft, features: { plans: s } })} />
-                  {tr(`state.${s}`)}
-                </label>
-              ))}
-            </div>
-            <p className="mt-2 text-gray-600">{tr(`stateHint.${state}`)}</p>
-            {state !== 'off' && <p className="mt-1 text-gray-600">{tr('manualHint')}</p>}
-            {data.features.plans === 'on' && data.plansActivatedAt && (
-              <p className="mt-1 text-xs text-gray-500">{tr('activeSince', { date: formatDate(data.plansActivatedAt) })}</p>
-            )}
-          </fieldset>
+          {FEATURES.map((feature) => {
+            const state = draft.features[feature];
+            return (
+              <fieldset key={feature}>
+                <legend className="mb-2 font-medium text-gray-700">{tr(`${feature}Feature`)}</legend>
+                <div className="inline-flex overflow-hidden rounded-lg border border-gray-300">
+                  {(feature === 'plans' ? PLAN_STATES : STATES).map((s) => (
+                    <label
+                      key={s}
+                      className={cn(
+                        'cursor-pointer px-4 py-2 font-medium focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary-500',
+                        state !== s ? 'bg-white text-gray-600 hover:bg-gray-50' : isPublic(s) ? 'bg-primary-600 text-white' : s === 'test' ? 'bg-accent-400 text-gray-900' : 'bg-gray-700 text-white',
+                      )}
+                    >
+                      <input
+                        type="radio" name={feature} className="sr-only" checked={state === s}
+                        onChange={() => setDraft({ ...draft, features: { ...draft.features, [feature]: s } })}
+                      />
+                      {tr(feature !== 'plans' && s === 'on' ? 'state.paid' : `state.${s}`)}
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-2 text-gray-600">{tr(feature === 'plans' ? `stateHint.${state}` : `hints.${feature}.${state}`)}</p>
+                {(state === 'test' || state === 'on') && <p className="mt-1 text-gray-600">{tr(feature === 'plans' ? 'manualHint' : 'adsHint')}</p>}
+                {feature === 'plans' && data.features.plans === 'on' && data.plansActivatedAt && (
+                  <p className="mt-1 text-xs text-gray-500">{tr('activeSince', { date: formatDate(data.plansActivatedAt) })}</p>
+                )}
+              </fieldset>
+            );
+          })}
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               <span className="mb-1 block font-medium text-gray-700">{tr('testEmails')}</span>
@@ -181,6 +208,61 @@ export default function MonetizationPage() {
           {draft.plans.some((p) => !p.onlineOrders) && (
             <p className="rounded-lg bg-accent-50 p-3 text-accent-900">{tr('ordersWarning')}</p>
           )}
+        </section>
+
+        <section className="card space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">{tr('highlightPricesTitle')}</h2>
+            <p className="text-gray-500">{tr('highlightPricesHint')}</p>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            {HIGHLIGHT_KINDS.map((kind) => {
+              const prices = draft.highlightPrices[kind];
+              const change = (i: number, value: Partial<HighlightPrice>) => setPrices(kind, prices.map((p, k) => (k === i ? { ...p, ...value } : p)));
+              return (
+                <fieldset key={kind} className="space-y-2">
+                  <legend className="mb-1 font-medium text-gray-700">{tr(kind)}</legend>
+                  {prices.map((p, i) => (
+                    <div key={i} className="flex items-end gap-3">
+                      <label>
+                        <span className="mb-1 block text-xs text-gray-500">{tr('days')}</span>
+                        <input type="number" min={1} max={365} required className="input-field w-24" value={p.days || ''} onChange={(e) => change(i, { days: Number(e.target.value) })} />
+                      </label>
+                      <label>
+                        <span className="mb-1 block text-xs text-gray-500">{tr('amount')}</span>
+                        <input type="number" min={0} step="0.01" required className="input-field w-28" value={p.price} onChange={(e) => change(i, { price: Number(e.target.value) })} />
+                      </label>
+                      {prices.length > 1 && (
+                        <button type="button" className="mb-1 rounded p-1.5 text-gray-500 hover:bg-gray-100" aria-label={tr('removePrice')} onClick={() => setPrices(kind, prices.filter((_, k) => k !== i))}>
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  {prices.length < 6 && (
+                    <button type="button" className="inline-flex items-center font-medium text-primary-700 hover:underline" onClick={() => setPrices(kind, [...prices, { days: 0, price: 0 }])}>
+                      <Plus className="mr-1 h-4 w-4" /> {tr('addPrice')}
+                    </button>
+                  )}
+                </fieldset>
+              );
+            })}
+          </div>
+          <fieldset>
+            <legend className="mb-1 font-medium text-gray-700">{tr('bannerPricesTitle')}</legend>
+            <div className="flex flex-wrap gap-4">
+              {BANNER_PLACEMENTS.map((place) => (
+                <label key={place}>
+                  <span className="mb-1 block text-xs text-gray-500">{t(`marketplace.ads.placement.${place}`)}</span>
+                  <input
+                    type="number" min={0} step="0.01" required className="input-field w-28"
+                    value={draft.bannerPrices[place]}
+                    onChange={(e) => setDraft({ ...draft, bannerPrices: { ...draft.bannerPrices, [place]: Number(e.target.value) } })}
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </section>
 
         <section className="card space-y-3">

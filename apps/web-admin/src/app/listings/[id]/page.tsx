@@ -15,6 +15,7 @@ import {
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { HighlightCard } from '@/components/ads/HighlightCard';
 import { adminApi } from '@/lib/api/admin';
 import { formatDate, formatPrice } from '@/lib/utils/format';
 import type { Listing } from '@/types';
@@ -253,6 +254,8 @@ export default function ListingDetailPage() {
             </div>
           </div>
         )}
+
+        {listing.status === 'ACTIVE' && <HighlightCard listingId={listing.id} />}
 
         {/* Timestamps */}
         <div className="bg-white rounded-lg shadow p-6">

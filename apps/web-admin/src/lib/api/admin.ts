@@ -1,7 +1,20 @@
 import apiClient from './client';
-import type { MonetizationSettings, SubscriptionPlan, AnalyticsData, TeamInvitation, CreatedInvitation, DashboardStats, User, Business, Listing, Report, Review, Category, PaginatedResponse } from '@/types';
+import type { AdminBanner, AdminHighlight, BannerPlacement, MonetizationSettings, SubscriptionPlan, AnalyticsData, TeamInvitation, CreatedInvitation, DashboardStats, User, Business, Listing, Report, Review, Category, PaginatedResponse } from '@/types';
 
 // El backend devuelve `status`, `emailVerified` y `phoneVerified`; la UI usa banderas booleanas.
+/** Los días van como AAAA-MM-DD. */
+export interface SaveBanner {
+  title: string;
+  image: string;
+  placement: BannerPlacement;
+  link: string | null;
+  businessId: string | null;
+  cityId: string | null;
+  firstDay: string;
+  lastDay: string;
+  isActive: boolean;
+}
+
 function normalizeUser(u: any): User {
   return {
     ...u,
@@ -117,6 +130,29 @@ export const adminApi = {
     (await apiClient.put('/monetization/admin', settings)).data,
   assignPlan: async (businessId: string, plan: SubscriptionPlan, lastDay?: string): Promise<Pick<Business, 'plan' | 'planExpiresAt'>> =>
     (await apiClient.put(`/monetization/admin/businesses/${businessId}/plan`, { plan, lastDay: lastDay || null })).data,
+
+  // Publicidad
+  getHighlights: async (filter?: { listingId?: string; jobId?: string }): Promise<AdminHighlight[]> =>
+    (await apiClient.get('/ads/admin/highlights', { params: filter })).data,
+  createHighlight: async (data: { listingId?: string; jobId?: string; days: number }): Promise<void> => {
+    await apiClient.post('/ads/admin/highlights', data);
+  },
+  deleteHighlight: async (id: string): Promise<void> => {
+    await apiClient.delete(`/ads/admin/highlights/${id}`);
+  },
+  getBanners: async (): Promise<AdminBanner[]> => (await apiClient.get('/ads/admin/banners')).data,
+  saveBanner: async (data: SaveBanner, id?: string): Promise<void> => {
+    await (id ? apiClient.put(`/ads/admin/banners/${id}`, data) : apiClient.post('/ads/admin/banners', data));
+  },
+  deleteBanner: async (id: string): Promise<void> => {
+    await apiClient.delete(`/ads/admin/banners/${id}`);
+  },
+  uploadBannerImage: async (file: File): Promise<string> => {
+    const form = new FormData();
+    form.append('file', file);
+    const { data } = await apiClient.post('/uploads/image', form, { params: { folder: 'banners' }, headers: { 'Content-Type': 'multipart/form-data' } });
+    return data.url;
+  },
 
   // Businesses
   getBusinesses: async (params?: Record<string, unknown>): Promise<PaginatedResponse<Business>> => {

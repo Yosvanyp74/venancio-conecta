@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { HighlightCard } from '@/components/ads/HighlightCard';
 import apiClient from '@/lib/api/client';
 import { useAdminStore } from '@/lib/store/adminStore';
 import { formatDate, formatPrice } from '@/lib/utils/format';
@@ -104,6 +105,8 @@ export default function JobDetailPage() {
                 </div>
               ))}
             </dl>
+
+            {job.status === 'ACTIVE' && <HighlightCard jobId={job.id} />}
 
             <div className="space-y-6 rounded-lg bg-white p-6 text-sm shadow">
               <div>

@@ -157,7 +157,8 @@
       "jobs": "Vagas",
       "events": "Eventos",
       "settings": "Configurações",
-      "plan": "Plano"
+      "plan": "Plano",
+      "ads": "Publicidade"
     },
     "login": {
       "subtitle": "Painel do comerciante: pedidos, catálogo e promoções",
@@ -419,5 +420,37 @@
       "allCities": "Todas as cidades",
       "acceptsOrders": "Pedidos online"
     }
+  },
+  "ads": {
+    "label": "Publicidade",
+    "featured": "Destaque",
+    "placement": {
+      "HOME": "Início",
+      "LISTINGS": "Anúncios",
+      "JOBS": "Vagas"
+    },
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "perWeek": "{{price}} por semana",
+    "highlightTitle": "Destacar meu anúncio",
+    "highlightText": "Seu anúncio aparece entre os primeiros, com a etiqueta \"Destaque\".",
+    "highlightAction": "Destacar",
+    "extendAction": "Prolongar",
+    "until": "Em destaque até {{date}}",
+    "contact": "Para contratar, escreva para",
+    "contactSubject": "Destacar: {{name}}",
+    "noContact": "Para contratar, fale com a administração.",
+    "pageTitle": "Publicidade",
+    "pageSubtitle": "Faça mais gente da cidade ver você.",
+    "jobsTitle": "Vagas em destaque",
+    "jobsText": "Sua vaga aparece entre as primeiras, com a etiqueta \"Destaque\".",
+    "noJobs": "Você não tem vagas em destaque.",
+    "bannersTitle": "Banners",
+    "bannersText": "Sua imagem, com link para o seu negócio, em um espaço fixo do app e do site.",
+    "myBanners": "Seus banners",
+    "noBanners": "Você ainda não tem banners.",
+    "views": "Visualizações",
+    "clicks": "Toques",
+    "businessSubject": "Publicidade para {{name}}"
   }
 }

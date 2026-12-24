@@ -157,7 +157,8 @@
       "jobs": "Empleos",
       "events": "Eventos",
       "settings": "Configuración",
-      "plan": "Plan"
+      "plan": "Plan",
+      "ads": "Publicidad"
     },
     "login": {
       "subtitle": "Panel del comerciante: pedidos, catálogo y promociones",
@@ -419,5 +420,37 @@
       "allCities": "Todas las ciudades",
       "acceptsOrders": "Pedidos online"
     }
+  },
+  "ads": {
+    "label": "Publicidad",
+    "featured": "Destacado",
+    "placement": {
+      "HOME": "Inicio",
+      "LISTINGS": "Anuncios",
+      "JOBS": "Empleos"
+    },
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "perWeek": "{{price}} por semana",
+    "highlightTitle": "Destacar mi anuncio",
+    "highlightText": "Tu anuncio sale entre los primeros, con la etiqueta «Destacado».",
+    "highlightAction": "Destacar",
+    "extendAction": "Alargar",
+    "until": "Destacado hasta el {{date}}",
+    "contact": "Para contratarlo, escribe a",
+    "contactSubject": "Destacar: {{name}}",
+    "noContact": "Para contratarlo, contacta con la administración.",
+    "pageTitle": "Publicidad",
+    "pageSubtitle": "Haz que más gente de la ciudad te vea.",
+    "jobsTitle": "Empleos destacados",
+    "jobsText": "Tu empleo sale entre los primeros, con la etiqueta «Destacado».",
+    "noJobs": "No tienes empleos destacados.",
+    "bannersTitle": "Banners",
+    "bannersText": "Tu imagen, con enlace a tu negocio, en un espacio fijo de la app y la web.",
+    "myBanners": "Tus banners",
+    "noBanners": "Todavía no tienes banners.",
+    "views": "Vistas",
+    "clicks": "Toques",
+    "businessSubject": "Publicidad para {{name}}"
   }
 }

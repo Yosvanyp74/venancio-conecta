@@ -220,7 +220,7 @@
     },
     "monetization": {
       "title": "Monetización",
-      "subtitle": "Lo que se cobra, apagado hasta que lo enciendas. Los cambios se aplican al guardar.",
+      "subtitle": "Lo que se puede cobrar. Destacados y banners también se pueden usar gratis. Los cambios se aplican al guardar.",
       "save": "Guardar cambios",
       "saved": "Monetización guardada",
       "switchesTitle": "Interruptores",
@@ -228,7 +228,9 @@
       "state": {
         "off": "Apagado",
         "test": "Prueba",
-        "on": "Activo"
+        "on": "Activo",
+        "free": "Gratis",
+        "paid": "De pago"
       },
       "stateHint": {
         "off": "Nadie ve los planes y ningún negocio tiene límites.",
@@ -253,12 +255,12 @@
       "unlimited": "Sin límite",
       "ordersWarning": "Los negocios con un plan sin pedidos en línea dejarán de recibirlos, con un aviso.",
       "companyTitle": "Datos de la empresa",
-      "companyHint": "Son obligatorios para activar algo de pago. Para probar no hacen falta.",
+      "companyHint": "Son los de tu empresa, la dueña de la plataforma. Solo hacen falta para cobrar; en «Gratis» y «Prueba», no.",
       "legalName": "Razón social",
       "cnpj": "CNPJ",
       "address": "Dirección",
       "email": "Correo para los comercios",
-      "needsCompany": "Completa los datos de la empresa antes de activar los planes.",
+      "needsCompany": "Completa los datos de la empresa antes de activar algo de pago.",
       "assign": {
         "title": "Plan del negocio",
         "current": "Plan actual",
@@ -271,6 +273,83 @@
         "saved": "Plan asignado",
         "hint": "Úsalo para regalar un plan o cuando el comercio te pague por fuera. Al vencer vuelve al gratuito y no se borra nada.",
         "offHint": "Los planes están apagados: el comercio aún no lo verá."
+      },
+      "highlightsFeature": "Anuncios y empleos destacados",
+      "bannersFeature": "Banners de publicidad",
+      "hints": {
+        "highlights": {
+          "off": "Nadie ve nada destacado.",
+          "test": "Solo las cuentas de prueba ven los destacados en los primeros puestos.",
+          "on": "Como en Gratis, y además se muestran los precios a quien quiera destacar algo suyo.",
+          "free": "Lo que tú destacas sale en los primeros puestos, con su etiqueta, para todos. Nadie ve precios y no hace falta CNPJ."
+        },
+        "banners": {
+          "off": "No aparece ningún banner.",
+          "test": "Solo las cuentas de prueba ven los banners.",
+          "on": "Como en Gratis, y además los comercios ven los precios para anunciarse.",
+          "free": "Los banners que tú publicas aparecen para todos. Nadie ve precios y no hace falta CNPJ."
+        }
+      },
+      "adsHint": "El cobro automático aún no está hecho: quien quiera anunciarse te escribe al correo de la empresa y tú lo publicas desde «Publicidad».",
+      "confirmOnAds": "Se encenderá para todos: {{features}}. ¿Continuar?",
+      "confirmOffAds": "Dejará de estar activo para todos: {{features}}. ¿Continuar?",
+      "highlightPricesTitle": "Precios para destacar",
+      "highlightPricesHint": "Solo se muestran en «Prueba» y «De pago».",
+      "listing": "Anuncio",
+      "job": "Empleo",
+      "days": "Días",
+      "amount": "Precio (R$)",
+      "addPrice": "Añadir opción",
+      "removePrice": "Quitar opción",
+      "bannerPricesTitle": "Precio de los banners por semana (R$)",
+      "confirmPaidAds": "Pasará a ser de pago y se mostrarán los precios: {{features}}. ¿Continuar?"
+    },
+    "ads": {
+      "subtitle": "Lo que se anuncia. Puedes prepararlo aquí antes de encenderlo en «Monetización».",
+      "highlights": "Destacados",
+      "noHighlights": "No hay nada destacado. Se destaca desde la ficha de un anuncio o un empleo.",
+      "until": "hasta el {{date}}",
+      "scheduled": "desde el {{from}} hasta el {{date}}",
+      "removeHighlight": "¿Quitar el destacado de «{{name}}»?",
+      "banners": "Banners",
+      "noBanners": "No hay banners.",
+      "newBanner": "Nuevo banner",
+      "editBanner": "Editar banner",
+      "deleteBanner": "¿Eliminar el banner «{{name}}» y sus resultados?",
+      "saved": "Guardado",
+      "title": "Título (no se ve en el banner)",
+      "image": "Imagen",
+      "imageHint": "Horizontal, tres veces más ancha que alta: 1200 × 400.",
+      "uploading": "Subiendo…",
+      "needsImage": "Falta la imagen.",
+      "placement": "Dónde sale",
+      "business": "Negocio que se anuncia",
+      "businessSearch": "Buscar negocio…",
+      "noBusiness": "Ninguno",
+      "link": "Enlace (opcional)",
+      "linkHint": "Debe empezar por https://. Si lo dejas vacío, abre la ficha del negocio.",
+      "city": "Ciudad",
+      "allCities": "Todas",
+      "firstDay": "Primer día",
+      "lastDay": "Último día",
+      "active": "Visible",
+      "status": {
+        "active": "En curso",
+        "scheduled": "Programado",
+        "ended": "Terminado",
+        "paused": "Pausado"
+      },
+      "results": "Vistas: {{views}} · Toques: {{clicks}}",
+      "offHint": "Está apagado en «Monetización»: todavía no lo ve nadie.",
+      "testHint": "Está en prueba: solo lo ven las cuentas de prueba.",
+      "highlight": {
+        "title": "Destacar",
+        "days": "Días",
+        "submit": "Destacar",
+        "extend": "Alargar",
+        "done": "Destacado",
+        "current": "Destacado hasta el {{date}}.",
+        "hint": "Sale entre los primeros de los listados. Si ya está destacado, los días se suman."
       }
     }
   },
