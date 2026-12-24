@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BusinessLayout } from '@/components/layout/BusinessLayout';
+import { PaymentHistory } from '@/components/payments/PaymentHistory';
+import { PlanPayment, RenewalCard } from '@/components/payments/PlanPayment';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useCurrentBusiness } from '@/lib/store/businessStore';
 import { usePlan } from '@/lib/usePlan';
@@ -37,6 +39,7 @@ function PlanContent() {
   const router = useRouter();
   const business = useCurrentBusiness()!;
   const { data: plan, isLoading, isError, refetch } = usePlan();
+  const [buying, setBuying] = useState<PlanConfig | null>(null);
   const off = plan?.enabled === false;
 
   useEffect(() => {
@@ -53,6 +56,9 @@ function PlanContent() {
   }
   if (isLoading || !plan?.enabled) return <LoadingSpinner size="lg" className="py-20" />;
 
+  const renewing = plan.subscription?.status === 'ACTIVE' || plan.subscription?.status === 'PAUSED';
+  // Un plan de cortesía sin fecha de fin no se paga.
+  const canPay = plan.onlinePayment && !renewing && (plan.plan === 'FREE' || !!plan.expiresAt);
   const features = (p: PlanConfig): [string, boolean][] => [
     [p.maxProducts === null ? t('marketplace.merchant.plan.productsUnlimited') : t('marketplace.merchant.plan.productsUpTo', { count: p.maxProducts }), true],
     [p.maxCoupons === null ? t('marketplace.merchant.plan.couponsUnlimited') : t('marketplace.merchant.plan.couponsUpTo', { count: p.maxCoupons }), true],
@@ -65,10 +71,12 @@ function PlanContent() {
         <h1 className="text-2xl font-bold text-gray-900">
           {t('marketplace.merchant.plan.title')}: {t(`marketplace.merchant.plan.names.${plan.plan}`)}
         </h1>
-        {plan.expiresAt && <p className="mt-1 text-gray-600">{t('marketplace.merchant.plan.until', { date: formatDate(plan.expiresAt) })}</p>}
+        {plan.expiresAt && <p className="mt-1 text-gray-600">{t(plan.subscription?.status === 'ACTIVE' ? 'marketplace.payments.plan.paidUntil' : 'marketplace.merchant.plan.until', { date: formatDate(plan.expiresAt) })}</p>}
       </div>
       {plan.test && <p className="rounded-lg bg-accent-50 p-3 text-accent-900">{t('marketplace.merchant.plan.test')}</p>}
       {plan.graceUntil && <p className="rounded-lg bg-primary-50 p-3 text-primary-900">{t('marketplace.merchant.plan.grace', { date: formatDate(plan.graceUntil) })}</p>}
+
+      {plan.subscription && <RenewalCard businessId={business.id} subscription={plan.subscription} />}
 
       <section className="card space-y-4">
         <h2 className="text-lg font-semibold text-gray-900">{t('marketplace.merchant.plan.usage')}</h2>
@@ -96,10 +104,15 @@ function PlanContent() {
                   </li>
                 ))}
               </ul>
+              {canPay && p.available && p.price > 0 && (
+                <button className="btn-primary w-full" onClick={() => setBuying(p)}>
+                  {t(`marketplace.payments.plan.${p.plan === plan.plan ? 'extend' : 'choose'}`)}
+                </button>
+              )}
             </div>
           ))}
         </div>
-        {plan.contactEmail && (
+        {!plan.onlinePayment && plan.contactEmail && (
           <p className="mt-4 text-gray-600">
             {t('marketplace.merchant.plan.contact')}{' '}
             <a
@@ -111,6 +124,8 @@ function PlanContent() {
           </p>
         )}
       </section>
+      <PaymentHistory businessId={business.id} types={['PLAN']} />
+      {buying && <PlanPayment businessId={business.id} current={plan} plan={buying} onClose={() => setBuying(null)} />}
     </div>
   );
 }

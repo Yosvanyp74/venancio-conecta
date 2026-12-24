@@ -9,12 +9,14 @@ import { BannerForm } from '@/components/ads/BannerForm';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
-import { notifyReason } from '@/lib/notify';
+import { notifyReason, notifySuccess } from '@/lib/notify';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/utils/format';
 import type { AdminBanner, FeatureState } from '@/types';
 
 function bannerStatus(b: AdminBanner) {
+  if (b.review === 'PENDING') return 'toReview';
+  if (b.review === 'REJECTED') return 'rejected';
   if (new Date(b.endDate) <= new Date()) return 'ended';
   if (!b.isActive) return 'paused';
   return new Date(b.startDate) > new Date() ? 'scheduled' : 'active';
@@ -41,6 +43,19 @@ export default function AdsPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'banners'] }),
     onError: notifyReason,
   });
+
+  const review = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) => adminApi.reviewBanner(id, reason ? 'REJECTED' : 'APPROVED', reason),
+    onSuccess: (_, { reason }) => {
+      notifySuccess(tr(reason ? 'rejectedDone' : 'approved'));
+      queryClient.invalidateQueries({ queryKey: ['admin', 'banners'] });
+    },
+    onError: notifyReason,
+  });
+  const reject = (id: string) => {
+    const reason = window.prompt(tr('rejectReason'))?.trim();
+    if (reason) review.mutate({ id, reason });
+  };
 
   const stateNote = (state?: FeatureState) =>
     (state === 'off' || state === 'test') && <p className="mx-4 mt-4 rounded-lg bg-accent-50 p-3 text-accent-900">{tr(state === 'off' ? 'offHint' : 'testHint')}</p>;
@@ -70,7 +85,7 @@ export default function AdsPage() {
               {stateNote(settings.data?.features.banners)}
               {banners.data.length ? (
                 <ul className="divide-y divide-gray-100">
-                  {banners.data.map((b) => {
+                  {[...banners.data].sort((a, b) => Number(b.review === 'PENDING') - Number(a.review === 'PENDING')).map((b) => {
                     const status = bannerStatus(b);
                     return (
                       <li key={b.id} className="flex flex-wrap items-center gap-4 px-4 py-3">
@@ -79,15 +94,33 @@ export default function AdsPage() {
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-gray-900">
                             {b.title}{' '}
-                            <span className={cn('ml-1 rounded-full px-2 py-0.5 text-xs font-medium', status === 'active' ? 'bg-primary-100 text-primary-800' : 'bg-gray-100 text-gray-600')}>
-                              {tr(`status.${status}`)}
+                            <span className={cn('ml-1 rounded-full px-2 py-0.5 text-xs font-medium', status === 'active' ? 'bg-primary-100 text-primary-800' : status === 'toReview' ? 'bg-accent-100 text-accent-900' : 'bg-gray-100 text-gray-600')}>
+                              {status === 'toReview' || status === 'rejected' ? tr(status) : tr(`status.${status}`)}
                             </span>
                           </p>
                           <p className="text-gray-500">
                             {[t(`marketplace.ads.placement.${b.placement}`), b.business?.name, `${formatDate(b.startDate)} – ${formatDate(b.endDate)}`].filter(Boolean).join(' · ')}
                           </p>
-                          <p className="text-gray-500">{tr('results', { views: b.impressions, clicks: b.clicks })}</p>
+                          {status === 'toReview' ? (
+                            <>
+                              <p className="text-gray-500">{tr('weeks', { count: b.weeks ?? 1 })}</p>
+                              {b.link && <a className="break-all text-primary-700 underline" href={b.link} target="_blank" rel="noopener noreferrer">{b.link}</a>}
+                            </>
+                          ) : status === 'rejected' ? (
+                            <p className="text-gray-500">{b.rejectReason}</p>
+                          ) : (
+                            <p className="text-gray-500">{tr('results', { views: b.impressions, clicks: b.clicks })}</p>
+                          )}
                         </div>
+                        {status === 'toReview' && (
+                          <>
+                            <a className="text-primary-700 underline" href={b.image} target="_blank" rel="noopener noreferrer">{tr('image')}</a>
+                            <button className="btn-primary" disabled={review.isPending} onClick={() => review.mutate({ id: b.id })}>{tr('approve')}</button>
+                            <button className="btn-secondary" disabled={review.isPending} onClick={() => reject(b.id)}>{tr('reject')}</button>
+                          </>
+                        )}
+                        {status !== 'toReview' && (
+                          <>
                         <button className="rounded p-1.5 text-gray-500 hover:bg-gray-100" onClick={() => setEditing({ banner: b })} aria-label={t('common.actions.edit')}>
                           <Pencil className="h-4 w-4" />
                         </button>
@@ -98,6 +131,8 @@ export default function AdsPage() {
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
+                          </>
+                        )}
                       </li>
                     );
                   })}

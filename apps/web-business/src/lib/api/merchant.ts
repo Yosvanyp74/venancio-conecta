@@ -3,6 +3,7 @@ import type {
   AuthResponse,
   Business,
   BusinessAds,
+  BannerPlacement,
   BusinessPlan,
   Coupon,
   Event,
@@ -11,8 +12,12 @@ import type {
   JobApplication,
   Order,
   OrderStatus,
+  OpenedPayment,
+  PayInput,
   Paginated,
+  Payment,
   Product,
+  SubscriptionPlan,
   Summary,
   User,
 } from '@/types';
@@ -38,6 +43,22 @@ export const businessApi = {
 export const planApi = {
   get: async (businessId: string): Promise<BusinessPlan> => (await apiClient.get(`/monetization/plans/${businessId}`)).data,
   ads: async (businessId: string): Promise<BusinessAds> => (await apiClient.get(`/ads/business/${businessId}`)).data,
+};
+
+export const paymentsApi = {
+  highlight: async (jobId: string, days: number): Promise<OpenedPayment> => (await apiClient.post('/payments/highlight', { jobId, days })).data,
+  banner: async (data: {
+    businessId: string; title: string; image: string; link: string | null; placement: BannerPlacement; firstDay: string; weeks: number;
+  }): Promise<OpenedPayment> => (await apiClient.post('/payments/banner', data)).data,
+  plan: async (businessId: string, plan: SubscriptionPlan): Promise<OpenedPayment> => (await apiClient.post('/payments/plan', { businessId, plan })).data,
+  subscribe: async (businessId: string, plan: SubscriptionPlan, payerEmail: string): Promise<{ checkoutUrl: string }> =>
+    (await apiClient.post('/payments/subscription', { businessId, plan, payerEmail })).data,
+  cancelSubscription: async (businessId: string) => {
+    await apiClient.post(`/payments/subscription/${businessId}/cancel`);
+  },
+  history: async (businessId: string): Promise<Payment[]> => (await apiClient.get(`/payments/business/${businessId}`)).data,
+  pay: async (id: string, input: PayInput): Promise<Payment> => (await apiClient.post(`/payments/${id}/pay`, input)).data,
+  get: async (id: string): Promise<Payment> => (await apiClient.get(`/payments/${id}`)).data,
 };
 
 export const ordersApi = {
@@ -74,7 +95,7 @@ export const productsApi = {
 };
 
 export const uploadsApi = {
-  image: async (file: File, folder: 'products' | 'businesses' | 'events' = 'products'): Promise<string> => {
+  image: async (file: File, folder: 'products' | 'businesses' | 'events' | 'banners' = 'products'): Promise<string> => {
     const form = new FormData();
     form.append('file', file);
     const { data } = await apiClient.post('/uploads/image', form, {

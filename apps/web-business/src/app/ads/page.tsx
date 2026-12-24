@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { BannerOrder } from '@/components/ads/BannerOrder';
+import { JobHighlightOrder } from '@/components/ads/JobHighlightOrder';
+import { PaymentHistory } from '@/components/payments/PaymentHistory';
 import { BusinessLayout } from '@/components/layout/BusinessLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useCurrentBusiness } from '@/lib/store/businessStore';
@@ -29,6 +32,7 @@ function AdsContent() {
   const router = useRouter();
   const business = useCurrentBusiness()!;
   const { data: ads, isError, refetch } = useAds();
+  const [ordering, setOrdering] = useState(false);
   const off = ads?.enabled === false;
 
   useEffect(() => {
@@ -59,6 +63,7 @@ function AdsContent() {
             <p className="text-gray-600">{tr('bannersText')}</p>
           </div>
           {ads.banners.prices && <PriceList rows={BANNER_PLACEMENTS.map((p) => [tr(`placement.${p}`), tr('perWeek', { price: formatPrice(ads.banners!.prices![p]) })])} />}
+          {ads.onlinePayment && ads.banners.prices && <button className="btn-primary" onClick={() => setOrdering(true)}>{tr('orderTitle')}</button>}
           <h3 className="font-medium text-gray-900">{tr('myBanners')}</h3>
           {ads.banners.items.length ? (
             <ul className="divide-y divide-gray-100">
@@ -69,6 +74,11 @@ function AdsContent() {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-gray-900">{b.title}</p>
                     <p className="text-gray-500">{tr(`placement.${b.placement}`)} · {formatDate(b.startDate)} – {formatDate(b.endDate)}</p>
+                    {b.review !== 'APPROVED' && (
+                      <p className={b.review === 'REJECTED' ? 'text-red-700' : 'text-accent-800'}>
+                        {tr(`review.${b.review}`)}{b.rejectReason && `: ${b.rejectReason}`}
+                      </p>
+                    )}
                   </div>
                   <dl className="flex gap-6 text-center">
                     {([['views', b.impressions], ['clicks', b.clicks]] as const).map(([key, value]) => (
@@ -94,6 +104,7 @@ function AdsContent() {
             <p className="text-gray-600">{tr('jobsText')}</p>
           </div>
           {ads.highlights.prices && <PriceList rows={ads.highlights.prices.job.map((p) => [tr('days', { count: p.days }), formatPrice(p.price)])} />}
+          {ads.onlinePayment && ads.highlights.prices && <JobHighlightOrder businessId={business.id} prices={ads.highlights.prices.job} />}
           {ads.highlights.jobs.length ? (
             <ul className="space-y-1">
               {ads.highlights.jobs.map((j) => (
@@ -108,7 +119,10 @@ function AdsContent() {
         </section>
       )}
 
-      {(ads.banners?.prices || ads.highlights?.prices) && <p className="text-gray-600">
+      <PaymentHistory businessId={business.id} types={['BANNER', 'HIGHLIGHT']} />
+      {ordering && ads.banners?.prices && <BannerOrder businessId={business.id} prices={ads.banners.prices} onClose={() => setOrdering(false)} />}
+
+      {!ads.onlinePayment && (ads.banners?.prices || ads.highlights?.prices) && <p className="text-gray-600">
         {ads.contactEmail ? (
           <>
             {tr('contact')}{' '}

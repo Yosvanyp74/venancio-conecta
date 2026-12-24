@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { AdminBanner, AdminHighlight, BannerPlacement, MonetizationSettings, SubscriptionPlan, AnalyticsData, TeamInvitation, CreatedInvitation, DashboardStats, User, Business, Listing, Report, Review, Category, PaginatedResponse } from '@/types';
+import type { AdminBanner, AdminHighlight, AdminPayment, AdminSubscription, BannerPlacement, MonetizationSettings, SubscriptionPlan, AnalyticsData, TeamInvitation, CreatedInvitation, DashboardStats, User, Business, Listing, Report, Review, Category, PaginatedResponse } from '@/types';
 
 // El backend devuelve `status`, `emailVerified` y `phoneVerified`; la UI usa banderas booleanas.
 /** Los días van como AAAA-MM-DD. */
@@ -126,7 +126,7 @@ export const adminApi = {
 
   // Monetización
   getMonetization: async (): Promise<MonetizationSettings> => (await apiClient.get('/monetization/admin')).data,
-  saveMonetization: async (settings: Omit<MonetizationSettings, 'plansActivatedAt'>): Promise<MonetizationSettings> =>
+  saveMonetization: async (settings: Omit<MonetizationSettings, 'plansActivatedAt' | 'payments'>): Promise<MonetizationSettings> =>
     (await apiClient.put('/monetization/admin', settings)).data,
   assignPlan: async (businessId: string, plan: SubscriptionPlan, lastDay?: string): Promise<Pick<Business, 'plan' | 'planExpiresAt'>> =>
     (await apiClient.put(`/monetization/admin/businesses/${businessId}/plan`, { plan, lastDay: lastDay || null })).data,
@@ -152,6 +152,21 @@ export const adminApi = {
     form.append('file', file);
     const { data } = await apiClient.post('/uploads/image', form, { params: { folder: 'banners' }, headers: { 'Content-Type': 'multipart/form-data' } });
     return data.url;
+  },
+
+  reviewBanner: async (id: string, decision: 'APPROVED' | 'REJECTED', reason?: string): Promise<void> => {
+    await apiClient.post(`/payments/admin/banners/${id}/review`, { decision, reason });
+  },
+
+  // Pagos
+  getPayments: async (params: { status?: string; page: number }): Promise<{ data: AdminPayment[]; totalPages: number }> =>
+    (await apiClient.get('/payments/admin', { params })).data,
+  refundPayment: async (id: string): Promise<void> => {
+    await apiClient.post(`/payments/admin/${id}/refund`);
+  },
+  getSubscriptions: async (): Promise<AdminSubscription[]> => (await apiClient.get('/payments/admin/subscriptions')).data,
+  cancelSubscription: async (businessId: string): Promise<void> => {
+    await apiClient.post(`/payments/admin/subscriptions/${businessId}/cancel`);
   },
 
   // Businesses

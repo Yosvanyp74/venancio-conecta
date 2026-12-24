@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Users, Building2, ShoppingBag, Calendar, Briefcase,
   Ticket, Star, Flag, FolderTree, Settings, Shield, ChevronLeft, ChevronRight,
-  BarChart3, Receipt, MapPinned, Bus, Coins, Megaphone,
+  BarChart3, Receipt, MapPinned, Bus, Coins, CreditCard, Megaphone,
 } from 'lucide-react';
 import { useAdminStore } from '@/lib/store/adminStore';
 import { cn } from '@/lib/utils';
@@ -27,6 +27,7 @@ const navItems = [
   { key: 'utilities', href: '/utilities', icon: Bus },
   { key: 'analytics', href: '/analytics', icon: BarChart3 },
   { key: 'ads', href: '/ads', icon: Megaphone },
+  { key: 'payments', href: '/payments', icon: CreditCard },
   { key: 'monetization', href: '/monetization', icon: Coins },
   { key: 'settings', href: '/settings', icon: Settings },
   { key: 'team', href: '/team', icon: Shield },

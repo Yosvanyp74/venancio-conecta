@@ -451,6 +451,90 @@
     "noBanners": "Todavía no tienes banners.",
     "views": "Vistas",
     "clicks": "Toques",
-    "businessSubject": "Publicidad para {{name}}"
+    "businessSubject": "Publicidad para {{name}}",
+    "orderTitle": "Contratar un banner",
+    "needsImage": "Falta la imagen.",
+    "image": "Imagen",
+    "imageHint": "Horizontal, tres veces más ancha que alta: 1200 × 400.",
+    "name": "Nombre (no se ve en el banner)",
+    "link": "Enlace (opcional)",
+    "linkHint": "Debe empezar por https://. Si lo dejas vacío, abre la ficha de tu negocio.",
+    "where": "Dónde sale",
+    "firstDay": "Primer día",
+    "duration": "Duración",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "reviewHint": "Revisamos cada banner antes de publicarlo. Si no se aprueba, te devolvemos el dinero. Si tardamos, las semanas se cuentan desde que sale.",
+    "review": {
+      "PENDING": "Pagado, por aprobar",
+      "REJECTED": "No se aprobó"
+    },
+    "chooseJob": "Empleo",
+    "noActiveJobs": "Publica un empleo para poder destacarlo."
+  },
+  "payments": {
+    "pay": "Pagar con Mercado Pago",
+    "opening": "Abriendo el pago…",
+    "methods": "Con Pix o tarjeta. Lo cobra Mercado Pago.",
+    "continue": "Ir a pagar",
+    "loadError": "No se pudo cargar la información del pago.",
+    "history": "Tus pagos",
+    "state": {
+      "paid": "Pago recibido",
+      "processing": "Esperando la confirmación",
+      "rejected": "El pago no se aprobó",
+      "pending": "¿Cómo quieres pagar?",
+      "failed": "El pago venció",
+      "refunded": "Pago devuelto"
+    },
+    "paidHint": {
+      "HIGHLIGHT": "Ya sale entre los primeros, con la etiqueta «Destacado».",
+      "BANNER": "Vamos a revisar tu banner. Te avisamos cuando salga.",
+      "PLAN": "Tu plan ya está activo."
+    },
+    "hint": {
+      "processing": "El banco está revisando el pago con tarjeta. Te avisaremos.",
+      "rejected": "No se cobró nada. Puedes intentarlo otra vez con otro medio de pago.",
+      "pending": "Todavía no se cobró nada.",
+      "failed": "No se cobró nada. Puedes volver a contratarlo.",
+      "refunded": "El dinero vuelve al medio con el que pagaste."
+    },
+    "plan": {
+      "choose": "Contratar",
+      "extend": "Añadir un mes",
+      "once": "Pagar un mes",
+      "onceHint": "Con Pix o tarjeta. No se renueva: decides tú cada mes.",
+      "auto": "Renovar cada mes",
+      "autoHint": "Se cobra solo en tu tarjeta cada mes. Puedes cancelarlo cuando quieras.",
+      "email": "Correo de tu cuenta de Mercado Pago",
+      "emailHint": "Tiene que ser el de la cuenta con la que vas a pagar.",
+      "extends": "El mes se suma a partir del {{date}}.",
+      "replaces": "Empieza hoy y sustituye a tu plan {{name}}: lo que te quedaba de él se pierde.",
+      "paidUntil": "Pagado hasta el {{date}}.",
+      "renewal": "Renovación automática",
+      "renewalStatus": {
+        "PENDING": "Falta autorizarla en Mercado Pago. Todavía no se cobra nada.",
+        "ACTIVE": "Plan {{name}}, {{price}} al mes.",
+        "PAUSED": "Mercado Pago la pausó porque no pudo cobrar. Cancélala y contrata de nuevo."
+      },
+      "next": "Próximo cobro: {{date}}.",
+      "cancel": "Cancelar",
+      "confirmCancel": "¿Cancelar la renovación? Tu plan sigue hasta su fecha de fin y no se cobra más.",
+      "cancelled": "Renovación cancelada"
+    },
+    "checkout": {
+      "pix": "Pix",
+      "card": "Tarjeta",
+      "getPix": "Generar el código Pix",
+      "generating": "Generando…",
+      "pixTitle": "Paga con Pix",
+      "pixHint": "Escanea el código con la app de tu banco, o cópialo y pégalo allí. Se confirma solo en unos segundos.",
+      "qr": "Código QR de Pix",
+      "copy": "Copiar el código",
+      "copied": "Código copiado",
+      "until": "Vale hasta las {{time}}.",
+      "cardError": "No se pudo cargar el formulario de tarjeta. Recarga la página o paga con Pix.",
+      "secure": "Los datos de la tarjeta van directo a Mercado Pago: nosotros no los vemos ni los guardamos."
+    }
   }
 }

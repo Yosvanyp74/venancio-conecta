@@ -37,7 +37,7 @@ export default function MonetizationPage() {
   }, [data]);
 
   const save = useMutation({
-    mutationFn: ({ plansActivatedAt: _, ...settings }: MonetizationSettings) =>
+    mutationFn: ({ plansActivatedAt: _, payments: __, ...settings }: MonetizationSettings) =>
       adminApi.saveMonetization({ ...settings, testEmails: [...new Set(emails.split(/[\s,;]+/).filter(Boolean).map((e) => e.toLowerCase()))] }),
     onSuccess: (saved) => {
       queryClient.setQueryData(['admin', 'monetization'], saved);
@@ -140,6 +140,11 @@ export default function MonetizationPage() {
               </fieldset>
             );
           })}
+          <div className="rounded-lg bg-gray-50 p-3 text-gray-700">
+            <p className="font-medium text-gray-900">{tr('paymentsTitle')}</p>
+            <p>{tr(data.payments.connected ? 'connected' : 'notConnected')}</p>
+            {data.payments.connected && !data.payments.webhook && <p className="mt-1 text-accent-900">{tr('noWebhook')}</p>}
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               <span className="mb-1 block font-medium text-gray-700">{tr('testEmails')}</span>

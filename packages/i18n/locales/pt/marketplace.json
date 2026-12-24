@@ -451,6 +451,90 @@
     "noBanners": "Você ainda não tem banners.",
     "views": "Visualizações",
     "clicks": "Toques",
-    "businessSubject": "Publicidade para {{name}}"
+    "businessSubject": "Publicidade para {{name}}",
+    "orderTitle": "Contratar um banner",
+    "needsImage": "Falta a imagem.",
+    "image": "Imagem",
+    "imageHint": "Horizontal, três vezes mais larga que alta: 1200 × 400.",
+    "name": "Nome (não aparece no banner)",
+    "link": "Link (opcional)",
+    "linkHint": "Deve começar com https://. Se ficar vazio, abre a página do seu negócio.",
+    "where": "Onde aparece",
+    "firstDay": "Primeiro dia",
+    "duration": "Duração",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "reviewHint": "Analisamos cada banner antes de publicar. Se não for aprovado, devolvemos o dinheiro. Se demorarmos, as semanas contam a partir da publicação.",
+    "review": {
+      "PENDING": "Pago, aguardando aprovação",
+      "REJECTED": "Não foi aprovado"
+    },
+    "chooseJob": "Vaga",
+    "noActiveJobs": "Publique uma vaga para poder destacá-la."
+  },
+  "payments": {
+    "pay": "Pagar com Mercado Pago",
+    "opening": "Abrindo o pagamento…",
+    "methods": "Com Pix ou cartão. A cobrança é feita pelo Mercado Pago.",
+    "continue": "Ir para o pagamento",
+    "loadError": "Não foi possível carregar as informações do pagamento.",
+    "history": "Seus pagamentos",
+    "state": {
+      "paid": "Pagamento recebido",
+      "processing": "Aguardando a confirmação",
+      "rejected": "O pagamento não foi aprovado",
+      "pending": "Como você quer pagar?",
+      "failed": "O pagamento venceu",
+      "refunded": "Pagamento devolvido"
+    },
+    "paidHint": {
+      "HIGHLIGHT": "Já aparece entre os primeiros, com a etiqueta \"Destaque\".",
+      "BANNER": "Vamos analisar seu banner. Avisaremos quando for publicado.",
+      "PLAN": "Seu plano já está ativo."
+    },
+    "hint": {
+      "processing": "O banco está analisando o pagamento com cartão. Avisaremos você.",
+      "rejected": "Nada foi cobrado. Você pode tentar de novo com outro meio de pagamento.",
+      "pending": "Ainda não foi cobrado nada.",
+      "failed": "Nada foi cobrado. Você pode contratar de novo.",
+      "refunded": "O dinheiro volta para o meio de pagamento usado."
+    },
+    "plan": {
+      "choose": "Contratar",
+      "extend": "Adicionar um mês",
+      "once": "Pagar um mês",
+      "onceHint": "Com Pix ou cartão. Não renova: você decide a cada mês.",
+      "auto": "Renovar todo mês",
+      "autoHint": "É cobrado sozinho no seu cartão todo mês. Você pode cancelar quando quiser.",
+      "email": "E-mail da sua conta do Mercado Pago",
+      "emailHint": "Precisa ser o da conta com que você vai pagar.",
+      "extends": "O mês é somado a partir de {{date}}.",
+      "replaces": "Começa hoje e substitui seu plano {{name}}: o que restava dele é perdido.",
+      "paidUntil": "Pago até {{date}}.",
+      "renewal": "Renovação automática",
+      "renewalStatus": {
+        "PENDING": "Falta autorizar no Mercado Pago. Ainda não é cobrado nada.",
+        "ACTIVE": "Plano {{name}}, {{price}} por mês.",
+        "PAUSED": "O Mercado Pago pausou porque não conseguiu cobrar. Cancele e contrate de novo."
+      },
+      "next": "Próxima cobrança: {{date}}.",
+      "cancel": "Cancelar",
+      "confirmCancel": "Cancelar a renovação? Seu plano continua até a data de término e não será cobrado mais nada.",
+      "cancelled": "Renovação cancelada"
+    },
+    "checkout": {
+      "pix": "Pix",
+      "card": "Cartão",
+      "getPix": "Gerar o código Pix",
+      "generating": "Gerando…",
+      "pixTitle": "Pague com Pix",
+      "pixHint": "Escaneie o código com o app do seu banco, ou copie e cole lá. A confirmação é automática, em alguns segundos.",
+      "qr": "Código QR do Pix",
+      "copy": "Copiar o código",
+      "copied": "Código copiado",
+      "until": "Vale até as {{time}}.",
+      "cardError": "Não foi possível carregar o formulário de cartão. Recarregue a página ou pague com Pix.",
+      "secure": "Os dados do cartão vão direto para o Mercado Pago: nós não os vemos nem guardamos."
+    }
   }
 }

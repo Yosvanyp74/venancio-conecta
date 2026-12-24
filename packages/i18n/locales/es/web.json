@@ -239,7 +239,7 @@
         "test": "Solo los ven, con sus límites, los negocios de las cuentas de prueba.",
         "on": "Todos los negocios ven su plan. Los que ya existían siguen sin límites durante el plazo de gracia."
       },
-      "manualHint": "El cobro automático aún no está hecho: el comercio te escribe al correo de la empresa y tú le asignas el plan desde la ficha de su negocio.",
+      "manualHint": "Si Mercado Pago está conectado, el comercio paga y su plan se activa solo. Si no, te escribe y tú le asignas el plan desde la ficha de su negocio.",
       "confirmOn": "Se activarán los planes para todos los negocios y se avisará a sus dueños. ¿Continuar?",
       "confirmOff": "Se quitarán los límites y nadie verá los planes. ¿Continuar?",
       "activeSince": "Activo desde el {{date}}",
@@ -292,9 +292,9 @@
           "free": "Los banners que tú publicas aparecen para todos. Nadie ve precios y no hace falta CNPJ."
         }
       },
-      "adsHint": "El cobro automático aún no está hecho: quien quiera anunciarse te escribe al correo de la empresa y tú lo publicas desde «Publicidad».",
+      "adsHint": "Si Mercado Pago está conectado, los destacados se pagan y salen solos, y los banners esperan tu aprobación en «Publicidad». Si no, te escriben y los publicas tú.",
       "confirmOnAds": "Se encenderá para todos: {{features}}. ¿Continuar?",
-      "confirmOffAds": "Dejará de estar activo para todos: {{features}}. ¿Continuar?",
+      "confirmOffAds": "Dejará de verse para todos, también lo que ya se pagó: {{features}}. ¿Continuar?",
       "highlightPricesTitle": "Precios para destacar",
       "highlightPricesHint": "Solo se muestran en «Prueba» y «De pago».",
       "listing": "Anuncio",
@@ -304,7 +304,11 @@
       "addPrice": "Añadir opción",
       "removePrice": "Quitar opción",
       "bannerPricesTitle": "Precio de los banners por semana (R$)",
-      "confirmPaidAds": "Pasará a ser de pago y se mostrarán los precios: {{features}}. ¿Continuar?"
+      "confirmPaidAds": "Pasará a ser de pago y se mostrarán los precios: {{features}}. ¿Continuar?",
+      "paymentsTitle": "Cobro con Mercado Pago",
+      "connected": "Conectado. En «Prueba» y «De pago» se cobra en línea; en «Prueba», solo a las cuentas de prueba.",
+      "notConnected": "Sin conectar: falta la credencial de Mercado Pago en el servidor. Los precios se ven, pero se contrata escribiéndote.",
+      "noWebhook": "Falta la clave de los avisos: los pagos se confirman igual, pero pueden tardar unos minutos."
     },
     "ads": {
       "subtitle": "Lo que se anuncia. Puedes prepararlo aquí antes de encenderlo en «Monetización».",
@@ -352,7 +356,39 @@
         "done": "Destacado",
         "current": "Destacado hasta el {{date}}.",
         "hint": "Sale entre los primeros de los listados. Si ya está destacado, los días se suman."
-      }
+      },
+      "toReview": "Pagado, por aprobar",
+      "rejected": "Rechazado",
+      "weeks": "Semanas pagadas: {{count}}",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "rejectReason": "Motivo del rechazo (se le dirá al comercio). Se devolverá el pago.",
+      "approved": "Banner aprobado",
+      "rejectedDone": "Banner rechazado y pago devuelto"
+    },
+    "payments": {
+      "title": "Pagos",
+      "subtitle": "Lo que se cobra por destacados, banners y planes.",
+      "empty": "No hay pagos.",
+      "filter": {
+        "all": "Todos",
+        "PENDING": "Sin terminar",
+        "COMPLETED": "Cobrados",
+        "REFUNDED": "Devueltos",
+        "FAILED": "Vencidos",
+        "PROBLEM": "Con problemas"
+      },
+      "problem": "Cobrado sin poder entregarlo: se está devolviendo",
+      "refund": "Devolver",
+      "confirmRefund": "¿Devolver {{price}} a {{name}}? Se quita lo que se le dio y no se puede deshacer.",
+      "refunded": "Pago devuelto",
+      "subscriptions": "Renovaciones automáticas",
+      "next": "próximo cobro {{date}}",
+      "paused": "en pausa",
+      "cancelRenewal": "Cancelar",
+      "confirmCancel": "¿Cancelar la renovación de {{name}}? No se le cobrará más y su plan sigue hasta su fecha de fin.",
+      "cancelled": "Renovación cancelada",
+      "page": "Página {{page}} de {{total}}"
     }
   },
   "home": {
