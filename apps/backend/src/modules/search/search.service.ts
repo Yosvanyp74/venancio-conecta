@@ -1,7 +1,8 @@
-import { businessTextSearch, foldText, textSearch } from '../../common/utils/text-search';
+import { businessTextSearch, textSearch, titleSearch, wordsStartWith } from '../../common/utils/text-search';
 import { withDescendants } from '../../common/utils/category-tree';
 import { notExpired } from '../../common/utils/not-expired';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
@@ -10,6 +11,9 @@ import { DEFAULT_PAGE, DEFAULT_LIMIT } from '../../common/constants';
 import { pinnedPage } from '../../common/utils/pinned-page';
 import { HighlightsService } from '../monetization/highlights.service';
 import { localizeCategory, localizeCategoryName, SupportedLanguage } from '../../common/utils/language';
+
+/** Cuántos de cada tipo salen al buscar en todo; el resto se ve en su pestaña. */
+const ALL_LIMIT = 10;
 
 @Injectable()
 export class SearchService {
@@ -25,6 +29,9 @@ export class SearchService {
     const skip = (page - 1) * limit;
 
     const results: any = {};
+    const isAll = entity === SearchEntity.ALL;
+    // En «todo» se enseña el principio de cada tipo; en una pestaña, su página.
+    const paging = isAll ? { skip: 0, take: Math.min(limit, ALL_LIMIT) } : { skip, take: limit };
 
     if (!q && !city && !categoryId) {
       return { results: {}, total: 0 };
@@ -33,10 +40,37 @@ export class SearchService {
     // Ciudad activa (cabecera X-City); sin cabecera no se filtra
     const cityId = await this.cities.cityFilterId();
 
-    if (entity === SearchEntity.ALL || entity === SearchEntity.LISTINGS) {
+    if (q && !categoryId && [SearchEntity.ALL, SearchEntity.PRODUCTS, SearchEntity.GOODS].includes(entity)) {
+      const where: Prisma.ProductWhereInput = {
+        ...this.onSale(cityId),
+        id: await textSearch(this.prisma, 'products', q),
+      };
+      if (city) where.business = { ...(where.business as Prisma.BusinessWhereInput), city: { contains: city, mode: 'insensitive' } };
+      const [products, productsCount] = await Promise.all([
+        this.prisma.product.findMany({
+          where,
+          ...paging,
+          orderBy: [{ isFeatured: 'desc' }, { name: 'asc' }, { id: 'asc' }],
+          include: { business: { select: { id: true, name: true, slug: true, logo: true, acceptsOrders: true } } },
+        }),
+        this.prisma.product.count({ where }),
+      ]);
+      results.products = { data: products, total: productsCount };
+    }
+
+    if ([SearchEntity.ALL, SearchEntity.LISTINGS, SearchEntity.GOODS, SearchEntity.SERVICES].includes(entity)) {
       const where: any = { status: 'ACTIVE', deletedAt: null, AND: [notExpired()] };
       if (cityId) where.cityId = cityId;
-      if (q) where.id = await textSearch(this.prisma, 'listings', q);
+      if (entity === SearchEntity.GOODS) where.type = { not: 'SERVICE' };
+      if (entity === SearchEntity.SERVICES) where.type = 'SERVICE';
+      if (q) {
+        // También por el nombre de la categoría: «veículos» trae los anuncios de Vehículos.
+        const [ids, inCategory] = await Promise.all([
+          textSearch(this.prisma, 'listings', q),
+          this.categoriesNamed(q),
+        ]);
+        where.AND.push({ OR: [{ id: ids }, { categoryId: { in: inCategory } }] });
+      }
       if (city) where.city = q ? { contains: city, mode: 'insensitive' as const } : city;
       if (categoryId) {
         const all = await this.prisma.category.findMany({ select: { id: true, parentId: true } });
@@ -48,8 +82,7 @@ export class SearchService {
         pinnedPage({
           pinnedIds: [...featured.keys()],
           where,
-          skip: entity === SearchEntity.LISTINGS ? skip : 0,
-          take: entity === SearchEntity.LISTINGS ? limit : 5,
+          ...paging,
           count: (w) => this.prisma.listing.count({ where: w }),
           find: (w, s, n) =>
             this.prisma.listing.findMany({
@@ -89,8 +122,7 @@ export class SearchService {
             _count: { select: { reviews: true, followers: true } },
           },
           orderBy: [{ averageRating: 'desc' }],
-          skip: entity === SearchEntity.BUSINESSES ? skip : 0,
-          take: entity === SearchEntity.BUSINESSES ? limit : 5,
+          ...paging,
         }),
         this.prisma.business.count({ where }),
       ]);
@@ -114,8 +146,7 @@ export class SearchService {
             _count: { select: { rsvps: true } },
           },
           orderBy: { startDate: 'asc' },
-          skip: entity === SearchEntity.EVENTS ? skip : 0,
-          take: entity === SearchEntity.EVENTS ? limit : 5,
+          ...paging,
         }),
         this.prisma.event.count({ where }),
       ]);
@@ -139,8 +170,7 @@ export class SearchService {
             user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
           },
           orderBy: { createdAt: 'desc' },
-          skip: entity === SearchEntity.JOBS ? skip : 0,
-          take: entity === SearchEntity.JOBS ? limit : 5,
+          ...paging,
         }),
         this.prisma.job.count({ where }),
       ]);
@@ -164,18 +194,40 @@ export class SearchService {
       }).catch(() => {});
     }
 
-    // Cache trending increment
-    if (q) {
+    const total: number = Object.values(results).reduce((sum: number, r: any) => sum + (r?.total || 0), 0) as number;
+
+    // Tendencias: solo lo que da resultados, y sin contar otra vez al cambiar de pestaña
+    if (q && isAll && page === 1 && total > 0) {
       await this.redis.zincrby('search:trending', 1, q.toLowerCase()).catch(() => {});
     }
 
+    return { results, total };
+  }
+
+  /** Productos que se pueden comprar ahora: a la venta y en un negocio con catálogo visible. */
+  private onSale(cityId?: string): Prisma.ProductWhereInput {
     return {
-      results,
-      total: Object.values(results).reduce(
-        (sum: number, r: any) => sum + (r?.total || 0),
-        0,
-      ),
+      deletedAt: null,
+      isActive: true,
+      business: {
+        deletedAt: null,
+        acceptsOrders: true,
+        status: 'VERIFIED',
+        OR: [{ cityId: null }, { cityRef: { hasMarketplace: true } }],
+        ...(cityId ? { cityId } : {}),
+      },
     };
+  }
+
+  /** Categorías cuyo nombre coincide con lo buscado, con sus subcategorías. */
+  private async categoriesNamed(q: string): Promise<string[]> {
+    if (q.trim().length < 3) return [];
+    const all = await this.prisma.category.findMany({
+      where: { isActive: true, isVisible: true },
+      select: { id: true, parentId: true, nameEs: true, namePt: true },
+    });
+    const named = all.filter((c) => [c.nameEs, c.namePt].some((n) => wordsStartWith(n ?? '', q)));
+    return [...new Set(named.flatMap((c) => withDescendants(all, c.id)))];
   }
 
   async getSuggestions(q: string, userId?: string, language: SupportedLanguage = 'pt') {
@@ -184,21 +236,34 @@ export class SearchService {
     }
 
     const searchCondition = { contains: q, mode: 'insensitive' as const };
+    const cityId = await this.cities.cityFilterId();
+    const inCity = cityId ? { cityId } : {};
+    const visibleListing = { status: 'ACTIVE' as const, deletedAt: null, ...inCity, ...notExpired() };
 
-    const [listings, businesses, categories, history] = await Promise.all([
+    const [products, listings, businesses, categories, used, history] = await Promise.all([
+      this.prisma.product.findMany({
+        where: { ...this.onSale(cityId), id: await titleSearch(this.prisma, 'products', q) },
+        select: { name: true },
+        take: 4,
+        distinct: ['name'],
+      }),
       this.prisma.listing.findMany({
-        where: { status: 'ACTIVE' as any, deletedAt: null, id: await textSearch(this.prisma, 'listings', q), ...notExpired() },
+        where: { ...visibleListing, id: await titleSearch(this.prisma, 'listings', q) },
         select: { title: true },
-        take: 3,
+        take: 4,
         distinct: ['title'],
       }),
       this.prisma.business.findMany({
-        where: { status: 'VERIFIED' as any, id: await businessTextSearch(this.prisma, q) },
+        where: { status: 'VERIFIED', deletedAt: null, ...inCity, id: await titleSearch(this.prisma, 'businesses', q) },
         select: { name: true },
         take: 3,
         distinct: ['name'],
       }),
-      this.prisma.category.findMany({ select: { nameEs: true, namePt: true } }),
+      this.prisma.category.findMany({
+        where: { isActive: true, isVisible: true },
+        select: { id: true, parentId: true, nameEs: true, namePt: true },
+      }),
+      this.prisma.listing.groupBy({ by: ['categoryId'], where: visibleListing }),
       userId
         ? this.prisma.searchHistory.findMany({
             where: { userId, query: searchCondition },
@@ -212,14 +277,16 @@ export class SearchService {
 
     const suggestions = new Set<string>();
     history.forEach((h: any) => suggestions.add(h.query));
+    products.forEach((p) => suggestions.add(p.name));
     listings.forEach((l) => suggestions.add(l.title));
     businesses.forEach((b) => suggestions.add(b.name));
-    const wanted = foldText(q.trim());
-    const matching = categories.filter((c) => [c.nameEs, c.namePt].some((n) => foldText(n ?? '').includes(wanted)));
-    matching.slice(0, 3).forEach((c) => {
-      const localized = localizeCategoryName(c, language);
-      if (localized) suggestions.add(localized);
-    });
+    // Una categoría vacía llevaría a «sin resultados»: no se sugiere.
+    const withListings = new Set(used.map((u) => u.categoryId));
+    categories
+      .filter((c) => wordsStartWith(localizeCategoryName(c, language) ?? '', q))
+      .filter((c) => withDescendants(categories, c.id).some((id) => withListings.has(id)))
+      .slice(0, 3)
+      .forEach((c) => suggestions.add(localizeCategoryName(c, language)!));
 
     return Array.from(suggestions).slice(0, 10);
   }

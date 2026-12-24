@@ -53,6 +53,28 @@ export async function textSearch(prisma: PrismaService, table: Exclude<keyof typ
   return { in: rows.map((r) => r.id) };
 }
 
+/** Patrones para palabras que empiezan así: «cu» encuentra «Cuia de porongo», pero no «Veículos». */
+export const wordStartPatterns = (text: string) => likePatterns(text).map((p) => `% ${p.slice(1)}`);
+
+/** Lo mismo sobre un texto que ya está en memoria. */
+export const wordsStartWith = (name: string, text: string) => {
+  const words = foldText(name).split(/\s+/);
+  const wanted = foldText(text).split(/\s+/).filter(Boolean);
+  return wanted.length > 0 && wanted.every((w) => words.some((word) => word.startsWith(w)));
+};
+
+/** Para sugerir mientras se escribe: solo mira el nombre o el título, por comienzo de palabra. */
+export async function titleSearch(prisma: PrismaService, table: 'listings' | 'products' | 'businesses', text: string) {
+  const patterns = wordStartPatterns(text);
+  if (patterns.length === 0) return { in: [] as string[] };
+  const column = Prisma.raw(`"${table}"."${COLUMNS[table][0]}"`);
+  const folded = Prisma.sql`' ' || lower(translate(${column}, ${FROM}, ${TO}))`;
+  const where = Prisma.join(patterns.map((p) => Prisma.sql`${folded} LIKE ${p}`), ' AND ');
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id FROM ${Prisma.raw(`"${table}"`)} WHERE ${where} ORDER BY "createdAt" DESC LIMIT ${MAX_RESULTS}`;
+  return { in: rows.map((r) => r.id) };
+}
+
 /** Como `textSearch`, pero un negocio también se encuentra por cualquiera de sus productos a la venta. */
 export async function businessTextSearch(prisma: PrismaService, text: string) {
   const rows = await prisma.$queryRaw<{ id: string }[]>`

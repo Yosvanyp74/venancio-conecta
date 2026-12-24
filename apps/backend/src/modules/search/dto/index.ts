@@ -4,7 +4,13 @@ import { Type } from 'class-transformer';
 
 export enum SearchEntity {
   ALL = 'all',
+  /** Productos del catálogo de los negocios. */
+  PRODUCTS = 'products',
   LISTINGS = 'listings',
+  /** Todo lo que se compra: catálogo y anuncios que no son servicios. */
+  GOODS = 'goods',
+  /** Anuncios de servicios. */
+  SERVICES = 'services',
   BUSINESSES = 'businesses',
   EVENTS = 'events',
   JOBS = 'jobs',
