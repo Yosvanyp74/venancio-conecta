@@ -209,10 +209,15 @@
     "tabServices": "Serviços",
     "tabBusinesses": "Negócios",
     "trending": "Tendências",
-    "recent": "Buscas recentes",
     "clear": "Limpar",
     "noResultsTitle": "Sem resultados",
-    "noResultsFor": "Nenhum resultado para \"{{query}}\""
+    "noResultsFor": "Nenhum resultado para \"{{query}}\"",
+    "tabJobs": "Empregos",
+    "tabEvents": "Eventos",
+    "sectionProducts": "Nas lojas",
+    "sectionListings": "Anúncios",
+    "searchFor": "Buscar “{{query}}”",
+    "seeAll": "Ver todos ({{count}})"
   },
   "messages": {
     "title": "Mensagens",

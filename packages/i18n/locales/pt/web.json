@@ -134,7 +134,9 @@
     "jobs": "Empregos",
     "placeholder": "O que você está procurando?",
     "noResults": "Sem resultados para \"{{query}}\"",
-    "noResultsHint": "Tente outros termos de busca"
+    "noResultsHint": "Tente outros termos de busca",
+    "products": "Produtos",
+    "trending": "Tendências"
   },
   "editProfile": {
     "changeAvatar": "Alterar foto de perfil",

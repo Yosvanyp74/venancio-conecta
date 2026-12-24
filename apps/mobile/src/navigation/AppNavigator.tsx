@@ -111,6 +111,8 @@ const SearchStackNavigator: React.FC = () => (
     <SearchStack.Screen name="ListingDetail" component={ListingDetailScreen} />
     <SearchStack.Screen name="SellerProfile" component={SellerProfileScreen as any} />
     <SearchStack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
+    <SearchStack.Screen name="EventDetail" component={EventDetailScreen as any} />
+    <SearchStack.Screen name="JobDetail" component={JobDetailScreen as any} />
     <SearchStack.Screen name="Cart" component={CartScreen as any} />
     <SearchStack.Screen name="OrderDetail" component={OrderDetailScreen as any} />
   </SearchStack.Navigator>

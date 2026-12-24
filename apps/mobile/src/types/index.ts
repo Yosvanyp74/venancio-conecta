@@ -50,6 +50,8 @@ export type HomeStackParamList = {
 
 export type SearchStackParamList = {
   Search: undefined;
+  EventDetail: { id: string };
+  JobDetail: { id: string };
   ListingDetail: { id: string };
   SellerProfile: { id: string };
   BusinessDetail: { id: string };

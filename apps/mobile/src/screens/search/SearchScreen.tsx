@@ -5,7 +5,7 @@ import {
   View,
   Text,
   TextInput,
-  FlatList,
+  ScrollView,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
@@ -17,21 +17,21 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
+import { colors, spacing, typography, borderRadius } from '@/theme';
 import { searchApi } from '@/api/search';
 import AlertButton from '@/components/alerts/AlertButton';
-import { useAuthStore } from '@/store/authStore';
-import { ListingCard } from '@/components/cards';
-import { BusinessCard } from '@/components/cards';
-import type { SearchStackParamList, Listing, Business } from '@/types';
+import { BusinessCard, EventCard, JobCard, ListingCard, ProductCard } from '@/components/cards';
+import type { SearchEntity, SearchStackParamList } from '@/types';
 
 type NavigationProp = StackNavigationProp<SearchStackParamList, 'Search'>;
 
-const TABS = [
+const TABS: { key: SearchEntity; labelKey: string }[] = [
   { key: 'all', labelKey: 'mobile.search.tabAll' },
-  { key: 'PRODUCT', labelKey: 'mobile.search.tabListings' },
-  { key: 'SERVICE', labelKey: 'mobile.search.tabServices' },
-  { key: 'business', labelKey: 'mobile.search.tabBusinesses' },
+  { key: 'goods', labelKey: 'mobile.search.tabListings' },
+  { key: 'services', labelKey: 'mobile.search.tabServices' },
+  { key: 'businesses', labelKey: 'mobile.search.tabBusinesses' },
+  { key: 'jobs', labelKey: 'mobile.search.tabJobs' },
+  { key: 'events', labelKey: 'mobile.search.tabEvents' },
 ];
 
 const useDebounce = (value: string, delay: number) => {
@@ -44,68 +44,52 @@ const useDebounce = (value: string, delay: number) => {
 };
 
 const SearchScreen: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('all');
-  const debouncedQuery = useDebounce(query, 300);
+  const [activeTab, setActiveTab] = useState<SearchEntity>('all');
+  const debouncedQuery = useDebounce(query.trim(), 300);
 
-  // Trending searches
   const { data: trending } = useQuery({
     queryKey: ['search', 'trending'],
     queryFn: () => searchApi.getTrending(),
     enabled: !query && !submittedQuery,
   });
 
-  // Recent searches
-  const { data: recent } = useQuery({
-    queryKey: ['search', 'recent'],
-    queryFn: () => searchApi.getRecent(),
-    enabled: isAuthenticated && !query && !submittedQuery,
-  });
-
-  // Suggestions (while typing)
+  // Mientras se escribe. Si fallan no se avisa: siempre queda la fila de buscar lo escrito.
   const { data: suggestions } = useQuery({
-    queryKey: ['search', 'suggestions', debouncedQuery],
+    queryKey: ['search', 'suggestions', debouncedQuery, i18n.language],
     queryFn: () => searchApi.getSuggestions(debouncedQuery),
-    enabled: !!debouncedQuery && !submittedQuery,
+    enabled: debouncedQuery.length >= 2 && !submittedQuery,
+    placeholderData: (previous) => previous,
   });
 
-  // Search results
   const {
     data: searchResults,
     isLoading: resultsLoading,
     isError: resultsError,
     refetch: refetchResults,
   } = useQuery({
-    queryKey: ['search', 'results', submittedQuery, activeTab],
-    queryFn: () =>
-      searchApi.search({
-        q: submittedQuery,
-        type: activeTab === 'all' ? undefined : activeTab,
-        limit: 30,
-      }),
+    queryKey: ['search', 'results', submittedQuery, activeTab, i18n.language],
+    queryFn: () => searchApi.search({ q: submittedQuery, entity: activeTab, limit: 50 }),
     enabled: !!submittedQuery,
   });
 
-  const clearHistory = useCallback(async () => {
-    await searchApi.clearHistory();
+  const submit = useCallback((text: string) => {
+    const wanted = text.trim();
+    if (!wanted) return;
+    setQuery(wanted);
+    setSubmittedQuery(wanted);
+    setActiveTab('all');
+    Keyboard.dismiss();
   }, []);
 
-  const handleSubmit = useCallback(() => {
-    if (query.trim()) {
-      setSubmittedQuery(query.trim());
-      Keyboard.dismiss();
-    }
-  }, [query]);
-
-  const handleSuggestionPress = useCallback((text: string) => {
+  // Al cambiar el texto se vuelve a las sugerencias: los resultados eran de otra búsqueda.
+  const handleChange = useCallback((text: string) => {
     setQuery(text);
-    setSubmittedQuery(text);
-    Keyboard.dismiss();
+    setSubmittedQuery('');
   }, []);
 
   const handleClear = useCallback(() => {
@@ -114,32 +98,33 @@ const SearchScreen: React.FC = () => {
     inputRef.current?.focus();
   }, []);
 
-  // Determine what results to show
-  const listings: Listing[] = searchResults?.data?.listings ?? searchResults?.listings ?? [];
-  const businesses: Business[] = searchResults?.data?.businesses ?? searchResults?.businesses ?? [];
-  const hasResults = submittedQuery && (listings.length > 0 || businesses.length > 0);
-  const showEmpty = submittedQuery && !resultsLoading && !hasResults;
+  const { products, listings, businesses, jobs, events } = searchResults?.results ?? {};
+  const alertButton = <AlertButton initial={{ kind: 'LISTING', keyword: submittedQuery.slice(0, 60) }} />;
 
   const renderSearchBar = () => (
     <View style={styles.searchBarContainer}>
       <View style={styles.searchBar}>
-        <Ionicons name="search-outline" size={20} color={colors.textMuted} />
+        <TouchableOpacity
+          onPress={() => (query.trim() ? submit(query) : inputRef.current?.focus())}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={t('mobile.tabs.search')}
+        >
+          <Ionicons name="search-outline" size={20} color={colors.textMuted} />
+        </TouchableOpacity>
         <TextInput
           ref={inputRef}
           style={styles.searchInput}
           placeholder={t('mobile.search.placeholder')}
           placeholderTextColor={colors.textMuted}
           value={query}
-          onChangeText={(text) => {
-            setQuery(text);
-            if (!text) setSubmittedQuery('');
-          }}
-          onSubmitEditing={handleSubmit}
+          onChangeText={handleChange}
+          onSubmitEditing={() => submit(query)}
           returnKeyType="search"
           autoCorrect={false}
         />
         {query.length > 0 && (
-          <TouchableOpacity onPress={handleClear}>
+          <TouchableOpacity onPress={handleClear} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('mobile.search.clear')}>
             <Ionicons name="close-circle" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         )}
@@ -147,7 +132,7 @@ const SearchScreen: React.FC = () => {
     </View>
   );
 
-  // Idle state: trending + recent
+  // Sin nada escrito: tendencias
   const renderIdleState = () => (
     <View style={styles.idleContent}>
       {/* Trending */}
@@ -162,7 +147,7 @@ const SearchScreen: React.FC = () => {
               <TouchableOpacity
                 key={index}
                 style={styles.trendingChip}
-                onPress={() => handleSuggestionPress(term)}
+                onPress={() => submit(term)}
               >
                 <Text style={styles.trendingChipText}>{term}</Text>
               </TouchableOpacity>
@@ -170,141 +155,111 @@ const SearchScreen: React.FC = () => {
           </View>
         </View>
       )}
-
-      {/* Recent */}
-      {recent && recent.length > 0 && (
-        <View style={styles.idleSection}>
-          <View style={styles.idleSectionHeader}>
-            <Ionicons name="time-outline" size={18} color={colors.textSecondary} />
-            <Text style={styles.idleSectionTitle}>{t('mobile.search.recent')}</Text>
-            <TouchableOpacity onPress={clearHistory} style={{ marginLeft: 'auto' }}>
-              <Text style={styles.clearText}>{t('mobile.search.clear')}</Text>
-            </TouchableOpacity>
-          </View>
-          {recent.map((term: string, index: number) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.recentItem}
-              onPress={() => handleSuggestionPress(term)}
-            >
-              <Ionicons name="time-outline" size={16} color={colors.textMuted} />
-              <Text style={styles.recentText}>{term}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
     </View>
   );
 
-  // Suggestions state
+  const suggestionRow = (key: string, label: string, text: string) => (
+    <TouchableOpacity key={key} style={styles.suggestionItem} onPress={() => submit(text)} accessibilityRole="button">
+      <Ionicons name="search-outline" size={16} color={colors.textMuted} />
+      <Text style={styles.suggestionText} numberOfLines={1}>{label}</Text>
+    </TouchableOpacity>
+  );
+
   const renderSuggestions = () => (
-    <View style={styles.suggestionsContainer}>
-      {(suggestions ?? []).map((text: string, index: number) => (
-        <TouchableOpacity
-          key={index}
-          style={styles.suggestionItem}
-          onPress={() => handleSuggestionPress(text)}
-        >
-          <Ionicons name="search-outline" size={16} color={colors.textMuted} />
-          <Text style={styles.suggestionText}>{text}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
+    <ScrollView contentContainerStyle={styles.suggestionsContainer} keyboardShouldPersistTaps="handled">
+      {suggestionRow('typed', t('mobile.search.searchFor', { query: query.trim() }), query)}
+      {query.trim().length >= 2 && (suggestions ?? []).map((text) => suggestionRow(`s-${text}`, text, text))}
+    </ScrollView>
   );
 
-  // Results state
+  /** Un tipo de resultado; en «Todo» lleva título y, si hay más, enlace a su pestaña. */
+  const renderSection = <T extends { id: string }>(
+    key: string,
+    titleKey: string,
+    tab: SearchEntity,
+    group: { data: T[]; total: number } | undefined,
+    renderCard: (item: T) => React.ReactElement,
+  ) => {
+    if (!group?.data.length) return null;
+    return (
+      <View key={key} style={styles.section}>
+        {activeTab === 'all' && (
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{t(titleKey)}</Text>
+            {group.total > group.data.length && (
+              <TouchableOpacity onPress={() => setActiveTab(tab)} accessibilityRole="button">
+                <Text style={styles.seeAll}>{t('mobile.search.seeAll', { count: group.total })}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+        {group.data.map((item) => (
+          <View key={item.id} style={styles.resultItem}>{renderCard(item)}</View>
+        ))}
+      </View>
+    );
+  };
+
   const renderResults = () => (
     <View style={styles.resultsContainer}>
-      {/* Tabs */}
       <View style={styles.tabsRow}>
-        {TABS.map((tab) => (
-          <TouchableOpacity
-            key={tab.key}
-            style={[styles.tab, activeTab === tab.key && styles.tabActive]}
-            onPress={() => setActiveTab(tab.key)}
-          >
-            <Text
-              style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {TABS.map((tab) => (
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.tab, activeTab === tab.key && styles.tabActive]}
+              onPress={() => setActiveTab(tab.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: activeTab === tab.key }}
             >
-              {t(tab.labelKey)}
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>{t(tab.labelKey)}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </View>
 
       {resultsLoading ? (
-        <ActivityIndicator
-          color={colors.primary}
-          size="large"
-          style={{ paddingVertical: spacing.xxl }}
-        />
+        <ActivityIndicator color={colors.primary} size="large" style={{ paddingVertical: spacing.xxl }} />
       ) : resultsError ? (
         <ErrorState onRetry={refetchResults} />
-      ) : showEmpty ? (
+      ) : !searchResults?.total ? (
         <View style={styles.emptyContainer}>
           <Ionicons name="search-outline" size={48} color={colors.textMuted} />
           <Text style={styles.emptyTitle}>{t('mobile.search.noResultsTitle')}</Text>
-          <Text style={styles.emptySubtitle}>
-            {t('mobile.search.noResultsFor', { query: submittedQuery })}
-          </Text>
-          <AlertButton initial={{ kind: 'LISTING', keyword: submittedQuery.slice(0, 60) }} />
+          <Text style={styles.emptySubtitle}>{t('mobile.search.noResultsFor', { query: submittedQuery })}</Text>
+          {alertButton}
         </View>
       ) : (
-        <FlatList
-          data={[
-            ...(activeTab !== 'business'
-              ? listings.map((l) => ({ type: 'listing' as const, item: l }))
-              : []),
-            ...(activeTab === 'all' || activeTab === 'business'
-              ? businesses.map((b) => ({ type: 'business' as const, item: b }))
-              : []),
-          ]}
-          keyExtractor={(entry, idx) =>
-            entry.type === 'listing'
-              ? `l-${(entry.item as Listing).id}`
-              : `b-${(entry.item as Business).id}`
-          }
-          renderItem={({ item: entry }) => {
-            if (entry.type === 'listing') {
-              const listing = entry.item as Listing;
-              return (
-                <View style={styles.resultItem}>
-                  <ListingCard
-                    listing={listing}
-                    onPress={() =>
-                      navigation.navigate('ListingDetail', { id: listing.id })
-                    }
-                    horizontal
-                  />
-                </View>
-              );
-            }
-            const business = entry.item as Business;
-            return (
-              <View style={styles.resultItem}>
-                <BusinessCard
-                  business={business}
-                  onPress={() =>
-                    navigation.navigate('BusinessDetail', { id: business.id })
-                  }
-                />
-              </View>
-            );
-          }}
+        <ScrollView
+          key={activeTab}
           contentContainerStyle={styles.resultsList}
-          ListFooterComponent={activeTab === 'business' ? undefined : <AlertButton initial={{ kind: 'LISTING', keyword: submittedQuery.slice(0, 60) }} />}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-        />
+        >
+          {renderSection('products', 'mobile.search.sectionProducts', 'goods', products, (product) => (
+            <ProductCard product={product} onPress={() => navigation.navigate('BusinessDetail', { id: product.business.id })} />
+          ))}
+          {renderSection('listings', 'mobile.search.sectionListings', 'goods', listings, (listing) => (
+            <ListingCard listing={listing} horizontal onPress={() => navigation.navigate('ListingDetail', { id: listing.id })} />
+          ))}
+          {renderSection('businesses', 'mobile.search.tabBusinesses', 'businesses', businesses, (business) => (
+            <BusinessCard business={business} onPress={() => navigation.navigate('BusinessDetail', { id: business.id })} />
+          ))}
+          {renderSection('jobs', 'mobile.search.tabJobs', 'jobs', jobs, (job) => (
+            <JobCard job={job} onPress={() => navigation.navigate('JobDetail', { id: job.id })} />
+          ))}
+          {renderSection('events', 'mobile.search.tabEvents', 'events', events, (event) => (
+            <EventCard event={event} onPress={() => navigation.navigate('EventDetail', { id: event.id })} />
+          ))}
+          {['all', 'goods', 'services'].includes(activeTab) && alertButton}
+        </ScrollView>
       )}
     </View>
   );
 
-  // Decide which content to show
-  const showIdle = !query && !submittedQuery;
-  const showSuggestionsList =
-    !!debouncedQuery && !submittedQuery && suggestions && suggestions.length > 0;
+  const showIdle = !query.trim() && !submittedQuery;
+  const showSuggestionsList = !!query.trim() && !submittedQuery;
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -364,10 +319,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.text,
   },
-  clearText: {
-    ...typography.bodySmall,
-    color: colors.primary,
-  },
   chipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -383,18 +334,6 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     color: colors.text,
   },
-  recentItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
-  },
-  recentText: {
-    ...typography.body,
-    color: colors.text,
-  },
   suggestionsContainer: {
     padding: spacing.md,
   },
@@ -407,6 +346,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.borderLight,
   },
   suggestionText: {
+    flex: 1,
     ...typography.body,
     color: colors.text,
   },
@@ -414,13 +354,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabsRow: {
-    flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   tab: {
-    flex: 1,
     alignItems: 'center',
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
   },
   tabActive: {
@@ -438,6 +377,24 @@ const styles = StyleSheet.create({
   },
   resultsList: {
     padding: spacing.md,
+  },
+  section: {
+    marginBottom: spacing.md,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.sm,
+  },
+  sectionTitle: {
+    ...typography.h3,
+    color: colors.text,
+  },
+  seeAll: {
+    ...typography.bodySmall,
+    color: colors.primary,
+    fontWeight: '600',
   },
   resultItem: {
     marginBottom: spacing.sm,

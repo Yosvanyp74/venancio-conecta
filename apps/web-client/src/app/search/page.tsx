@@ -7,15 +7,17 @@ import { searchApi } from '@/lib/api/search';
 import { ListingCard } from '@/components/listings/ListingCard';
 import { BusinessCard } from '@/components/businesses/BusinessCard';
 import { EventCard } from '@/components/events/EventCard';
+import { ProductCard } from '@/components/marketplace/ProductCard';
 import { JobCard } from '@/components/jobs/JobCard';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
-import type { Listing, Business, Event, Job } from '@/types';
+import type { Listing, Business, Event, Job, ProductHit } from '@/types';
 import { notifyError } from '@/lib/notify';
 
 interface SearchResults {
+  products?: ProductHit[];
   listings?: Listing[];
   businesses?: Business[];
   events?: Event[];
@@ -40,11 +42,12 @@ export default function SearchPage() {
     setLoading(true);
     setLoadFailed(false);
     try {
-      const params: Record<string, any> = { query };
+      const params: Record<string, string | number> = { q: query };
       if (entity) params.entity = entity;
       const data = await searchApi.global(params);
       // Map from API SearchResults to local format
       setResults({
+        products: data.results?.products?.data,
         listings: data.results?.listings?.data,
         businesses: data.results?.businesses?.data,
         events: data.results?.events?.data,
@@ -57,6 +60,9 @@ export default function SearchPage() {
       setLoading(false);
     }
   }, [query, entity]);
+
+  // La búsqueda también llega desde la cabecera, la portada o el botón «atrás».
+  useEffect(() => setSearchInput(query), [query]);
 
   useEffect(() => {
     fetchResults();
@@ -80,6 +86,7 @@ export default function SearchPage() {
   };
 
   const totalResults =
+    (results.products?.length || 0) +
     (results.listings?.length || 0) +
     (results.businesses?.length || 0) +
     (results.events?.length || 0) +
@@ -87,6 +94,7 @@ export default function SearchPage() {
 
   const entityTabs = [
     { key: '', label: t('web.search.all') },
+    { key: 'products', label: t('web.search.products') },
     { key: 'listings', label: t('web.search.listings') },
     { key: 'businesses', label: t('web.search.businesses') },
     { key: 'events', label: t('web.search.events') },
@@ -116,7 +124,7 @@ export default function SearchPage() {
             <div>
               <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
                 <TrendingUp className="h-5 w-5 text-accent-500" />
-                Tendencias
+                {t('web.search.trending')}
               </h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {trending.map((term) => (
@@ -165,6 +173,20 @@ export default function SearchPage() {
             <ErrorMessage onRetry={fetchResults} />
           ) : totalResults > 0 ? (
             <div className="mt-8 space-y-10">
+              {/* Productos del catálogo de los negocios */}
+              {results.products && results.products.length > 0 && (
+                <div>
+                  <h2 className="mb-4 text-lg font-semibold text-gray-900">
+                    {t('web.search.products')} ({results.products.length})
+                  </h2>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {results.products.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Listings */}
               {results.listings && results.listings.length > 0 && (!entity || entity === 'listings') && (
                 <div>
