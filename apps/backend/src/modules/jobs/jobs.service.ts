@@ -17,6 +17,8 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { addDaysToKey, dayKeyInTz, DEFAULT_TIMEZONE, startOfZonedDay } from '../../common/utils/timezone';
 import { notExpired } from '../../common/utils/not-expired';
 import { AlertsService } from '../alerts/alerts.service';
+import { HighlightsService } from '../monetization/highlights.service';
+import { pinnedPage } from '../../common/utils/pinned-page';
 import { answerNotice, applicationNotice, businessAnswerNotice, interestNotice } from './job-notices';
 import { CreateDayJobDto, CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
 
@@ -42,6 +44,7 @@ export class JobsService {
     private readonly cities: CitiesService,
     private readonly notifications: NotificationsService,
     private readonly alerts: AlertsService,
+    private readonly highlights: HighlightsService,
   ) {}
 
   async create(userId: string, dto: CreateJobDto) {
@@ -95,13 +98,14 @@ export class JobsService {
   }
 
   /** Trabajos por días que publicó el usuario, en cualquier estado. */
-  findMine(userId: string) {
-    return this.prisma.job.findMany({
+  async findMine(userId: string) {
+    const jobs = await this.prisma.job.findMany({
       where: { userId, type: 'DAILY' },
       orderBy: { createdAt: 'desc' },
       take: MAX_LIMIT,
       include: { _count: { select: { applications: true } } },
     });
+    return this.highlights.mark(jobs, await this.highlights.active('job', userId));
   }
 
   /** Respuesta del usuario a este empleo (null si no se ha postulado). */
@@ -164,12 +168,16 @@ export class JobsService {
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
     const where: any = { businessId, ...(status ? { status } : {}) };
-    const [data, total] = await Promise.all([
+    const [featured, jobs, total] = await Promise.all([
+      this.highlights.active('job', user.id),
       this.prisma.job.findMany({ where, skip, take, orderBy: { createdAt: 'desc' } }),
       this.prisma.job.count({ where }),
     ]);
     const totalPages = Math.ceil(total / take);
-    return { data, meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 } };
+    return {
+      data: this.highlights.mark(jobs, featured),
+      meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+    };
   }
 
   async findAll(
@@ -183,6 +191,7 @@ export class JobsService {
       businessId?: string;
       status?: string;
     },
+    viewerId?: string,
   ): Promise<PaginatedResult<any>> {
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
@@ -202,24 +211,33 @@ export class JobsService {
     if (filters?.status) where.status = filters.status;
     else where.status = 'ACTIVE';
 
+    const featured = await this.highlights.active('job', viewerId);
     const [jobs, total] = await Promise.all([
-      this.prisma.job.findMany({
+      pinnedPage({
+        pinnedIds: [...featured.keys()],
         where,
         skip,
         take,
-        orderBy: { createdAt: 'desc' },
-        include: {
-          business: { select: { id: true, name: true, slug: true, logo: true, city: true } },
-          user: authorSelect,
-          _count: { select: { applications: true } },
-        },
+        count: (w) => this.prisma.job.count({ where: w }),
+        find: (w, s, n) =>
+          this.prisma.job.findMany({
+            where: w,
+            skip: s,
+            take: n,
+            orderBy: { createdAt: 'desc' },
+            include: {
+              business: { select: { id: true, name: true, slug: true, logo: true, city: true } },
+              user: authorSelect,
+              _count: { select: { applications: true } },
+            },
+          }),
       }),
       this.prisma.job.count({ where }),
     ]);
 
     const totalPages = Math.ceil(total / take);
     return {
-      data: jobs,
+      data: this.highlights.mark(jobs, featured),
       meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
     };
   }

@@ -65,15 +65,17 @@ export class AccountDeletionService {
 
   private async filesOf(
     user: { id: string; avatar: string | null; coverImage: string | null },
-    businesses: { logo: string | null; coverImage: string | null; images: { url: string }[]; products: { images: string[] }[] }[],
+    businesses: { id: string; logo: string | null; coverImage: string | null; images: { url: string }[]; products: { images: string[] }[] }[],
   ) {
-    const [listingImages, applications] = await Promise.all([
+    const [banners, listingImages, applications] = await Promise.all([
+      this.prisma.banner.findMany({ where: { businessId: { in: businesses.map((b) => b.id) } }, select: { image: true } }),
       this.prisma.listingImage.findMany({ where: { listing: { userId: user.id } }, select: { url: true, thumbnail: true } }),
       this.prisma.jobApplication.findMany({ where: { userId: user.id }, select: { resumeUrl: true } }),
     ]);
     return [
       user.avatar,
       user.coverImage,
+      ...banners.map((b) => b.image),
       ...listingImages.flatMap((i) => [i.url, i.thumbnail]),
       ...applications.map((a) => a.resumeUrl),
       ...businesses.flatMap((b) => [b.logo, b.coverImage, ...b.images.map((i) => i.url), ...b.products.flatMap((p) => p.images)]),
@@ -106,6 +108,7 @@ export class AccountDeletionService {
       await tx.businessFollower.deleteMany({ where: { userId } });
       await tx.jobApplication.deleteMany({ where: { userId } });
       await tx.eventRsvp.deleteMany({ where: { userId } });
+      await tx.banner.deleteMany({ where: { businessId: { in: businessIds } } });
       await tx.savedAlert.deleteMany({ where: { userId } });
       await tx.notification.deleteMany({ where: { userId } });
       await tx.deviceToken.deleteMany({ where: { userId } });

@@ -537,6 +537,7 @@ model Business {
   // Relaciones
   user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   categories   BusinessCategory[]
+  banners      Banner[]
   listings     Listing[]
   reviews      Review[]
   images       BusinessImage[]
@@ -718,13 +719,14 @@ model Listing {
   deletedAt      DateTime?
 
   // Relaciones
-  category  Category          @relation(fields: [categoryId], references: [id])
-  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  business  Business?         @relation(fields: [businessId], references: [id], onDelete: SetNull)
-  images    ListingImage[]
-  favorites FavoriteListing[]
-  reports   Report[]
-  cityRef   City?             @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  category   Category          @relation(fields: [categoryId], references: [id])
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business?         @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  images     ListingImage[]
+  favorites  FavoriteListing[]
+  reports    Report[]
+  highlights Highlight[]
+  cityRef    City?             @relation(fields: [cityId], references: [id], onDelete: SetNull)
 
   @@index([categoryId])
   @@index([userId])
@@ -834,6 +836,7 @@ model Job {
   homeCity     City?            @relation(fields: [cityId], references: [id], onDelete: SetNull)
   applications JobApplication[]
   reports      Report[]
+  highlights   Highlight[]
 
   @@index([businessId])
   @@index([userId])
@@ -1484,6 +1487,25 @@ model SystemConfig {
   @@map("system_config")
 }
 
+// Anuncio o empleo que va delante en los listados durante unos días. Una prórroga es otra fila que empieza donde acaba la anterior
+model Highlight {
+  id        String   @id @default(cuid())
+  listingId String?
+  jobId     String?
+  startsAt  DateTime
+  endsAt    DateTime
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  listing Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  job     Job?     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([endsAt])
+  @@index([listingId])
+  @@index([jobId])
+  @@map("highlights")
+}
+
 model Banner {
   id String @id @default(cuid())
 
@@ -1492,11 +1514,14 @@ model Banner {
   image       String
   link        String?
 
-  // Posición
+  // Anunciante: sus resultados salen en su panel y, sin `link`, el banner lleva a su ficha
+  businessId String?
+
+  // Posición: HOME, LISTINGS o JOBS
   placement String
   order     Int    @default(0)
 
-  // Targeting
+  // Ids de ciudad (vacío = todas)
   targetCities String[]
   targetRoles  UserRole[]
 
@@ -1514,7 +1539,10 @@ model Banner {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  business Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
   @@index([placement])
+  @@index([businessId])
   @@index([isActive])
   @@index([startDate, endDate])
   @@map("banners")

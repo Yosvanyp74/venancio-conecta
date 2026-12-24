@@ -12,8 +12,6 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import {
-  CreateBannerDto,
-  UpdateBannerDto,
   UpsertConfigDto,
   UpdateUserStatusDto,
   UpdateUserRoleDto,
@@ -179,52 +177,6 @@ export class AdminController {
     @Query('search') search?: string,
   ) {
     return this.adminService.listReviews(page ? +page : undefined, limit ? +limit : undefined, search);
-  }
-
-  // ---- Banners ----
-  @Get('banners')
-  @ApiOperation({ summary: 'Listar banners' })
-  getBanners(
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-  ) {
-    return this.adminService.getBanners(
-      page ? +page : undefined,
-      limit ? +limit : undefined,
-    );
-  }
-
-  @Post('banners')
-  @ApiOperation({ summary: 'Crear banner' })
-  createBanner(
-    @Body() dto: CreateBannerDto,
-    @CurrentUser('id') adminId: string,
-  ) {
-    return this.adminService.createBanner(dto, adminId);
-  }
-
-  @Patch('banners/:id')
-  @ApiOperation({ summary: 'Actualizar banner' })
-  updateBanner(@Param('id') id: string, @Body() dto: UpdateBannerDto) {
-    return this.adminService.updateBanner(id, dto);
-  }
-
-  @Delete('banners/:id')
-  @ApiOperation({ summary: 'Eliminar banner' })
-  deleteBanner(@Param('id') id: string) {
-    return this.adminService.deleteBanner(id);
-  }
-
-  @Post('banners/:id/impression')
-  @ApiOperation({ summary: 'Registrar impresión de banner' })
-  trackImpression(@Param('id') id: string) {
-    return this.adminService.trackBannerImpression(id);
-  }
-
-  @Post('banners/:id/click')
-  @ApiOperation({ summary: 'Registrar click en banner' })
-  trackClick(@Param('id') id: string) {
-    return this.adminService.trackBannerClick(id);
   }
 
   // ---- Team invitations ----

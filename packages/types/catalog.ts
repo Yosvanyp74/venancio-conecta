@@ -59,7 +59,8 @@ export interface Listing {
   status: ListingStatus;
   rejectionReason?: string | null;
   isFeatured: boolean;
-  isBoosted: boolean;
+  /** Hasta cuándo está destacado. */
+  featuredUntil?: string | null;
   views: number;
   favoritesCount: number;
   shares?: number;

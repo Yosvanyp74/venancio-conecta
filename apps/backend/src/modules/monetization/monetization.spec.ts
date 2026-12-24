@@ -1,14 +1,14 @@
-import { activeLimits, DEFAULT_MONETIZATION, isValidCnpj, MonetizationSettings, withDefaults } from './monetization.config';
+import { activeLimits, DEFAULT_MONETIZATION, isValidCnpj, StoredMonetization, withDefaults } from './monetization.config';
 import { MonetizationService } from './monetization.service';
 import { PlanWatchService } from './plan-watch.service';
 
 const NOW = new Date('2027-03-10T15:00:00Z'); // 12:00 en São Paulo
 const company = { legalName: 'Empresa Teste', cnpj: '11222333000181', address: 'Rua 1', email: 'a@b.com' };
-const settings = (extra: Partial<MonetizationSettings> = {}) => withDefaults({ ...extra });
+const settings = (extra: StoredMonetization = {}) => withDefaults({ ...extra });
 const business = (extra: object = {}) =>
   ({ id: 'b1', userId: 'u1', name: 'Loja', plan: 'FREE', planExpiresAt: null, createdAt: new Date('2027-01-01'), acceptsOrders: true, ...extra }) as any;
 
-function setup(stored: Partial<MonetizationSettings>, counts = { products: 0, coupons: 0 }) {
+function setup(stored: StoredMonetization, counts = { products: 0, coupons: 0 }) {
   const prisma: any = {
     systemConfig: { findUnique: jest.fn().mockResolvedValue({ value: stored }), upsert: jest.fn() },
     user: { findUnique: jest.fn().mockResolvedValue({ language: 'es' }), findMany: jest.fn().mockResolvedValue([]) },
@@ -78,6 +78,14 @@ describe('MonetizationService', () => {
     expect(prisma.systemConfig.upsert).not.toHaveBeenCalled();
     await service.update(dto({ features: { plans: 'test' }, company: { legalName: '', cnpj: '', address: '', email: '' } }), 'admin');
     expect(prisma.systemConfig.upsert.mock.calls[0][0].update.value.plansActivatedAt).toBeNull();
+  });
+
+  it('gratis no pide los datos de la empresa; de pago, sí', async () => {
+    const { service, prisma } = setup({});
+    const none = { legalName: '', cnpj: '', address: '', email: '' };
+    await service.update(dto({ features: { plans: 'off', highlights: 'free', banners: 'free' }, company: none }), 'admin');
+    expect(prisma.systemConfig.upsert.mock.calls[0][0].update.value.features).toEqual({ plans: 'off', highlights: 'free', banners: 'free' });
+    await expect(service.update(dto({ features: { plans: 'off', highlights: 'free', banners: 'on' }, company: none }), 'admin', 'es')).rejects.toThrow('datos de la empresa');
   });
 
   it('guardar otra vez con todo activo no reinicia el plazo de gracia', async () => {

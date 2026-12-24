@@ -7,6 +7,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { GlobalSearchDto, SearchEntity } from './dto';
 import { DEFAULT_PAGE, DEFAULT_LIMIT } from '../../common/constants';
+import { pinnedPage } from '../../common/utils/pinned-page';
+import { HighlightsService } from '../monetization/highlights.service';
 import { localizeCategory, localizeCategoryName, SupportedLanguage } from '../../common/utils/language';
 
 @Injectable()
@@ -15,9 +17,10 @@ export class SearchService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly cities: CitiesService,
+    private readonly highlights: HighlightsService,
   ) {}
 
-  async globalSearch(dto: GlobalSearchDto, userId?: string, language: SupportedLanguage = 'pt') {
+  async globalSearch(dto: GlobalSearchDto, userId?: string, language: SupportedLanguage = 'pt', viewerId?: string) {
     const { q, entity = SearchEntity.ALL, city, categoryId, page = DEFAULT_PAGE, limit = DEFAULT_LIMIT } = dto;
     const skip = (page - 1) * limit;
 
@@ -40,22 +43,31 @@ export class SearchService {
         where.categoryId = { in: withDescendants(all, categoryId) };
       }
 
+      const featured = await this.highlights.active('listing', viewerId);
       const [listings, listingsCount] = await Promise.all([
-        this.prisma.listing.findMany({
+        pinnedPage({
+          pinnedIds: [...featured.keys()],
           where,
-          include: {
-            user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
-            category: { select: { id: true, nameEs: true, namePt: true } },
-            images: { take: 1 },
-          },
-          orderBy: [{ isBoosted: 'desc' }, { createdAt: 'desc' }],
           skip: entity === SearchEntity.LISTINGS ? skip : 0,
           take: entity === SearchEntity.LISTINGS ? limit : 5,
+          count: (w) => this.prisma.listing.count({ where: w }),
+          find: (w, s, n) =>
+            this.prisma.listing.findMany({
+              where: w,
+              skip: s,
+              take: n,
+              orderBy: { createdAt: 'desc' },
+              include: {
+                user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
+                category: { select: { id: true, nameEs: true, namePt: true } },
+                images: { take: 1 },
+              },
+            }),
         }),
         this.prisma.listing.count({ where }),
       ]);
       results.listings = {
-        data: listings.map((listing) => ({
+        data: this.highlights.mark(listings, featured).map((listing) => ({
           ...listing,
           category: localizeCategory(listing.category, language),
         })),

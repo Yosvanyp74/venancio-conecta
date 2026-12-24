@@ -3,9 +3,19 @@ import { DAY_MS } from '../listings/listing-expiry';
 
 export const MONETIZATION_KEY = 'monetization.settings';
 
-/** off: nadie lo ve ni se aplica · test: solo las cuentas de prueba · on: todos. */
-export const FEATURE_STATES = ['off', 'test', 'on'] as const;
+/** off: nadie lo ve ni se aplica · test: solo las cuentas de prueba · free: todos, sin precios · on: todos, de pago. */
+export const FEATURE_STATES = ['off', 'test', 'free', 'on'] as const;
 export type FeatureState = (typeof FEATURE_STATES)[number];
+/** Los planes no tienen «free»: gratis para todos es tenerlos apagados. */
+export const PLAN_STATES = ['off', 'test', 'on'] as const satisfies readonly FeatureState[];
+export type PlanState = (typeof PLAN_STATES)[number];
+
+/** Lo que se puede encender. Una función nueva se añade aquí, en el DTO y en `packages/types`. */
+export const FEATURES = ['plans', 'highlights', 'banners'] as const;
+export type Feature = (typeof FEATURES)[number];
+
+export const BANNER_PLACEMENTS = ['HOME', 'LISTINGS', 'JOBS'] as const;
+export type BannerPlacement = (typeof BANNER_PLACEMENTS)[number];
 
 export const PLAN_IDS = ['FREE', 'BASIC', 'PREMIUM', 'ENTERPRISE'] as const satisfies readonly SubscriptionPlan[];
 
@@ -20,6 +30,11 @@ export interface PlanConfig {
   available: boolean;
 }
 
+export interface HighlightPrice {
+  days: number;
+  price: number;
+}
+
 export interface CompanyData {
   legalName: string;
   cnpj: string;
@@ -28,18 +43,21 @@ export interface CompanyData {
 }
 
 export interface MonetizationSettings {
-  features: { plans: FeatureState };
+  features: Record<Exclude<Feature, 'plans'>, FeatureState> & { plans: PlanState };
   /** Cuándo pasó `plans` a «on»: desde ahí corre el plazo de gracia. */
   plansActivatedAt: string | null;
   graceDays: number;
   testUserIds: string[];
   company: CompanyData;
   plans: PlanConfig[];
+  highlightPrices: { listing: HighlightPrice[]; job: HighlightPrice[] };
+  /** Por semana. */
+  bannerPrices: Record<BannerPlacement, number>;
 }
 
 // Precios y límites de docs/negocio. Los pedidos con pago al recibir quedan en todos los planes.
 export const DEFAULT_MONETIZATION: MonetizationSettings = {
-  features: { plans: 'off' },
+  features: { plans: 'off', highlights: 'off', banners: 'off' },
   plansActivatedAt: null,
   graceDays: 30,
   testUserIds: [],
@@ -51,15 +69,25 @@ export const DEFAULT_MONETIZATION: MonetizationSettings = {
     // Su ventaja es el pago en línea, que aún no existe: no se ofrece.
     { plan: 'ENTERPRISE', price: 249, maxProducts: null, maxCoupons: null, onlineOrders: true, available: false },
   ],
+  highlightPrices: {
+    listing: [{ days: 7, price: 15 }, { days: 15, price: 29 }, { days: 30, price: 49 }],
+    job: [{ days: 30, price: 49 }],
+  },
+  bannerPrices: { HOME: 400, LISTINGS: 200, JOBS: 200 },
 };
 
-export function withDefaults(stored: Partial<MonetizationSettings> | null | undefined): MonetizationSettings {
+/** Lo guardado puede ser de antes de que existiera alguna función. */
+export type StoredMonetization = Partial<Omit<MonetizationSettings, 'features'>> & { features?: Partial<MonetizationSettings['features']> };
+
+export function withDefaults(stored: StoredMonetization | null | undefined): MonetizationSettings {
   const d = DEFAULT_MONETIZATION;
   return {
     ...d,
     ...stored,
     features: { ...d.features, ...stored?.features },
     company: { ...d.company, ...stored?.company },
+    highlightPrices: { ...d.highlightPrices, ...stored?.highlightPrices },
+    bannerPrices: { ...d.bannerPrices, ...stored?.bannerPrices },
     plans: d.plans.map((p) => ({ ...p, ...stored?.plans?.find((s) => s.plan === p.plan) })),
   };
 }
@@ -88,9 +116,20 @@ export function currentPlan(business: Pick<PlannedBusiness, 'plan' | 'planExpire
   return business.planExpiresAt && business.planExpiresAt <= now ? 'FREE' : business.plan;
 }
 
+/** ¿Está encendida para esta persona? Con «test», solo para las cuentas de prueba. */
+export function featureApplies(s: MonetizationSettings, feature: Feature, userId?: string | null): boolean {
+  const state = s.features[feature];
+  return state === 'on' || state === 'free' || (state === 'test' && !!userId && s.testUserIds.includes(userId));
+}
+
+/** ¿Se le enseñan precios? En modo gratis no hay nada que contratar. */
+export function pricesApply(s: MonetizationSettings, feature: Feature, userId?: string | null): boolean {
+  return s.features[feature] !== 'free' && featureApplies(s, feature, userId);
+}
+
 /** ¿Hay planes para este negocio? Con «test», solo si su dueño es una cuenta de prueba. */
 export function plansApply(s: MonetizationSettings, business: Pick<PlannedBusiness, 'userId'>): boolean {
-  return s.features.plans === 'on' || (s.features.plans === 'test' && s.testUserIds.includes(business.userId));
+  return featureApplies(s, 'plans', business.userId);
 }
 
 /** Los negocios anteriores a la activación siguen sin límites hasta esta fecha; `null` si ya pasó o no les toca. */

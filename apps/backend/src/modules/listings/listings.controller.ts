@@ -13,7 +13,7 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { ListingsService } from './listings.service';
 import { CreateListingDto, UpdateListingDto } from './dto';
-import { JwtAuthGuard } from '../../common/guards';
+import { JwtAuthGuard, ViewerGuard } from '../../common/guards';
 import { CurrentUser, Public } from '../../common/decorators';
 import { resolveLanguage } from '../../common/utils/language';
 
@@ -32,6 +32,7 @@ export class ListingsController {
 
   @Get()
   @Public()
+  @UseGuards(ViewerGuard)
   @ApiOperation({ summary: 'Buscar/listar publicaciones' })
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
@@ -44,6 +45,7 @@ export class ListingsController {
   @ApiQuery({ name: 'condition', required: false })
   @ApiQuery({ name: 'sort', required: false })
   @ApiQuery({ name: 'neighborhood', required: false })
+  @ApiQuery({ name: 'highlighted', required: false })
   @ApiQuery({ name: 'userId', required: false })
   @ApiQuery({ name: 'businessId', required: false })
   @ApiQuery({ name: 'lang', required: false })
@@ -63,6 +65,8 @@ export class ListingsController {
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
     @Query('neighborhood') neighborhood?: string,
+    @Query('highlighted') highlighted?: string,
+    @CurrentUser('id') viewerId?: string,
   ) {
     const language = resolveLanguage(lang, acceptLanguage);
     return this.listingsService.findAll(
@@ -80,8 +84,10 @@ export class ListingsController {
         userId,
         businessId,
         neighborhood,
+        highlighted: highlighted === 'true',
       },
       language,
+      viewerId,
     );
   }
 
@@ -191,13 +197,5 @@ export class ListingsController {
   @ApiOperation({ summary: 'Eliminar de favoritos' })
   unfavorite(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.listingsService.unfavorite(id, userId);
-  }
-
-  @Post(':id/boost')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Promover publicación' })
-  boost(@Param('id') id: string, @CurrentUser('id') userId: string) {
-    return this.listingsService.boost(id, userId);
   }
 }

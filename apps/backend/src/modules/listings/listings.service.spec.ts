@@ -19,7 +19,8 @@ describe('Publicaciones', () => {
       $transaction: jest.fn().mockResolvedValue([]),
     };
     const cities = { cityFilterId: jest.fn().mockResolvedValue(undefined) };
-    const service = new ListingsService(prisma as any, {} as any, {} as any, cities as any, { notifyNewListing: jest.fn() } as any);
+    const highlights = { active: jest.fn().mockResolvedValue(new Map()), mark: (rows: any[]) => rows };
+    const service = new ListingsService(prisma as any, {} as any, {} as any, cities as any, { notifyNewListing: jest.fn() } as any, highlights as any);
     return { prisma, service, controller: new ListingsController(service) };
   };
   const whereOf = (prisma: any) => prisma.listing.findMany.mock.calls[0][0].where;

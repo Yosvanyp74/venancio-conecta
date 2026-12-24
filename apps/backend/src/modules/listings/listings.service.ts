@@ -17,6 +17,8 @@ import { thumbnailPathOf } from '../uploads/image-optimizer';
 import { withDescendants } from '../../common/utils/category-tree';
 import { notExpired } from '../../common/utils/not-expired';
 import { AlertsService } from '../alerts/alerts.service';
+import { HighlightsService } from '../monetization/highlights.service';
+import { pinnedPage } from '../../common/utils/pinned-page';
 import { freshExpiry } from './listing-expiry';
 import { CreateListingDto, UpdateListingDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
@@ -31,6 +33,7 @@ export class ListingsService {
     private readonly settings: SettingsService,
     private readonly cities: CitiesService,
     private readonly alerts: AlertsService,
+    private readonly highlights: HighlightsService,
   ) {}
 
   async create(userId: string, dto: CreateListingDto) {
@@ -102,8 +105,11 @@ export class ListingsService {
       businessId?: string;
       status?: string;
       neighborhood?: string;
+      /** Solo los destacados. */
+      highlighted?: boolean;
     },
     language: SupportedLanguage = 'pt',
+    viewerId?: string,
   ): Promise<PaginatedResult<any>> {
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
@@ -138,34 +144,48 @@ export class ListingsService {
       if (filters.maxPrice !== undefined) where.price.lte = filters.maxPrice;
     }
 
-    let orderBy: any = [{ isFeatured: 'desc' }, { createdAt: 'desc' }];
+    const featured = await this.highlights.active('listing', viewerId);
+    if (filters?.highlighted) where.AND.push({ id: { in: [...featured.keys()] } });
+
+    // Los destacados solo van delante en el orden normal: quien elige un orden lo recibe tal cual.
+    let orderBy: any = { createdAt: 'desc' };
+    let pinned = true;
     switch (filters?.sort) {
-      case 'oldest': orderBy = { createdAt: 'asc' }; break;
-      case 'price_asc': orderBy = { price: 'asc' }; break;
-      case 'price_desc': orderBy = { price: 'desc' }; break;
-      case 'popular': orderBy = { views: 'desc' }; break;
+      case 'newest': pinned = false; break;
+      case 'oldest': orderBy = { createdAt: 'asc' }; pinned = false; break;
+      case 'price_asc': orderBy = { price: 'asc' }; pinned = false; break;
+      case 'price_desc': orderBy = { price: 'desc' }; pinned = false; break;
+      case 'popular': orderBy = { views: 'desc' }; pinned = false; break;
     }
 
     const [listings, total] = await Promise.all([
-      this.prisma.listing.findMany({
+      pinnedPage({
+        pinnedIds: pinned ? [...featured.keys()] : [],
         where,
         skip,
         take,
-        orderBy,
-        include: {
-          images: { take: 1, orderBy: { order: 'asc' } },
-          category: { select: { id: true, nameEs: true, namePt: true } },
-          user: { select: { id: true, firstName: true, lastName: true } },
-          business: { select: { id: true, name: true, slug: true } },
-          _count: { select: { favorites: true } },
-        },
+        count: (w) => this.prisma.listing.count({ where: w }),
+        find: (w, s, n) =>
+          this.prisma.listing.findMany({
+            where: w,
+            skip: s,
+            take: n,
+            orderBy,
+            include: {
+              images: { take: 1, orderBy: { order: 'asc' } },
+              category: { select: { id: true, nameEs: true, namePt: true } },
+              user: { select: { id: true, firstName: true, lastName: true } },
+              business: { select: { id: true, name: true, slug: true } },
+              _count: { select: { favorites: true } },
+            },
+          }),
       }),
       this.prisma.listing.count({ where }),
     ]);
 
     const totalPages = Math.ceil(total / take);
     return {
-      data: listings.map((listing) => ({
+      data: this.highlights.mark(listings, featured).map((listing) => ({
         ...listing,
         category: localizeCategory(listing.category, language),
       })),
@@ -182,7 +202,8 @@ export class ListingsService {
   ): Promise<PaginatedResult<any>> {
     const take = Math.min(limit, MAX_LIMIT);
     const where = { userId, deletedAt: null };
-    const [listings, total] = await Promise.all([
+    const [featured, listings, total] = await Promise.all([
+      this.highlights.active('listing', userId),
       this.prisma.listing.findMany({
         where,
         skip: (page - 1) * take,
@@ -198,7 +219,7 @@ export class ListingsService {
 
     const totalPages = Math.ceil(total / take);
     return {
-      data: listings.map((listing) => ({
+      data: this.highlights.mark(listings, featured).map((listing) => ({
         ...listing,
         category: localizeCategory(listing.category, language),
       })),
@@ -364,22 +385,5 @@ export class ListingsService {
       })),
       meta: { total, page, limit: take, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
     };
-  }
-
-  async boost(id: string, userId: string) {
-    const listing = await this.prisma.listing.findUnique({ where: { id } });
-    if (!listing) throw new NotFoundException('Publicación no encontrada');
-    if (listing.userId !== userId) {
-      throw new ForbiddenException('No tienes permisos para promover esta publicación');
-    }
-
-    const boostedUntil = new Date();
-    boostedUntil.setDate(boostedUntil.getDate() + 7);
-
-    return this.prisma.listing.update({
-      where: { id },
-      data: { isBoosted: true, boostedUntil },
-      select: { id: true, title: true, isBoosted: true, boostedUntil: true },
-    });
   }
 }

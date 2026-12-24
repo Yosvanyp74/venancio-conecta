@@ -7,7 +7,7 @@ import { addDaysToKey, DEFAULT_TIMEZONE, startOfZonedDay } from '../../common/ut
 import { NotificationsService } from '../notifications/notifications.service';
 import { AssignPlanDto, UpdateMonetizationDto } from './dto';
 import {
-  activeLimits, cleanCnpj, currentPlan, graceUntil, isValidCnpj, MONETIZATION_KEY, MonetizationSettings, plansApply, withDefaults,
+  activeLimits, cleanCnpj, currentPlan, FEATURES, graceUntil, isValidCnpj, MONETIZATION_KEY, MonetizationSettings, plansApply, StoredMonetization, withDefaults,
 } from './monetization.config';
 import { adminErrors, limitMessage, planNotices } from './plan-texts';
 
@@ -27,7 +27,7 @@ export class MonetizationService {
     const cached = await this.redis.get<MonetizationSettings>(CACHE_KEY);
     if (cached) return withDefaults(cached);
     const row = await this.prisma.systemConfig.findUnique({ where: { key: MONETIZATION_KEY } });
-    const settings = withDefaults(row?.value as Partial<MonetizationSettings> | null);
+    const settings = withDefaults(row?.value as StoredMonetization | null);
     await this.redis.set(CACHE_KEY, settings, CACHE_TTL_SECONDS);
     return settings;
   }
@@ -47,7 +47,7 @@ export class MonetizationService {
     const { testEmails, ...rest } = dto;
     const company = { ...rest.company, cnpj: cleanCnpj(rest.company.cnpj) };
     if (company.cnpj && !isValidCnpj(company.cnpj)) throw new BadRequestException(adminErrors.badCnpj(lang));
-    if (rest.features.plans === 'on' && !(company.legalName.trim() && company.cnpj && company.address.trim() && company.email)) {
+    if (FEATURES.some((f) => rest.features[f] === 'on') && !(company.legalName.trim() && company.cnpj && company.address.trim() && company.email)) {
       throw new BadRequestException(adminErrors.needsCompany(lang));
     }
 

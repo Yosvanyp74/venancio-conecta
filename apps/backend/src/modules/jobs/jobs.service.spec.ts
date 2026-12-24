@@ -34,7 +34,8 @@ function setup(job: Record<string, unknown> = {}, open = 0, accepted = 0) {
   };
   const cities = { cityFilterId: jest.fn().mockResolvedValue('c1'), cityIdForCreate: jest.fn().mockResolvedValue('c1') };
   const notifications = { create: jest.fn().mockResolvedValue({}) };
-  return { prisma, notifications, service: new JobsService(prisma, {} as any, cities as any, notifications as any, { notifyNewJob: jest.fn() } as any) };
+  const highlights = { active: jest.fn().mockResolvedValue(new Map()), mark: (rows: any[]) => rows };
+  return { prisma, notifications, service: new JobsService(prisma, {} as any, cities as any, notifications as any, { notifyNewJob: jest.fn() } as any, highlights as any) };
 }
 
 describe('JobsService · trabajos por días', () => {

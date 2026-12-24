@@ -79,6 +79,8 @@ export interface Job {
   endDate?: string | null;
   includesMeals?: boolean;
   includesTransport?: boolean;
+  isFeatured?: boolean;
+  featuredUntil?: string | null;
   views?: number;
   applicationsCount?: number;
   publishedAt?: string | null;

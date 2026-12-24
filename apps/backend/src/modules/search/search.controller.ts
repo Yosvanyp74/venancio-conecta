@@ -9,7 +9,7 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { SearchService } from './search.service';
 import { GlobalSearchDto } from './dto';
-import { JwtAuthGuard } from '../../common/guards';
+import { JwtAuthGuard, ViewerGuard } from '../../common/guards';
 import { CurrentUser, Public } from '../../common/decorators';
 import { resolveLanguage } from '../../common/utils/language';
 
@@ -20,15 +20,17 @@ export class SearchController {
 
   @Get()
   @Public()
+  @UseGuards(ViewerGuard)
   @ApiOperation({ summary: 'Búsqueda global' })
   globalSearch(
     @Query() dto: GlobalSearchDto,
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
-    @CurrentUser('id') userId?: string,
+    @CurrentUser('id') viewerId?: string,
   ) {
+    // Sin usuario a propósito: aquí no se guarda el historial de nadie.
     const language = resolveLanguage(lang, acceptLanguage);
-    return this.searchService.globalSearch(dto, userId, language);
+    return this.searchService.globalSearch(dto, undefined, language, viewerId);
   }
 
   @Get('suggestions')

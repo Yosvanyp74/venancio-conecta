@@ -12,7 +12,7 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JobsService } from './jobs.service';
 import { CreateDayJobDto, CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
-import { JwtAuthGuard } from '../../common/guards';
+import { JwtAuthGuard, ViewerGuard } from '../../common/guards';
 import { CurrentUser, Public } from '../../common/decorators';
 
 @ApiTags('Jobs')
@@ -62,6 +62,7 @@ export class JobsController {
 
   @Get()
   @Public()
+  @UseGuards(ViewerGuard)
   @ApiOperation({ summary: 'Buscar empleos' })
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
@@ -78,6 +79,7 @@ export class JobsController {
     @Query('location') location?: string,
     @Query('isRemote') isRemote?: string,
     @Query('businessId') businessId?: string,
+    @CurrentUser('id') viewerId?: string,
   ) {
     return this.jobsService.findAll(
       page ? +page : undefined,
@@ -89,6 +91,7 @@ export class JobsController {
         isRemote: isRemote === 'true' ? true : isRemote === 'false' ? false : undefined,
         businessId,
       },
+      viewerId,
     );
   }
 

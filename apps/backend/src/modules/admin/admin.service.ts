@@ -10,8 +10,6 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { PLATFORM_SETTINGS_KEY, SettingsService } from '../settings/settings.service';
 import {
-  CreateBannerDto,
-  UpdateBannerDto,
   UpsertConfigDto,
   UpdateUserStatusDto,
   UpdateUserRoleDto,
@@ -377,99 +375,6 @@ export class AdminService {
     });
 
     return { message: 'Publicación rechazada' };
-  }
-
-  // ========================
-  // Banners
-  // ========================
-
-  async getBanners(page = DEFAULT_PAGE, limit = DEFAULT_LIMIT) {
-    const skip = (page - 1) * limit;
-
-    const [data, total] = await Promise.all([
-      this.prisma.banner.findMany({
-        orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
-        skip,
-        take: limit,
-      }),
-      this.prisma.banner.count(),
-    ]);
-
-    return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
-  }
-
-  async getActiveBanners(placement?: string) {
-    const now = new Date();
-    const where: any = {
-      isActive: true,
-      startDate: { lte: now },
-      endDate: { gte: now },
-    };
-    if (placement) where.placement = placement;
-
-    return this.prisma.banner.findMany({
-      where,
-      orderBy: { order: 'asc' },
-    });
-  }
-
-  async createBanner(dto: CreateBannerDto, adminId: string) {
-    return this.prisma.banner.create({
-      data: {
-        title: dto.title,
-        description: dto.description,
-        image: dto.image,
-        link: dto.link,
-        placement: dto.placement,
-        order: dto.order || 0,
-        targetCities: dto.targetCities || [],
-        targetRoles: (dto.targetRoles || []) as any,
-        startDate: new Date(dto.startDate),
-        endDate: new Date(dto.endDate),
-        isActive: dto.isActive ?? true,
-      } as any,
-    });
-  }
-
-  async updateBanner(id: string, dto: UpdateBannerDto) {
-    const banner = await this.prisma.banner.findUnique({ where: { id } });
-    if (!banner) throw new NotFoundException('Banner no encontrado');
-
-    const data: any = {};
-    if (dto.title !== undefined) data.title = dto.title;
-    if (dto.description !== undefined) data.description = dto.description;
-    if (dto.image !== undefined) data.image = dto.image;
-    if (dto.link !== undefined) data.link = dto.link;
-    if (dto.placement !== undefined) data.placement = dto.placement;
-    if (dto.order !== undefined) data.order = dto.order;
-    if (dto.targetCities !== undefined) data.targetCities = dto.targetCities;
-    if (dto.targetRoles !== undefined) data.targetRoles = dto.targetRoles;
-    if (dto.startDate !== undefined) data.startDate = new Date(dto.startDate);
-    if (dto.endDate !== undefined) data.endDate = new Date(dto.endDate);
-    if (dto.isActive !== undefined) data.isActive = dto.isActive;
-
-    return this.prisma.banner.update({ where: { id }, data });
-  }
-
-  async deleteBanner(id: string) {
-    const banner = await this.prisma.banner.findUnique({ where: { id } });
-    if (!banner) throw new NotFoundException('Banner no encontrado');
-    await this.prisma.banner.delete({ where: { id } });
-    return { message: 'Banner eliminado' };
-  }
-
-  async trackBannerImpression(id: string) {
-    await this.prisma.banner.update({
-      where: { id },
-      data: { impressions: { increment: 1 } },
-    });
-  }
-
-  async trackBannerClick(id: string) {
-    await this.prisma.banner.update({
-      where: { id },
-      data: { clicks: { increment: 1 } },
-    });
   }
 
   // ========================

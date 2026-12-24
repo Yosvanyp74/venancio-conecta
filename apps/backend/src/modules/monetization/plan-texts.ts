@@ -29,8 +29,8 @@ export const adminErrors = {
   badCnpj: (lang: Lang) => (lang === 'es' ? 'El CNPJ no es válido' : 'O CNPJ não é válido'),
   needsCompany: (lang: Lang) =>
     lang === 'es'
-      ? 'Para activarlo hacen falta los datos de la empresa: razón social, CNPJ, dirección y correo'
-      : 'Para ativar são necessários os dados da empresa: razão social, CNPJ, endereço e e-mail',
+      ? 'Para cobrar hacen falta los datos de la empresa: razón social, CNPJ, dirección y correo'
+      : 'Para cobrar são necessários os dados da empresa: razão social, CNPJ, endereço e e-mail',
   unknownEmails: (emails: string[], lang: Lang) =>
     lang === 'es' ? `No hay ninguna cuenta con este correo: ${emails.join(', ')}` : `Não há nenhuma conta com este e-mail: ${emails.join(', ')}`,
   pastDate: (lang: Lang) => (lang === 'es' ? 'La fecha del plan ya pasó' : 'A data do plano já passou'),
@@ -54,3 +54,19 @@ export const planNotices = {
       ? { title: 'Pedidos en línea desactivados', message: `El plan actual de ${business} no incluye pedidos en línea. Los pedidos ya recibidos siguen su curso.` }
       : { title: 'Pedidos online desativados', message: `O plano atual de ${business} não inclui pedidos online. Os pedidos já recebidos seguem normalmente.` },
 };
+
+export const highlightErrors = {
+  oneTarget: (lang: Lang) => (lang === 'es' ? 'Indica un anuncio o un empleo' : 'Informe um anúncio ou uma vaga'),
+  notActive: (lang: Lang) => (lang === 'es' ? 'Solo se puede destacar algo que esté publicado' : 'Só é possível destacar algo que esteja publicado'),
+};
+
+export const bannerErrors = {
+  badDates: (lang: Lang) => (lang === 'es' ? 'El último día no puede ser anterior al primero' : 'O último dia não pode ser anterior ao primeiro'),
+};
+
+export function highlightNotice(kind: 'listing' | 'job', title: string, until: Date, tz: string, lang: Lang): Text {
+  if (lang === 'es') {
+    return { title: kind === 'listing' ? 'Tu anuncio está destacado' : 'Tu empleo está destacado', message: `«${title}» sale entre los primeros hasta el ${day(until, tz)}.` };
+  }
+  return { title: kind === 'listing' ? 'Seu anúncio está em destaque' : 'Sua vaga está em destaque', message: `"${title}" aparece entre os primeiros até ${day(until, tz)}.` };
+}
