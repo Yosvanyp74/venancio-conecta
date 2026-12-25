@@ -65,12 +65,12 @@ export default function ListingDetailPage() {
 
   const handleReject = async () => {
     if (!listing) return;
-    const reason = prompt(t('common.admin.listingDetail.rejectPrompt'));
+    const reason = prompt(t('common.admin.listingDetail.rejectPrompt'))?.trim();
     if (!reason) return;
     setActionLoading(true);
     try {
       await adminApi.rejectListing(listing.id, reason);
-      setListing((prev) => (prev ? { ...prev, status: 'REJECTED' } : prev));
+      setListing((prev) => (prev ? { ...prev, status: 'REJECTED', rejectionReason: reason } : prev));
     } catch (error) {
       notifyError('action', error);
     } finally {
@@ -125,6 +125,12 @@ export default function ListingDetailPage() {
               <p className="text-lg font-semibold text-primary-600 mt-1">
                 {formatPrice(listing.price)}
               </p>
+              {/* En una reenviada también: es lo que se le pidió corregir. */}
+              {listing.rejectionReason && (
+                <p className="mt-2 whitespace-pre-line text-sm text-gray-700">
+                  <span className="font-medium">{t('common.admin.listingDetail.rejectionReason')}:</span> {listing.rejectionReason}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -168,7 +174,7 @@ export default function ListingDetailPage() {
               <Tag className="h-5 w-5 text-gray-400 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-gray-500">{t('common.admin.listingDetail.type')}</p>
-                <p className="text-sm text-gray-900">{listing.type}</p>
+                <p className="text-sm text-gray-900">{t(`mobile.enums.listingType.${listing.type}`, { defaultValue: listing.type })}</p>
               </div>
             </div>
 
@@ -177,7 +183,7 @@ export default function ListingDetailPage() {
                 <Tag className="h-5 w-5 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-gray-500">{t('common.admin.listingDetail.condition')}</p>
-                  <p className="text-sm text-gray-900">{listing.condition}</p>
+                  <p className="text-sm text-gray-900">{t(`mobile.enums.condition.${listing.condition.toLowerCase()}`, { defaultValue: listing.condition })}</p>
                 </div>
               </div>
             )}

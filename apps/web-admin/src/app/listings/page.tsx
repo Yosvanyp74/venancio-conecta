@@ -88,7 +88,7 @@ export default function ListingsPage() {
   };
 
   const handleReject = async (id: string) => {
-    const reason = prompt(t('common.admin.listings.rejectPrompt'));
+    const reason = prompt(t('common.admin.listings.rejectPrompt'))?.trim();
     if (!reason) return;
     setActionLoadingId(id);
     try {

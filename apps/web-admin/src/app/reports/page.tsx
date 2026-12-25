@@ -210,7 +210,7 @@ export default function ReportsPage() {
                       </td>
                       <td className="whitespace-nowrap px-6 py-4">
                         <span className="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">
-                          {report.reason}
+                          {t(`mobile.report.types.${report.type}`, { defaultValue: report.reason })}
                         </span>
                       </td>
                       <td className="max-w-xs px-6 py-4 text-sm text-gray-500">

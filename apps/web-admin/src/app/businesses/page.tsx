@@ -206,7 +206,7 @@ export default function BusinessesPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {business.businessType}
+                        {t(`mobile.enums.businessType.${business.businessType}`, { defaultValue: business.businessType })}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div>{business.cityRef?.name ?? '—'}</div>

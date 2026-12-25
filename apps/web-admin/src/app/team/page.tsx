@@ -263,7 +263,7 @@ export default function TeamPage() {
                           <div>
                             <p className="text-sm font-medium text-gray-900">
                               {member.firstName} {member.lastName}
-                              {isCurrentUser && <span className="ml-2 text-xs text-primary-600">(Tú)</span>}
+                              {isCurrentUser && <span className="ml-2 text-xs text-primary-600">{t('common.admin.team.you')}</span>}
                             </p>
                           </div>
                         </div>

@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 interface StatusBadgeProps {
@@ -20,13 +23,17 @@ const statusColors: Record<string, string> = {
   DRAFT: 'bg-gray-100 text-gray-600',
   SOLD: 'bg-primary-100 text-primary-700',
   DISMISSED: 'bg-gray-100 text-gray-600',
+  UNDER_REVIEW: 'bg-yellow-100 text-yellow-700',
+  PUBLISHED: 'bg-green-100 text-green-700',
+  CANCELLED: 'bg-red-100 text-red-700',
 };
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
+  const { t } = useTranslation();
   const color = statusColors[status] || 'bg-gray-100 text-gray-700';
   return (
     <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium', color, className)}>
-      {status.replace(/_/g, ' ')}
+      {t(`common.admin.badge.${status}`, { defaultValue: status })}
     </span>
   );
 }
