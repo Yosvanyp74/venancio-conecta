@@ -4,12 +4,13 @@ import './globals.css';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { I18nProvider } from '@/components/providers/I18nProvider';
+import { brand } from '../../../../packages/brand/tokens';
 
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Venancio Conecta - Admin',
-  description: 'Painel de administração do Venancio Conecta',
+  title: `${brand.name} - Admin`,
+  description: `Painel de administração da ${brand.name}`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

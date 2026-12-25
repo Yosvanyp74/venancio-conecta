@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/api/client';
 import { adminApi } from '@/lib/api/admin';
 import { notifyError, notifySuccess } from '@/lib/notify';
+import { brand } from '../../../../../packages/brand/tokens';
 
 const SETTINGS_KEY = 'platform.settings';
 
@@ -69,10 +70,10 @@ export default function SettingsPage() {
   const [clearingCache, setClearingCache] = useState(false);
 
   const [settings, setSettings] = useState<SystemSettings>({
-    platformName: 'Venancio Conecta',
+    platformName: brand.name,
     platformDescription: '',
-    cityName: 'Venâncio Aires',
-    cityState: 'RS',
+    cityName: brand.defaultCity,
+    cityState: brand.defaultState,
     citySlogan: 'Capital Nacional do Chimarrão',
     contactEmail: '',
     supportPhone: '',

@@ -2,7 +2,7 @@
   "name": "web-business",
   "version": "1.0.0",
   "private": true,
-  "description": "Panel del comerciante de Venancio Conecta",
+  "description": "Panel del comerciante de Pertora",
   "scripts": {
     "dev": "next dev -p 4203",
     "build": "next build",

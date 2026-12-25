@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { InfoPage } from './InfoPage';
 import { settingsApi } from '@/lib/api/settings';
+import { brand } from '../../../../../packages/brand/tokens';
 
 /** Términos o privacidad: los textos viven en `packages/i18n` (legal.json), compartidos con el móvil. */
 export function LegalPage({ doc }: { doc: 'terms' | 'privacy' }) {
@@ -12,8 +13,8 @@ export function LegalPage({ doc }: { doc: 'terms' | 'privacy' }) {
   const { data: settings } = useQuery({ queryKey: ['settings', 'public'], queryFn: settingsApi.getPublic });
   const sections = t(`legal.docs.${doc}.sections`, {
     returnObjects: true,
-    name: settings?.platformName || 'Venancio Conecta',
-    city: settings?.cityName || 'Venâncio Aires',
+    name: settings?.platformName || brand.name,
+    city: settings?.cityName || brand.defaultCity,
   }) as { title: string; body: string }[];
 
   return (

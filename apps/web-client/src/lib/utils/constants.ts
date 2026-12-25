@@ -1,4 +1,6 @@
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Venancio Conecta';
+import { brand } from '../../../../../packages/brand/tokens';
+
+export const APP_NAME = brand.name;
 const CONFIGURED_API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4200/api';
 // En desarrollo, abierta desde el teléfono por la IP del Mac, «localhost» sería el propio teléfono.
 export const API_URL =

@@ -10,6 +10,7 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { useCartStore } from '@/lib/store/cartStore';
 import { InfoPage } from '@/components/common/InfoPage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { brand } from '../../../../../packages/brand/tokens';
 
 /** Pública a propósito: es la dirección que piden las tiendas de apps para solicitar la eliminación. */
 export default function DeleteAccountPage() {
@@ -43,7 +44,7 @@ export default function DeleteAccountPage() {
 
   return (
     <InfoPage title={t('common.mobileSettings.alerts.deleteAccountTitle')}>
-      <p>{t('web.deleteAccount.intro', { name: settings?.platformName || 'Venancio Conecta' })}</p>
+      <p>{t('web.deleteAccount.intro', { name: settings?.platformName || brand.name })}</p>
       {(['removed', 'kept', 'before'] as const).map((part) => (
         <section key={part}>
           <h2 className="text-lg font-semibold text-gray-900">{t(`web.deleteAccount.${part}Title`)}</h2>

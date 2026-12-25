@@ -6,30 +6,33 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { ToastHost } from '@/components/common/ToastHost';
+import { brand } from '../../../../packages/brand/tokens';
 import './globals.css';
+
+const TITLE = `${brand.name} · ${brand.defaultCity} — Sua cidade, conectada`;
 
 export const metadata: Metadata = {
   title: {
-    default: 'Venancio Conecta — Sua cidade, conectada',
-    template: '%s | Venancio Conecta',
+    default: TITLE,
+    template: `%s | ${brand.name}`,
   },
   description:
-    'Descubra negócios, produtos, vagas, eventos e muito mais na sua cidade. O Venancio Conecta reúne tudo em um só lugar.',
+    `Descubra negócios, produtos, vagas, eventos e muito mais na sua cidade. A ${brand.name} reúne tudo em um só lugar.`,
   keywords: [
-    'venancio conecta',
+    brand.name.toLowerCase(),
     'marketplace local',
     'negócios',
     'empregos',
     'eventos',
     'cupons',
     'comunidade',
-    'Venâncio Aires',
+    brand.defaultCity,
   ],
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
-    siteName: 'Venancio Conecta',
-    title: 'Venancio Conecta — Sua cidade, conectada',
+    siteName: brand.name,
+    title: TITLE,
     description:
       'Descubra negócios, produtos, vagas, eventos e muito mais na sua cidade.',
   },
