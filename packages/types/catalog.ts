@@ -111,4 +111,5 @@ export type UpdateListingRequest = Partial<Omit<CreateListingRequest, 'city' | '
   neighborhood?: string | null;
   condition?: string | null;
   imageUrls?: string[];
+  status?: 'ACTIVE' | 'SOLD';
 };

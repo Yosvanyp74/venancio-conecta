@@ -61,8 +61,8 @@ export class AdminService {
       this.prisma.user.count({ where: { status: 'ACTIVE' as any } }),
       this.prisma.business.count(),
       this.prisma.business.count({ where: { status: 'VERIFIED' as any } }),
-      this.prisma.listing.count(),
-      this.prisma.listing.count({ where: { status: 'ACTIVE' as any } }),
+      this.prisma.listing.count({ where: { deletedAt: null } }),
+      this.prisma.listing.count({ where: { status: 'ACTIVE' as any, deletedAt: null } }),
       this.prisma.job.count(),
       this.prisma.event.count(),
       this.prisma.review.count(),
@@ -72,7 +72,7 @@ export class AdminService {
         where: { status: 'COMPLETED' as any },
       }),
       this.prisma.business.count({ where: { status: 'PENDING' as any } }),
-      this.prisma.listing.count({ where: { status: 'PENDING_APPROVAL' as any } }),
+      this.prisma.listing.count({ where: { status: 'PENDING_APPROVAL' as any, deletedAt: null } }),
       this.prisma.report.count(),
       this.prisma.coupon.count(),
     ]);
@@ -153,6 +153,7 @@ export class AdminService {
     // Top categories
     const topCategories = await this.prisma.listing.groupBy({
       by: ['categoryId'],
+      where: { deletedAt: null },
       _count: { categoryId: true },
       orderBy: { _count: { categoryId: 'desc' } },
       take: 10,
@@ -175,7 +176,7 @@ export class AdminService {
       _count: { city: true },
       orderBy: { _count: { city: 'desc' } },
       take: 10,
-      where: { city: { not: null } },
+      where: { city: { not: null }, deletedAt: null },
     });
 
     return {
@@ -229,7 +230,7 @@ export class AdminService {
           emailVerified: true,
           phoneVerified: true,
           createdAt: true,
-          _count: { select: { listings: true, businesses: true, reviews: true } },
+          _count: { select: { listings: { where: { deletedAt: null } }, businesses: true, reviews: true } },
         },
         orderBy: { createdAt: 'desc' },
         skip,
@@ -301,7 +302,7 @@ export class AdminService {
         include: {
           user: { select: { id: true, firstName: true, lastName: true, email: true } },
           images: { take: 3 },
-          _count: { select: { listings: true, reviews: true } },
+          _count: { select: { listings: { where: { deletedAt: null } }, reviews: true } },
         },
         orderBy: { createdAt: 'desc' },
         skip,
@@ -315,7 +316,7 @@ export class AdminService {
 
   async getPendingListings(page = DEFAULT_PAGE, limit = DEFAULT_LIMIT) {
     const skip = (page - 1) * limit;
-    const where = { status: 'PENDING_APPROVAL' as any };
+    const where = { status: 'PENDING_APPROVAL' as any, deletedAt: null };
 
     const [data, total] = await Promise.all([
       this.prisma.listing.findMany({
@@ -336,7 +337,7 @@ export class AdminService {
   }
 
   async approveListing(id: string, adminId: string) {
-    const listing = await this.prisma.listing.findUnique({ where: { id } });
+    const listing = await this.prisma.listing.findUnique({ where: { id, deletedAt: null } });
     if (!listing) throw new NotFoundException('Publicación no encontrada');
 
     const updated = await this.prisma.listing.update({
@@ -458,7 +459,7 @@ export class AdminService {
         include: {
           user: { select: { id: true, firstName: true, lastName: true, email: true } },
           cityRef: { select: { id: true, name: true, slug: true } },
-          _count: { select: { listings: true, events: true, jobs: true, coupons: true, reviews: true } },
+          _count: { select: { listings: { where: { deletedAt: null } }, events: true, jobs: true, coupons: true, reviews: true } },
         },
       }),
       this.prisma.business.count({ where }),
@@ -472,7 +473,7 @@ export class AdminService {
       include: {
         user: { select: { id: true, firstName: true, lastName: true, email: true } },
         cityRef: { select: { id: true, name: true, slug: true } },
-        _count: { select: { listings: true, events: true, jobs: true, coupons: true, reviews: true } },
+        _count: { select: { listings: { where: { deletedAt: null } }, events: true, jobs: true, coupons: true, reviews: true } },
       },
     });
     if (!business) throw new NotFoundException('Negocio no encontrado');
@@ -481,7 +482,7 @@ export class AdminService {
 
   async listListings(page?: number, limit?: number, search?: string, status?: string) {
     const { take, skip, page: current } = this.paginate(page, limit);
-    const where: any = {};
+    const where: any = { deletedAt: null };
     if (status) where.status = status;
     if (search) where.title = { contains: search, mode: 'insensitive' };
     const [data, total] = await Promise.all([

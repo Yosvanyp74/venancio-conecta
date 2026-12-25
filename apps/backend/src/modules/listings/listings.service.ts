@@ -280,9 +280,9 @@ export class ListingsService {
     if (listing.userId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenException('No tienes permisos para editar esta publicación');
     }
-    // Una publicación pendiente o rechazada solo la reactiva la moderación.
+    // De una pendiente o rechazada solo decide la moderación: si se pudiera marcar como vendida, al reponerla se la saltaría.
     if (
-      dto.status === 'ACTIVE' &&
+      dto.status &&
       ['PENDING_APPROVAL', 'REJECTED'].includes(listing.status) &&
       userRole !== 'ADMIN'
     ) {
@@ -361,14 +361,20 @@ export class ListingsService {
     });
   }
 
+  /** Borrado lógico, con sus fotos. Si hay una denuncia sin resolver, las fotos se quedan para quien la revise. */
   async remove(id: string, userId: string, userRole: string) {
-    const listing = await this.prisma.listing.findUnique({ where: { id } });
+    const listing = await this.prisma.listing.findUnique({ where: { id, deletedAt: null }, include: { images: true } });
     if (!listing) throw new NotFoundException('Publicación no encontrada');
     if (listing.userId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenException('No tienes permisos para eliminar esta publicación');
     }
 
-    await this.prisma.listing.update({ where: { id }, data: { deletedAt: new Date() } });
+    const reported = await this.prisma.report.count({ where: { listingId: id, status: { in: ['PENDING', 'UNDER_REVIEW'] } } });
+    await this.prisma.listing.update({
+      where: { id },
+      data: { deletedAt: new Date(), ...(reported ? {} : { images: { deleteMany: {} } }) },
+    });
+    if (!reported) await removeUnusedFiles(this.prisma, listing.images.flatMap((i) => [i.url, i.thumbnail]));
     return { message: 'Publicación eliminada correctamente' };
   }
 

@@ -81,7 +81,7 @@ export class CitiesService {
   findAllAdmin() {
     return this.prisma.city.findMany({
       orderBy: [{ isDefault: 'desc' }, { name: 'asc' }],
-      include: { _count: { select: { businesses: true, listings: true, events: true, users: true } } },
+      include: { _count: { select: { businesses: true, listings: { where: { deletedAt: null } }, events: true, users: true } } },
     });
   }
 

@@ -105,5 +105,40 @@ describe('Publicaciones', () => {
       expect(cities.assertNeighborhood).not.toHaveBeenCalled();
       await expect(edit().run({ title: 'x' }, 'otro')).rejects.toThrow('permisos');
     });
+
+    it('se marca como vendido y se repone, pero no si está en revisión', async () => {
+      expect((await edit().run({ status: 'SOLD' })).status).toBe('SOLD');
+      const { run, prisma } = edit();
+      prisma.listing.findUnique.mockResolvedValue({ ...saved, status: 'SOLD', expiresAt: new Date(0) });
+      expect((await run({ status: 'ACTIVE' })).expiresAt.getTime()).toBeGreaterThan(Date.now());
+      const pending = edit();
+      pending.prisma.listing.findUnique.mockResolvedValue({ ...saved, status: 'PENDING_APPROVAL' });
+      await expect(pending.run({ status: 'SOLD' })).rejects.toThrow('aprobada');
+    });
+  });
+
+  describe('borrar', () => {
+    const remove = async (reports: number, user = 'dueno') => {
+      const prisma: any = {
+        listing: { findUnique: jest.fn().mockResolvedValue({ id: 'l1', userId: 'dueno', images: [{ url: '/uploads/listings/a.webp', thumbnail: null }] }), update: jest.fn() },
+        report: { count: jest.fn().mockResolvedValue(reports) },
+        $queryRaw: jest.fn().mockResolvedValue([1]),
+      };
+      await new ListingsService(prisma, {} as any, {} as any, {} as any, {} as any, {} as any).remove('l1', user, 'USER');
+      return prisma;
+    };
+
+    it('quita también las fotos, salvo si hay una denuncia sin resolver', async () => {
+      const prisma = await remove(0);
+      expect(prisma.listing.update.mock.calls[0][0].data).toEqual({ deletedAt: expect.any(Date), images: { deleteMany: {} } });
+      expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+      const reported = await remove(1);
+      expect(reported.listing.update.mock.calls[0][0].data).toEqual({ deletedAt: expect.any(Date) });
+      expect(reported.$queryRaw).not.toHaveBeenCalled();
+    });
+
+    it('no deja borrar lo ajeno', async () => {
+      await expect(remove(0, 'otro')).rejects.toThrow('permisos');
+    });
   });
 });

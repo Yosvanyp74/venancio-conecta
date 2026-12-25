@@ -984,5 +984,21 @@
     "failed": "Não foi possível salvar as alterações.",
     "notFound": "Este anúncio não existe ou não é seu.",
     "badPrice": "Digite um preço válido, por exemplo 1500 ou 1500,50."
+  },
+  "ownListing": {
+    "sold": "Vendido",
+    "rented": "Alugado",
+    "markSold": "Marcar como vendido",
+    "markRented": "Marcar como alugado",
+    "markTitle": "Tirar dos anúncios?",
+    "markText": "Ninguém mais vai encontrá-lo nas buscas. Se algo mudar, você pode publicá-lo de novo.",
+    "relist": "Publicar de novo",
+    "relisted": "Seu anúncio está visível de novo.",
+    "deleteTitle": "Excluir este anúncio?",
+    "deleteText": "Ele será apagado com as fotos e não poderá ser recuperado.",
+    "deleteFeatured": "Você também perde os dias de destaque que restam.",
+    "deleted": "Anúncio excluído",
+    "failed": "Não foi possível fazer a alteração. Tente de novo.",
+    "closedNotice": "Este anúncio não está mais disponível."
   }
 }

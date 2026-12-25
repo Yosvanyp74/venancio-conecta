@@ -984,5 +984,21 @@
     "failed": "No se pudieron guardar los cambios.",
     "notFound": "Esta publicación no existe o no es tuya.",
     "badPrice": "Escribe un precio válido, por ejemplo 1500 o 1500,50."
+  },
+  "ownListing": {
+    "sold": "Vendido",
+    "rented": "Alquilado",
+    "markSold": "Marcar como vendido",
+    "markRented": "Marcar como alquilado",
+    "markTitle": "¿Quitarlo de los listados?",
+    "markText": "Nadie más lo encontrará al buscar. Si cambia algo, puedes volver a publicarlo.",
+    "relist": "Volver a publicar",
+    "relisted": "Tu publicación vuelve a estar visible.",
+    "deleteTitle": "¿Eliminar esta publicación?",
+    "deleteText": "Se borra con sus fotos y no se puede recuperar.",
+    "deleteFeatured": "También pierdes los días que le quedan como destacada.",
+    "deleted": "Publicación eliminada",
+    "failed": "No se pudo hacer el cambio. Inténtalo de nuevo.",
+    "closedNotice": "Esta publicación ya no está disponible."
   }
 }

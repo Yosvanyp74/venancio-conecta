@@ -15,5 +15,6 @@ export * from './utilities';
 export * from './alerts';
 export * from './cities';
 export * from './listing-expiry';
+export * from './listing-sold';
 export * from './monetization';
 export * from './listing-fields';

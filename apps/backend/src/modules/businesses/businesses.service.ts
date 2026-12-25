@@ -119,7 +119,7 @@ export class BusinessesService {
         include: {
           images: { take: 1, orderBy: { order: 'asc' } },
           categories: { include: { category: { select: { id: true, nameEs: true, namePt: true } } } },
-          _count: { select: { followers: true, reviews: true, listings: true } },
+          _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null } } } },
         },
       }),
       this.prisma.business.count({ where }),
@@ -157,7 +157,7 @@ export class BusinessesService {
         user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
         images: { orderBy: { order: 'asc' } },
         categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true, icon: true } } } },
-        _count: { select: { followers: true, reviews: true, listings: true, events: true, jobs: true, coupons: true } },
+        _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null } }, events: true, jobs: true, coupons: true } },
       },
     });
 
@@ -182,7 +182,7 @@ export class BusinessesService {
         user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
         images: { orderBy: { order: 'asc' } },
         categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true, icon: true } } } },
-        _count: { select: { followers: true, reviews: true, listings: true, events: true, jobs: true, coupons: true } },
+        _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null } }, events: true, jobs: true, coupons: true } },
       },
     });
 
