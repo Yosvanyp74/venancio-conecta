@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { colors, typography } from '@/theme';
+import { brand } from '../../../../../packages/brand/tokens';
 
 interface BrandLogoProps {
   size?: number;
@@ -20,7 +21,7 @@ export default function BrandLogo({ size = 80, showName = true, city }: BrandLog
       />
       {showName && (
         <>
-          <Text style={styles.name}>Conecta</Text>
+          <Text style={styles.name}>{brand.name}</Text>
           {city ? <Text style={styles.city}>{city}</Text> : null}
         </>
       )}

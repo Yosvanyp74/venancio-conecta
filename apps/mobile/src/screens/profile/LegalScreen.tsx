@@ -8,6 +8,7 @@ import { settingsApi } from '@/api/settings';
 import ScreenHeader from '@/components/marketplace/ScreenHeader';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 import type { ProfileStackParamList } from '@/types';
+import { brand } from '../../../../../packages/brand/tokens';
 
 /** Términos o privacidad: los textos viven en `packages/i18n` (legal.json), compartidos con la web. */
 export default function LegalScreen() {
@@ -17,8 +18,8 @@ export default function LegalScreen() {
   const { data: settings } = useQuery({ queryKey: ['settings', 'public'], queryFn: settingsApi.getPublic });
   const sections = t(`legal.docs.${doc}.sections`, {
     returnObjects: true,
-    name: settings?.platformName || 'Venancio Conecta',
-    city: settings?.cityName || 'Venâncio Aires',
+    name: settings?.platformName || brand.name,
+    city: settings?.cityName || brand.defaultCity,
   }) as { title: string; body: string }[];
 
   return (

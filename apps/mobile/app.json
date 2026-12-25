@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Venancio Conecta",
+    "name": "Pertora",
     "slug": "venancio-conecta",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.venancioconecta.app"
+      "bundleIdentifier": "br.com.pertora.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.venancioconecta.app"
+      "package": "br.com.pertora.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -37,13 +37,13 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "O Venancio Conecta usa o calendário para salvar os eventos que você escolher, saber se já estão salvos e removê-los se você cancelar.",
+          "calendarPermission": "A Pertora usa o calendário para salvar os eventos que você escolher, saber se já estão salvos e removê-los se você cancelar.",
           "remindersPermission": false
         }
       ],
       "@react-native-community/datetimepicker"
     ],
-    "scheme": "venancioconecta",
+    "scheme": "pertora",
     "extra": {
       "eas": {
         "projectId": "1a27ec3e-66ae-44f9-ab96-415a919f59fd"

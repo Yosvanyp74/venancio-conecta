@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { notificationsApi } from '@/api/notifications';
 import { storage } from '@/utils/storage';
 import { SOCKET_URL } from '@/utils/constants';
+import { brand } from '../../../../packages/brand/tokens';
 
 const TOKEN_KEY = 'pushToken';
 
@@ -24,7 +25,7 @@ Notifications.setNotificationHandler({
 async function ensureAndroidChannel() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync('default', {
-    name: 'Venancio Conecta',
+    name: brand.name,
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
   });
