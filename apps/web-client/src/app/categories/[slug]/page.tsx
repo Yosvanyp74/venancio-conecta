@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import { categoriesApi } from '@/lib/api/search';
 import { listingsApi } from '@/lib/api/listings';
 import { ListingCard } from '@/components/listings/ListingCard';
@@ -83,6 +83,12 @@ export default function CategoryPage() {
         <h1 className="text-3xl font-bold text-gray-900">
           {category?.name || slug}
         </h1>
+        {categoryId && (
+          <Link href={`/listings?category=${categoryId}`} className="btn-secondary ml-auto flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4" />
+            {t('common.fields.title')}
+          </Link>
+        )}
       </div>
       {category?.description && (
         <p className="mt-2 text-sm text-gray-500">{category.description}</p>

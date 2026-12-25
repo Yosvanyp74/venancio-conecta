@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { Listing, PaginatedResponse, CreateListingRequest } from '@/types';
+import type { Listing, ListingFieldsMap, PaginatedResponse, CreateListingRequest, VehicleCatalog, VehicleKind } from '@/types';
 
 export const listingsApi = {
   getAll: async (params?: Record<string, string | number>): Promise<PaginatedResponse<Listing>> => {
@@ -9,6 +9,16 @@ export const listingsApi = {
 
   getById: async (id: string): Promise<Listing> => {
     const res = await apiClient.get(`/listings/${id}`);
+    return res.data;
+  },
+
+  getFields: async (): Promise<ListingFieldsMap> => {
+    const res = await apiClient.get('/listings/fields');
+    return res.data;
+  },
+
+  getVehicles: async (kind: VehicleKind): Promise<VehicleCatalog> => {
+    const res = await apiClient.get(`/listings/vehicles/${kind}`);
     return res.data;
   },
 

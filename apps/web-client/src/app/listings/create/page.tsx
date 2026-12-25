@@ -13,8 +13,10 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { LISTING_TYPES, CONDITIONS } from '@/lib/utils/constants';
 import { useTranslation } from 'react-i18next';
 import { NeighborhoodSelect } from '@/components/common/NeighborhoodSelect';
-import { groupedCategories } from '@/types';
-import type { Category } from '@/types';
+import { AttributeFields, Chips } from '@/components/listings/AttributeFields';
+import { useListingFields } from '@/lib/hooks/useListingFields';
+import { childCategories, fieldLabel, groupedCategories, invalidField } from '@/types';
+import type { Category, ListingAttributes } from '@/types';
 
 export default function CreateListingPage() {
   const router = useRouter();
@@ -33,6 +35,7 @@ export default function CreateListingPage() {
     control,
     getValues,
     setValue,
+    watch,
     handleSubmit,
     formState: { errors },
   } = useForm<CreateListingFormData>({
@@ -52,6 +55,22 @@ export default function CreateListingPage() {
       .then((res) => setCategories(res || []))
       .catch(() => setError(t('web.common.loadError')));
   }, [user, isInitialized, router, t]);
+
+  const categoryId = watch('categoryId');
+  const { own, isLoaded: fieldsLoaded, isError: fieldsFailed, refetch: reloadFields } = useListingFields(categoryId);
+  const category = categories.find((c) => c.id === categoryId);
+  const rootId = category?.parentId ?? category?.id;
+  const subcategories = rootId ? childCategories(categories, rootId) : [];
+  const [attributes, setAttributes] = useState<ListingAttributes>({});
+  const [invalid, setInvalid] = useState<string>();
+  // Otra categoría, otros datos; y el tipo de anuncio, si no hay que preguntarlo.
+  useEffect(() => {
+    setAttributes({});
+    setInvalid(undefined);
+  }, [categoryId]);
+  useEffect(() => {
+    if (own.type) setValue('type', own.type, { shouldValidate: true });
+  }, [categoryId, own.type, setValue]);
 
   // Se propone el barrio del perfil, sin pisar uno ya elegido.
   const myNeighborhood = user?.neighborhood;
@@ -84,12 +103,23 @@ export default function CreateListingPage() {
   };
 
   const onSubmit = async (data: CreateListingFormData) => {
+    if (!fieldsLoaded) {
+      setError(t('common.fields.loadFailed'));
+      return;
+    }
+    const wrong = invalidField(own.fields, attributes);
+    setInvalid(wrong?.key);
+    if (wrong) {
+      setError(t('common.fields.missing', { field: fieldLabel(wrong, t) }));
+      return;
+    }
     setSubmitLoading(true);
     setError('');
     try {
       const payload = {
         ...data,
-        condition: data.condition || undefined,
+        condition: (own.condition && data.condition) || undefined,
+        attributes,
         city: data.city || undefined,
         neighborhood: data.neighborhood || undefined,
         imageUrls: images,
@@ -219,32 +249,68 @@ export default function CreateListingPage() {
           </div>
 
           {/* Type */}
-          <div>
-            <label htmlFor="type" className="mb-1 block text-sm font-medium text-gray-700">
-              {t('web.createListing.typeLabel')}
-            </label>
-            <select id="type" {...register('type')} className="input-field">
-              <option value="">{t('web.createListing.select')}</option>
-              {LISTING_TYPES.map((lt) => (
-                <option key={lt.value} value={lt.value}>{t(`web.enums.listingType.${lt.value}`)}</option>
-              ))}
-            </select>
-            {errors.type && <p className="mt-1 text-xs text-red-500">{errors.type.message}</p>}
-          </div>
+          {!own.type && (
+            <div>
+              <label htmlFor="type" className="mb-1 block text-sm font-medium text-gray-700">
+                {t('web.createListing.typeLabel')}
+              </label>
+              <select id="type" {...register('type')} className="input-field">
+                <option value="">{t('web.createListing.select')}</option>
+                {LISTING_TYPES.map((lt) => (
+                  <option key={lt.value} value={lt.value}>{t(`web.enums.listingType.${lt.value}`)}</option>
+                ))}
+              </select>
+              {errors.type && <p className="mt-1 text-xs text-red-500">{errors.type.message}</p>}
+            </div>
+          )}
 
           {/* Condition */}
-          <div>
-            <label htmlFor="condition" className="mb-1 block text-sm font-medium text-gray-700">
-              {t('web.createListing.conditionLabel')}
-            </label>
-            <select id="condition" {...register('condition')} className="input-field">
-              <option value="">{t('web.createListing.select')}</option>
-              {CONDITIONS.map((c) => (
-                <option key={c.value} value={c.value}>{t(`web.enums.condition.${c.value}`)}</option>
-              ))}
-            </select>
-          </div>
+          {own.condition && (
+            <div>
+              <label htmlFor="condition" className="mb-1 block text-sm font-medium text-gray-700">
+                {t('web.createListing.conditionLabel')}
+              </label>
+              <select id="condition" {...register('condition')} className="input-field">
+                <option value="">{t('web.createListing.select')}</option>
+                {CONDITIONS.map((c) => (
+                  <option key={c.value} value={c.value}>{t(`web.enums.condition.${c.value}`)}</option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
+
+        {/* Datos propios de la categoría */}
+        {subcategories.length > 0 && (
+          <div>
+            <p className="mb-1 text-sm font-medium text-gray-700">{t('common.fields.subcategory')}</p>
+            <Chips
+              label={t('common.fields.subcategory')}
+              options={subcategories.map((c) => ({ value: c.id, label: c.name }))}
+              selected={[categoryId]}
+              onPress={(id) => setValue('categoryId', id, { shouldValidate: true })}
+            />
+            {categoryId === rootId && <p className="mt-1 text-xs text-gray-500">{t('common.fields.subcategoryHint')}</p>}
+          </div>
+        )}
+        {categoryId && fieldsFailed && !fieldsLoaded && (
+          <button type="button" onClick={() => { void reloadFields(); }} className="text-left text-sm font-medium text-primary-600">
+            {t('common.fields.loadFailed')} {t('mobile.common.retry')}
+          </button>
+        )}
+        {own.fields.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <AttributeFields
+              fields={own.fields}
+              values={attributes}
+              invalid={invalid}
+              onChange={(next) => {
+                setAttributes(next);
+                setInvalid(undefined);
+              }}
+            />
+          </div>
+        )}
 
         <Controller
           control={control}

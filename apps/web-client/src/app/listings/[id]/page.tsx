@@ -12,6 +12,8 @@ import { listingsApi } from '@/lib/api/listings';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
+import { useListingFields } from '@/lib/hooks/useListingFields';
+import { attributeRows } from '@/types';
 import type { Listing } from '@/types';
 import { SafeImage } from '@/components/common/SafeImage';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
@@ -29,6 +31,8 @@ export default function ListingDetailPage() {
   const [currentImage, setCurrentImage] = useState(0);
   const [isFavorited, setIsFavorited] = useState(false);
   const { t } = useTranslation();
+  const { own } = useListingFields(listing?.categoryId);
+  const specs = attributeRows(own, listing?.attributes, t);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -196,6 +200,21 @@ export default function ListingDetailPage() {
                 </span>
               )}
             </div>
+
+            {specs.length > 0 && (
+              <>
+                <hr className="my-6" />
+                <h2 className="text-lg font-semibold text-gray-900">{t('common.fields.specs')}</h2>
+                <dl className="mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                  {specs.map((row) => (
+                    <div key={row.key} className="flex justify-between gap-4 border-b border-gray-100 py-2 text-sm">
+                      <dt className="text-gray-500">{row.label}</dt>
+                      <dd className="text-right font-medium text-gray-900">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
 
             <hr className="my-6" />
 

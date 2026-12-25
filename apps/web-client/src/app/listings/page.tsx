@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { listingsApi } from '@/lib/api/listings';
 import { categoriesApi } from '@/lib/api/search';
 import { AdBanner } from '@/components/ads/AdBanner';
+import { AttributeFields, Chips } from '@/components/listings/AttributeFields';
 import { ListingCard } from '@/components/listings/ListingCard';
 import { Pagination } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -13,7 +14,8 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { NeighborhoodSelect } from '@/components/common/NeighborhoodSelect';
 import { useTranslation } from 'react-i18next';
-import { groupedCategories } from '@/types';
+import { useListingFields } from '@/lib/hooks/useListingFields';
+import { childCategories, filterLabel, groupedCategories, withField } from '@/types';
 import type { Listing, Category } from '@/types';
 import { LISTING_TYPES, CONDITIONS } from '@/lib/utils/constants';
 import { notifyError } from '@/lib/notify';
@@ -37,6 +39,12 @@ export default function ListingsPage() {
   const search = searchParams.get('q') || '';
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
+  // Los datos propios de la categoría van en la dirección como `a.<campo>`, igual que en la API.
+  const query = searchParams.toString();
+  const attributes = useMemo(
+    () => Object.fromEntries(Array.from(new URLSearchParams(query)).filter(([key, value]) => key.startsWith('a.') && value).map(([key, value]) => [key.slice(2), value])),
+    [query],
+  );
 
   const fetchListings = useCallback(async () => {
     setLoading(true);
@@ -47,9 +55,10 @@ export default function ListingsPage() {
       if (type) params.type = type;
       if (condition) params.condition = condition;
       if (neighborhood) params.neighborhood = neighborhood;
-      if (search) params.search = search;
+      if (search) params.query = search;
       if (minPrice) params.minPrice = Number(minPrice);
       if (maxPrice) params.maxPrice = Number(maxPrice);
+      for (const [key, value] of Object.entries(attributes)) params[`a.${key}`] = value;
 
       const res = await listingsApi.getAll(params);
       setListings(res.data || []);
@@ -60,7 +69,7 @@ export default function ListingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, categoryId, type, condition, neighborhood, search, minPrice, maxPrice]);
+  }, [page, categoryId, type, condition, neighborhood, search, minPrice, maxPrice, attributes]);
 
   useEffect(() => {
     fetchListings();
@@ -69,6 +78,29 @@ export default function ListingsPage() {
   useEffect(() => {
     categoriesApi.getAll().then((res) => setCategories(res || [])).catch((e) => notifyError('load', e));
   }, []);
+
+  const { own, isLoaded: fieldsLoaded, isError: fieldsFailed, refetch: reloadFields } = useListingFields(categoryId);
+  const category = categories.find((c) => c.id === categoryId);
+  const rootId = category?.parentId ?? category?.id;
+  const subcategories = rootId ? childCategories(categories, rootId) : [];
+
+  const setAttributes = (next: Record<string, string>) => {
+    const params = new URLSearchParams(query);
+    for (const key of Object.keys(attributes)) params.delete(`a.${key}`);
+    for (const [key, value] of Object.entries(next)) params.set(`a.${key}`, value);
+    params.delete('page');
+    router.push(`/listings?${params.toString()}`);
+  };
+
+  // Los filtros propios de una categoría no valen para otra.
+  const changeCategory = (id: string) => {
+    const params = new URLSearchParams(query);
+    for (const key of Object.keys(attributes)) params.delete(`a.${key}`);
+    for (const key of ['type', 'condition', 'page']) params.delete(key);
+    if (id) params.set('category', id);
+    else params.delete('category');
+    router.push(`/listings?${params.toString()}`);
+  };
 
   const updateFilter = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -85,7 +117,7 @@ export default function ListingsPage() {
     router.push('/listings');
   };
 
-  const hasActiveFilters = categoryId || type || condition || neighborhood || minPrice || maxPrice;
+  const hasActiveFilters = categoryId || type || condition || neighborhood || minPrice || maxPrice || Object.keys(attributes).length > 0;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -126,6 +158,7 @@ export default function ListingsPage() {
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
+                  key={`search-${search}`}
                   defaultValue={search}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') updateFilter('q', (e.target as HTMLInputElement).value);
@@ -141,7 +174,7 @@ export default function ListingsPage() {
               <label className="mb-1 block text-sm font-medium text-gray-700">{t('common.listings.categoryLabel')}</label>
               <select
                 value={categoryId}
-                onChange={(e) => updateFilter('category', e.target.value)}
+                onChange={(e) => changeCategory(e.target.value)}
                 className="input-field"
                 aria-label={t('web.listings.filterByCategory')}
                 title={t('web.listings.filterByCategory')}
@@ -155,39 +188,62 @@ export default function ListingsPage() {
 
             <NeighborhoodSelect variant="filter" value={neighborhood} onChange={(v) => updateFilter('neighborhood', v)} />
 
+            {/* Datos propios de la categoría */}
+            {subcategories.length > 0 && rootId && (
+              <div>
+                <p className="mb-1 text-sm font-medium text-gray-700">{t('common.fields.subcategory')}</p>
+                <Chips
+                  label={t('common.fields.subcategory')}
+                  options={[{ value: rootId, label: t('web.listings.all') }, ...subcategories.map((c) => ({ value: c.id, label: c.name }))]}
+                  selected={[categoryId]}
+                  onPress={(id) => { if (id !== categoryId) changeCategory(id); }}
+                />
+              </div>
+            )}
+            {fieldsFailed && !fieldsLoaded && (
+              <button type="button" onClick={() => { void reloadFields(); }} className="text-left text-sm font-medium text-primary-600">
+                {t('common.fields.loadFailed')} {t('mobile.common.retry')}
+              </button>
+            )}
+            <AttributeFields filtering fields={own.fields} values={attributes} onChange={setAttributes} />
+
             {/* Type */}
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">{t('web.listings.type')}</label>
-              <select
-                value={type}
-                onChange={(e) => updateFilter('type', e.target.value)}
-                className="input-field"
-                aria-label={t('web.listings.filterByType')}
-                title={t('web.listings.filterByType')}
-              >
-                <option value="">{t('web.listings.allMasc')}</option>
-                {LISTING_TYPES.map((lt) => (
-                  <option key={lt.value} value={lt.value}>{t(`web.enums.listingType.${lt.value}`)}</option>
-                ))}
-              </select>
-            </div>
+            {!own.type && (
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">{t('web.listings.type')}</label>
+                <select
+                  value={type}
+                  onChange={(e) => updateFilter('type', e.target.value)}
+                  className="input-field"
+                  aria-label={t('web.listings.filterByType')}
+                  title={t('web.listings.filterByType')}
+                >
+                  <option value="">{t('web.listings.allMasc')}</option>
+                  {LISTING_TYPES.map((lt) => (
+                    <option key={lt.value} value={lt.value}>{t(`web.enums.listingType.${lt.value}`)}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Condition */}
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">{t('web.listings.condition')}</label>
-              <select
-                value={condition}
-                onChange={(e) => updateFilter('condition', e.target.value)}
-                className="input-field"
-                aria-label={t('web.listings.filterByCondition')}
-                title={t('web.listings.filterByCondition')}
-              >
-                <option value="">{t('web.listings.all')}</option>
-                {CONDITIONS.map((c) => (
-                  <option key={c.value} value={c.value}>{t(`web.enums.condition.${c.value}`)}</option>
-                ))}
-              </select>
-            </div>
+            {own.condition && (
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">{t('web.listings.condition')}</label>
+                <select
+                  value={condition}
+                  onChange={(e) => updateFilter('condition', e.target.value)}
+                  className="input-field"
+                  aria-label={t('web.listings.filterByCondition')}
+                  title={t('web.listings.filterByCondition')}
+                >
+                  <option value="">{t('web.listings.all')}</option>
+                  {CONDITIONS.map((c) => (
+                    <option key={c.value} value={c.value}>{t(`web.enums.condition.${c.value}`)}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Price Range */}
             <div>
@@ -195,6 +251,7 @@ export default function ListingsPage() {
               <div className="flex gap-2">
                 <input
                   type="number"
+                  key={`minPrice-${minPrice}`}
                   defaultValue={minPrice}
                   onBlur={(e) => updateFilter('minPrice', e.target.value)}
                   className="input-field"
@@ -202,6 +259,7 @@ export default function ListingsPage() {
                 />
                 <input
                   type="number"
+                  key={`maxPrice-${maxPrice}`}
                   defaultValue={maxPrice}
                   onBlur={(e) => updateFilter('maxPrice', e.target.value)}
                   className="input-field"
@@ -219,9 +277,9 @@ export default function ListingsPage() {
             <div className="mb-4 flex flex-wrap gap-2">
               {categoryId && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
-                  {t('web.listings.categoryChip')}
+                  {category?.name ?? t('web.listings.categoryChip')}
                   <button
-                    onClick={() => updateFilter('category', '')}
+                    onClick={() => changeCategory('')}
                     aria-label={t('web.listings.removeCategory')}
                     title={t('web.listings.removeCategory')}
                   >
@@ -229,6 +287,17 @@ export default function ListingsPage() {
                   </button>
                 </span>
               )}
+              {own.fields.filter((f) => attributes[f.key]).map((f) => (
+                <span key={f.key} className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
+                  {filterLabel(f, attributes[f.key], t)}
+                  <button
+                    onClick={() => setAttributes(withField<string>(own.fields, attributes, f.key, undefined, true))}
+                    aria-label={`${t('common.actions.clear')}: ${filterLabel(f, attributes[f.key], t)}`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
               {type && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700">
                   {LISTING_TYPES.some((lt) => lt.value === type) ? t(`web.enums.listingType.${type}`) : type}

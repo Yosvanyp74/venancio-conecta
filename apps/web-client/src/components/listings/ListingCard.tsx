@@ -4,6 +4,8 @@ import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { Heart, MapPin, Eye } from 'lucide-react';
 import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
+import { useListingFields } from '@/lib/hooks/useListingFields';
+import { cardSummary } from '@/types';
 import type { Listing } from '@/types';
 import { useTranslation } from 'react-i18next';
 
@@ -15,6 +17,9 @@ interface ListingCardProps {
 export function ListingCard({ listing, onFavorite }: ListingCardProps) {
   const imageUrl = listing.images?.[0]?.thumbnail || listing.images?.[0]?.url || '/images/placeholder.jpg';
   const { t } = useTranslation();
+  // «2015 · 80.000 km»
+  const { own } = useListingFields(listing.categoryId);
+  const specs = cardSummary(own, listing.attributes, t);
 
   return (
     <Link href={`/listings/${listing.id}`} className="group">
@@ -62,6 +67,8 @@ export function ListingCard({ listing, onFavorite }: ListingCardProps) {
               </span>
             )}
           </p>
+
+          {specs && <p className="mb-1 truncate text-xs text-gray-600">{specs}</p>}
 
           {listing.isNegotiable && (
             <span className="text-xs text-green-600 font-medium">{t('common.listingCard.negotiable')}</span>
