@@ -6,14 +6,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowLeft, Heart, Share2, MapPin, Clock, Eye, MessageCircle,
-  Phone, Tag, ChevronLeft, ChevronRight, Flag, User, Pencil,
+  Phone, Tag, ChevronLeft, ChevronRight, Flag, User,
 } from 'lucide-react';
 import { listingsApi } from '@/lib/api/listings';
+import { OwnListingActions } from '@/components/listings/OwnListingActions';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useListingFields } from '@/lib/hooks/useListingFields';
-import { attributeRows } from '@/types';
+import { attributeRows, soldKind } from '@/types';
 import type { Listing } from '@/types';
 import { SafeImage } from '@/components/common/SafeImage';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
@@ -230,16 +231,22 @@ export default function ListingDetailPage() {
             <div className="text-3xl font-bold text-primary-600">
               {listing.price ? formatPrice(listing.price) : t('common.listingDetail.free')}
             </div>
+            {listing.status === 'SOLD' && (
+              <p className="mt-2 w-fit rounded-md bg-gray-900 px-2 py-1 text-sm font-semibold text-white">
+                {t(`common.ownListing.${soldKind(listing)}`)}
+              </p>
+            )}
             {listing.isNegotiable && (
               <span className="mt-1 inline-block text-sm text-gray-500">{t('common.listingDetail.negotiable')}</span>
             )}
 
             <div className="mt-6 space-y-3">
-              {user?.id === listing.userId && listing.status !== 'SOLD' && (
-                <Link href={`/listings/${listing.id}/edit`} className="btn-primary flex w-full items-center justify-center gap-2">
-                  <Pencil className="h-4 w-4" />
-                  {t('common.actions.edit')}
-                </Link>
+              {user?.id === listing.userId && (
+                <OwnListingActions
+                  listing={listing}
+                  onChange={(changes) => setListing((prev) => prev && { ...prev, ...changes })}
+                  onDeleted={() => router.replace('/profile/listings')}
+                />
               )}
               {(user?.id !== listing.userId || isFavorited) && (
                 <button
@@ -286,7 +293,10 @@ export default function ListingDetailPage() {
                 </div>
               </Link>
 
-              {user?.id !== listing.user.id && (
+              {user?.id !== listing.user.id && listing.status === 'SOLD' && (
+                <p className="mt-4 text-sm text-gray-500">{t('common.ownListing.closedNotice')}</p>
+              )}
+              {user?.id !== listing.user.id && listing.status !== 'SOLD' && (
                 <div className="mt-4 space-y-2">
                   <Link
                     href={`/messages/${listing.user.id}`}

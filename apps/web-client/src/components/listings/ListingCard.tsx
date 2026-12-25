@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Heart, MapPin, Eye } from 'lucide-react';
 import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
 import { useListingFields } from '@/lib/hooks/useListingFields';
-import { cardSummary } from '@/types';
+import { cardSummary, soldKind } from '@/types';
 import type { Listing } from '@/types';
 import { useTranslation } from 'react-i18next';
 
@@ -34,6 +34,11 @@ export function ListingCard({ listing, onFavorite }: ListingCardProps) {
           {listing.isFeatured && (
             <span className="absolute top-2 left-2 px-2 py-1 bg-accent-500 text-white text-xs font-semibold rounded-md">
               {t('common.listingCard.featured')}
+            </span>
+          )}
+          {listing.status === 'SOLD' && (
+            <span className="absolute bottom-2 left-2 rounded-md bg-gray-900/80 px-2 py-1 text-xs font-semibold text-white">
+              {t(`common.ownListing.${soldKind(listing)}`)}
             </span>
           )}
           {onFavorite && (

@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Pencil, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Plus, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { usersApi } from '@/lib/api/users';
 import { useAuthStore } from '@/lib/store/authStore';
 import { HighlightDialog } from '@/components/ads/HighlightDialog';
 import { ListingCard } from '@/components/listings/ListingCard';
+import { OwnListingActions } from '@/components/listings/OwnListingActions';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { adsApi } from '@/lib/api/ads';
@@ -79,14 +80,14 @@ export default function MyListingsPage() {
             return (
               <div key={listing.id} className="space-y-2">
                 <ListingCard listing={listing} />
-                {listing.status !== 'ACTIVE' && (
+                {listing.status !== 'ACTIVE' && listing.status !== 'SOLD' && (
                   <p className="text-sm font-medium text-gray-600">{t(`mobile.enums.listingStatus.${listing.status}`)}</p>
                 )}
-                {listing.status !== 'SOLD' && (
-                  <Link href={`/listings/${listing.id}/edit`} className="btn-secondary w-full">
-                    <Pencil className="mr-1 h-4 w-4" /> {t('common.actions.edit')}
-                  </Link>
-                )}
+                <OwnListingActions
+                  listing={listing}
+                  onChange={(changes) => setListings((prev) => prev.map((l) => (l.id === listing.id ? { ...l, ...changes } : l)))}
+                  onDeleted={() => setListings((prev) => prev.filter((l) => l.id !== listing.id))}
+                />
                 {state !== 'ok' && (
                   <div className="rounded-lg bg-accent-50 p-3 text-sm text-accent-900">
                     <p>{state === 'expired' ? t('web.expiry.expired') : t('web.expiry.left', { count: days })}</p>
