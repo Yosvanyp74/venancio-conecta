@@ -4,27 +4,31 @@ import { Ionicons } from '@expo/vector-icons';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '@/api/marketplace';
-import { REPORT_TYPES, reportsApi, type ReportType } from '@/api/reports';
+import { reportsApi } from '@/api/reports';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import { borderRadius, colors, spacing, typography } from '@/theme';
+import { REPORT_REASONS, type ReportType } from '@/types';
 
-/** Denunciar un empleo: motivo y, si se quiere, un comentario. Lo revisa el equipo en el panel. */
-export default function ReportModal({ visible, jobId, onClose }: { visible: boolean; jobId: string; onClose: () => void }) {
+type Props = { visible: boolean; onClose: () => void } & ({ jobId: string; listingId?: never } | { listingId: string; jobId?: never });
+
+/** Denunciar un empleo o un anuncio: motivo y, si se quiere, un comentario. Lo revisa el equipo en el panel. */
+export default function ReportModal({ visible, jobId, listingId, onClose }: Props) {
   const { t } = useTranslation();
   const [type, setType] = useState<ReportType | null>(null);
   const [comment, setComment] = useState('');
 
   const send = useMutation({
     mutationFn: () =>
-      reportsApi.create({ type: type!, reason: t(`mobile.report.types.${type}`), description: comment.trim() || undefined, jobId }),
+      reportsApi.create({ type: type!, reason: t(`mobile.report.types.${type}`), description: comment.trim() || undefined, jobId, listingId }),
     onSuccess: () => {
       setType(null);
       setComment('');
       onClose();
       Alert.alert(t('mobile.report.sentTitle'), t('mobile.report.sent'));
     },
-    onError: (e) => Alert.alert(t('mobile.common.error'), apiErrorMessage(e) ?? t('mobile.report.failed')),
+    onError: (e: any) =>
+      Alert.alert(t('mobile.common.error'), e?.response?.status === 409 ? t('mobile.report.already') : apiErrorMessage(e) ?? t('mobile.report.failed')),
   });
 
   return (
@@ -32,12 +36,12 @@ export default function ReportModal({ visible, jobId, onClose }: { visible: bool
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <Text style={styles.title}>{t('mobile.report.title')}</Text>
+            <Text style={styles.title}>{t(listingId ? 'mobile.report.listingTitle' : 'mobile.report.title')}</Text>
             <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.actions.close')}>
               <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
-          {REPORT_TYPES.map((option) => (
+          {REPORT_REASONS.map((option) => (
             <TouchableOpacity
               key={option}
               style={styles.option}

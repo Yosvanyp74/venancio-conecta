@@ -20,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
+import ReportModal from '@/components/common/ReportModal';
 import OwnListingActions from '@/components/listings/OwnListingActions';
 import RenewListing from '@/components/listings/RenewListing';
 import { useFavorite } from '@/hooks/useFavorite';
@@ -42,6 +43,7 @@ const ListingDetailScreen: React.FC = () => {
 
   const requireAuth = useRequireAuth();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [showReport, setShowReport] = useState(false);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
   const { data: listing, isLoading, error } = useQuery({
@@ -345,6 +347,13 @@ const ListingDetailScreen: React.FC = () => {
               <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </TouchableOpacity>
           )}
+
+          {!isOwn && (
+            <TouchableOpacity style={styles.reportButton} onPress={() => requireAuth(() => setShowReport(true))} accessibilityRole="button">
+              <Ionicons name="flag-outline" size={16} color={colors.textMuted} />
+              <Text style={styles.reportText}>{t('common.listingDetail.report')}</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Bottom spacer for fixed bar */}
@@ -387,6 +396,7 @@ const ListingDetailScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
       )}
+      <ReportModal visible={showReport} listingId={listing.id} onClose={() => setShowReport(false)} />
     </SafeAreaView>
   );
 };
@@ -636,6 +646,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     ...shadows.md,
   },
+  reportButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center', minHeight: 44, padding: spacing.sm },
+  reportText: { ...typography.caption, color: colors.textMuted },
   sold: { ...typography.body, fontWeight: '700', color: colors.text, marginBottom: spacing.xs },
   closedNotice: { ...typography.bodySmall, flex: 1, color: colors.textSecondary },
   contactButton: {
