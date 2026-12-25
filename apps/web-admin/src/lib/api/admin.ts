@@ -213,6 +213,9 @@ export const adminApi = {
     await apiClient.patch(`/reports/${id}/dismiss`);
   },
 
+  deleteListing: async (id: string): Promise<void> => {
+    await apiClient.delete(`/listings/${id}`);
+  },
   deleteJob: async (id: string): Promise<void> => {
     await apiClient.delete(`/jobs/${id}`);
   },

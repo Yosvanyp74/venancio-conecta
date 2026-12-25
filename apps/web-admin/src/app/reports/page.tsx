@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, CheckCircle, XCircle, AlertTriangle, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
@@ -120,6 +121,20 @@ export default function ReportsPage() {
     }
   };
 
+  // Las demás denuncias del mismo anuncio quedan resueltas a la vez.
+  const handleDeleteListing = async (report: Report) => {
+    if (!report.listing || !window.confirm(t('common.admin.reports.deleteListingConfirm', { title: report.listing.title }))) return;
+    setActionLoadingId(report.id);
+    try {
+      await adminApi.deleteListing(report.listing.id);
+      await fetchReports();
+    } catch (error) {
+      notifyError('action', error);
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
   const truncate = (text: string, max: number) =>
     text.length > max ? `${text.slice(0, max)}…` : text;
 
@@ -156,110 +171,127 @@ export default function ReportsPage() {
           <LoadingSpinner size="lg" className="py-20" />
         ) : (
           <div className="overflow-hidden rounded-lg bg-white shadow-sm">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t('common.admin.reports.table.reportedBy')}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t('common.admin.reports.table.reason')}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t('common.admin.reports.table.content')}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t('common.admin.reports.table.target')}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t('common.admin.reports.table.status')}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t('common.admin.reports.table.date')}
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t('common.admin.reports.table.actions')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
-                {reports.map((report) => (
-                  <tr key={report.id} className="hover:bg-gray-50">
-                    <td className="whitespace-nowrap px-6 py-4">
-                      <div className="text-sm font-medium text-gray-900">
-                        {report.reporter
-                          ? `${report.reporter.firstName} ${report.reporter.lastName}`
-                          : t('common.admin.reports.unknownReporter')}
-                      </div>
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4">
-                      <span className="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">
-                        {report.reason}
-                      </span>
-                    </td>
-                    <td className="max-w-xs px-6 py-4 text-sm text-gray-500">
-                      {report.description ? truncate(report.description, 60) : t('common.status.notAvailable')}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                      <span className="font-medium">{report.type}</span>
-                      {report.job && <span className="ml-1 text-gray-900">{truncate(report.job.title, 40)}</span>}
-                      <span className="ml-1 text-gray-400">
-                        #{(report.listingId ?? report.userId ?? report.businessId ?? report.reviewId ?? report.messageId ?? report.jobId ?? report.id).slice(0, 8)}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4">
-                      <StatusBadge status={report.status} />
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                      {formatDate(report.createdAt)}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right">
-                      {report.status === 'PENDING' ? (
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            onClick={() => handleResolve(report.id)}
-                            disabled={actionLoadingId === report.id}
-                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-green-600 hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <CheckCircle className="h-4 w-4" />
-                            {t('common.admin.reports.resolve')}
-                          </button>
-                          <button
-                            onClick={() => handleDismiss(report.id)}
-                            disabled={actionLoadingId === report.id}
-                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <XCircle className="h-4 w-4" />
-                            {t('common.admin.reports.dismiss')}
-                          </button>
-                          {report.job && (
-                            <button
-                              onClick={() => handleDeleteJob(report)}
-                              disabled={actionLoadingId === report.id}
-                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                              {t('common.admin.reports.deleteJob')}
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-400">
-                          {report.resolution || t('common.admin.reports.noDetails')}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-                {reports.length === 0 && (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
                   <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center text-sm text-gray-500">
-                      {t('common.admin.reports.empty')}
-                    </td>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('common.admin.reports.table.reportedBy')}
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('common.admin.reports.table.reason')}
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('common.admin.reports.table.content')}
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('common.admin.reports.table.target')}
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('common.admin.reports.table.status')}
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('common.admin.reports.table.date')}
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('common.admin.reports.table.actions')}
+                    </th>
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {reports.map((report) => (
+                    <tr key={report.id} className="hover:bg-gray-50">
+                      <td className="whitespace-nowrap px-6 py-4">
+                        <div className="text-sm font-medium text-gray-900">
+                          {report.reporter
+                            ? `${report.reporter.firstName} ${report.reporter.lastName}`
+                            : t('common.admin.reports.unknownReporter')}
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4">
+                        <span className="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">
+                          {report.reason}
+                        </span>
+                      </td>
+                      <td className="max-w-xs px-6 py-4 text-sm text-gray-500">
+                        {report.description ? truncate(report.description, 60) : t('common.status.notAvailable')}
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                        {report.job && <span className="text-gray-900">{truncate(report.job.title, 40)}</span>}
+                        {report.listing && (
+                          <Link href={`/listings/${report.listing.id}`} className="font-medium text-primary-700 hover:underline">
+                            {truncate(report.listing.title, 40)}
+                          </Link>
+                        )}
+                        {report.listing?.deletedAt && <span className="ml-1">({t('common.admin.reports.listingDeleted')})</span>}
+                        <span className="ml-1 text-gray-400">
+                          #{(report.listingId ?? report.userId ?? report.businessId ?? report.reviewId ?? report.messageId ?? report.jobId ?? report.id).slice(0, 8)}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4">
+                        <StatusBadge status={report.status} />
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                        {formatDate(report.createdAt)}
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-right">
+                        {report.status === 'PENDING' ? (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              onClick={() => handleResolve(report.id)}
+                              disabled={actionLoadingId === report.id}
+                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-green-600 hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <CheckCircle className="h-4 w-4" />
+                              {t('common.admin.reports.resolve')}
+                            </button>
+                            <button
+                              onClick={() => handleDismiss(report.id)}
+                              disabled={actionLoadingId === report.id}
+                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <XCircle className="h-4 w-4" />
+                              {t('common.admin.reports.dismiss')}
+                            </button>
+                            {report.listing && !report.listing.deletedAt && (
+                              <button
+                                onClick={() => handleDeleteListing(report)}
+                                disabled={actionLoadingId === report.id}
+                                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                                {t('common.admin.reports.deleteListing')}
+                              </button>
+                            )}
+                            {report.job && (
+                              <button
+                                onClick={() => handleDeleteJob(report)}
+                                disabled={actionLoadingId === report.id}
+                                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                                {t('common.admin.reports.deleteJob')}
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-gray-400">
+                            {report.resolution || t('common.admin.reports.noDetails')}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {reports.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-6 py-12 text-center text-sm text-gray-500">
+                        {t('common.admin.reports.empty')}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
 
             {/* Pagination */}
             {totalPages > 1 && (
