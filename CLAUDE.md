@@ -106,6 +106,13 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 - Anuncios: duran 30 días (`listing-expiry.ts`), `expiresAt` null = no caduca. Todo listado público debe incluir `notExpired()` (`common/utils/not-expired.ts`). Se renuevan con `POST /listings/:id/renew`; `ListingExpiryService` revisa cada hora y avisa 3 días antes (`LISTING_UPDATE`), solo de 9 a 20 h de la ciudad. En las pantallas, `listingExpiry()` de `@shared/types`.
 - Barrios: `City.neighborhoods` (se editan en web-admin → Ciudades), `Listing.neighborhood` (debe ser uno de ellos) y `User.neighborhood`. Los selectores (`NeighborhoodPicker` en el móvil) no aparecen si la ciudad no tiene barrios. Solo clasifican anuncios. En la web, `NeighborhoodSelect` (filtro en `/listings?neighborhood=`, publicar y editar perfil).
 
+## Datos y filtros por categoría
+
+- Cada categoría tiene sus datos propios (marca, habitaciones, talla…), definidos solo en `listings/listing-fields.ts` por slug (una subcategoría sin nada propio hereda de la que la contiene). `GET /listings/fields` los devuelve por id y las pantallas se dibujan solas (`AttributeFields` en móvil y web-client). Un campo u opción nueva se añade ahí y su texto en `common.fields` (hay una prueba que lo comprueba).
+- Se guardan en `Listing.attributes` con códigos (`FLEX`, `HOUSE`) o el nombre tal cual (marcas, tallas); el servidor los valida, quita los que no tocan y fija `type` y `condition`. Los anuncios anteriores no los tienen y no salen al filtrar por ellos.
+- Filtros en `GET /listings` como `a.<campo>` (`a.brand=Fiat,Ford`, `a.year=2015-2020`, `a.bedrooms=2`), con los mismos nombres en la dirección de la web. Lógica compartida de las pantallas en `packages/types/listing-fields.ts`; en el móvil, `ListingFilters`.
+- Marcas y modelos: `listings/vehicle-catalog.ts` (tabla FIPE agrupada, dic. 2026; `GET /listings/vehicles/:kind`). No depende de ningún servicio, pero los modelos nuevos hay que añadirlos. Siempre existe «Otro».
+
 ## Visitantes en el móvil
 
 - La app se abre sin cuenta. `Auth` es una pantalla modal por encima de `App`; al entrar se vuelve a donde se estaba. Toda acción que necesite cuenta va dentro de `useRequireAuth()`, toda consulta privada lleva `enabled` con la sesión y las pestañas privadas se envuelven con `withAccount` (`GuestGate`).
