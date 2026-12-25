@@ -76,6 +76,7 @@ export type NoticeData = {
   listingId?: string;
   audience?: 'business' | 'customer' | 'owner' | 'applicant';
   planBusinessId?: string;
+  reviewedBusinessId?: string;
   bannerId?: string;
   highlightedJobId?: string;
   senderId?: string;
@@ -112,6 +113,7 @@ export function routeForNotice(data: NoticeData, hasBusiness: boolean): { tab: s
       : { tab: 'HomeTab', screen: 'ListingDetail', params: { id: data.listingId } };
   }
   if (data.type === 'LISTING_UPDATE' && data.listingId) return { tab: 'ProfileTab', screen: 'MyListings' };
+  if (data.reviewedBusinessId && hasBusiness) return { tab: 'BusinessTab', screen: 'MerchantHome' };
   if (data.planBusinessId && hasBusiness) return { tab: 'BusinessTab', screen: 'MerchantPlan' };
   if (data.bannerId && hasBusiness) return { tab: 'BusinessTab', screen: 'MerchantAds' };
   if (data.highlightedJobId && hasBusiness) return { tab: 'BusinessTab', screen: 'MerchantJobs' };

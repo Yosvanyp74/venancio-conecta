@@ -10,10 +10,13 @@ import {
   IsBoolean,
   IsInt,
   Min,
+  IsIn,
+  IsNotEmpty,
+  ValidateIf,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { BusinessType } from '@prisma/client';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export class CreateBusinessDto {
   @ApiProperty({ example: 'Mi Restaurante' })
@@ -266,11 +269,14 @@ export class UpdateBusinessDto {
 
 export class VerifyBusinessDto {
   @ApiProperty({ enum: ['VERIFIED', 'REJECTED'] })
-  @IsString()
+  @IsIn(['VERIFIED', 'REJECTED'])
   status: 'VERIFIED' | 'REJECTED';
 
-  @ApiPropertyOptional({ example: 'Documentos inválidos' })
+  @ApiPropertyOptional({ example: 'Documentos inválidos', description: 'Obligatorio al rechazar: lo lee el dueño' })
+  @ValidateIf((o) => o.status === 'REJECTED')
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @IsOptional()
+  @IsNotEmpty({ message: 'Escribe el motivo del rechazo' })
+  @MaxLength(500)
   rejectionReason?: string;
 }

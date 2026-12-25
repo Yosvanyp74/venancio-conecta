@@ -66,7 +66,7 @@ export default function BusinessDetailPage() {
 
   const handleReject = async () => {
     if (!business) return;
-    const reason = prompt(t('common.admin.businessDetail.rejectPrompt'));
+    const reason = prompt(t('common.admin.businessDetail.rejectPrompt'))?.trim();
     if (!reason) return;
     setActionLoading(true);
     try {
@@ -141,7 +141,7 @@ export default function BusinessDetailPage() {
               <p className="text-sm text-gray-500 mt-1">/{business.slug}</p>
               <div className="flex items-center space-x-3 mt-2">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                  {business.businessType}
+                  {t(`mobile.enums.businessType.${business.businessType}`, { defaultValue: business.businessType })}
                 </span>
                 <StatusBadge status={business.status} />
               </div>
@@ -255,7 +255,7 @@ export default function BusinessDetailPage() {
         <div className="bg-white rounded-lg shadow p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('common.admin.businessDetail.actions')}</h2>
           <div className="flex space-x-3">
-            {!business.verifiedAt && (
+            {business.status !== 'VERIFIED' && (
               <button
                 onClick={handleVerify}
                 disabled={actionLoading}

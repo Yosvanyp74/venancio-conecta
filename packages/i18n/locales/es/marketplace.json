@@ -170,7 +170,7 @@
       "subtitle": "Resumen de tu negocio",
       "status": {
         "PENDING": "Tu negocio está en revisión. Puedes preparar el catálogo, pero los pedidos se habilitan tras la verificación.",
-        "REJECTED": "Tu negocio fue rechazado. {{reason}}",
+        "REJECTED": "Tu negocio no fue aprobado. Corrige los datos y lo revisamos otra vez. Motivo: {{reason}}",
         "SUSPENDED": "Tu negocio está suspendido. Contacta con soporte.",
         "VERIFIED": "Negocio verificado"
       },

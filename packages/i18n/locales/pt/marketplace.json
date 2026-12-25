@@ -170,7 +170,7 @@
       "subtitle": "Resumo do seu negócio",
       "status": {
         "PENDING": "Seu negócio está em análise. Você pode preparar o catálogo, mas os pedidos só serão liberados após a verificação.",
-        "REJECTED": "Seu negócio foi rejeitado. {{reason}}",
+        "REJECTED": "Seu negócio não foi aprovado. Corrija os dados e vamos analisar de novo. Motivo: {{reason}}",
         "SUSPENDED": "Seu negócio está suspenso. Entre em contato com o suporte.",
         "VERIFIED": "Negócio verificado"
       },

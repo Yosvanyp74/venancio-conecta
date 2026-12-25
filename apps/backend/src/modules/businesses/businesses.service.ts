@@ -14,8 +14,11 @@ import { localizeCategory, SupportedLanguage } from '../../common/utils/language
 import { businessTextSearch } from '../../common/utils/text-search';
 import { withDescendants } from '../../common/utils/category-tree';
 import { MonetizationService } from '../monetization/monetization.service';
+import { HIDDEN_STATUSES } from '../listings/listing-review';
 import { CitiesService } from '../cities/cities.service';
 import { SubscriptionsService } from '../payments/subscriptions.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { businessReviewNotice } from './business-review';
 import { EventsService } from '../events/events.service';
 import { ACTIVE_STATUSES } from '../orders/order-status';
 import { notEndedWhere } from '../../common/utils/event-time';
@@ -31,6 +34,7 @@ export class BusinessesService {
     private readonly events: EventsService,
     private readonly monetization: MonetizationService,
     private readonly subscriptions: SubscriptionsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(userId: string, dto: CreateBusinessDto) {
@@ -119,7 +123,7 @@ export class BusinessesService {
         include: {
           images: { take: 1, orderBy: { order: 'asc' } },
           categories: { include: { category: { select: { id: true, nameEs: true, namePt: true } } } },
-          _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null } } } },
+          _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null, status: { notIn: HIDDEN_STATUSES } } } } },
         },
       }),
       this.prisma.business.count({ where }),
@@ -157,7 +161,7 @@ export class BusinessesService {
         user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
         images: { orderBy: { order: 'asc' } },
         categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true, icon: true } } } },
-        _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null } }, events: true, jobs: true, coupons: true } },
+        _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null, status: { notIn: HIDDEN_STATUSES } } }, events: true, jobs: true, coupons: true } },
       },
     });
 
@@ -182,7 +186,7 @@ export class BusinessesService {
         user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
         images: { orderBy: { order: 'asc' } },
         categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true, icon: true } } } },
-        _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null } }, events: true, jobs: true, coupons: true } },
+        _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null, status: { notIn: HIDDEN_STATUSES } } }, events: true, jobs: true, coupons: true } },
       },
     });
 
@@ -232,7 +236,8 @@ export class BusinessesService {
 
     const updated = await this.prisma.business.update({
       where: { id },
-      data: updateData,
+      // Lo que su dueño corrige tras un rechazo vuelve a revisión.
+      data: business.status === 'REJECTED' && business.userId === userId ? { ...updateData, status: 'PENDING', rejectionReason: null } : updateData,
       include: {
         categories: { include: { category: { select: { id: true, nameEs: true, namePt: true } } } },
       },
@@ -323,23 +328,34 @@ export class BusinessesService {
   }
 
   async verify(id: string, dto: VerifyBusinessDto) {
-    const business = await this.prisma.business.findUnique({ where: { id } });
+    const business = await this.prisma.business.findUnique({
+      where: { id, deletedAt: null },
+      include: { user: { select: { language: true } } },
+    });
     if (!business) throw new NotFoundException('Negocio no encontrado');
 
-    const data: any = {};
-    if (dto.status === 'VERIFIED') {
-      data.status = 'VERIFIED';
-      data.verifiedAt = new Date();
-    } else {
-      data.status = 'REJECTED';
-      data.rejectionReason = dto.rejectionReason;
-    }
-
-    return this.prisma.business.update({
+    const approved = dto.status === 'VERIFIED';
+    const reason = approved ? null : dto.rejectionReason!;
+    const updated = await this.prisma.business.update({
       where: { id },
-      data,
+      data: { status: dto.status, verifiedAt: approved ? new Date() : null, rejectionReason: reason },
       select: { id: true, name: true, status: true, verifiedAt: true, rejectionReason: true },
     });
+    await this.redisService.delPattern('businesses:*');
+
+    // Repetir la misma decisión no vuelve a avisar.
+    if (business.status !== dto.status || business.rejectionReason !== reason) {
+      // Si el aviso falla, la decisión sigue en pie.
+      void this.notifications
+        .create({
+          userId: business.userId,
+          type: 'SYSTEM_ANNOUNCEMENT',
+          ...businessReviewNotice(business.name, business.user.language, reason ?? undefined),
+          data: { reviewedBusinessId: id },
+        } as any)
+        .catch((error) => this.logger.error(`No se pudo avisar de la revisión del negocio ${id}`, error));
+    }
+    return updated;
   }
 
   async getStats(id: string, userId: string, userRole: string) {
