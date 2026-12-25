@@ -49,7 +49,7 @@ Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm andro
 
 ## Backend
 
-- Módulos en `apps/backend/src/modules/`: admin, alerts, auth, businesses, categories, cities, coupons, events, jobs, listings, messages, monetization, notifications, orders, payments (cobro con Mercado Pago), products, reports, reviews, search, settings, uploads, users, utilities. Cada uno con controller/service/dto.
+- Módulos en `apps/backend/src/modules/`: admin, alerts, auth, businesses, categories, cities, coupons, events, jobs, listings, mail, messages, monetization, notifications, orders, payments (cobro con Mercado Pago), products, reports, reviews, search, settings, uploads, users, utilities. Cada uno con controller/service/dto.
 - Código transversal en `src/common` (guards, decorators, filters, interceptors, pipes, utils); config tipada en `src/config`.
 - Esquema de datos en `apps/backend/prisma/schema.prisma`: tras cambiarlo, crear migración con `pnpm prisma migrate dev` y mantener `seed.ts` coherente.
 - Auth con JWT + Passport; validación con class-validator.
@@ -132,9 +132,16 @@ Logo (pin con dos hojas) en `packages/brand/logo/*.svg`; los PNG de `apps/mobile
 
 Idioma por defecto `pt` (Brasil), también `es`. Traducciones en `packages/i18n/locales/{es,pt}/*.json`; el namespace `mobile` es de la app móvil, `web` de las webs y `marketplace` de todo lo de pedidos/catálogo/carrito/panel del comerciante (compartido por las cuatro apps). `legal` son los Términos y la Privacidad (web `/terms` y `/privacy`, móvil `LegalScreen`): si cambia qué datos se guardan o quién los ve, actualizarlos. Claves con punto: `t('mobile.login.title')`, `t('web.jobs.title')`. El idioma en uso se guarda en la cuenta (`User.language`, el de los avisos) con `useSyncLanguage`, en el móvil, web-client y web-business: manda la última app usada. Toda cadena nueva va en **ambos** idiomas; los esquemas zod se construyen con `t` (ver `makeLoginSchema`).
 
+## Correos
+
+- `modules/mail`: SMTP con nodemailer (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`), así que Gmail, Brevo o el correo del hosting se cambian sin programar. Sin `SMTP_HOST` no sale nada: en desarrollo el mensaje (con su código) se ve en la consola de la API; en producción no se ofrece nada que dependa de un correo.
+- Códigos de 6 números (`email-codes.service.ts`, en Redis solo la huella): `reset` 15 min, `verify` 60 min; 5 intentos, uno por minuto y 5 por hora. Rutas: `POST /auth/forgot-password`, `/auth/reset-password` (`email`, `code`, `newPassword`), `/auth/verify-email` y `/auth/resend-verification` (con sesión). `forgot-password` responde igual exista o no la cuenta.
+- Con SMTP configurado, crear un anuncio, un trabajo por días o un negocio exige el correo confirmado (`VerifiedEmailGuard`). `GET /auth/me` da `emailVerification` (`none | optional | required`); en las pantallas, `withVerifiedEmail` (móvil) y `VerifiedEmailGate` (web-client).
+- Textos en `mail-templates.ts` (pt y es), sin datos escritos por usuarios. Para avisos que no deben frenar nada, `sendInBackground`.
+
 ## Equipo del admin
 
-No hay servicio de correo: `POST /admin/team/invitations` crea la invitación y devuelve un enlace (`/register?invite=TOKEN&email=…`) que el admin comparte a mano. El token solo sirve para ese email, vence a los 7 días y al registrarse con él el usuario recibe el rol. Los ajustes de plataforma viven en `system_config` (clave `platform.settings`) y los lee `SettingsService` (caché en Redis, se invalida al guardar). Hoy se aplican `autoApproveListings` (si es `false`, las publicaciones nuevas quedan en `PENDING_APPROVAL`) y `maxImagesPerListing`; `GET /settings/public` expone los datos públicos. Un ajuste nuevo solo debe aparecer en el panel si el backend lo aplica.
+Las invitaciones no se mandan por correo: `POST /admin/team/invitations` crea la invitación y devuelve un enlace (`/register?invite=TOKEN&email=…`) que el admin comparte a mano. El token solo sirve para ese email, vence a los 7 días y al registrarse con él el usuario recibe el rol. Los ajustes de plataforma viven en `system_config` (clave `platform.settings`) y los lee `SettingsService` (caché en Redis, se invalida al guardar). Hoy se aplican `autoApproveListings` (si es `false`, las publicaciones nuevas quedan en `PENDING_APPROVAL`) y `maxImagesPerListing`; `GET /settings/public` expone los datos públicos. Un ajuste nuevo solo debe aparecer en el panel si el backend lo aplica.
 
 ## Monetización (apagada)
 
