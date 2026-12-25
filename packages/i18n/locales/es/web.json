@@ -63,11 +63,8 @@
   "validation": {
     "emailInvalid": "Email inválido",
     "min2": "Mínimo 2 caracteres",
-    "min5": "Mínimo 5 caracteres",
     "min6": "Mínimo 6 caracteres",
     "min8": "Mínimo 8 caracteres",
-    "min20": "Mínimo 20 caracteres",
-    "max100": "Máximo 100 caracteres",
     "passwordMismatch": "Las contraseñas no coinciden",
     "selectCategory": "Selecciona una categoría",
     "pricePositive": "El precio debe ser positivo",

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'util';
 import { textSearch } from '../../common/utils/text-search';
 import {
   Injectable,
@@ -15,6 +16,7 @@ import { SettingsService } from '../settings/settings.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { thumbnailPathOf } from '../uploads/image-optimizer';
+import { removeUnusedFiles } from '../uploads/unused-files';
 import { withDescendants } from '../../common/utils/category-tree';
 import { notExpired } from '../../common/utils/not-expired';
 import { AlertsService } from '../alerts/alerts.service';
@@ -272,8 +274,8 @@ export class ListingsService {
     };
   }
 
-  async update(id: string, userId: string, userRole: string, dto: UpdateListingDto) {
-    const listing = await this.prisma.listing.findUnique({ where: { id } });
+  async update(id: string, userId: string, userRole: string, { imageUrls, ...dto }: UpdateListingDto) {
+    const listing = await this.prisma.listing.findUnique({ where: { id, deletedAt: null }, include: { images: true } });
     if (!listing) throw new NotFoundException('Publicación no encontrada');
     if (listing.userId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenException('No tienes permisos para editar esta publicación');
@@ -287,7 +289,18 @@ export class ListingsService {
       throw new ForbiddenException('La publicación todavía no fue aprobada');
     }
 
-    if (dto.neighborhood) await this.cities.assertNeighborhood(listing.cityId, dto.neighborhood);
+    // El que ya tenía vale aunque la ciudad lo haya quitado de su lista.
+    if (dto.neighborhood && dto.neighborhood !== listing.neighborhood) {
+      await this.cities.assertNeighborhood(listing.cityId, dto.neighborhood);
+    }
+    const platform = await this.settings.getPlatformSettings();
+    // La lista completa de fotos, en su orden: las que no estén se quitan.
+    const urls = imageUrls && [...new Set(imageUrls)];
+    if (urls && urls.length > Math.max(platform.maxImagesPerListing, listing.images.length)) {
+      throw new BadRequestException(`Máximo ${platform.maxImagesPerListing} imágenes por publicación`);
+    }
+    const photoOf = new Map(listing.images.map((i) => [i.url, i]));
+    const removed = urls ? listing.images.filter((i) => !urls.includes(i.url)) : [];
     // Reactivar uno caducado lo vuelve a publicar de verdad.
     const expired = !!listing.expiresAt && listing.expiresAt <= new Date();
 
@@ -300,14 +313,34 @@ export class ListingsService {
       if (!own.condition) ownData.condition = null;
     }
 
+    // Con revisión previa, lo que ya se aprobó y cambia de contenido vuelve a revisarse.
+    const changed =
+      (['title', 'description', 'categoryId', 'city', 'state'] as const).some((k) => dto[k] !== undefined && dto[k] !== listing[k]) ||
+      (!!ownData.attributes && !isDeepStrictEqual(ownData.attributes, listing.attributes ?? {})) ||
+      !!urls?.some((url) => !photoOf.has(url));
+    const review = changed && !platform.autoApproveListings && userRole !== 'ADMIN' && listing.status !== 'REJECTED';
+
     const updated = await this.prisma.listing.update({
       where: { id },
-      data: { ...dto, ...ownData, ...(dto.status === 'ACTIVE' && expired ? freshExpiry() : {}) } as any,
+      data: {
+        ...dto,
+        ...ownData,
+        ...(dto.status === 'ACTIVE' && expired ? freshExpiry() : {}),
+        ...(review ? { status: 'PENDING_APPROVAL' } : {}),
+        ...(urls && {
+          images: {
+            deleteMany: { id: { in: removed.map((i) => i.id) } },
+            update: urls.flatMap((url, order) => (photoOf.has(url) ? [{ where: { id: photoOf.get(url)!.id }, data: { order } }] : [])),
+            create: urls.flatMap((url, order) => (photoOf.has(url) ? [] : [{ url, thumbnail: thumbnailPathOf(url), order }])),
+          },
+        }),
+      } as any,
       include: {
         category: { select: { id: true, nameEs: true, namePt: true } },
-        images: true,
+        images: { orderBy: { order: 'asc' } },
       },
     });
+    await removeUnusedFiles(this.prisma, removed.flatMap((i) => [i.url, i.thumbnail]));
 
     return {
       ...updated,

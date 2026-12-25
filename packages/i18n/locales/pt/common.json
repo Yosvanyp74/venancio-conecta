@@ -976,5 +976,13 @@
       "bedrooms_one": "{{value}} quarto",
       "bedrooms_other": "{{value}} quartos"
     }
+  },
+  "editListing": {
+    "title": "Editar anúncio",
+    "saved": "Alterações salvas",
+    "inReview": "Vamos revisar as alterações. O anúncio volta a aparecer quando for aprovado.",
+    "failed": "Não foi possível salvar as alterações.",
+    "notFound": "Este anúncio não existe ou não é seu.",
+    "badPrice": "Digite um preço válido, por exemplo 1500 ou 1500,50."
   }
 }

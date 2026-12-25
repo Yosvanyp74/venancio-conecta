@@ -53,4 +53,57 @@ describe('Publicaciones', () => {
     const { service } = setup();
     await expect(service.getMyFavoriteIds('u1')).resolves.toEqual(['l1']);
   });
+
+  describe('editar', () => {
+    const saved = {
+      id: 'l1', userId: 'dueno', status: 'ACTIVE', title: 'Gol', description: 'Bueno', categoryId: 'c', cityId: null, neighborhood: 'Centro',
+      city: null, state: null, attributes: null, expiresAt: null,
+      images: [{ id: 'i1', url: '/uploads/listings/a.webp', thumbnail: null }, { id: 'i2', url: 'https://x/b.jpg', thumbnail: null }],
+    };
+    const edit = (autoApproveListings = true) => {
+      const prisma: any = {
+        listing: { findUnique: jest.fn().mockResolvedValue(saved), update: jest.fn().mockImplementation(({ data }) => ({ ...saved, ...data, category: {} })) },
+        // La foto que se quita la usa otro: no se borra ningún archivo.
+        $queryRaw: jest.fn().mockResolvedValue([1]),
+      };
+      const cities = { assertNeighborhood: jest.fn() };
+      const settings = { getPlatformSettings: jest.fn().mockResolvedValue({ autoApproveListings, maxImagesPerListing: 3 }) };
+      const service = new ListingsService(prisma, {} as any, settings as any, cities as any, {} as any, {} as any);
+      const run = async (dto: any, user = 'dueno', role = 'USER') => {
+        await service.update('l1', user, role, dto);
+        return prisma.listing.update.mock.calls[0][0].data;
+      };
+      return { prisma, cities, run };
+    };
+
+    it('ordena, añade y quita fotos', async () => {
+      const { run, prisma } = edit();
+      expect((await run({ imageUrls: ['https://x/b.jpg', '/uploads/listings/n.webp'] })).images).toMatchObject({
+        deleteMany: { id: { in: ['i1'] } },
+        update: [{ where: { id: 'i2' }, data: { order: 0 } }],
+        create: [{ url: '/uploads/listings/n.webp', order: 1 }],
+      });
+      expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    });
+
+    it('sin lista de fotos no las toca, y no admite más del máximo', async () => {
+      expect(await edit().run({ price: 5 })).toEqual({ price: 5 });
+      await expect(edit().run({ imageUrls: ['1', '2', '3', '4'] })).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('con revisión previa vuelve a revisarse si cambia el contenido, no el precio', async () => {
+      expect((await edit(false).run({ title: 'Otro' })).status).toBe('PENDING_APPROVAL');
+      expect((await edit(false).run({ imageUrls: ['https://x/nueva.jpg'], status: 'ACTIVE' })).status).toBe('PENDING_APPROVAL');
+      expect((await edit(false).run({ title: 'Gol', price: 5, imageUrls: ['https://x/b.jpg'] })).status).toBeUndefined();
+      expect((await edit(false).run({ title: 'Otro' }, 'admin', 'ADMIN')).status).toBeUndefined();
+      expect((await edit(true).run({ title: 'Otro' })).status).toBeUndefined();
+    });
+
+    it('solo comprueba el barrio si cambia y no deja editar lo ajeno', async () => {
+      const { run, cities } = edit();
+      await run({ neighborhood: 'Centro' });
+      expect(cities.assertNeighborhood).not.toHaveBeenCalled();
+      await expect(edit().run({ title: 'x' }, 'otro')).rejects.toThrow('permisos');
+    });
+  });
 });

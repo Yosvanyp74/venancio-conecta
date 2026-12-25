@@ -129,6 +129,14 @@ export class AlertsService {
     });
     // Una persona recibe un solo aviso aunque coincidan varias de sus alertas.
     const byUser = new Map(alerts.filter(matches).map((a) => [a.userId, a]));
+    if (byUser.size === 0) return;
+    // Un anuncio editado se aprueba otra vez: a quien ya se le avisó, no se le repite.
+    const [[key, value]] = Object.entries(item.data);
+    const told = await this.prisma.notification.findMany({
+      where: { type: 'ALERT_MATCH', userId: { in: [...byUser.keys()] }, data: { path: [key], equals: value } },
+      select: { userId: true },
+    });
+    for (const { userId } of told) byUser.delete(userId);
     for (const lang of ['es', 'pt'] as const) {
       const users = [...byUser.values()].filter((a) => (a.user.language === 'es') === (lang === 'es')).map((a) => a.userId);
       if (users.length === 0) continue;

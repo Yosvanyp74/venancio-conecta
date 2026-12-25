@@ -1,28 +1,15 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import * as fs from 'fs/promises';
-import * as path from 'path';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { BusinessesService } from '../businesses/businesses.service';
 import { ACTIVE_STATUSES } from '../orders/order-status';
 import { OrdersService } from '../orders/orders.service';
 import { SubscriptionsService } from '../payments/subscriptions.service';
+import { removeUnusedFiles } from '../uploads/unused-files';
 
 /** Un pedido aceptado que lleva este tiempo sin moverse no impide eliminar la cuenta. */
 const STALE_ORDER_MS = 7 * 24 * 60 * 60 * 1000;
-const UPLOAD = /^\/uploads\/[a-z]+\/[\w.-]+$/;
-
-/** Columnas donde se guardan rutas de archivos subidos (las de tipo lista, aparte). */
-const FILE_COLUMNS: [table: string, column: string][] = [
-  ['users', 'avatar'], ['users', 'coverImage'], ['businesses', 'logo'], ['businesses', 'coverImage'],
-  ['business_images', 'url'], ['listing_images', 'url'], ['listing_images', 'thumbnail'], ['events', 'coverImage'],
-  ['coupons', 'image'], ['categories', 'image'], ['cities', 'logo'], ['banners', 'image'], ['messages', 'mediaUrl'],
-  ['job_applications', 'resumeUrl'], ['order_items', 'productImage'],
-];
-const FILE_LIST_COLUMNS: [table: string, column: string][] = [
-  ['products', 'images'], ['events', 'images'], ['reviews', 'images'], ['reports', 'screenshots'],
-];
 
 /**
  * Elimina una cuenta: retira lo que publica y borra sus datos personales.
@@ -30,8 +17,6 @@ const FILE_LIST_COLUMNS: [table: string, column: string][] = [
  */
 @Injectable()
 export class AccountDeletionService {
-  private readonly logger = new Logger(AccountDeletionService.name);
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
@@ -62,7 +47,7 @@ export class AccountDeletionService {
     await this.erase(user, businessIds);
     await this.redis.del(`user:${userId}:profile`);
     await this.redis.del(`refresh_token:${userId}`);
-    await this.removeFiles(files);
+    await removeUnusedFiles(this.prisma, files);
 
     return { message: 'Cuenta eliminada correctamente' };
   }
@@ -155,31 +140,5 @@ export class AccountDeletionService {
         },
       });
     });
-  }
-
-  /** Borra los archivos que ya nadie usa. Un fallo aquí no deshace la eliminación. */
-  private async removeFiles(files: (string | null)[]) {
-    for (const file of new Set(files)) {
-      if (!file || !UPLOAD.test(file)) continue;
-      try {
-        // La ruta la pudo escribir el usuario: si otra persona usa ese archivo, no se toca.
-        if (await this.isInUse(file)) continue;
-        await fs.rm(path.join(process.cwd(), file), { force: true });
-      } catch (error) {
-        this.logger.error(`No se pudo borrar ${file}`, (error as Error).stack);
-      }
-    }
-  }
-
-  private async isInUse(file: string): Promise<boolean> {
-    const like = `%${file}%`;
-    const checks = [
-      ...FILE_COLUMNS.map(([t, c]) => Prisma.sql`SELECT 1 FROM ${Prisma.raw(`"${t}"`)} WHERE ${Prisma.raw(`"${c}"`)} LIKE ${like}`),
-      ...FILE_LIST_COLUMNS.map(
-        ([t, c]) => Prisma.sql`SELECT 1 FROM ${Prisma.raw(`"${t}"`)} WHERE array_to_string(${Prisma.raw(`"${c}"`)}, ' ') LIKE ${like}`,
-      ),
-    ];
-    const rows = await this.prisma.$queryRaw<unknown[]>`SELECT 1 FROM (${Prisma.join(checks, ' UNION ALL ')}) AS uses LIMIT 1`;
-    return rows.length > 0;
   }
 }

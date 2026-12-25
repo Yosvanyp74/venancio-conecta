@@ -27,6 +27,7 @@ const alert = (over: object) => ({
 
 function setup(alerts: object[] = []) {
   const prisma: any = {
+    notification: { findMany: jest.fn().mockResolvedValue([]) },
     savedAlert: { findMany: jest.fn().mockResolvedValue(alerts), create: jest.fn().mockImplementation(({ data }) => data) },
     job: { findUnique: jest.fn() },
     listing: { findUnique: jest.fn() },
@@ -63,6 +64,14 @@ describe('AlertsService', () => {
     await service.notifyNewListing('l1');
     expect(notifications.createBulk).toHaveBeenCalledTimes(1);
     expect(notifications.createBulk.mock.calls[0][0]).toEqual(['si']);
+  });
+
+  it('no repite el aviso de un anuncio que se editó y se aprobó otra vez', async () => {
+    const { service, prisma, notifications } = setup([alert({ userId: 'ya' }), alert({ userId: 'nuevo' })]);
+    prisma.notification.findMany.mockResolvedValue([{ userId: 'ya' }]);
+    prisma.listing.findUnique.mockResolvedValue({ status: 'ACTIVE', deletedAt: null, title: 'Gol', description: '', categoryId: 'c', category: {}, price: '1', userId: 'x', cityId: 'c1' });
+    await service.notifyNewListing('l1');
+    expect(notifications.createBulk.mock.calls.map(([users]) => users)).toEqual([['nuevo']]);
   });
 
   it('lo pendiente de aprobar no avisa y un fallo no tumba la publicación', async () => {

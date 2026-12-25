@@ -103,3 +103,12 @@ export interface CreateListingRequest {
   tags?: string[];
   images?: string[];
 }
+
+/** `imageUrls`: todas las fotos que quedan, en orden. `null` vacía el dato. */
+export type UpdateListingRequest = Partial<Omit<CreateListingRequest, 'city' | 'state' | 'neighborhood' | 'condition' | 'images'>> & {
+  city?: string | null;
+  state?: string | null;
+  neighborhood?: string | null;
+  condition?: string | null;
+  imageUrls?: string[];
+};

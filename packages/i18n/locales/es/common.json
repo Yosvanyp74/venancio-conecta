@@ -976,5 +976,13 @@
       "bedrooms_one": "{{value}} habitación",
       "bedrooms_other": "{{value}} habitaciones"
     }
+  },
+  "editListing": {
+    "title": "Editar publicación",
+    "saved": "Cambios guardados",
+    "inReview": "Vamos a revisar los cambios. La publicación volverá a verse cuando la aprobemos.",
+    "failed": "No se pudieron guardar los cambios.",
+    "notFound": "Esta publicación no existe o no es tuya.",
+    "badPrice": "Escribe un precio válido, por ejemplo 1500 o 1500,50."
   }
 }

@@ -172,12 +172,12 @@ export class UpdateListingDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  city?: string;
+  city?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  state?: string;
+  state?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -194,7 +194,7 @@ export class UpdateListingDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  condition?: string;
+  condition?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -213,6 +213,12 @@ export class UpdateListingDto {
   @IsArray()
   @IsString({ each: true })
   tags?: string[];
+
+  @ApiPropertyOptional({ description: 'Todas las fotos que quedan, en orden: las que no estén se quitan' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  imageUrls?: string[];
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'SOLD', 'INACTIVE'] })
   @IsOptional()
