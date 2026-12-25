@@ -17,6 +17,7 @@ interface AuthState {
   /** Olvida la sesión en este navegador, sin avisar al servidor. */
   clearSession: () => void;
   loadUser: () => Promise<void>;
+  setUser: (user: User) => void;
   clearError: () => void;
 }
 
@@ -90,6 +91,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ user: null, isAuthenticated: false, isLoading: false, isInitialized: true });
     }
   },
+
+  setUser: (user) => set({ user }),
 
   clearError: () => set({ error: null }),
 }));

@@ -30,7 +30,15 @@ export const authApi = {
     await apiClient.post('/auth/forgot-password', { email });
   },
 
-  resetPassword: async (token: string, password: string): Promise<void> => {
-    await apiClient.post('/auth/reset-password', { token, password });
+  resetPassword: async (email: string, code: string, newPassword: string): Promise<void> => {
+    await apiClient.post('/auth/reset-password', { email, code, newPassword });
+  },
+
+  verifyEmail: async (code: string): Promise<void> => {
+    await apiClient.post('/auth/verify-email', { code });
+  },
+
+  resendVerification: async (): Promise<void> => {
+    await apiClient.post('/auth/resend-verification');
   },
 };

@@ -40,7 +40,8 @@ export default function RegisterPage() {
         phone: data.phone || undefined,
         inviteToken,
       });
-      router.push('/');
+      const pending = (useAuthStore.getState().user?.emailVerification ?? 'none') !== 'none';
+      router.push(pending ? '/verify-email' : '/');
     } catch {
       // error handled in store
     }

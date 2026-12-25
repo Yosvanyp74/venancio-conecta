@@ -37,6 +37,13 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+      {user.emailVerification && user.emailVerification !== 'none' && (
+        <Link href="/verify-email" className="mb-4 flex items-center gap-3 rounded-xl bg-accent-50 p-4 text-sm font-medium text-accent-800 hover:bg-accent-100">
+          <Mail className="h-5 w-5" />
+          <span className="flex-1">{t('mobile.verifyEmail.title')}</span>
+          <ChevronRight className="h-4 w-4" />
+        </Link>
+      )}
       {/* Profile Card */}
       <div className="rounded-2xl bg-white p-6 shadow-sm">
         <div className="flex items-start justify-between">
