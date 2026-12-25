@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Pencil, Plus, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { usersApi } from '@/lib/api/users';
 import { useAuthStore } from '@/lib/store/authStore';
@@ -79,6 +79,14 @@ export default function MyListingsPage() {
             return (
               <div key={listing.id} className="space-y-2">
                 <ListingCard listing={listing} />
+                {listing.status !== 'ACTIVE' && (
+                  <p className="text-sm font-medium text-gray-600">{t(`mobile.enums.listingStatus.${listing.status}`)}</p>
+                )}
+                {listing.status !== 'SOLD' && (
+                  <Link href={`/listings/${listing.id}/edit`} className="btn-secondary w-full">
+                    <Pencil className="mr-1 h-4 w-4" /> {t('common.actions.edit')}
+                  </Link>
+                )}
                 {state !== 'ok' && (
                   <div className="rounded-lg bg-accent-50 p-3 text-sm text-accent-900">
                     <p>{state === 'expired' ? t('web.expiry.expired') : t('web.expiry.left', { count: days })}</p>

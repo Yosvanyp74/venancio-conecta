@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { Listing, ListingFieldsMap, PaginatedResponse, CreateListingRequest, VehicleCatalog, VehicleKind } from '@/types';
+import type { Listing, ListingFieldsMap, PaginatedResponse, CreateListingRequest, UpdateListingRequest, VehicleCatalog, VehicleKind } from '@/types';
 
 export const listingsApi = {
   getAll: async (params?: Record<string, string | number>): Promise<PaginatedResponse<Listing>> => {
@@ -27,7 +27,7 @@ export const listingsApi = {
     return res.data;
   },
 
-  update: async (id: string, data: Partial<CreateListingRequest>): Promise<Listing> => {
+  update: async (id: string, data: UpdateListingRequest): Promise<Listing> => {
     const res = await apiClient.patch(`/listings/${id}`, data);
     return res.data;
   },

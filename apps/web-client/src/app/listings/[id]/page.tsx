@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowLeft, Heart, Share2, MapPin, Clock, Eye, MessageCircle,
-  Phone, Tag, ChevronLeft, ChevronRight, Flag, User,
+  Phone, Tag, ChevronLeft, ChevronRight, Flag, User, Pencil,
 } from 'lucide-react';
 import { listingsApi } from '@/lib/api/listings';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -235,6 +235,12 @@ export default function ListingDetailPage() {
             )}
 
             <div className="mt-6 space-y-3">
+              {user?.id === listing.userId && listing.status !== 'SOLD' && (
+                <Link href={`/listings/${listing.id}/edit`} className="btn-primary flex w-full items-center justify-center gap-2">
+                  <Pencil className="h-4 w-4" />
+                  {t('common.actions.edit')}
+                </Link>
+              )}
               {(user?.id !== listing.userId || isFavorited) && (
                 <button
                   onClick={handleFavorite}
