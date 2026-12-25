@@ -20,11 +20,14 @@ export const authApi = {
   forgotPassword: (email: string) =>
     apiClient.post('/auth/forgot-password', { email }).then((r) => r.data),
 
-  resetPassword: (token: string, newPassword: string) =>
-    apiClient.post('/auth/reset-password', { token, newPassword }).then((r) => r.data),
+  resetPassword: (email: string, code: string, newPassword: string) =>
+    apiClient.post('/auth/reset-password', { email, code, newPassword }).then((r) => r.data),
 
-  verifyEmail: (token: string) =>
-    apiClient.post('/auth/verify-email', { token }).then((r) => r.data),
+  verifyEmail: (code: string) =>
+    apiClient.post('/auth/verify-email', { code }).then((r) => r.data),
+
+  resendVerification: () =>
+    apiClient.post('/auth/resend-verification').then((r) => r.data),
 
   verifyPhone: (phone: string, code: string) =>
     apiClient.post('/auth/verify-phone', { phone, code }).then((r) => r.data),

@@ -69,6 +69,7 @@ export type MessagesStackParamList = {
 export type ProfileStackParamList = {
   Profile: undefined;
   EditProfile: undefined;
+  VerifyEmail: undefined;
   MyListings: undefined;
   MyDayJobs: undefined;
   DayJobForm: { id: string } | undefined;

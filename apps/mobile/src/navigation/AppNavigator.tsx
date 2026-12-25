@@ -75,8 +75,14 @@ import MerchantPlanScreen from '@/screens/merchant/MerchantPlanScreen';
 import MerchantAdsScreen from '@/screens/merchant/MerchantAdsScreen';
 import MerchantBannerFormScreen from '@/screens/merchant/MerchantBannerFormScreen';
 import PaymentScreen from '@/screens/payments/PaymentScreen';
+import VerifyEmailScreen, { withVerifiedEmail } from '@/screens/profile/VerifyEmailScreen';
 import PlansScreen from '@/screens/profile/PlansScreen';
 import MerchantSettingsScreen from '@/screens/merchant/MerchantSettingsScreen';
+
+// Publicar pide el correo confirmado (fuera de los componentes: si se crearan al pintar, se reiniciarían)
+const CreateListing = withVerifiedEmail(CreateListingScreen);
+const DayJobForm = withVerifiedEmail(DayJobFormScreen);
+const CreateBusiness = withVerifiedEmail(CreateBusinessScreen);
 
 // ============================================
 // Home Stack
@@ -136,7 +142,7 @@ const CreateStack = createStackNavigator<CreateStackParamList>();
 
 const CreateStackNavigator: React.FC = () => (
   <CreateStack.Navigator screenOptions={{ headerShown: false }}>
-    <CreateStack.Screen name="CreateListing" component={CreateListingScreen} />
+    <CreateStack.Screen name="CreateListing" component={CreateListing} />
   </CreateStack.Navigator>
 );
 
@@ -161,9 +167,10 @@ const ProfileStackNavigator: React.FC = () => (
   <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
     <ProfileStack.Screen name="Profile" component={ProfileScreen} />
     <ProfileStack.Screen name="EditProfile" component={EditProfileScreen} />
+    <ProfileStack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
     <ProfileStack.Screen name="MyListings" component={MyListingsScreen} />
     <ProfileStack.Screen name="MyDayJobs" component={MyDayJobsScreen} />
-    <ProfileStack.Screen name="DayJobForm" component={DayJobFormScreen} />
+    <ProfileStack.Screen name="DayJobForm" component={DayJobForm} />
     <ProfileStack.Screen name="DayJobApplicants" component={DayJobApplicantsScreen} />
     <ProfileStack.Screen name="JobDetail" component={JobDetailScreen as any} />
     <ProfileStack.Screen name="ListingDetail" component={ListingDetailScreen as any} />
@@ -175,8 +182,8 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="Settings" component={SettingsScreen} />
     <ProfileStack.Screen name="Legal" component={LegalScreen} />
     <ProfileStack.Screen name="Notifications" component={NotificationsScreen} />
-    <ProfileStack.Screen name="CreateListing" component={CreateListingScreen} />
-    <ProfileStack.Screen name="CreateBusiness" component={CreateBusinessScreen} />
+    <ProfileStack.Screen name="CreateListing" component={CreateListing} />
+    <ProfileStack.Screen name="CreateBusiness" component={CreateBusiness} />
     <ProfileStack.Screen name="Plans" component={PlansScreen} />
     <ProfileStack.Screen name="Payment" component={PaymentScreen} />
     <ProfileStack.Screen name="MyOrders" component={MyOrdersScreen} />

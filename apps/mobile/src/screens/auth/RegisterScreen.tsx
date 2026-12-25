@@ -21,6 +21,7 @@ import { useAuthStore } from '@/store/authStore';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import { useTranslation } from 'react-i18next';
+import { makePasswordSchema } from '@/utils/emailCode';
 import type { AuthStackParamList } from '@/types';
 
 type RegisterNav = StackNavigationProp<AuthStackParamList, 'Register'>;
@@ -32,7 +33,7 @@ const makeRegisterSchema = (t: (key: string) => string) =>
       lastName: z.string().min(2, t('mobile.validation.min2')),
       email: z.string().email(t('mobile.validation.emailInvalid')),
       phone: z.string().optional(),
-      password: z.string().min(8, t('mobile.validation.min8')),
+      password: makePasswordSchema(t),
       confirmPassword: z.string().min(8, t('mobile.validation.min8')),
     })
     .refine((data) => data.password === data.confirmPassword, {

@@ -110,6 +110,14 @@ function ProfileScreen() {
         {user?.bio ? <Text style={styles.bio}>{user.bio}</Text> : null}
       </View>
 
+      {user?.emailVerification && user.emailVerification !== 'none' && (
+        <TouchableOpacity style={styles.verifyCard} onPress={() => navigation.navigate('VerifyEmail')} accessibilityRole="button">
+          <Ionicons name="mail-unread-outline" size={20} color={colors.secondaryDark} />
+          <Text style={styles.verifyText}>{t('mobile.verifyEmail.title')}</Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.secondaryDark} />
+        </TouchableOpacity>
+      )}
+
       {/* Stats */}
       <View style={styles.statsRow}>
         <View style={styles.statItem}>
@@ -203,6 +211,18 @@ const styles = StyleSheet.create({
     ...typography.h2,
     color: colors.white,
   },
+  verifyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 48,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderRadius: 12,
+    backgroundColor: colors.warningLight,
+  },
+  verifyText: { ...typography.body, flex: 1, fontWeight: '600', color: colors.secondaryDark },
   infoContainer: {
     alignItems: 'center',
     marginTop: 50,
