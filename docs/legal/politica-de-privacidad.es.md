@@ -1,12 +1,12 @@
 > **BORRADOR — requiere revisión jurídica antes de publicarse.** Los puntos `[[ ]]` deben completarse.
 > Texto de referencia en español; la versión principal para Brasil es la portuguesa (`politica-de-privacidade.pt.md`).
 
-# Política de Privacidad — Venancio Conecta
+# Política de Privacidad — Pertora
 
 **Última actualización:** [[fecha]]
 
 ## 1. Quiénes somos
-Venancio Conecta ("Plataforma") es operada por [[razón social]], CNPJ [[CNPJ]], con domicilio en [[dirección]] ("nosotros"), como **responsable** del tratamiento de los datos personales según la Ley General de Protección de Datos de Brasil (LGPD, Ley 13.709/2018).
+Pertora ("Plataforma") es operada por [[razón social]], CNPJ [[CNPJ]], con domicilio en [[dirección]] ("nosotros"), como **responsable** del tratamiento de los datos personales según la Ley General de Protección de Datos de Brasil (LGPD, Ley 13.709/2018).
 Canal del encargado (DPO): [[correo del encargado]].
 
 ## 2. Qué datos recopilamos

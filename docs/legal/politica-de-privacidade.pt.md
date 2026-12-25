@@ -1,11 +1,11 @@
 > **RASCUNHO — requer revisão jurídica antes de publicar.** Itens `[[ ]]` precisam ser preenchidos.
 
-# Política de Privacidade — Venancio Conecta
+# Política de Privacidade — Pertora
 
 **Última atualização:** [[data]]
 
 ## 1. Quem somos
-O Venancio Conecta ("Plataforma") é operado por [[razão social]], CNPJ [[CNPJ]], com sede em [[endereço]] ("nós"), na qualidade de **controlador** dos dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).
+A Pertora ("Plataforma") é operada por [[razão social]], CNPJ [[CNPJ]], com sede em [[endereço]] ("nós"), na qualidade de **controlador** dos dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).
 Canal do encarregado (DPO): [[e-mail do encarregado]].
 
 ## 2. Quais dados coletamos

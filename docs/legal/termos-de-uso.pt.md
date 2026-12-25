@@ -1,11 +1,11 @@
 > **RASCUNHO — requer revisão jurídica antes de publicar.** Itens `[[ ]]` precisam ser preenchidos.
 
-# Termos de Uso — Venancio Conecta
+# Termos de Uso — Pertora
 
 **Última atualização:** [[data]]
 
 ## 1. Aceitação
-Ao criar uma conta ou usar o Venancio Conecta ("Plataforma"), operado por [[razão social]], CNPJ [[CNPJ]], você concorda com estes Termos e com a Política de Privacidade. Se não concordar, não use a Plataforma.
+Ao criar uma conta ou usar a Pertora ("Plataforma"), operada por [[razão social]], CNPJ [[CNPJ]], você concorda com estes Termos e com a Política de Privacidade. Se não concordar, não use a Plataforma.
 
 ## 2. O que é a Plataforma
 Um ambiente digital local que reúne anúncios de compra e venda, diretório de negócios, vagas de emprego, eventos, cupons e mensagens entre usuários. **Somos intermediários:** não vendemos os produtos, não contratamos os serviços anunciados nem somos parte nas negociações entre usuários.

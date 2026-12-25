@@ -1,12 +1,12 @@
 > **BORRADOR — requiere revisión jurídica antes de publicarse.** Los puntos `[[ ]]` deben completarse.
 > Texto de referencia en español; la versión principal para Brasil es la portuguesa (`termos-de-uso.pt.md`).
 
-# Términos de Uso — Venancio Conecta
+# Términos de Uso — Pertora
 
 **Última actualización:** [[fecha]]
 
 ## 1. Aceptación
-Al crear una cuenta o usar Venancio Conecta ("Plataforma"), operada por [[razón social]], CNPJ [[CNPJ]], aceptas estos Términos y la Política de Privacidad. Si no estás de acuerdo, no uses la Plataforma.
+Al crear una cuenta o usar Pertora ("Plataforma"), operada por [[razón social]], CNPJ [[CNPJ]], aceptas estos Términos y la Política de Privacidad. Si no estás de acuerdo, no uses la Plataforma.
 
 ## 2. Qué es la Plataforma
 Un espacio digital local que reúne anuncios de compra y venta, directorio de negocios, empleos, eventos, cupones y mensajes entre usuarios. **Somos intermediarios:** no vendemos los productos, no contratamos los servicios anunciados ni somos parte de las negociaciones entre usuarios.

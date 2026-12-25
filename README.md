@@ -1,4 +1,4 @@
-# Venancio Conecta — Super App Local
+# Pertora — Super App Local
 
 Super App para ciudad local que centraliza marketplace, directorio de negocios, bolsa de trabajo, eventos comunitarios, cupones, chat en tiempo real y más.
 

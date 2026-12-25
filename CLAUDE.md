@@ -1,4 +1,4 @@
-# Venancio Conecta
+# Pertora
 
 Super app para una ciudad local: marketplace, directorio de negocios, bolsa de trabajo, eventos, cupones, chat en tiempo real y notificaciones. Proyecto en español; la UI soporta i18n.
 
@@ -123,6 +123,8 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 - `WelcomeScreen` sale una vez (AsyncStorage `welcomeSeen`) y no a quien ya tenía sesión.
 
 ## Identidad visual
+
+La marca es **Pertora** (`brand.name` en `packages/brand/tokens.js`; el backend, `APP_NAME` en `common/constants`), femenino en portugués («a Pertora»). La ciudad va aparte y sale de la configuración: «Pertora · Venâncio Aires». Conservan el nombre anterior, a propósito, la carpeta, el repositorio, el `slug` de Expo (de él dependen los push), la base de datos, el bucket y los correos del seed.
 
 Fuente única de color en `packages/brand/tokens.js`: **Erva** (verde yerba mate, primario), **Cuia** (ámbar, acento) y neutros cálidos (`neutral`: crema → carbón). Los consumen `apps/mobile/src/theme`, `apps/web-client/tailwind.config.js` y `apps/web-admin/tailwind.config.js` (donde `primary`, `accent` y `gray` apuntan a estos tokens). Para cambiar la paleta se edita solo ese archivo. No usar colores crudos de Tailwind (`blue-*`, `purple-*`) ni hex sueltos, salvo los de marcas sociales.
 
