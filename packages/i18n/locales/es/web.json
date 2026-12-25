@@ -148,7 +148,7 @@
   "auth": {
     "loginFailed": "No se pudo iniciar sesión",
     "registerFailed": "No se pudo completar el registro",
-    "inviteBanner": "Fuiste invitado al equipo de Venancio Conecta. Completa tu registro con este email."
+    "inviteBanner": "Fuiste invitado al equipo de Pertora. Completa tu registro con este email."
   },
   "admin": {
     "errors": {

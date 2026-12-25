@@ -148,7 +148,7 @@
   "auth": {
     "loginFailed": "Não foi possível entrar",
     "registerFailed": "Não foi possível concluir o cadastro",
-    "inviteBanner": "Você foi convidado para a equipe do Venancio Conecta. Conclua seu cadastro com este e-mail."
+    "inviteBanner": "Você foi convidado para a equipe da Pertora. Conclua seu cadastro com este e-mail."
   },
   "admin": {
     "errors": {
@@ -417,8 +417,8 @@
     "registerBusiness": "Cadastrar negócio"
   },
   "pages": {
-    "aboutTitle": "Sobre o {{name}}",
-    "aboutBody": "O {{name}} reúne em um só lugar o comércio, as vagas, os eventos e os cupons de {{city}}, para que a comunidade local se encontre e os negócios da cidade alcancem mais gente.",
+    "aboutTitle": "Sobre a {{name}}",
+    "aboutBody": "A {{name}} reúne em um só lugar o comércio, as vagas, os eventos e os cupons de {{city}}, para que a comunidade local se encontre e os negócios da cidade alcancem mais gente.",
     "contactTitle": "Contato",
     "contactIntro": "Dúvidas, sugestões ou problemas com a sua conta? Fale com a gente.",
     "contactEmail": "E-mail",
@@ -449,7 +449,7 @@
     "interestSent": "Interesse enviado"
   },
   "deleteAccount": {
-    "intro": "Aqui você pode excluir sua conta do {{name}}. Também é possível fazer isso no app, em Configurações.",
+    "intro": "Aqui você pode excluir sua conta da {{name}}. Também é possível fazer isso no app, em Configurações.",
     "removedTitle": "O que é apagado",
     "removed": "Seu e-mail, telefone, endereço, fotos e demais dados pessoais. Também seus anúncios, trabalhos por dia, candidaturas, favoritos e alertas. Se você tiver um negócio, ele deixa de aparecer, com seus produtos, cupons, vagas e eventos.",
     "keptTitle": "O que é mantido",

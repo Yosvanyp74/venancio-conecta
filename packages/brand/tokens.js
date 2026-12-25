@@ -1,4 +1,4 @@
-// Identidad visual de Venancio Conecta. Fuente única de color para mobile, web-client y web-admin.
+// Identidad visual de Pertora. Fuente única de color para mobile, web-client y web-admin.
 // "Erva" (verde de la yerba mate) es el primario; "Cuia" (ámbar) el acento; neutros cálidos.
 
 const erva = {
@@ -56,8 +56,7 @@ const semantic = {
 };
 
 const brand = {
-  name: 'Venancio Conecta',
-  tagline: 'Conecta',
+  name: 'Pertora',
   defaultCity: 'Venâncio Aires',
   defaultState: 'RS',
   // Centro de la ciudad por defecto (se usa si el usuario no comparte su ubicación).

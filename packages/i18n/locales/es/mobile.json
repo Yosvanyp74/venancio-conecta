@@ -1,6 +1,6 @@
 {
   "login": {
-    "title": "Venancio Conecta",
+    "title": "Pertora",
     "subtitle": "Tu ciudad, conectada",
     "submit": "Iniciar sesión",
     "failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
@@ -28,7 +28,7 @@
   },
   "register": {
     "title": "Crear cuenta",
-    "subtitle": "Únete a Venancio Conecta",
+    "subtitle": "Únete a Pertora",
     "firstName": "Nombre",
     "lastName": "Apellido",
     "phone": "Teléfono (opcional)",
@@ -231,7 +231,7 @@
     "emptyFiltered": "No se encontraron publicaciones con los filtros seleccionados"
   },
   "search": {
-    "placeholder": "Buscar en Venancio Conecta...",
+    "placeholder": "Buscar en Pertora...",
     "tabAll": "Todo",
     "tabListings": "Productos",
     "tabServices": "Servicios",

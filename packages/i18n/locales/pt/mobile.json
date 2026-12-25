@@ -1,6 +1,6 @@
 {
   "login": {
-    "title": "Venancio Conecta",
+    "title": "Pertora",
     "subtitle": "Sua cidade, conectada",
     "submit": "Entrar",
     "failed": "Não foi possível entrar. Tente novamente.",
@@ -28,7 +28,7 @@
   },
   "register": {
     "title": "Criar conta",
-    "subtitle": "Junte-se ao Venancio Conecta",
+    "subtitle": "Junte-se à Pertora",
     "firstName": "Nome",
     "lastName": "Sobrenome",
     "phone": "Telefone (opcional)",
@@ -231,7 +231,7 @@
     "emptyFiltered": "Nenhum anúncio encontrado com os filtros selecionados"
   },
   "search": {
-    "placeholder": "Buscar no Venancio Conecta...",
+    "placeholder": "Buscar na Pertora...",
     "tabAll": "Tudo",
     "tabListings": "Produtos",
     "tabServices": "Serviços",

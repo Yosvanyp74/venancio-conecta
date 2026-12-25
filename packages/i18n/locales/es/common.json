@@ -1,5 +1,5 @@
 {
-  "appName": "Venancio Conecta",
+  "appName": "Pertora",
   "adminLabel": "Admin",
   "language": "Idioma",
   "actions": {
@@ -192,7 +192,7 @@
     "seeAllBusinesses": "Ver todos",
     "upcomingEvents": "Próximos Eventos",
     "ctaTitle": "¿Tienes un negocio?",
-    "ctaSubtitle": "Únete a Venancio Conecta y llega a miles de clientes en tu comunidad",
+    "ctaSubtitle": "Únete a Pertora y llega a miles de clientes en tu comunidad",
     "ctaPrimary": "Registra tu negocio",
     "ctaSecondary": "Publica gratis"
   },

@@ -15,7 +15,6 @@ export const semantic: {
 };
 export const brand: {
   name: string;
-  tagline: string;
   defaultCity: string;
   defaultState: string;
   defaultCoords: { latitude: number; longitude: number };
