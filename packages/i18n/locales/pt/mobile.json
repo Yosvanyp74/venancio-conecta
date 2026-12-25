@@ -438,13 +438,15 @@
       "SCAM": "Parece um golpe",
       "MISLEADING": "A informação é falsa",
       "INAPPROPRIATE": "É ofensivo ou ilegal",
-      "SPAM": "É propaganda ou está repetida",
+      "SPAM": "É propaganda ou conteúdo repetido",
       "OTHER": "É por outro motivo"
     },
     "comment": "Conte mais (opcional)",
     "sentTitle": "Obrigado por avisar",
     "sent": "Nossa equipe vai analisar.",
-    "failed": "Não foi possível enviar a denúncia."
+    "failed": "Não foi possível enviar a denúncia.",
+    "listingTitle": "O que há de errado com este anúncio?",
+    "already": "Você já denunciou isto. Nossa equipe está analisando."
   },
   "createListing": {
     "validation": {

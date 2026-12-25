@@ -162,7 +162,7 @@
     "share": "Compartilhar",
     "seller": "Vendedor",
     "sendMessage": "Enviar mensagem",
-    "report": "Denunciar publicação"
+    "report": "Denunciar anúncio"
   },
   "businessCard": {
     "verified": "Verificado"
@@ -443,7 +443,10 @@
       "resolvePrompt": "Informe a resolução para este relatório:",
       "dismissPrompt": "Informe o motivo para descartar este relatório:",
       "deleteJob": "Excluir vaga",
-      "deleteJobConfirm": "Excluir \"{{title}}\"? Será apagada com as candidaturas e esta denúncia. Não é possível desfazer."
+      "deleteJobConfirm": "Excluir \"{{title}}\"? Será apagada com as candidaturas e esta denúncia. Não é possível desfazer.",
+      "deleteListing": "Excluir anúncio",
+      "deleteListingConfirm": "Excluir \"{{title}}\"? Será apagado com as fotos e a denúncia ficará resolvida. Não é possível desfazer.",
+      "listingDeleted": "já excluído"
     },
     "categories": {
       "title": "Categorias",

@@ -361,15 +361,23 @@ export class ListingsService {
     });
   }
 
-  /** Borrado lógico, con sus fotos. Si hay una denuncia sin resolver, las fotos se quedan para quien la revise. */
+  /** Borrado lógico, con sus fotos. Si hay una denuncia sin resolver, las fotos se quedan para quien la revise; si borra el equipo, la denuncia queda resuelta. */
   async remove(id: string, userId: string, userRole: string) {
     const listing = await this.prisma.listing.findUnique({ where: { id, deletedAt: null }, include: { images: true } });
     if (!listing) throw new NotFoundException('Publicación no encontrada');
-    if (listing.userId !== userId && userRole !== 'ADMIN') {
+    const own = listing.userId === userId;
+    if (!own && !['ADMIN', 'MODERATOR'].includes(userRole)) {
       throw new ForbiddenException('No tienes permisos para eliminar esta publicación');
     }
 
-    const reported = await this.prisma.report.count({ where: { listingId: id, status: { in: ['PENDING', 'UNDER_REVIEW'] } } });
+    const open: Prisma.ReportWhereInput = { listingId: id, status: { in: ['PENDING', 'UNDER_REVIEW'] } };
+    if (!own) {
+      await this.prisma.report.updateMany({
+        where: open,
+        data: { status: 'RESOLVED', resolution: 'Anúncio excluído', resolvedBy: userId, resolvedAt: new Date() },
+      });
+    }
+    const reported = await this.prisma.report.count({ where: open });
     await this.prisma.listing.update({
       where: { id },
       data: { deletedAt: new Date(), ...(reported ? {} : { images: { deleteMany: {} } }) },

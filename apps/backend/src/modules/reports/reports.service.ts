@@ -2,9 +2,10 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { removeUnusedFiles } from '../uploads/unused-files';
 import { CreateReportDto, ResolveReportDto } from './dto';
 import { DEFAULT_PAGE, DEFAULT_LIMIT } from '../../common/constants';
 
@@ -33,6 +34,12 @@ export class ReportsService {
       }
     }
 
+    if (dto.listingId) {
+      const listing = await this.prisma.listing.findUnique({ where: { id: dto.listingId, deletedAt: null }, select: { userId: true } });
+      if (!listing) throw new NotFoundException('Publicación no encontrada');
+      if (listing.userId === reporterId) throw new BadRequestException('No puedes reportarte a ti mismo');
+    }
+
     // Check for duplicate reports
     const existingReport = await this.prisma.report.findFirst({
       where: {
@@ -49,7 +56,7 @@ export class ReportsService {
     });
 
     if (existingReport) {
-      throw new BadRequestException('Ya has reportado este contenido');
+      throw new ConflictException('Ya has reportado este contenido');
     }
 
     return this.prisma.report.create({
@@ -92,7 +99,7 @@ export class ReportsService {
           reporter: {
             select: { id: true, firstName: true, lastName: true, email: true },
           },
-          listing: { select: { id: true, title: true } },
+          listing: { select: { id: true, title: true, deletedAt: true } },
           job: { select: { id: true, title: true } },
           reportedUser: { select: { id: true, firstName: true, lastName: true, email: true } },
         },
@@ -137,7 +144,7 @@ export class ReportsService {
       throw new BadRequestException('Este reporte ya fue resuelto');
     }
 
-    return this.prisma.report.update({
+    const resolved = await this.prisma.report.update({
       where: { id },
       data: {
         status: 'RESOLVED' as any,
@@ -151,13 +158,15 @@ export class ReportsService {
         },
       },
     });
+    await this.dropPhotosOfDeleted(report.listingId);
+    return resolved;
   }
 
   async dismiss(id: string, adminId: string) {
     const report = await this.prisma.report.findUnique({ where: { id } });
     if (!report) throw new NotFoundException('Reporte no encontrado');
 
-    return this.prisma.report.update({
+    const dismissed = await this.prisma.report.update({
       where: { id },
       data: {
         status: 'DISMISSED' as any,
@@ -165,6 +174,20 @@ export class ReportsService {
         resolvedAt: new Date(),
       } as any,
     });
+    await this.dropPhotosOfDeleted(report.listingId);
+    return dismissed;
+  }
+
+  /** Las fotos de un anuncio borrado con denuncias abiertas se guardaron para revisarlas: al cerrar la última, se quitan. */
+  private async dropPhotosOfDeleted(listingId: string | null) {
+    if (!listingId) return;
+    const listing = await this.prisma.listing.findFirst({
+      where: { id: listingId, deletedAt: { not: null }, reports: { none: { status: { in: ['PENDING', 'UNDER_REVIEW'] } } } },
+      select: { images: true },
+    });
+    if (!listing?.images.length) return;
+    await this.prisma.listingImage.deleteMany({ where: { listingId } });
+    await removeUnusedFiles(this.prisma, listing.images.flatMap((i) => [i.url, i.thumbnail]));
   }
 
   async getStats() {

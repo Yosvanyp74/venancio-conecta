@@ -58,6 +58,7 @@ export interface Report {
   messageId?: string | null;
   jobId?: string | null;
   job?: { id: string; title: string } | null;
+  listing?: { id: string; title: string; deletedAt?: string | null } | null;
   reporterId: string;
   reason: string;
   description?: string | null;
@@ -71,8 +72,11 @@ export interface Report {
   reporter?: Pick<User, 'id' | 'firstName' | 'lastName' | 'email'>;
 }
 
+/** Motivos que se ofrecen al denunciar, en este orden. */
+export const REPORT_REASONS = ['SCAM', 'MISLEADING', 'INAPPROPRIATE', 'SPAM', 'OTHER'] as const satisfies readonly ReportType[];
+
 export interface CreateReportRequest {
-  type: string;
+  type: ReportType;
   listingId?: string;
   userId?: string;
   businessId?: string;

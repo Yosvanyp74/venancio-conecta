@@ -444,7 +444,9 @@
     "comment": "Cuéntanos más (opcional)",
     "sentTitle": "Gracias por avisar",
     "sent": "Nuestro equipo lo va a revisar.",
-    "failed": "No se pudo enviar la denuncia."
+    "failed": "No se pudo enviar la denuncia.",
+    "listingTitle": "¿Qué pasa con esta publicación?",
+    "already": "Ya denunciaste esto. Nuestro equipo lo está revisando."
   },
   "createListing": {
     "validation": {

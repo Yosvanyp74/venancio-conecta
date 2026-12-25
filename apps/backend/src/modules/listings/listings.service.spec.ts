@@ -118,13 +118,13 @@ describe('Publicaciones', () => {
   });
 
   describe('borrar', () => {
-    const remove = async (reports: number, user = 'dueno') => {
+    const remove = async (reports: number, user = 'dueno', role = 'USER') => {
       const prisma: any = {
         listing: { findUnique: jest.fn().mockResolvedValue({ id: 'l1', userId: 'dueno', images: [{ url: '/uploads/listings/a.webp', thumbnail: null }] }), update: jest.fn() },
-        report: { count: jest.fn().mockResolvedValue(reports) },
+        report: { count: jest.fn().mockResolvedValue(reports), updateMany: jest.fn() },
         $queryRaw: jest.fn().mockResolvedValue([1]),
       };
-      await new ListingsService(prisma, {} as any, {} as any, {} as any, {} as any, {} as any).remove('l1', user, 'USER');
+      await new ListingsService(prisma, {} as any, {} as any, {} as any, {} as any, {} as any).remove('l1', user, role);
       return prisma;
     };
 
@@ -135,6 +135,12 @@ describe('Publicaciones', () => {
       const reported = await remove(1);
       expect(reported.listing.update.mock.calls[0][0].data).toEqual({ deletedAt: expect.any(Date) });
       expect(reported.$queryRaw).not.toHaveBeenCalled();
+    });
+
+    it('si lo borra el equipo, sus denuncias quedan resueltas', async () => {
+      const prisma = await remove(0, 'mod', 'MODERATOR');
+      expect(prisma.report.updateMany.mock.calls[0][0]).toMatchObject({ where: { listingId: 'l1' }, data: { status: 'RESOLVED', resolvedBy: 'mod' } });
+      expect((await remove(1)).report.updateMany).not.toHaveBeenCalled();
     });
 
     it('no deja borrar lo ajeno', async () => {
