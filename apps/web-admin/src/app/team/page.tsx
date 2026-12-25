@@ -34,7 +34,8 @@ export default function TeamPage() {
   const [team, setTeam] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [showInviteModal, setShowInviteModal] = useState(false);
-  const [actionMenuId, setActionMenuId] = useState<string | null>(null);
+  // Posición en la ventana: dentro de la tabla, que se desplaza, el menú saldría recortado.
+  const [menu, setMenu] = useState<{ id: string; top: number; right: number } | null>(null);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<'ADMIN' | 'MODERATOR'>('MODERATOR');
   const [inviting, setInviting] = useState(false);
@@ -45,6 +46,19 @@ export default function TeamPage() {
   useEffect(() => {
     fetchTeam();
   }, []);
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    window.addEventListener('click', close);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [menu]);
 
   const fetchTeam = async () => {
     setLoading(true);
@@ -72,7 +86,7 @@ export default function TeamPage() {
     } catch {
       toast(t('web.admin.team.roleFailed'));
     }
-    setActionMenuId(null);
+    setMenu(null);
   };
 
   const handleToggleStatus = async (userId: string, isActive: boolean) => {
@@ -89,7 +103,7 @@ export default function TeamPage() {
     } catch {
       toast(t('web.admin.team.statusFailed'));
     }
-    setActionMenuId(null);
+    setMenu(null);
   };
 
   const handleInvite = async () => {
@@ -216,107 +230,117 @@ export default function TeamPage() {
 
         {/* Team Table */}
         <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.member')}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.email')}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.role')}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.status')}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.registered')}</th>
-                <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.actions')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {team.map((member) => {
-                const isCurrentUser = currentUser?.id === member.id;
-                const roleBadge = ROLE_BADGES[member.role] || { labelKey: '', color: 'bg-gray-100 text-gray-700' };
-                return (
-                  <tr
-                    key={member.id}
-                    className={`hover:bg-gray-50 ${isCurrentUser ? 'bg-primary-50/40' : ''}`}
-                  >
-                    <td className="whitespace-nowrap px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        {member.avatar ? (
-                          <img src={member.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
-                        ) : (
-                          <div className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium text-white ${getAvatarColor(member.firstName + member.lastName)}`}>
-                            {getInitials(member.firstName, member.lastName)}
-                          </div>
-                        )}
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">
-                            {member.firstName} {member.lastName}
-                            {isCurrentUser && <span className="ml-2 text-xs text-primary-600">(Tú)</span>}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{member.email}</td>
-                    <td className="whitespace-nowrap px-6 py-4">
-                      <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${roleBadge.color}`}>
-                        {roleBadge.labelKey ? t(roleBadge.labelKey) : member.role}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4">
-                      {member.status === 'ACTIVE' ? (
-                        <span className="inline-flex items-center gap-1.5 text-sm text-green-600">
-                          <span className="h-2 w-2 rounded-full bg-green-500" />
-                          {t('web.admin.team.active')}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-sm text-red-600">
-                          <span className="h-2 w-2 rounded-full bg-red-500" />
-                          {t('web.admin.team.suspended')}
-                        </span>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                      {formatDate(member.createdAt)}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right">
-                      {!isCurrentUser && currentUser?.role === 'ADMIN' && (
-                        <div className="relative inline-block">
-                          <button
-                            onClick={() => setActionMenuId(actionMenuId === member.id ? null : member.id)}
-                            className="rounded p-1 hover:bg-gray-100"
-                            aria-label={t('web.admin.team.memberActions')}
-                            title={t('web.admin.team.memberActions')}
-                          >
-                            <MoreVertical className="h-4 w-4 text-gray-500" />
-                          </button>
-                          {actionMenuId === member.id && (
-                            <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
-                              <button
-                                onClick={() => handleChangeRole(member.id, member.role === 'ADMIN' ? 'MODERATOR' : 'ADMIN')}
-                                className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
-                              >
-                                {t('web.admin.team.changeTo', { role: member.role === 'ADMIN' ? t('web.admin.team.roleModerator') : t('web.admin.team.roleAdmin') })}
-                              </button>
-                              <button
-                                onClick={() => handleToggleStatus(member.id, member.status === 'ACTIVE')}
-                                className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
-                              >
-                                {member.status === 'ACTIVE' ? t('web.admin.team.suspend') : t('web.admin.team.activate')}
-                              </button>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-200 bg-gray-50">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.member')}</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.email')}</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.role')}</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.status')}</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.registered')}</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">{t('web.admin.team.actions')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {team.map((member) => {
+                  const isCurrentUser = currentUser?.id === member.id;
+                  const roleBadge = ROLE_BADGES[member.role] || { labelKey: '', color: 'bg-gray-100 text-gray-700' };
+                  return (
+                    <tr
+                      key={member.id}
+                      className={`hover:bg-gray-50 ${isCurrentUser ? 'bg-primary-50/40' : ''}`}
+                    >
+                      <td className="whitespace-nowrap px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          {member.avatar ? (
+                            <img src={member.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
+                          ) : (
+                            <div className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium text-white ${getAvatarColor(member.firstName + member.lastName)}`}>
+                              {getInitials(member.firstName, member.lastName)}
                             </div>
                           )}
+                          <div>
+                            <p className="text-sm font-medium text-gray-900">
+                              {member.firstName} {member.lastName}
+                              {isCurrentUser && <span className="ml-2 text-xs text-primary-600">(Tú)</span>}
+                            </p>
+                          </div>
                         </div>
-                      )}
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{member.email}</td>
+                      <td className="whitespace-nowrap px-6 py-4">
+                        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${roleBadge.color}`}>
+                          {roleBadge.labelKey ? t(roleBadge.labelKey) : member.role}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4">
+                        {member.status === 'ACTIVE' ? (
+                          <span className="inline-flex items-center gap-1.5 text-sm text-green-600">
+                            <span className="h-2 w-2 rounded-full bg-green-500" />
+                            {t('web.admin.team.active')}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-sm text-red-600">
+                            <span className="h-2 w-2 rounded-full bg-red-500" />
+                            {t('web.admin.team.suspended')}
+                          </span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                        {formatDate(member.createdAt)}
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-right">
+                        {!isCurrentUser && currentUser?.role === 'ADMIN' && (
+                          <div className="relative inline-block">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const box = e.currentTarget.getBoundingClientRect();
+                                setMenu(
+                                  menu?.id === member.id
+                                    ? null
+                                    : { id: member.id, top: Math.min(box.bottom + 4, window.innerHeight - 100), right: window.innerWidth - box.right },
+                                );
+                              }}
+                              className="rounded p-1 hover:bg-gray-100"
+                              aria-label={t('web.admin.team.memberActions')}
+                              title={t('web.admin.team.memberActions')}
+                            >
+                              <MoreVertical className="h-4 w-4 text-gray-500" />
+                            </button>
+                            {menu?.id === member.id && (
+                              <div style={{ top: menu.top, right: menu.right }} className="fixed z-50 w-48 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+                                <button
+                                  onClick={() => handleChangeRole(member.id, member.role === 'ADMIN' ? 'MODERATOR' : 'ADMIN')}
+                                  className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                                >
+                                  {t('web.admin.team.changeTo', { role: member.role === 'ADMIN' ? t('web.admin.team.roleModerator') : t('web.admin.team.roleAdmin') })}
+                                </button>
+                                <button
+                                  onClick={() => handleToggleStatus(member.id, member.status === 'ACTIVE')}
+                                  className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                                >
+                                  {member.status === 'ACTIVE' ? t('web.admin.team.suspend') : t('web.admin.team.activate')}
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {team.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-6 py-12 text-center text-sm text-gray-500">
+                      {t('web.admin.team.empty')}
                     </td>
                   </tr>
-                );
-              })}
-              {team.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-sm text-gray-500">
-                    {t('web.admin.team.empty')}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* Pending invitations */}

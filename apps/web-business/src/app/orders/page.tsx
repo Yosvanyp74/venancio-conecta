@@ -168,41 +168,43 @@ function OrdersContent() {
             <div className="card text-center text-sm text-gray-600">{t('marketplace.merchant.errors.load')}</div>
           ) : (
             <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-              <table className="min-w-full divide-y divide-gray-200 text-sm">
-                <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
-                  <tr>
-                    <th className="px-4 py-3">#</th>
-                    <th className="px-4 py-3">{t('marketplace.order.customer')}</th>
-                    <th className="px-4 py-3">{t('marketplace.order.placedAt')}</th>
-                    <th className="px-4 py-3">{t('marketplace.order.type')}</th>
-                    <th className="px-4 py-3">{t('marketplace.order.status')}</th>
-                    <th className="px-4 py-3 text-right">{t('marketplace.order.total')}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {history.data!.data.map((order) => (
-                    <tr key={order.id} className="cursor-pointer hover:bg-gray-50" onClick={() => setSelected(order)}>
-                      <td className="px-4 py-3 font-medium">#{order.number}</td>
-                      <td className="px-4 py-3">
-                        {order.user.firstName} {order.user.lastName}
-                      </td>
-                      <td className="px-4 py-3 text-gray-500">{formatDateTime(order.createdAt)}</td>
-                      <td className="px-4 py-3">{t(`marketplace.orderType.${order.type}`)}</td>
-                      <td className="px-4 py-3">
-                        <OrderStatusBadge status={order.status} />
-                      </td>
-                      <td className="px-4 py-3 text-right font-medium">{formatPrice(order.total)}</td>
-                    </tr>
-                  ))}
-                  {history.data!.data.length === 0 && (
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200 text-sm">
+                  <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
                     <tr>
-                      <td colSpan={6} className="px-4 py-10 text-center text-gray-500">
-                        {t('marketplace.merchant.orders.emptyHistory')}
-                      </td>
+                      <th className="px-4 py-3">#</th>
+                      <th className="px-4 py-3">{t('marketplace.order.customer')}</th>
+                      <th className="px-4 py-3">{t('marketplace.order.placedAt')}</th>
+                      <th className="px-4 py-3">{t('marketplace.order.type')}</th>
+                      <th className="px-4 py-3">{t('marketplace.order.status')}</th>
+                      <th className="px-4 py-3 text-right">{t('marketplace.order.total')}</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {history.data!.data.map((order) => (
+                      <tr key={order.id} className="cursor-pointer hover:bg-gray-50" onClick={() => setSelected(order)}>
+                        <td className="px-4 py-3 font-medium">#{order.number}</td>
+                        <td className="px-4 py-3">
+                          {order.user.firstName} {order.user.lastName}
+                        </td>
+                        <td className="px-4 py-3 text-gray-500">{formatDateTime(order.createdAt)}</td>
+                        <td className="px-4 py-3">{t(`marketplace.orderType.${order.type}`)}</td>
+                        <td className="px-4 py-3">
+                          <OrderStatusBadge status={order.status} />
+                        </td>
+                        <td className="px-4 py-3 text-right font-medium">{formatPrice(order.total)}</td>
+                      </tr>
+                    ))}
+                    {history.data!.data.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-10 text-center text-gray-500">
+                          {t('marketplace.merchant.orders.emptyHistory')}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
               {history.data!.meta.totalPages > 1 && (
                 <div className="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-4 py-2 text-sm">
                   <span>
