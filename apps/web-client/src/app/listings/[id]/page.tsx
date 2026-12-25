@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { listingsApi } from '@/lib/api/listings';
 import { OwnListingActions } from '@/components/listings/OwnListingActions';
+import { ReportDialog } from '@/components/common/ReportDialog';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatPrice, formatRelativeDate } from '@/lib/utils/format';
 import { useAuthStore } from '@/lib/store/authStore';
@@ -29,6 +30,7 @@ export default function ListingDetailPage() {
   const [listing, setListing] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const [isFavorited, setIsFavorited] = useState(false);
   const { t } = useTranslation();
@@ -311,12 +313,19 @@ export default function ListingDetailPage() {
           )}
 
           {/* Report */}
-          <button className="flex w-full items-center justify-center gap-2 text-sm text-gray-400 hover:text-red-500">
-            <Flag className="h-4 w-4" />
-            {t('common.listingDetail.report')}
-          </button>
+          {user?.id !== listing.userId && (
+            <button
+              type="button"
+              onClick={() => (user ? setReporting(true) : router.push(`/login?redirect=/listings/${listing.id}`))}
+              className="flex w-full items-center justify-center gap-2 py-2 text-sm text-gray-500 hover:text-red-600"
+            >
+              <Flag className="h-4 w-4" />
+              {t('common.listingDetail.report')}
+            </button>
+          )}
         </div>
       </div>
+      {reporting && <ReportDialog listingId={listing.id} onClose={() => setReporting(false)} />}
     </div>
   );
 }

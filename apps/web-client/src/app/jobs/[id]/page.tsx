@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   ArrowLeft, MapPin, Clock, Briefcase, DollarSign, Building2, Globe,
-  Share2, CheckCircle, MessageCircle,
+  Share2, CheckCircle, MessageCircle, Flag,
 } from 'lucide-react';
 import { jobsApi } from '@/lib/api/jobs';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -13,6 +13,7 @@ import { formatRelativeDate, formatDayRange, formatSalary } from '@/lib/utils/fo
 import { notifyError, notifyReason } from '@/lib/notify';
 import { sharePage } from '@/lib/share';
 import { useAuthStore } from '@/lib/store/authStore';
+import { ReportDialog } from '@/components/common/ReportDialog';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import type { Job } from '@/types';
@@ -30,6 +31,7 @@ export default function JobDetailPage() {
   const [message, setMessage] = useState('');
   const [applyLoading, setApplyLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [reporting, setReporting] = useState(false);
 
   const fetchJob = useCallback(async () => {
     setLoading(true);
@@ -265,8 +267,19 @@ export default function JobDetailPage() {
               </div>
             </div>
           )}
+
+          {!isOwn && (
+            <button
+              type="button"
+              onClick={() => (user ? setReporting(true) : loginFirst())}
+              className="flex w-full items-center justify-center gap-2 py-2 text-sm text-gray-500 hover:text-red-600"
+            >
+              <Flag className="h-4 w-4" /> {t('mobile.report.action')}
+            </button>
+          )}
         </div>
       </div>
+      {reporting && <ReportDialog jobId={job.id} onClose={() => setReporting(false)} />}
     </div>
   );
 }
