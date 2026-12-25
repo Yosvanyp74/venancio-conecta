@@ -51,6 +51,15 @@ export function OwnListingActions({ listing, onChange, onDeleted }: Props) {
 
   return (
     <div className="space-y-2">
+      {listing.status === 'PENDING_APPROVAL' && <p className="text-sm text-gray-600">{t('common.ownListing.pending')}</p>}
+      {listing.status === 'REJECTED' && (
+        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+          <p className="font-medium">{t('common.ownListing.rejected')}</p>
+          {listing.rejectionReason && (
+            <p className="mt-1 whitespace-pre-line break-words">{t('common.ownListing.rejectedReason', { reason: listing.rejectionReason })}</p>
+          )}
+        </div>
+      )}
       {listing.status !== 'SOLD' && (
         <Link href={`/listings/${listing.id}/edit`} className="btn-secondary w-full">
           <Pencil className="mr-1 h-4 w-4" /> {t('common.actions.edit')}

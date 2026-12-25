@@ -205,7 +205,7 @@ export function ListingForm({ listing }: { listing?: Listing }) {
         ]);
         return;
       }
-      Alert.alert(t('mobile.createListing.successTitle'), t('mobile.createListing.successMessage'), [
+      Alert.alert(t('mobile.createListing.successTitle'), t(saved.status === 'PENDING_APPROVAL' ? 'common.ownListing.pending' : 'mobile.createListing.successMessage'), [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     },

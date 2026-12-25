@@ -156,6 +156,7 @@ export function ListingForm({ listing }: { listing?: Listing }) {
         imageUrls: images,
       };
       const created = await listingsApi.create(payload);
+      if (created.status === 'PENDING_APPROVAL') notifySuccess(t('common.ownListing.pending'));
       router.push(`/listings/${created.id}`);
     } catch (err: any) {
       setError(err.response?.data?.message || t(listing ? 'common.editListing.failed' : 'web.createListing.createError'));

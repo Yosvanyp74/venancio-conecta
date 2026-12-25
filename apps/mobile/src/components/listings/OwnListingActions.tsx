@@ -64,6 +64,13 @@ export default function OwnListingActions({ listing, onDeleted }: Props) {
 
   return (
     <View style={[styles.box, busy && styles.busy]}>
+      {listing.status === 'PENDING_APPROVAL' && <Text style={styles.note}>{t('common.ownListing.pending')}</Text>}
+      {listing.status === 'REJECTED' && (
+        <Text style={[styles.note, styles.rejected]}>
+          {t('common.ownListing.rejected')}
+          {listing.rejectionReason ? `\n${t('common.ownListing.rejectedReason', { reason: listing.rejectionReason })}` : ''}
+        </Text>
+      )}
       <View style={styles.row}>
         {sold ? (
           <TouchableOpacity style={[styles.button, styles.grow]} onPress={() => setStatus.mutate('ACTIVE')} disabled={busy} accessibilityRole="button">
@@ -115,6 +122,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.primary,
   },
+  note: { ...typography.bodySmall, color: colors.textSecondary },
+  rejected: { color: colors.error },
   delete: { width: 44, borderColor: colors.error },
   text: { ...typography.bodySmall, fontWeight: '600', color: colors.primary, textAlign: 'center' },
 });
