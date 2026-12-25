@@ -20,10 +20,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius } from '@/theme';
 import { categoriesApi } from '@/api/categories';
 import { listingsApi } from '@/api/listings';
+import ListingFilters from '@/components/listings/ListingFilters';
 import AlertButton from '@/components/alerts/AlertButton';
 import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
 import { ListingCard } from '@/components/cards';
-import { childCategories } from '@/types';
+import { childCategories, filterParams, keepPrice, NO_FILTERS } from '@/types';
 import type { HomeStackParamList, Listing } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -43,6 +44,7 @@ const CategoryListingsScreen: React.FC = () => {
   const [subcategoryId, setSubcategoryId] = useState<string | null>(null);
   const categoryId = subcategoryId ?? rootId;
   const [neighborhood, setNeighborhood] = useState<string>();
+  const [filters, setFilters] = useState(NO_FILTERS);
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
@@ -62,9 +64,9 @@ const CategoryListingsScreen: React.FC = () => {
     refetch,
     isRefetching,
   } = useInfiniteQuery({
-    queryKey: ['listings', 'category', categoryId, neighborhood],
+    queryKey: ['listings', 'category', categoryId, neighborhood, filters],
     queryFn: ({ pageParam = 1 }) =>
-      listingsApi.getAll({ categoryId, neighborhood, page: pageParam, limit: PAGE_LIMIT }),
+      listingsApi.getAll({ ...filterParams(filters), categoryId, neighborhood, page: pageParam, limit: PAGE_LIMIT }),
     getNextPageParam: (lastPage) =>
       lastPage.meta.page < lastPage.meta.totalPages
         ? lastPage.meta.page + 1
@@ -121,7 +123,11 @@ const CategoryListingsScreen: React.FC = () => {
                 <TouchableOpacity
                   key={c.id ?? 'all'}
                   style={[styles.chip, active && styles.chipActive]}
-                  onPress={() => setSubcategoryId(c.id)}
+                  onPress={() => {
+                    // Los filtros propios de una subcategoría no valen para otra.
+                    if (!active) setFilters(keepPrice(filters));
+                    setSubcategoryId(c.id);
+                  }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                 >
@@ -134,6 +140,14 @@ const CategoryListingsScreen: React.FC = () => {
       )}
 
       <View style={styles.filters}>
+        <ListingFilters
+          categoryId={categoryId}
+          value={filters}
+          onChange={(next, id) => {
+            setFilters(next);
+            setSubcategoryId(id && id !== rootId ? id : null);
+          }}
+        />
         <NeighborhoodPicker variant="chip" value={neighborhood} onChange={setNeighborhood} />
       </View>
 
@@ -203,6 +217,8 @@ const styles = StyleSheet.create({
   },
   filters: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
   },

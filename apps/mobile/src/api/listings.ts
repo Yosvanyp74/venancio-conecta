@@ -1,6 +1,6 @@
 import apiClient from './client';
 import type {
-  Listing, PaginatedResponse, CreateListingRequest,
+  Listing, ListingFieldsMap, PaginatedResponse, CreateListingRequest, VehicleCatalog, VehicleKind,
 } from '../types';
 
 export const listingsApi = {
@@ -12,6 +12,10 @@ export const listingsApi = {
 
   getById: (id: string) =>
     apiClient.get<Listing>(`/listings/${id}`).then((r) => r.data),
+
+  getFields: () => apiClient.get<ListingFieldsMap>('/listings/fields').then((r) => r.data),
+
+  getVehicles: (kind: VehicleKind) => apiClient.get<VehicleCatalog>(`/listings/vehicles/${kind}`).then((r) => r.data),
 
   create: (data: CreateListingRequest) =>
     apiClient.post<Listing>('/listings', data).then((r) => r.data),

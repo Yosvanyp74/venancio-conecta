@@ -24,7 +24,8 @@ import RenewListing from '@/components/listings/RenewListing';
 import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate, fullName } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
-import { listingExpiry } from '@/types';
+import { useListingFields } from '@/hooks/useListingFields';
+import { attributeRows, listingExpiry } from '@/types';
 import type { HomeStackParamList } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -46,6 +47,8 @@ const ListingDetailScreen: React.FC = () => {
     queryKey: ['listing', id],
     queryFn: () => listingsApi.getById(id),
   });
+
+  const { own } = useListingFields(listing?.categoryId);
 
   const { isFavorite, isOwn, canFavorite, toggle } = useFavorite(listing);
 
@@ -261,6 +264,12 @@ const ListingDetailScreen: React.FC = () => {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('mobile.listingDetail.details')}</Text>
             <View style={styles.detailsGrid}>
+              {attributeRows(own, listing.attributes, t).map((row) => (
+                <View key={row.key} style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>{row.label}</Text>
+                  <Text style={styles.detailValue}>{row.value}</Text>
+                </View>
+              ))}
               {listing.category?.name && (
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>{t('mobile.listingDetail.category')}</Text>

@@ -3,7 +3,8 @@ import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { useTranslation } from 'react-i18next';
-import { Listing, listingExpiry } from '@/types';
+import { cardSummary, Listing, listingExpiry } from '@/types';
+import { useListingFields } from '@/hooks/useListingFields';
 import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate } from '@/utils/format';
 
@@ -23,6 +24,9 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
   const imageUri = hasImage && !imageFailed ? listing.images![0].thumbnail || listing.images![0].url : null;
   const locationText = listing.neighborhood || listing.city || listing.location || '';
   const expired = listingExpiry(listing).state === 'expired';
+  // «2015 · 80.000 km»
+  const { own } = useListingFields(listing.categoryId);
+  const specs = cardSummary(own, listing.attributes, t);
 
   if (horizontal) {
     return (
@@ -58,6 +62,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
             {listing.title}
           </Text>
           <Text style={styles.price}>{formatPrice(listing.price, listing.currency)}</Text>
+        {!!specs && <Text style={styles.specs} numberOfLines={1}>{specs}</Text>}
           {listing.category?.name && (
             <View style={styles.categoryBadge}>
               <Text style={styles.categoryText}>{listing.category.name}</Text>
@@ -124,6 +129,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
           {listing.title}
         </Text>
         <Text style={styles.price}>{formatPrice(listing.price, listing.currency)}</Text>
+        {!!specs && <Text style={styles.specs} numberOfLines={1}>{specs}</Text>}
 
         {listing.category?.name && (
           <View style={styles.categoryBadge}>
@@ -231,6 +237,11 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     fontWeight: '600',
     color: colors.text,
+    marginBottom: spacing.xs,
+  },
+  specs: {
+    ...typography.caption,
+    color: colors.textSecondary,
     marginBottom: spacing.xs,
   },
   price: {

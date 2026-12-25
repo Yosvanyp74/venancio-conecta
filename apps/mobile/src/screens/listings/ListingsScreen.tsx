@@ -21,10 +21,11 @@ import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { categoriesApi } from '@/api/categories';
 import AdBanner from '@/components/ads/AdBanner';
+import ListingFilters from '@/components/listings/ListingFilters';
 import AlertButton from '@/components/alerts/AlertButton';
 import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
 import { ListingCard } from '@/components/cards';
-import { groupedCategories } from '@/types';
+import { filterParams, groupedCategories, keepPrice, NO_FILTERS } from '@/types';
 import type { HomeStackParamList, Listing, Category } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -51,6 +52,12 @@ const ListingsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState(SORT_OPTIONS[0].value);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(initialCategoryId);
   const [neighborhood, setNeighborhood] = useState<string>();
+  const [filters, setFilters] = useState(NO_FILTERS);
+  // Los filtros propios de una categoría no valen para otra.
+  const changeCategory = (id: string | undefined) => {
+    if (id !== selectedCategoryId) setFilters(keepPrice(filters));
+    setSelectedCategoryId(id);
+  };
   const [showSortModal, setShowSortModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
 
@@ -70,9 +77,10 @@ const ListingsScreen: React.FC = () => {
     refetch,
     isRefetching,
   } = useInfiniteQuery({
-    queryKey: ['listings', 'list', selectedCategoryId, neighborhood, sortBy],
+    queryKey: ['listings', 'list', selectedCategoryId, neighborhood, sortBy, filters],
     queryFn: ({ pageParam = 1 }) =>
       listingsApi.getAll({
+        ...filterParams(filters),
         categoryId: selectedCategoryId,
         neighborhood,
         page: pageParam,
@@ -154,11 +162,19 @@ const ListingsScreen: React.FC = () => {
         {selectedCategoryId && (
           <TouchableOpacity
             style={styles.clearFilter}
-            onPress={() => setSelectedCategoryId(undefined)}
+            onPress={() => changeCategory(undefined)}
           >
             <Ionicons name="close-circle" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         )}
+        <ListingFilters
+          categoryId={selectedCategoryId}
+          value={filters}
+          onChange={(next, id) => {
+            setFilters(next);
+            setSelectedCategoryId(id);
+          }}
+        />
         <NeighborhoodPicker variant="chip" value={neighborhood} onChange={setNeighborhood} />
       </View>
 
@@ -253,7 +269,7 @@ const ListingsScreen: React.FC = () => {
                 <TouchableOpacity
                   style={styles.modalOption}
                   onPress={() => {
-                    setSelectedCategoryId(item.id);
+                    changeCategory(item.id);
                     setShowCategoryModal(false);
                   }}
                 >

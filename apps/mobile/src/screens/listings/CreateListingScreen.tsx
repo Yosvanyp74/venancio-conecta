@@ -30,10 +30,13 @@ import { uploadsApi } from '@/api/uploads';
 import { prepareImage } from '@/utils/prepareImage';
 import { categoriesApi } from '@/api/categories';
 import { settingsApi, DEFAULT_MAX_IMAGES } from '@/api/settings';
+import AttributeFields from '@/components/listings/AttributeFields';
+import ChoiceChips from '@/components/listings/ChoiceChips';
+import { useListingFields } from '@/hooks/useListingFields';
 import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
 import { useAuthStore } from '@/store/authStore';
 import { useTranslation } from 'react-i18next';
-import { groupedCategories } from '@/types';
+import { childCategories, fieldLabel, groupedCategories, invalidField, type ListingAttributes } from '@/types';
 import type { HomeStackParamList } from '@/types';
 
 type NavigationProp = StackNavigationProp<HomeStackParamList>;
@@ -125,6 +128,19 @@ const CreateListingScreen: React.FC = () => {
   const isNegotiable = watch('isNegotiable');
   const selectedCategory = categories?.find((c) => c.id === selectedCategoryId);
 
+  const rootId = selectedCategory?.parentId ?? selectedCategory?.id;
+  const subcategories = rootId ? childCategories(categories, rootId) : [];
+  const { own, isLoaded: fieldsLoaded, isError: fieldsFailed, refetch: reloadFields } = useListingFields(selectedCategoryId);
+  const [attributes, setAttributes] = useState<ListingAttributes>({});
+  const [invalid, setInvalid] = useState<string>();
+
+  const pickCategory = (id: string) => {
+    if (id === selectedCategoryId) return;
+    setValue('categoryId', id, { shouldValidate: true });
+    setAttributes({});
+    setInvalid(undefined);
+  };
+
   const queryClient = useQueryClient();
   const createMutation = useMutation({
     mutationFn: async (data: ListingFormData) => {
@@ -148,7 +164,13 @@ const CreateListingScreen: React.FC = () => {
         }
       }
 
-      return listingsApi.create({ ...data, imageUrls } as any);
+      return listingsApi.create({
+        ...data,
+        type: own.type ?? data.type,
+        condition: own.condition ? data.condition : undefined,
+        attributes,
+        imageUrls,
+      } as any);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['myListings'] });
@@ -196,6 +218,17 @@ const CreateListingScreen: React.FC = () => {
   };
 
   const onSubmit = (data: ListingFormData) => {
+    if (!fieldsLoaded) {
+      Alert.alert(t('mobile.common.error'), t('common.fields.loadFailed'));
+      void reloadFields();
+      return;
+    }
+    const wrong = invalidField(own.fields, attributes);
+    setInvalid(wrong?.key);
+    if (wrong) {
+      Alert.alert(t('mobile.common.error'), t('common.fields.missing', { field: fieldLabel(wrong, t) }));
+      return;
+    }
     createMutation.mutate(data);
   };
 
@@ -322,31 +355,57 @@ const CreateListingScreen: React.FC = () => {
             )}
           </View>
 
-          {/* Type */}
-          <View style={styles.section}>
-            <Text style={styles.label}>{t('mobile.createListing.typeLabel')}</Text>
-            <View style={styles.chipRow}>
-              {TYPE_OPTIONS.map((option) => (
-                <TouchableOpacity
-                  key={option.value}
-                  style={[
-                    styles.chip,
-                    selectedType === option.value && styles.chipActive,
-                  ]}
-                  onPress={() => setValue('type', option.value)}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      selectedType === option.value && styles.chipTextActive,
-                    ]}
-                  >
-                    {t(`mobile.enums.listingType.${option.value}`)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+          {/* Datos propios de la categoría */}
+          {subcategories.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.label}>{t('common.fields.subcategory')}</Text>
+              <ChoiceChips options={subcategories.map((c) => ({ value: c.id, label: c.name }))} selected={[selectedCategoryId]} onPress={pickCategory} />
+              {selectedCategory?.id === rootId && <Text style={styles.hint}>{t('common.fields.subcategoryHint')}</Text>}
             </View>
-          </View>
+          )}
+          {!!selectedCategoryId && fieldsFailed && !fieldsLoaded && (
+            <TouchableOpacity style={styles.section} onPress={() => { void reloadFields(); }} accessibilityRole="button">
+              <Text style={styles.errorText}>{t('common.fields.loadFailed')}</Text>
+              <Text style={styles.retry}>{t('mobile.common.retry')}</Text>
+            </TouchableOpacity>
+          )}
+          <AttributeFields
+            fields={own.fields}
+            values={attributes}
+            invalid={invalid}
+            onChange={(next) => {
+              setAttributes(next);
+              setInvalid(undefined);
+            }}
+          />
+
+          {/* Type */}
+          {!own.type && (
+            <View style={styles.section}>
+              <Text style={styles.label}>{t('mobile.createListing.typeLabel')}</Text>
+              <View style={styles.chipRow}>
+                {TYPE_OPTIONS.map((option) => (
+                  <TouchableOpacity
+                    key={option.value}
+                    style={[
+                      styles.chip,
+                      selectedType === option.value && styles.chipActive,
+                    ]}
+                    onPress={() => setValue('type', option.value)}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedType === option.value && styles.chipTextActive,
+                      ]}
+                    >
+                      {t(`mobile.enums.listingType.${option.value}`)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          )}
 
           {/* Price */}
           <View style={styles.section}>
@@ -399,30 +458,32 @@ const CreateListingScreen: React.FC = () => {
           </View>
 
           {/* Condition */}
-          <View style={styles.section}>
-            <Text style={styles.label}>{t('mobile.createListing.conditionLabel')}</Text>
-            <View style={styles.chipRow}>
-              {CONDITION_OPTIONS.map((option) => (
-                <TouchableOpacity
-                  key={option.value}
-                  style={[
-                    styles.chip,
-                    selectedCondition === option.value && styles.chipActive,
-                  ]}
-                  onPress={() => setValue('condition', option.value)}
-                >
-                  <Text
+          {own.condition && (
+            <View style={styles.section}>
+              <Text style={styles.label}>{t('mobile.createListing.conditionLabel')}</Text>
+              <View style={styles.chipRow}>
+                {CONDITION_OPTIONS.map((option) => (
+                  <TouchableOpacity
+                    key={option.value}
                     style={[
-                      styles.chipText,
-                      selectedCondition === option.value && styles.chipTextActive,
+                      styles.chip,
+                      selectedCondition === option.value && styles.chipActive,
                     ]}
+                    onPress={() => setValue('condition', option.value)}
                   >
-                    {t(`mobile.enums.condition.${option.value.toLowerCase()}`)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedCondition === option.value && styles.chipTextActive,
+                      ]}
+                    >
+                      {t(`mobile.enums.condition.${option.value.toLowerCase()}`)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
-          </View>
+          )}
 
           {/* Location */}
           <View style={styles.section}>
@@ -501,7 +562,7 @@ const CreateListingScreen: React.FC = () => {
                 <TouchableOpacity
                   style={styles.modalOption}
                   onPress={() => {
-                    setValue('categoryId', item.id);
+                    pickCategory(item.id);
                     setShowCategoryModal(false);
                   }}
                 >
@@ -598,6 +659,8 @@ const styles = StyleSheet.create({
     color: colors.error,
     marginTop: spacing.xs,
   },
+  hint: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
+  retry: { ...typography.bodySmall, fontWeight: '600', color: colors.primary, marginTop: spacing.xs },
   selectInput: {
     flexDirection: 'row',
     justifyContent: 'space-between',
