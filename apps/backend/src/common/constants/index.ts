@@ -2,6 +2,9 @@
  * Constantes globales de la aplicación
  */
 
+// Nombre de la marca (el backend no importa `packages`: el mismo de packages/brand/tokens.js)
+export const APP_NAME = 'Pertora';
+
 // Paginación
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_LIMIT = 20;

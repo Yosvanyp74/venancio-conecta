@@ -46,7 +46,7 @@ export class RejectListingDto {
 }
 
 export class CreateTeamInvitationDto {
-  @ApiProperty({ example: 'moderador@venancioconecta.com' })
+  @ApiProperty({ example: 'moderador@pertora.com.br' })
   @IsEmail({}, { message: 'El email debe ser válido' })
   email: string;
 

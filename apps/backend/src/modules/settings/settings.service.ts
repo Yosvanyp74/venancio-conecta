@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
+import { APP_NAME } from '../../common/constants';
 
 export const PLATFORM_SETTINGS_KEY = 'platform.settings';
 const CACHE_KEY = 'admin:platform-settings';
@@ -20,7 +21,7 @@ export interface PlatformSettings {
 
 // Valores por defecto = comportamiento previo a que existieran los ajustes.
 export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
-  platformName: 'Venancio Conecta',
+  platformName: APP_NAME,
   platformDescription: '',
   cityName: 'Venâncio Aires',
   cityState: 'RS',

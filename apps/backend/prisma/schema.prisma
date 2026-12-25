@@ -1,4 +1,4 @@
-// Esquema Prisma Completo - Venancio Conecta
+// Esquema Prisma Completo - Pertora
 // Base de datos: PostgreSQL 15+
 
 generator client {

@@ -7,6 +7,7 @@ import { join } from 'path';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { AppModule } from './app.module';
+import { APP_NAME } from './common/constants';
 import { PrismaExceptionFilter } from './common/filters';
 import { CorsIoAdapter } from './common/ws/cors-io.adapter';
 
@@ -66,8 +67,8 @@ async function bootstrap() {
   // Swagger - Documentación de la API
   if (configService.get<string>('NODE_ENV') !== 'production') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('Venancio Conecta API')
-      .setDescription('API para la Super App Local - Venancio Conecta')
+      .setTitle(`${APP_NAME} API`)
+      .setDescription(`API para la Super App Local - ${APP_NAME}`)
       .setVersion('1.0')
       .addBearerAuth()
       .build();
@@ -80,7 +81,7 @@ async function bootstrap() {
   const port = configService.get<number>('PORT', 4200);
   await app.listen(port);
   logger.log(
-    `🚀 Venancio Conecta API running on http://localhost:${port}/${apiPrefix}`,
+    `🚀 ${APP_NAME} API running on http://localhost:${port}/${apiPrefix}`,
   );
   logger.log(`📚 Swagger docs: http://localhost:${port}/docs`);
 }

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createTransport, type Transporter } from 'nodemailer';
+import { APP_NAME } from '../../common/constants';
 import { MailContent, renderMail } from './mail-templates';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
@@ -55,7 +56,7 @@ export class MailService {
       this.logger.warn(`[correo sin enviar: falta SMTP_HOST] Para: ${to} | ${content.subject}\n${text}`);
       return;
     }
-    await this.transport.sendMail({ from: { name: 'Venancio Conecta', address: this.from }, to, subject: content.subject, text, html });
+    await this.transport.sendMail({ from: { name: APP_NAME, address: this.from }, to, subject: content.subject, text, html });
   }
 
   /** Sin esperar ni lanzar: para avisos que no deben frenar lo que los origina. */
