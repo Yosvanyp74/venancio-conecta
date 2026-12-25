@@ -23,7 +23,8 @@
     "emailInvalid": "E-mail inválido",
     "min8": "Mínimo de 8 caracteres",
     "min2": "Mínimo de 2 caracteres",
-    "passwordMismatch": "As senhas não coincidem"
+    "passwordMismatch": "As senhas não coincidem",
+    "passwordRules": "Use maiúsculas, minúsculas e pelo menos um número"
   },
   "register": {
     "title": "Criar conta",
@@ -38,12 +39,39 @@
   },
   "forgot": {
     "title": "Recuperar senha",
-    "description": "Informe seu e-mail e enviaremos instruções para redefinir sua senha.",
-    "submit": "Enviar instruções",
-    "sentTitle": "E-mail enviado",
-    "sentMessage": "Enviamos instruções para você recuperar sua senha.",
+    "description": "Digite seu e-mail e enviaremos um código para escolher uma senha nova.",
+    "submit": "Enviar código",
     "failed": "Não foi possível enviar o e-mail. Tente novamente.",
-    "back": "Voltar ao login"
+    "back": "Voltar ao login",
+    "codeTitle": "Senha nova",
+    "codeDescription": "Se houver uma conta com {{email}}, enviamos um código. Ele vale por 15 minutos. Olhe também no spam.",
+    "newPassword": "Senha nova",
+    "change": "Trocar senha",
+    "changeEmail": "Usar outro e-mail",
+    "doneTitle": "Senha alterada",
+    "done": "Você já pode entrar com a senha nova.",
+    "changeFailed": "Não foi possível trocar a senha. Tente novamente."
+  },
+  "emailCode": {
+    "label": "Código",
+    "placeholder": "6 números",
+    "invalid": "O código tem 6 números",
+    "wrong": "O código não está certo ou já venceu. Confira ou peça outro.",
+    "resend": "Enviar outro código",
+    "resent": "Se a conta existir, enviamos outro código.",
+    "wait": "Espere um minuto antes de pedir outro código. Se já pediu vários, tente daqui a uma hora.",
+    "unavailable": "Não podemos enviar e-mails agora. Tente mais tarde."
+  },
+  "verifyEmail": {
+    "title": "Confirme seu e-mail",
+    "description": "Digite o código que enviamos para {{email}}. Se não encontrar, olhe no spam ou peça outro.",
+    "gate": "Antes de publicar, precisamos saber que o e-mail é seu.",
+    "submit": "Confirmar",
+    "later": "Agora não",
+    "doneTitle": "E-mail confirmado",
+    "done": "Obrigado, já está confirmado.",
+    "sent": "Enviamos outro código.",
+    "failed": "Não foi possível confirmar. Tente novamente."
   },
   "tabs": {
     "home": "Início",

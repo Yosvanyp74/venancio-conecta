@@ -14,6 +14,7 @@ import { JobsService } from './jobs.service';
 import { CreateDayJobDto, CreateJobDto, UpdateJobDto, ApplyJobDto, UpdateApplicationStatusDto } from './dto';
 import { JwtAuthGuard, ViewerGuard } from '../../common/guards';
 import { CurrentUser, Public } from '../../common/decorators';
+import { VerifiedEmailGuard } from '../mail/verified-email.guard';
 
 @ApiTags('Jobs')
 @Controller('jobs')
@@ -29,7 +30,7 @@ export class JobsController {
   }
 
   @Post('day')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, VerifiedEmailGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Publicar un trabajo por días (cualquier persona, sin negocio)' })
   createDayJob(@CurrentUser('id') userId: string, @Body() dto: CreateDayJobDto) {

@@ -9,9 +9,11 @@ import {
   jwtConfig,
   redisConfig,
   awsConfig,
+  mailConfig,
 } from './config';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
+import { MailModule } from './modules/mail/mail.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { CategoriesModule } from './modules/categories/categories.module';
@@ -44,7 +46,7 @@ import { AppService } from './app.service';
     // Configuración global con variables de entorno
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, databaseConfig, jwtConfig, redisConfig, awsConfig],
+      load: [appConfig, databaseConfig, jwtConfig, redisConfig, awsConfig, mailConfig],
       envFilePath: '.env',
     }),
 
@@ -59,6 +61,7 @@ import { AppService } from './app.service';
     // Core modules
     PrismaModule,
     RedisModule,
+    MailModule,
 
     // Feature modules
     AuthModule,

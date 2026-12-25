@@ -5,15 +5,20 @@ import {
   BadRequestException,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
+  HttpException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
+import { resolveLanguage, SupportedLanguage } from '../../common/utils/language';
+import { MailService } from '../mail/mail.service';
+import { CODE_MINUTES, EmailCodesService } from '../mail/email-codes.service';
+import { passwordChangedMail, resetCodeMail, verifyCodeMail } from '../mail/mail-templates';
 import { JwtPayload } from '../../common/interfaces';
-import { BCRYPT_ROUNDS, EMAIL_VERIFICATION_EXPIRY, PHONE_OTP_EXPIRY, MAX_LOGIN_ATTEMPTS } from '../../common/constants';
+import { BCRYPT_ROUNDS, PHONE_OTP_EXPIRY, MAX_LOGIN_ATTEMPTS } from '../../common/constants';
 import {
   RegisterDto,
   LoginDto,
@@ -33,12 +38,14 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly redisService: RedisService,
+    private readonly mail: MailService,
+    private readonly codes: EmailCodesService,
   ) {}
 
   // ──────────────────────────────────────────
   // REGISTRO
   // ──────────────────────────────────────────
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto, language: SupportedLanguage = 'pt') {
     // Verificar si el email ya está en uso
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email.toLowerCase() },
@@ -79,6 +86,7 @@ export class AuthService {
         phone: dto.phone,
         city: dto.city,
         state: dto.state,
+        language,
       },
       select: {
         id: true,
@@ -99,16 +107,11 @@ export class AuthService {
       });
     }
 
-    // Generar token de verificación de email
-    const verificationToken = crypto.randomBytes(32).toString('hex');
-    await this.redisService.set(
-      `email_verification:${verificationToken}`,
-      user.id,
-      EMAIL_VERIFICATION_EXPIRY,
-    );
-
-    // TODO: Enviar email de verificación via queue
-    this.logger.log(`Verification token for ${user.email}: ${verificationToken}`);
+    // El registro no espera al correo: si no llega, se pide otro código.
+    if (this.mail.available) {
+      const code = await this.codes.issue('verify', user.id);
+      this.mail.sendInBackground(user.email, verifyCodeMail(code, CODE_MINUTES.verify, language));
+    }
 
     // Generar tokens JWT
     const tokens = await this.generateTokens({
@@ -259,122 +262,82 @@ export class AuthService {
   // FORGOT PASSWORD
   // ──────────────────────────────────────────
   async forgotPassword(dto: ForgotPasswordDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase() },
+    if (!this.mail.available) throw new ServiceUnavailableException('Ahora no podemos enviar correos');
+
+    // Todo lo demás va aparte: la respuesta es igual, y tarda lo mismo, exista o no la cuenta.
+    this.sendResetCode(dto.email.toLowerCase()).catch((error: Error) => {
+      if (!(error instanceof HttpException)) this.logger.error(`No se pudo enviar el código de contraseña: ${error.message}`);
     });
+    return { message: 'Si el email existe, recibirás un código para cambiar tu contraseña' };
+  }
 
-    // Siempre responder ok (no revelar si el email existe)
-    if (!user || user.deletedAt) {
-      return {
-        message:
-          'Si el email existe, recibirás un enlace para restablecer tu contraseña',
-      };
+  private async sendResetCode(email: string) {
+    const user = await this.prisma.user.findUnique({ where: { email }, select: { id: true, email: true, language: true, deletedAt: true } });
+    if (!user || user.deletedAt) return;
+    const code = await this.codes.issue('reset', user.id);
+    try {
+      await this.mail.send(user.email, resetCodeMail(code, CODE_MINUTES.reset, resolveLanguage(user.language)));
+    } catch (error) {
+      await this.codes.release('reset', user.id);
+      throw error;
     }
-
-    // Generar token de reset
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    await this.redisService.set(
-      `password_reset:${resetToken}`,
-      user.id,
-      21600, // 6 horas
-    );
-
-    // TODO: Enviar email con enlace de reset via queue
-    this.logger.log(`Password reset token for ${user.email}: ${resetToken}`);
-
-    return {
-      message:
-        'Si el email existe, recibirás un enlace para restablecer tu contraseña',
-    };
   }
 
   // ──────────────────────────────────────────
   // RESET PASSWORD
   // ──────────────────────────────────────────
   async resetPassword(dto: ResetPasswordDto) {
-    const userId = await this.redisService.get<string>(
-      `password_reset:${dto.token}`,
-    );
-
-    if (!userId) {
-      throw new BadRequestException('Token inválido o expirado');
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email.toLowerCase() },
+      select: { id: true, email: true, language: true, deletedAt: true, emailVerified: true },
+    });
+    if (!user || user.deletedAt || !(await this.codes.consume('reset', user.id, dto.code))) {
+      throw new BadRequestException('El código no es correcto o ya venció');
     }
 
-    const hashedPassword = await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS);
-
     await this.prisma.user.update({
-      where: { id: userId },
-      data: { password: hashedPassword },
+      where: { id: user.id },
+      data: {
+        password: await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS),
+        // Quien recibió el código tiene acceso a ese correo.
+        ...(user.emailVerified ? {} : { emailVerified: true, emailVerifiedAt: new Date() }),
+      },
     });
 
-    // Invalidar token usado
-    await this.redisService.del(`password_reset:${dto.token}`);
-
-    // Revocar todos los refresh tokens del usuario
-    await this.redisService.del(`refresh_token:${userId}`);
+    // Cierra las sesiones abiertas y quita el bloqueo por intentos fallidos
+    await this.redisService.del(`refresh_token:${user.id}`);
+    await this.redisService.del(`login_attempts:${user.email}`);
+    this.mail.sendInBackground(user.email, passwordChangedMail(resolveLanguage(user.language)));
 
     return { message: 'Contraseña actualizada correctamente' };
   }
 
   // ──────────────────────────────────────────
-  // VERIFICAR EMAIL
+  // CONFIRMAR EL CORREO
   // ──────────────────────────────────────────
-  async verifyEmail(dto: VerifyEmailDto) {
-    const userId = await this.redisService.get<string>(
-      `email_verification:${dto.token}`,
-    );
-
-    if (!userId) {
-      throw new BadRequestException('Token de verificación inválido o expirado');
+  async verifyEmail(userId: string, dto: VerifyEmailDto) {
+    if (!(await this.codes.consume('verify', userId, dto.code))) {
+      throw new BadRequestException('El código no es correcto o ya venció');
     }
-
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        emailVerified: true,
-        emailVerifiedAt: new Date(),
-      },
-    });
-
-    // Invalidar token usado
-    await this.redisService.del(`email_verification:${dto.token}`);
-
+    await this.prisma.user.update({ where: { id: userId }, data: { emailVerified: true, emailVerifiedAt: new Date() } });
     return { message: 'Email verificado correctamente' };
   }
 
-  // ──────────────────────────────────────────
-  // REENVIAR VERIFICACIÓN
-  // ──────────────────────────────────────────
   async resendVerification(userId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-    });
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { email: true, language: true, emailVerified: true } });
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+    if (user.emailVerified) throw new BadRequestException('El email ya está verificado');
+    if (!this.mail.available) throw new ServiceUnavailableException('Ahora no podemos enviar correos');
 
-    if (!user) {
-      throw new NotFoundException('Usuario no encontrado');
+    const code = await this.codes.issue('verify', userId);
+    try {
+      await this.mail.send(user.email, verifyCodeMail(code, CODE_MINUTES.verify, resolveLanguage(user.language)));
+    } catch (error) {
+      this.logger.error(`No se pudo enviar el código de confirmación: ${(error as Error).message}`);
+      await this.codes.release('verify', userId);
+      throw new ServiceUnavailableException('No se pudo enviar el correo');
     }
-
-    if (user.emailVerified) {
-      throw new BadRequestException('El email ya está verificado');
-    }
-
-    // Invalidar tokens anteriores
-    await this.redisService.delPattern(`email_verification:*`);
-
-    // Generar nuevo token
-    const verificationToken = crypto.randomBytes(32).toString('hex');
-    await this.redisService.set(
-      `email_verification:${verificationToken}`,
-      user.id,
-      EMAIL_VERIFICATION_EXPIRY,
-    );
-
-    // TODO: Enviar email de verificación via queue
-    this.logger.log(
-      `New verification token for ${user.email}: ${verificationToken}`,
-    );
-
-    return { message: 'Email de verificación enviado' };
+    return { message: 'Código enviado' };
   }
 
   // ──────────────────────────────────────────
@@ -473,7 +436,9 @@ export class AuthService {
       throw new NotFoundException('Usuario no encontrado');
     }
 
-    return user;
+    // Qué se le pide: nada si ya confirmó o si no hay forma de enviarle el código.
+    const emailVerification = user.emailVerified || !this.mail.available ? 'none' : this.mail.enabled ? 'required' : 'optional';
+    return { ...user, emailVerification };
   }
 
   // ──────────────────────────────────────────

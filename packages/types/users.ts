@@ -4,6 +4,8 @@ export interface User {
   id: string;
   email: string;
   emailVerified: boolean;
+  /** Solo en `GET /auth/me`. `required`: hay que confirmar el correo para publicar. */
+  emailVerification?: 'none' | 'optional' | 'required';
   firstName: string;
   lastName: string;
   phone?: string | null;

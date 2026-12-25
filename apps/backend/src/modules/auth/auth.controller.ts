@@ -3,6 +3,7 @@ import {
   Post,
   Get,
   Body,
+  Headers,
   UseGuards,
   HttpCode,
   HttpStatus,
@@ -24,6 +25,7 @@ import {
   VerifyPhoneDto,
 } from './dto';
 import { Public, CurrentUser } from '../../common/decorators';
+import { resolveLanguage } from '../../common/utils/language';
 import { JwtAuthGuard } from '../../common/guards';
 
 @ApiTags('Auth')
@@ -36,8 +38,8 @@ export class AuthController {
   @ApiOperation({ summary: 'Registrar nuevo usuario' })
   @ApiResponse({ status: 201, description: 'Usuario registrado correctamente' })
   @ApiResponse({ status: 409, description: 'El email ya está registrado' })
-  async register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  async register(@Body() dto: RegisterDto, @Headers('accept-language') language?: string) {
+    return this.authService.register(dto, resolveLanguage(undefined, language));
   }
 
   @Public()
@@ -72,28 +74,29 @@ export class AuthController {
   @Public()
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Restablecer contraseña con token' })
+  @ApiOperation({ summary: 'Cambiar la contraseña con el código del correo' })
   @ApiResponse({ status: 200, description: 'Contraseña actualizada' })
-  @ApiResponse({ status: 400, description: 'Token inválido o expirado' })
+  @ApiResponse({ status: 400, description: 'Código incorrecto o vencido' })
   async resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(dto);
   }
 
-  @Public()
+  @UseGuards(JwtAuthGuard)
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Verificar email con token' })
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Confirmar el correo con el código' })
   @ApiResponse({ status: 200, description: 'Email verificado' })
-  @ApiResponse({ status: 400, description: 'Token inválido' })
-  async verifyEmail(@Body() dto: VerifyEmailDto) {
-    return this.authService.verifyEmail(dto);
+  @ApiResponse({ status: 400, description: 'Código incorrecto o vencido' })
+  async verifyEmail(@CurrentUser('id') userId: string, @Body() dto: VerifyEmailDto) {
+    return this.authService.verifyEmail(userId, dto);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('resend-verification')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Reenviar email de verificación' })
+  @ApiOperation({ summary: 'Enviar otro código para confirmar el correo' })
   @ApiResponse({ status: 200, description: 'Email reenviado' })
   async resendVerification(@CurrentUser('id') userId: string) {
     return this.authService.resendVerification(userId);

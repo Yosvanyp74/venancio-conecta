@@ -18,6 +18,7 @@ import { JwtAuthGuard, ViewerGuard } from '../../common/guards';
 import { CurrentUser, Public } from '../../common/decorators';
 import { VEHICLES, type VehicleKind } from './vehicle-catalog';
 import { resolveLanguage } from '../../common/utils/language';
+import { VerifiedEmailGuard } from '../mail/verified-email.guard';
 
 const VEHICLE_KIND: Record<VehicleKind, VehicleKind> = { cars: 'cars', motorcycles: 'motorcycles', trucks: 'trucks' };
 
@@ -27,7 +28,7 @@ export class ListingsController {
   constructor(private readonly listingsService: ListingsService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, VerifiedEmailGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Crear publicación' })
   create(@CurrentUser('id') userId: string, @Body() dto: CreateListingDto) {

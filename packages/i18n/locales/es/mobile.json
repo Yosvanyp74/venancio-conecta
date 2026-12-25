@@ -23,7 +23,8 @@
     "emailInvalid": "Email inválido",
     "min8": "Mínimo 8 caracteres",
     "min2": "Mínimo 2 caracteres",
-    "passwordMismatch": "Las contraseñas no coinciden"
+    "passwordMismatch": "Las contraseñas no coinciden",
+    "passwordRules": "Usa mayúsculas, minúsculas y al menos un número"
   },
   "register": {
     "title": "Crear cuenta",
@@ -38,12 +39,39 @@
   },
   "forgot": {
     "title": "Recuperar contraseña",
-    "description": "Ingresa tu email y te enviaremos instrucciones para restablecer tu contraseña.",
-    "submit": "Enviar instrucciones",
-    "sentTitle": "Correo enviado",
-    "sentMessage": "Te enviamos instrucciones para recuperar tu contraseña.",
+    "description": "Escribe tu correo y te mandamos un código para elegir una contraseña nueva.",
+    "submit": "Enviar código",
     "failed": "No se pudo enviar el correo. Inténtalo de nuevo.",
-    "back": "Volver al inicio de sesión"
+    "back": "Volver al inicio de sesión",
+    "codeTitle": "Contraseña nueva",
+    "codeDescription": "Si hay una cuenta con {{email}}, te mandamos un código. Vale 15 minutos. Mira también en spam.",
+    "newPassword": "Contraseña nueva",
+    "change": "Cambiar contraseña",
+    "changeEmail": "Usar otro correo",
+    "doneTitle": "Contraseña cambiada",
+    "done": "Ya puedes entrar con tu contraseña nueva.",
+    "changeFailed": "No se pudo cambiar la contraseña. Inténtalo de nuevo."
+  },
+  "emailCode": {
+    "label": "Código",
+    "placeholder": "6 números",
+    "invalid": "El código tiene 6 números",
+    "wrong": "El código no es correcto o ya venció. Revísalo o pide otro.",
+    "resend": "Enviar otro código",
+    "resent": "Si la cuenta existe, te mandamos otro código.",
+    "wait": "Espera un minuto antes de pedir otro código. Si ya pediste varios, prueba dentro de una hora.",
+    "unavailable": "Ahora no podemos enviar correos. Inténtalo más tarde."
+  },
+  "verifyEmail": {
+    "title": "Confirma tu correo",
+    "description": "Escribe el código que mandamos a {{email}}. Si no lo encuentras, mira en spam o pide otro.",
+    "gate": "Antes de publicar necesitamos saber que el correo es tuyo.",
+    "submit": "Confirmar",
+    "later": "Ahora no",
+    "doneTitle": "Correo confirmado",
+    "done": "Gracias, ya está confirmado.",
+    "sent": "Te mandamos otro código.",
+    "failed": "No se pudo confirmar. Inténtalo de nuevo."
   },
   "tabs": {
     "home": "Inicio",

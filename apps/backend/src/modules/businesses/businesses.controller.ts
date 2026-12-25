@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '../../common/guards';
 import { RolesGuard } from '../../common/guards';
 import { CurrentUser, Roles, Public } from '../../common/decorators';
 import { resolveLanguage } from '../../common/utils/language';
+import { VerifiedEmailGuard } from '../mail/verified-email.guard';
 
 @ApiTags('Businesses')
 @Controller('businesses')
@@ -24,7 +25,7 @@ export class BusinessesController {
   constructor(private readonly businessesService: BusinessesService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, VerifiedEmailGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Crear negocio' })
   create(@CurrentUser('id') userId: string, @Body() dto: CreateBusinessDto) {

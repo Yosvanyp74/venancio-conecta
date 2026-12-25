@@ -69,7 +69,7 @@
         },
         {
           "title": "Servicios de terceros",
-          "body": "Los avisos al teléfono se envían a través de Expo y de los servicios de Apple o Google. Si abres una dirección en el mapa, se aplica la política de esa aplicación."
+          "body": "Los avisos al teléfono se envían a través de Expo y de los servicios de Apple o Google. Los correos (códigos y avisos de tu cuenta) salen por un servicio de correo externo, que recibe tu dirección y el contenido del mensaje. Si abres una dirección en el mapa, se aplica la política de esa aplicación."
         },
         {
           "title": "Tus derechos",

@@ -11,7 +11,9 @@ import { RedisService } from '../../redis/redis.service';
 import { BCRYPT_ROUNDS, DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { notExpired } from '../../common/utils/not-expired';
-import { localizeCategory } from '../../common/utils/language';
+import { MailService } from '../mail/mail.service';
+import { passwordChangedMail } from '../mail/mail-templates';
+import { localizeCategory, resolveLanguage } from '../../common/utils/language';
 import {
   UpdateProfileDto,
   ChangePasswordDto,
@@ -25,6 +27,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
+    private readonly mail: MailService,
   ) {}
 
   // ──────────────────────────────────────────
@@ -287,6 +290,7 @@ export class UsersService {
       where: { id: userId },
       data: { password: hashedPassword },
     });
+    this.mail.sendInBackground(user.email, passwordChangedMail(resolveLanguage(user.language)));
 
     return { message: 'Contraseña actualizada correctamente' };
   }
