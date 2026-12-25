@@ -326,8 +326,8 @@
         "business": "Negócio",
         "type": "Tipo",
         "status": "Status",
-        "rating": "Rating",
-        "reviews": "Reviews",
+        "rating": "Nota",
+        "reviews": "Avaliações",
         "created": "Criado",
         "actions": "Ações"
       },
@@ -368,7 +368,7 @@
         "type": "Tipo",
         "date": "Data",
         "location": "Local",
-        "rsvps": "RSVPs",
+        "rsvps": "Confirmados",
         "status": "Status"
       },
       "empty": "Nenhum evento encontrado."
@@ -397,7 +397,7 @@
       "processing": "Processando...",
       "viewDetail": "Ver detalhes",
       "empty": "Nenhum anúncio encontrado.",
-      "rejectPrompt": "Motivo da rejeição:"
+      "rejectPrompt": "Escreva o motivo. Quem publicou o anúncio vai ler:"
     },
     "reviews": {
       "title": "Avaliações",
@@ -716,7 +716,7 @@
       "address": "Endereço",
       "created": "Criado",
       "rating": "Avaliação",
-      "reviews": "Reviews",
+      "reviews": "Avaliações",
       "followers": "Seguidores",
       "listings": "Anúncios",
       "events": "Eventos",
@@ -724,7 +724,7 @@
       "verify": "Verificar",
       "reject": "Rejeitar",
       "processing": "Processando...",
-      "rejectPrompt": "Motivo da rejeição:"
+      "rejectPrompt": "Escreva o motivo. O dono do negócio vai ler:"
     },
     "listingDetail": {
       "notFound": "Anúncio não encontrado.",
@@ -747,7 +747,8 @@
       "dates": "Datas",
       "created": "Criado",
       "updated": "Atualizado",
-      "rejectPrompt": "Motivo da rejeição:"
+      "rejectPrompt": "Escreva o motivo. Quem publicou o anúncio vai ler:",
+      "rejectionReason": "Motivo da recusa"
     },
     "userDetail": {
       "notFound": "Usuário não encontrado",
@@ -762,7 +763,7 @@
       "updated": "Atualizado",
       "stats": {
         "listings": "Anúncios",
-        "reviews": "Reviews",
+        "reviews": "Avaliações",
         "messages": "Mensagens"
       },
       "suspend": "Suspender usuário",
@@ -822,6 +823,32 @@
       "noTimes": "Escreva pelo menos um horário.",
       "description": "Descrição",
       "order": "Ordem (menor primeiro)"
+    },
+    "badge": {
+      "ACTIVE": "Ativo",
+      "INACTIVE": "Inativo",
+      "PENDING": "Pendente",
+      "PENDING_APPROVAL": "Em análise",
+      "PENDING_VERIFICATION": "Não verificado",
+      "VERIFIED": "Verificado",
+      "REJECTED": "Recusado",
+      "SUSPENDED": "Suspenso",
+      "BANNED": "Bloqueado",
+      "DRAFT": "Rascunho",
+      "SOLD": "Vendido",
+      "PUBLISHED": "Publicado",
+      "CANCELLED": "Cancelado",
+      "COMPLETED": "Encerrado",
+      "FILLED": "Preenchido",
+      "CLOSED": "Fechado",
+      "EXPIRED": "Vencido",
+      "UNDER_REVIEW": "Em análise",
+      "RESOLVED": "Resolvido",
+      "DISMISSED": "Descartado",
+      "USER": "Usuário",
+      "BUSINESS": "Dono de negócio",
+      "MODERATOR": "Moderador",
+      "ADMIN": "Administrador"
     }
   },
   "mobileSettings": {
@@ -1002,6 +1029,9 @@
     "deleteFeatured": "Você também perde os dias de destaque que restam.",
     "deleted": "Anúncio excluído",
     "failed": "Não foi possível fazer a alteração. Tente de novo.",
-    "closedNotice": "Este anúncio não está mais disponível."
+    "closedNotice": "Este anúncio não está mais disponível.",
+    "pending": "Estamos analisando. Ele aparece quando for aprovado.",
+    "rejected": "Não foi aprovado. Edite e vamos analisar de novo.",
+    "rejectedReason": "Motivo: {{reason}}"
   }
 }

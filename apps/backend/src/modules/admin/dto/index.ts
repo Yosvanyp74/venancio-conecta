@@ -1,4 +1,5 @@
-import { IsString, IsOptional, IsDefined, IsEmail, IsIn } from 'class-validator';
+import { IsString, IsOptional, IsDefined, IsEmail, IsIn, IsNotEmpty, MaxLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 // System Config DTOs
@@ -33,6 +34,15 @@ export class UpdateUserRoleDto {
   @ApiProperty({ enum: ['USER', 'BUSINESS', 'MODERATOR', 'ADMIN'] })
   @IsIn(['USER', 'BUSINESS', 'MODERATOR', 'ADMIN'])
   role: string;
+}
+
+export class RejectListingDto {
+  @ApiProperty({ description: 'Motivo: lo lee el dueño del anuncio' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty({ message: 'Escribe el motivo del rechazo' })
+  @MaxLength(500)
+  reason: string;
 }
 
 export class CreateTeamInvitationDto {

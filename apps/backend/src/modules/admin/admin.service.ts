@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -19,16 +20,21 @@ import { DEFAULT_PAGE, DEFAULT_LIMIT } from '../../common/constants';
 import { MONETIZATION_KEY } from '../monetization/monetization.config';
 import { AlertsService } from '../alerts/alerts.service';
 import { freshExpiry } from '../listings/listing-expiry';
+import { reviewNotice } from '../listings/listing-review';
+import { NotificationsService } from '../notifications/notifications.service';
 import { localizeCategory } from '../../common/utils/language';
 
 @Injectable()
 export class AdminService {
+  private readonly logger = new Logger(AdminService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly config: ConfigService,
     private readonly settings: SettingsService,
     private readonly alerts: AlertsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ========================
@@ -337,15 +343,18 @@ export class AdminService {
   }
 
   async approveListing(id: string, adminId: string) {
-    const listing = await this.prisma.listing.findUnique({ where: { id, deletedAt: null } });
+    const listing = await this.prisma.listing.findUnique({ where: { id, deletedAt: null }, include: { user: { select: { language: true } } } });
     if (!listing) throw new NotFoundException('Publicación no encontrada');
 
     const updated = await this.prisma.listing.update({
       where: { id },
       // El plazo cuenta desde que se ve, no desde que se envió a revisión.
-      data: { status: 'ACTIVE' as any, ...freshExpiry() },
+      data: { status: 'ACTIVE' as any, rejectionReason: null, ...freshExpiry() },
     });
-    if (listing.status !== 'ACTIVE') void this.alerts.notifyNewListing(id);
+    if (listing.status !== 'ACTIVE') {
+      void this.alerts.notifyNewListing(id);
+      this.tellOwner(listing);
+    }
 
     await this.prisma.activityLog.create({
       data: {
@@ -359,11 +368,25 @@ export class AdminService {
     return updated;
   }
 
-  async rejectListing(id: string, adminId: string, reason?: string) {
-    const listing = await this.prisma.listing.findUnique({ where: { id } });
+  /** Avisa al dueño de la decisión. Si falla, la decisión sigue en pie. */
+  private tellOwner(listing: { id: string; title: string; userId: string; user: { language: string | null } }, reason?: string) {
+    void this.notifications
+      .create({
+        userId: listing.userId,
+        type: 'LISTING_UPDATE',
+        ...reviewNotice(listing.title, listing.user.language, reason),
+        data: { listingId: listing.id },
+      } as any)
+      .catch((error) => this.logger.error(`No se pudo avisar de la revisión del anuncio ${listing.id}`, error));
+  }
+
+  /** No se borra: su dueño lee el motivo, lo corrige y vuelve a revisión. */
+  async rejectListing(id: string, adminId: string, reason: string) {
+    const listing = await this.prisma.listing.findUnique({ where: { id, deletedAt: null }, include: { user: { select: { language: true } } } });
     if (!listing) throw new NotFoundException('Publicación no encontrada');
 
-    await this.prisma.listing.delete({ where: { id } });
+    await this.prisma.listing.update({ where: { id }, data: { status: 'REJECTED', rejectionReason: reason } });
+    this.tellOwner(listing, reason);
 
     await this.prisma.activityLog.create({
       data: {

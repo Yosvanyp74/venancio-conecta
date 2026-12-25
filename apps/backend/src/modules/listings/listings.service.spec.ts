@@ -115,6 +115,25 @@ describe('Publicaciones', () => {
       pending.prisma.listing.findUnique.mockResolvedValue({ ...saved, status: 'PENDING_APPROVAL' });
       await expect(pending.run({ status: 'SOLD' })).rejects.toThrow('aprobada');
     });
+
+    it('una rechazada vuelve a revisión al editarla, aunque se publique sin revisar', async () => {
+      const { run, prisma } = edit(true);
+      prisma.listing.findUnique.mockResolvedValue({ ...saved, status: 'REJECTED' });
+      expect((await run({ price: 5 })).status).toBe('PENDING_APPROVAL');
+      await expect(run({ status: 'ACTIVE' })).rejects.toThrow('aprobada');
+    });
+  });
+
+  it('lo que no está aprobado solo lo ven su dueño y el equipo', async () => {
+    const { prisma, service } = setup();
+    for (const status of ['PENDING_APPROVAL', 'REJECTED']) {
+      prisma.listing.findUnique.mockResolvedValue({ id: 'l1', userId: 'dueno', status, category: {} });
+      await expect(service.findById('l1')).rejects.toThrow('no encontrada');
+      await expect(service.findById('l1', 'pt', { id: 'otro', role: 'USER' })).rejects.toThrow('no encontrada');
+      await expect(service.findById('l1', 'pt', null)).rejects.toThrow('Unauthorized');
+      expect(await service.findById('l1', 'pt', { id: 'dueno', role: 'USER' })).toMatchObject({ status });
+      expect(await service.findById('l1', 'pt', { id: 'x', role: 'MODERATOR' })).toMatchObject({ status });
+    }
   });
 
   describe('borrar', () => {

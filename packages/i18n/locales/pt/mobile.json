@@ -439,7 +439,8 @@
       "MISLEADING": "A informação é falsa",
       "INAPPROPRIATE": "É ofensivo ou ilegal",
       "SPAM": "É propaganda ou conteúdo repetido",
-      "OTHER": "É por outro motivo"
+      "OTHER": "É por outro motivo",
+      "DUPLICATE": "Está repetido"
     },
     "comment": "Conte mais (opcional)",
     "sentTitle": "Obrigado por avisar",

@@ -300,7 +300,7 @@
       "quickActions": {
         "title": "Acciones Rápidas",
         "verifyBusinesses": "Verificar Negocios",
-        "moderateListings": "Moderar Listings",
+        "moderateListings": "Moderar anuncios",
         "viewReports": "Ver Reportes",
         "categories": "Categorías"
       },
@@ -326,8 +326,8 @@
         "business": "Negocio",
         "type": "Tipo",
         "status": "Estado",
-        "rating": "Rating",
-        "reviews": "Reviews",
+        "rating": "Valoración",
+        "reviews": "Reseñas",
         "created": "Creado",
         "actions": "Acciones"
       },
@@ -368,13 +368,13 @@
         "type": "Tipo",
         "date": "Fecha",
         "location": "Ubicación",
-        "rsvps": "RSVPs",
+        "rsvps": "Asistentes",
         "status": "Estado"
       },
       "empty": "No se encontraron eventos."
     },
     "listings": {
-      "title": "Listings",
+      "title": "Anuncios",
       "total": "{{total}} total",
       "tabs": {
         "all": "Todos",
@@ -382,9 +382,9 @@
         "active": "Activos",
         "rejected": "Rechazados"
       },
-      "searchPlaceholder": "Buscar listings...",
+      "searchPlaceholder": "Buscar anuncios...",
       "table": {
-        "listing": "Listing",
+        "listing": "Anuncio",
         "user": "Usuario",
         "price": "Precio",
         "status": "Estado",
@@ -396,8 +396,8 @@
       "reject": "Rechazar",
       "processing": "Procesando...",
       "viewDetail": "Ver detalle",
-      "empty": "No se encontraron listings.",
-      "rejectPrompt": "Motivo del rechazo:"
+      "empty": "No se encontraron anuncios.",
+      "rejectPrompt": "Escribe el motivo. Lo va a leer quien publicó el anuncio:"
     },
     "reviews": {
       "title": "Reseñas",
@@ -715,20 +715,20 @@
       "website": "Sitio web",
       "address": "Dirección",
       "created": "Creado",
-      "rating": "Rating",
-      "reviews": "Reviews",
+      "rating": "Valoración",
+      "reviews": "Reseñas",
       "followers": "Seguidores",
-      "listings": "Listings",
+      "listings": "Anuncios",
       "events": "Eventos",
       "actions": "Acciones",
       "verify": "Verificar",
       "reject": "Rechazar",
       "processing": "Procesando...",
-      "rejectPrompt": "Motivo del rechazo:"
+      "rejectPrompt": "Escribe el motivo. Lo va a leer el dueño del negocio:"
     },
     "listingDetail": {
-      "notFound": "Listing no encontrado.",
-      "back": "Volver a listings",
+      "notFound": "Anuncio no encontrado.",
+      "back": "Volver a anuncios",
       "images": "Imágenes",
       "noImages": "Sin imágenes",
       "details": "Detalles",
@@ -747,7 +747,8 @@
       "dates": "Fechas",
       "created": "Creado",
       "updated": "Actualizado",
-      "rejectPrompt": "Motivo del rechazo:"
+      "rejectPrompt": "Escribe el motivo. Lo va a leer quien publicó el anuncio:",
+      "rejectionReason": "Motivo del rechazo"
     },
     "userDetail": {
       "notFound": "Usuario no encontrado",
@@ -761,8 +762,8 @@
       "created": "Creado",
       "updated": "Actualizado",
       "stats": {
-        "listings": "Listings",
-        "reviews": "Reviews",
+        "listings": "Anuncios",
+        "reviews": "Reseñas",
         "messages": "Messages"
       },
       "suspend": "Suspender usuario",
@@ -822,6 +823,32 @@
       "noTimes": "Escribe al menos un horario.",
       "description": "Descripción",
       "order": "Orden (menor primero)"
+    },
+    "badge": {
+      "ACTIVE": "Activo",
+      "INACTIVE": "Inactivo",
+      "PENDING": "Pendiente",
+      "PENDING_APPROVAL": "En revisión",
+      "PENDING_VERIFICATION": "Sin verificar",
+      "VERIFIED": "Verificado",
+      "REJECTED": "Rechazado",
+      "SUSPENDED": "Suspendido",
+      "BANNED": "Bloqueado",
+      "DRAFT": "Borrador",
+      "SOLD": "Vendido",
+      "PUBLISHED": "Publicado",
+      "CANCELLED": "Cancelado",
+      "COMPLETED": "Terminado",
+      "FILLED": "Cubierto",
+      "CLOSED": "Cerrado",
+      "EXPIRED": "Vencido",
+      "UNDER_REVIEW": "En revisión",
+      "RESOLVED": "Resuelto",
+      "DISMISSED": "Descartado",
+      "USER": "Usuario",
+      "BUSINESS": "Dueño de negocio",
+      "MODERATOR": "Moderador",
+      "ADMIN": "Administrador"
     }
   },
   "mobileSettings": {
@@ -1002,6 +1029,9 @@
     "deleteFeatured": "También pierdes los días que le quedan como destacada.",
     "deleted": "Publicación eliminada",
     "failed": "No se pudo hacer el cambio. Inténtalo de nuevo.",
-    "closedNotice": "Esta publicación ya no está disponible."
+    "closedNotice": "Esta publicación ya no está disponible.",
+    "pending": "La estamos revisando. Se verá cuando la aprobemos.",
+    "rejected": "No la aprobamos. Edítala y la revisamos otra vez.",
+    "rejectedReason": "Motivo: {{reason}}"
   }
 }

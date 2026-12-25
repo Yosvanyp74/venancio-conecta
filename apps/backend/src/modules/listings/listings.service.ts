@@ -6,6 +6,7 @@ import {
   ForbiddenException,
   ConflictException,
   BadRequestException,
+  UnauthorizedException,
   Logger,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -23,6 +24,7 @@ import { AlertsService } from '../alerts/alerts.service';
 import { HighlightsService } from '../monetization/highlights.service';
 import { pinnedPage } from '../../common/utils/pinned-page';
 import { freshExpiry } from './listing-expiry';
+import { HIDDEN_STATUSES } from './listing-review';
 import { attributeFilters, cleanAttributes, fieldsByCategory, fieldsOf } from './listing-fields';
 import { CreateListingDto, UpdateListingDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
@@ -252,7 +254,8 @@ export class ListingsService {
     };
   }
 
-  async findById(id: string, language: SupportedLanguage = 'pt') {
+  /** `viewer` es null si llegó un token que ya no vale: para un anuncio oculto se pide renovarlo. */
+  async findById(id: string, language: SupportedLanguage = 'pt', viewer?: { id: string; role: string } | null) {
     const listing = await this.prisma.listing.findUnique({
       where: { id, deletedAt: null },
       include: {
@@ -265,6 +268,10 @@ export class ListingsService {
     });
 
     if (!listing) throw new NotFoundException('Publicación no encontrada');
+    if (HIDDEN_STATUSES.includes(listing.status) && viewer?.id !== listing.userId && !['ADMIN', 'MODERATOR'].includes(viewer?.role ?? '')) {
+      if (viewer === null) throw new UnauthorizedException();
+      throw new NotFoundException('Publicación no encontrada');
+    }
 
     await this.prisma.listing.update({ where: { id }, data: { views: { increment: 1 } } });
 
@@ -283,7 +290,7 @@ export class ListingsService {
     // De una pendiente o rechazada solo decide la moderación: si se pudiera marcar como vendida, al reponerla se la saltaría.
     if (
       dto.status &&
-      ['PENDING_APPROVAL', 'REJECTED'].includes(listing.status) &&
+      HIDDEN_STATUSES.includes(listing.status) &&
       userRole !== 'ADMIN'
     ) {
       throw new ForbiddenException('La publicación todavía no fue aprobada');
@@ -318,7 +325,8 @@ export class ListingsService {
       (['title', 'description', 'categoryId', 'city', 'state'] as const).some((k) => dto[k] !== undefined && dto[k] !== listing[k]) ||
       (!!ownData.attributes && !isDeepStrictEqual(ownData.attributes, listing.attributes ?? {})) ||
       !!urls?.some((url) => !photoOf.has(url));
-    const review = changed && !platform.autoApproveListings && userRole !== 'ADMIN' && listing.status !== 'REJECTED';
+    // Una rechazada se reenvía a revisión con cualquier edición de su dueño (el motivo podía ser el precio).
+    const review = userRole !== 'ADMIN' && (listing.status === 'REJECTED' || (changed && !platform.autoApproveListings));
 
     const updated = await this.prisma.listing.update({
       where: { id },
@@ -387,7 +395,7 @@ export class ListingsService {
   }
 
   async favorite(listingId: string, userId: string) {
-    const listing = await this.prisma.listing.findUnique({ where: { id: listingId } });
+    const listing = await this.prisma.listing.findUnique({ where: { id: listingId, deletedAt: null, status: { notIn: HIDDEN_STATUSES } } });
     if (!listing) throw new NotFoundException('Publicación no encontrada');
 
     if (listing.userId === userId) {
@@ -423,7 +431,7 @@ export class ListingsService {
 
   async getMyFavoriteIds(userId: string): Promise<string[]> {
     const favorites = await this.prisma.favoriteListing.findMany({
-      where: { userId, listing: { deletedAt: null } },
+      where: { userId, listing: { deletedAt: null, status: { notIn: HIDDEN_STATUSES } } },
       select: { listingId: true },
     });
     return favorites.map((f) => f.listingId);
@@ -440,7 +448,7 @@ export class ListingsService {
 
     const [favorites, total] = await Promise.all([
       this.prisma.favoriteListing.findMany({
-        where: { userId, listing: { deletedAt: null } },
+        where: { userId, listing: { deletedAt: null, status: { notIn: HIDDEN_STATUSES } } },
         skip,
         take,
         orderBy: { createdAt: 'desc' },
@@ -453,7 +461,7 @@ export class ListingsService {
           },
         },
       }),
-      this.prisma.favoriteListing.count({ where: { userId, listing: { deletedAt: null } } }),
+      this.prisma.favoriteListing.count({ where: { userId, listing: { deletedAt: null, status: { notIn: HIDDEN_STATUSES } } } }),
     ]);
 
     const totalPages = Math.ceil(total / take);

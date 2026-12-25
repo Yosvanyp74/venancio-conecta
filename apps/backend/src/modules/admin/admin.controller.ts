@@ -16,6 +16,7 @@ import {
   UpdateUserStatusDto,
   UpdateUserRoleDto,
   CreateTeamInvitationDto,
+  RejectListingDto,
 } from './dto';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards';
 import { Roles, CurrentUser } from '../../common/decorators';
@@ -124,9 +125,9 @@ export class AdminController {
   rejectListing(
     @Param('id') id: string,
     @CurrentUser('id') adminId: string,
-    @Body('reason') reason?: string,
+    @Body() dto: RejectListingDto,
   ) {
-    return this.adminService.rejectListing(id, adminId, reason);
+    return this.adminService.rejectListing(id, adminId, dto.reason);
   }
 
   @Get('businesses')

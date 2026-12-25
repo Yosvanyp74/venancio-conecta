@@ -168,15 +168,18 @@ export class ListingsController {
 
   @Get(':id')
   @Public()
+  @UseGuards(ViewerGuard)
   @ApiOperation({ summary: 'Obtener publicación por ID' })
   @ApiQuery({ name: 'lang', required: false })
   findById(
     @Param('id') id: string,
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
+    @CurrentUser() viewer?: { id: string; role: string },
+    @Headers('authorization') authorization?: string,
   ) {
     const language = resolveLanguage(lang, acceptLanguage);
-    return this.listingsService.findById(id, language);
+    return this.listingsService.findById(id, language, viewer ?? (authorization ? null : undefined));
   }
 
   @Patch(':id')
