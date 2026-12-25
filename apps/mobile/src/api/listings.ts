@@ -1,6 +1,6 @@
 import apiClient from './client';
 import type {
-  Listing, ListingFieldsMap, PaginatedResponse, CreateListingRequest, VehicleCatalog, VehicleKind,
+  Listing, ListingFieldsMap, PaginatedResponse, CreateListingRequest, UpdateListingRequest, VehicleCatalog, VehicleKind,
 } from '../types';
 
 export const listingsApi = {
@@ -20,7 +20,7 @@ export const listingsApi = {
   create: (data: CreateListingRequest) =>
     apiClient.post<Listing>('/listings', data).then((r) => r.data),
 
-  update: (id: string, data: Partial<CreateListingRequest>) =>
+  update: (id: string, data: UpdateListingRequest) =>
     apiClient.patch<Listing>(`/listings/${id}`, data).then((r) => r.data),
 
   delete: (id: string) =>

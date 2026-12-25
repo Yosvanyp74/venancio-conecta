@@ -37,7 +37,8 @@ import NeighborhoodPicker from '@/components/common/NeighborhoodPicker';
 import { useAuthStore } from '@/store/authStore';
 import { useTranslation } from 'react-i18next';
 import { childCategories, fieldLabel, groupedCategories, invalidField, type ListingAttributes } from '@/types';
-import type { HomeStackParamList } from '@/types';
+import type { HomeStackParamList, Listing } from '@/types';
+import { parsePrice } from '@/utils/format';
 
 type NavigationProp = StackNavigationProp<HomeStackParamList>;
 
@@ -47,7 +48,7 @@ const makeListingSchema = (t: (key: string) => string) =>
     description: z.string().min(10, t('mobile.createListing.validation.description')),
     categoryId: z.string().min(1, t('mobile.createListing.validation.category')),
     type: z.enum(['PRODUCT', 'SERVICE', 'VEHICLE', 'PROPERTY']),
-    price: z.number().min(0, t('mobile.createListing.validation.price')).optional(),
+    price: z.number({ message: t('common.editListing.badPrice') }).min(0, t('mobile.createListing.validation.price')).optional(),
     currency: z.string(),
     isNegotiable: z.boolean(),
     condition: z.string().optional(),
@@ -62,6 +63,8 @@ type SelectedImage = {
   uri: string;
   fileName?: string | null;
   mimeType?: string;
+  /** Ya está en el servidor: al editar, las fotos que tenía el anuncio. */
+  url?: string;
 };
 
 const TYPE_OPTIONS: { value: ListingFormData['type'] }[] = [
@@ -80,11 +83,12 @@ const CONDITION_OPTIONS = [
   { value: 'POOR' },
 ];
 
-const CreateListingScreen: React.FC = () => {
+/** Publicar un anuncio o, con `listing`, editarlo. */
+export function ListingForm({ listing }: { listing?: Listing }) {
   const navigation = useNavigation<NavigationProp>();
   const { t } = useTranslation();
   const listingSchema = useMemo(() => makeListingSchema(t), [t]);
-  const [selectedImages, setSelectedImages] = useState<SelectedImage[]>([]);
+  const [selectedImages, setSelectedImages] = useState<SelectedImage[]>(() => listing?.images?.map(({ url }) => ({ uri: url, url })) ?? []);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
 
   const { data: publicSettings } = useQuery({
@@ -108,19 +112,21 @@ const CreateListingScreen: React.FC = () => {
   } = useForm<ListingFormData>({
     resolver: zodResolver(listingSchema),
     defaultValues: {
-      title: '',
-      description: '',
-      categoryId: '',
-      type: 'PRODUCT',
-      price: undefined,
-      currency: 'BRL',
-      isNegotiable: false,
-      condition: undefined,
-      city: '',
-      state: '',
-      neighborhood: useAuthStore.getState().user?.neighborhood ?? undefined,
+      title: listing?.title ?? '',
+      description: listing?.description ?? '',
+      categoryId: listing?.categoryId ?? '',
+      type: TYPE_OPTIONS.find((o) => o.value === listing?.type)?.value ?? 'PRODUCT',
+      price: listing ? Number(listing.price) : undefined,
+      currency: listing?.currency ?? 'BRL',
+      isNegotiable: listing?.isNegotiable ?? false,
+      condition: listing?.condition ?? undefined,
+      city: listing?.city ?? '',
+      state: listing?.state ?? '',
+      neighborhood: (listing ? listing.neighborhood : useAuthStore.getState().user?.neighborhood) ?? undefined,
     },
   });
+  // El texto tal como se escribe: así se pueden poner los centavos.
+  const [priceText, setPriceText] = useState(listing ? String(Number(listing.price)).replace('.', ',') : '');
 
   const selectedCategoryId = watch('categoryId');
   const selectedType = watch('type');
@@ -131,7 +137,7 @@ const CreateListingScreen: React.FC = () => {
   const rootId = selectedCategory?.parentId ?? selectedCategory?.id;
   const subcategories = rootId ? childCategories(categories, rootId) : [];
   const { own, isLoaded: fieldsLoaded, isError: fieldsFailed, refetch: reloadFields } = useListingFields(selectedCategoryId);
-  const [attributes, setAttributes] = useState<ListingAttributes>({});
+  const [attributes, setAttributes] = useState<ListingAttributes>({ ...(listing?.attributes as ListingAttributes | null) });
   const [invalid, setInvalid] = useState<string>();
 
   const pickCategory = (id: string) => {
@@ -142,15 +148,16 @@ const CreateListingScreen: React.FC = () => {
   };
 
   const queryClient = useQueryClient();
-  const createMutation = useMutation({
+  const saveMutation = useMutation({
     mutationFn: async (data: ListingFormData) => {
       let imageUrls: string[] = [];
 
-      if (selectedImages.length > 0) {
+      const added = selectedImages.filter((image) => !image.url);
+      if (added.length > 0) {
         try {
           const formData = new FormData();
           // De una en una para no gastar memoria con varias fotos grandes a la vez.
-          for (const image of selectedImages) {
+          for (const image of added) {
             formData.append('files', (await prepareImage(image)) as any);
           }
           const result = await uploadsApi.uploadImages(formData);
@@ -164,16 +171,40 @@ const CreateListingScreen: React.FC = () => {
         }
       }
 
+      const type = own.type ?? data.type;
+      if (listing) {
+        const uploaded = [...imageUrls];
+        return listingsApi.update(listing.id, {
+          ...data,
+          type,
+          price: data.price ?? 0,
+          condition: (own.condition && data.condition) || null,
+          city: data.city?.trim() || null,
+          state: data.state?.trim() || null,
+          neighborhood: data.neighborhood || null,
+          attributes,
+          imageUrls: selectedImages.flatMap((image) => image.url ?? uploaded.shift() ?? []),
+        });
+      }
       return listingsApi.create({
         ...data,
-        type: own.type ?? data.type,
+        type,
         condition: own.condition ? data.condition : undefined,
         attributes,
         imageUrls,
       } as any);
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['myListings'] });
+      if (listing) {
+        queryClient.invalidateQueries({ queryKey: ['listing', listing.id] });
+        queryClient.invalidateQueries({ queryKey: ['listings'] });
+        const inReview = saved.status === 'PENDING_APPROVAL';
+        Alert.alert(t('common.editListing.saved'), inReview ? t('common.editListing.inReview') : undefined, [
+          { text: 'OK', onPress: () => navigation.goBack() },
+        ]);
+        return;
+      }
       Alert.alert(t('mobile.createListing.successTitle'), t('mobile.createListing.successMessage'), [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
@@ -181,7 +212,7 @@ const CreateListingScreen: React.FC = () => {
     onError: (err: any) => {
       const msg = err?.response?.data?.message ?? err?.message;
       const detail = Array.isArray(msg) ? msg.join(', ') : (msg ?? t('mobile.createListing.tryAgain'));
-      Alert.alert(t('mobile.common.error'), t('mobile.createListing.createFailed', { detail }));
+      Alert.alert(t('mobile.common.error'), listing ? `${t('common.editListing.failed')} ${detail}` : t('mobile.createListing.createFailed', { detail }));
     },
   });
 
@@ -229,7 +260,7 @@ const CreateListingScreen: React.FC = () => {
       Alert.alert(t('mobile.common.error'), t('common.fields.missing', { field: fieldLabel(wrong, t) }));
       return;
     }
-    createMutation.mutate(data);
+    saveMutation.mutate(data);
   };
 
   return (
@@ -239,7 +270,7 @@ const CreateListingScreen: React.FC = () => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="close" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('mobile.createListing.title')}</Text>
+        <Text style={styles.headerTitle}>{t(listing ? 'common.editListing.title' : 'mobile.createListing.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -253,15 +284,17 @@ const CreateListingScreen: React.FC = () => {
           keyboardShouldPersistTaps="handled"
         >
           {/* Quien busca ayudantes no vende nada: va al formulario de trabajos por días. */}
-          <TouchableOpacity
-            style={styles.dayJobLink}
-            onPress={() => (navigation as any).navigate('ProfileTab', { screen: 'DayJobForm', initial: false })}
-            accessibilityRole="button"
-          >
-            <Ionicons name="people-outline" size={22} color={colors.primary} />
-            <Text style={styles.dayJobText}>{t('mobile.dayJobs.fromListing')}</Text>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
+          {!listing && (
+            <TouchableOpacity
+              style={styles.dayJobLink}
+              onPress={() => (navigation as any).navigate('ProfileTab', { screen: 'DayJobForm', initial: false })}
+              accessibilityRole="button"
+            >
+              <Ionicons name="people-outline" size={22} color={colors.primary} />
+              <Text style={styles.dayJobText}>{t('mobile.dayJobs.fromListing')}</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          )}
 
           {/* Image Picker */}
           <View style={styles.section}>
@@ -423,22 +456,24 @@ const CreateListingScreen: React.FC = () => {
               <Controller
                 control={control}
                 name="price"
-                render={({ field: { onChange, onBlur, value } }) => (
+                render={({ field: { onChange, onBlur } }) => (
                   <TextInput
-                    style={[styles.input, styles.priceInput]}
+                    style={[styles.input, styles.priceInput, errors.price && styles.inputError]}
                     placeholder="0.00"
                     placeholderTextColor={colors.textMuted}
-                    value={value !== undefined ? String(value) : ''}
+                    value={priceText}
                     onBlur={onBlur}
                     onChangeText={(text) => {
-                      const num = parseFloat(text);
-                      onChange(isNaN(num) ? undefined : num);
+                      setPriceText(text);
+                      onChange(parsePrice(text));
                     }}
                     keyboardType="decimal-pad"
                   />
                 )}
               />
             </View>
+
+            {errors.price && <Text style={styles.errorText}>{errors.price.message}</Text>}
 
             <View style={styles.toggleRow}>
               <Text style={styles.toggleLabel}>{t('mobile.createListing.negotiable')}</Text>
@@ -530,15 +565,15 @@ const CreateListingScreen: React.FC = () => {
 
           {/* Submit */}
           <TouchableOpacity
-            style={[styles.submitButton, createMutation.isPending && styles.submitButtonDisabled]}
+            style={[styles.submitButton, saveMutation.isPending && styles.submitButtonDisabled]}
             onPress={() => { void handleSubmit(onSubmit)(); }}
-            disabled={createMutation.isPending}
+            disabled={saveMutation.isPending}
             activeOpacity={0.8}
           >
-            {createMutation.isPending ? (
+            {saveMutation.isPending ? (
               <ActivityIndicator color={colors.white} />
             ) : (
-              <Text style={styles.submitButtonText}>{t('mobile.createListing.submit')}</Text>
+              <Text style={styles.submitButtonText}>{t(listing ? 'common.actions.save' : 'mobile.createListing.submit')}</Text>
             )}
           </TouchableOpacity>
 
@@ -587,7 +622,9 @@ const CreateListingScreen: React.FC = () => {
       </Modal>
     </SafeAreaView>
   );
-};
+}
+
+const CreateListingScreen: React.FC = () => <ListingForm />;
 
 const styles = StyleSheet.create({
   container: {

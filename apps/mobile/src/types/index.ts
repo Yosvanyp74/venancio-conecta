@@ -33,6 +33,7 @@ export type HomeStackParamList = {
   Categories: undefined;
   CategoryListings: { categoryId: string; categoryName: string };
   ListingDetail: { id: string };
+  EditListing: { id: string };
   SellerProfile: { id: string };
   BusinessDetail: { id: string };
   EventDetail: { id: string };
@@ -53,6 +54,7 @@ export type SearchStackParamList = {
   EventDetail: { id: string };
   JobDetail: { id: string };
   ListingDetail: { id: string };
+  EditListing: { id: string };
   SellerProfile: { id: string };
   BusinessDetail: { id: string };
   Cart: undefined;
@@ -73,6 +75,7 @@ export type ProfileStackParamList = {
   DayJobApplicants: { id: string; title: string };
   JobDetail: { id: string };
   ListingDetail: { id: string };
+  EditListing: { id: string };
   SellerProfile: { id: string };
   BusinessDetail: { id: string };
   Favorites: undefined;

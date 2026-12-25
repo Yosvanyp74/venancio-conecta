@@ -76,3 +76,11 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+/** Precio escrito a mano: «1500», «1500,50», «1.500,50», «80.000». `undefined` si está vacío; NaN si no se entiende. */
+export function parsePrice(text: string): number | undefined {
+  const clean = text.trim();
+  if (!clean) return undefined;
+  if (clean.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(clean)) return Number(clean.replace(/\./g, '').replace(',', '.'));
+  return Number(clean);
+}

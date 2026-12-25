@@ -20,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
+import EditListingButton from '@/components/listings/EditListingButton';
 import RenewListing from '@/components/listings/RenewListing';
 import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate, fullName } from '@/utils/format';
@@ -208,7 +209,10 @@ const ListingDetailScreen: React.FC = () => {
           )}
 
           {isOwn ? (
-            <RenewListing listing={listing} />
+            <>
+              <EditListingButton listing={listing} />
+              <RenewListing listing={listing} />
+            </>
           ) : (
             listingExpiry(listing).state === 'expired' && <Text style={styles.negotiable}>{t('mobile.expiry.expiredPublic')}</Text>
           )}

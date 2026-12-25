@@ -31,6 +31,7 @@ import CategoryListingsScreen from '@/screens/home/CategoryListingsScreen';
 import ListingsScreen from '@/screens/listings/ListingsScreen';
 import ListingDetailScreen from '@/screens/listings/ListingDetailScreen';
 import CreateListingScreen from '@/screens/listings/CreateListingScreen';
+import EditListingScreen from '@/screens/listings/EditListingScreen';
 import BusinessesScreen from '@/screens/businesses/BusinessesScreen';
 import BusinessDetailScreen from '@/screens/businesses/BusinessDetailScreen';
 import EventsScreen from '@/screens/events/EventsScreen';
@@ -86,6 +87,7 @@ const HomeStackNavigator: React.FC = () => (
   <HomeStack.Navigator screenOptions={{ headerShown: false }}>
     <HomeStack.Screen name="Home" component={HomeScreen} />
     <HomeStack.Screen name="ListingDetail" component={ListingDetailScreen} />
+    <HomeStack.Screen name="EditListing" component={EditListingScreen} />
     <HomeStack.Screen name="SellerProfile" component={SellerProfileScreen} />
     <HomeStack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
     <HomeStack.Screen name="EventDetail" component={EventDetailScreen} />
@@ -113,6 +115,7 @@ const SearchStackNavigator: React.FC = () => (
   <SearchStack.Navigator screenOptions={{ headerShown: false }}>
     <SearchStack.Screen name="Search" component={SearchScreen} />
     <SearchStack.Screen name="ListingDetail" component={ListingDetailScreen} />
+    <SearchStack.Screen name="EditListing" component={EditListingScreen} />
     <SearchStack.Screen name="SellerProfile" component={SellerProfileScreen as any} />
     <SearchStack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
     <SearchStack.Screen name="EventDetail" component={EventDetailScreen as any} />
@@ -164,6 +167,7 @@ const ProfileStackNavigator: React.FC = () => (
     <ProfileStack.Screen name="DayJobApplicants" component={DayJobApplicantsScreen} />
     <ProfileStack.Screen name="JobDetail" component={JobDetailScreen as any} />
     <ProfileStack.Screen name="ListingDetail" component={ListingDetailScreen as any} />
+    <ProfileStack.Screen name="EditListing" component={EditListingScreen} />
     <ProfileStack.Screen name="SellerProfile" component={SellerProfileScreen as any} />
     <ProfileStack.Screen name="BusinessDetail" component={BusinessDetailScreen as any} />
     <ProfileStack.Screen name="Favorites" component={FavoritesScreen} />
@@ -242,7 +246,7 @@ const TAB_ICONS: Record<
 };
 
 // Al salir de Perfil se vuelve a su pantalla principal, salvo con un formulario o un pago a medias.
-const PROFILE_FORMS = ['EditProfile', 'CreateListing', 'CreateBusiness', 'Payment'];
+const PROFILE_FORMS = ['EditProfile', 'CreateListing', 'EditListing', 'CreateBusiness', 'Payment'];
 
 const TAB_LABEL_KEYS: Record<keyof AppTabParamList, string> = {
   HomeTab: 'mobile.tabs.home',
