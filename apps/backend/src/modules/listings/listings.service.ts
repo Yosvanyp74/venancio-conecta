@@ -7,6 +7,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { CitiesService } from '../cities/cities.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
@@ -20,6 +21,7 @@ import { AlertsService } from '../alerts/alerts.service';
 import { HighlightsService } from '../monetization/highlights.service';
 import { pinnedPage } from '../../common/utils/pinned-page';
 import { freshExpiry } from './listing-expiry';
+import { attributeFilters, cleanAttributes, fieldsByCategory, fieldsOf } from './listing-fields';
 import { CreateListingDto, UpdateListingDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
 
@@ -36,6 +38,22 @@ export class ListingsService {
     private readonly highlights: HighlightsService,
   ) {}
 
+  private categoryTree() {
+    return this.prisma.category.findMany({ select: { id: true, slug: true, parentId: true } });
+  }
+
+  /** Datos propios de cada categoría, por id. */
+  async fields() {
+    return fieldsByCategory(await this.categoryTree());
+  }
+
+  private async fieldsFor(categoryId: string) {
+    const all = await this.categoryTree();
+    const category = all.find((c) => c.id === categoryId);
+    if (!category) throw new BadRequestException('La categoría no existe');
+    return fieldsOf(category, all);
+  }
+
   async create(userId: string, dto: CreateListingDto) {
     const { imageUrls, ...listingData } = dto;
 
@@ -49,9 +67,14 @@ export class ListingsService {
     const cityId = await this.cities.cityIdForCreate();
     await this.cities.assertNeighborhood(cityId, dto.neighborhood);
 
+    const own = await this.fieldsFor(dto.categoryId);
+
     const listing = await this.prisma.listing.create({
       data: {
         ...listingData,
+        type: own.type ?? listingData.type,
+        condition: own.condition ? listingData.condition : null,
+        attributes: cleanAttributes(own, dto.attributes),
         ...freshExpiry(),
         status: platform.autoApproveListings ? 'ACTIVE' : 'PENDING_APPROVAL',
         price: listingData.price ?? 0,
@@ -107,6 +130,8 @@ export class ListingsService {
       neighborhood?: string;
       /** Solo los destacados. */
       highlighted?: boolean;
+      /** Datos propios de la categoría: `a.<campo>`. */
+      attributes?: Record<string, unknown>;
     },
     language: SupportedLanguage = 'pt',
     viewerId?: string,
@@ -123,11 +148,9 @@ export class ListingsService {
     }
     if (filters?.categoryId) {
       // Una categoría principal incluye también lo publicado en sus subcategorías.
-      const ids = withDescendants(
-        await this.prisma.category.findMany({ select: { id: true, parentId: true } }),
-        filters.categoryId,
-      );
-      where.categoryId = { in: ids };
+      const all = await this.categoryTree();
+      where.categoryId = { in: withDescendants(all, filters.categoryId) };
+      where.AND.push(...attributeFilters(fieldsOf(all.find((c) => c.id === filters.categoryId), all), filters.attributes));
     }
     if (filters?.type) where.type = filters.type;
     if (filters?.city) where.city = { contains: filters.city, mode: 'insensitive' };
@@ -268,9 +291,18 @@ export class ListingsService {
     // Reactivar uno caducado lo vuelve a publicar de verdad.
     const expired = !!listing.expiresAt && listing.expiresAt <= new Date();
 
+    // Al cambiar de categoría, los datos que ya no le tocan se quitan.
+    const ownData: Prisma.ListingUpdateInput = {};
+    if (dto.attributes || (dto.categoryId && dto.categoryId !== listing.categoryId)) {
+      const own = await this.fieldsFor(dto.categoryId ?? listing.categoryId);
+      ownData.attributes = cleanAttributes(own, dto.attributes ?? (listing.attributes as Record<string, unknown> | null), !!dto.attributes);
+      if (own.type) ownData.type = own.type;
+      if (!own.condition) ownData.condition = null;
+    }
+
     const updated = await this.prisma.listing.update({
       where: { id },
-      data: { ...dto, ...(dto.status === 'ACTIVE' && expired ? freshExpiry() : {}) } as any,
+      data: { ...dto, ...ownData, ...(dto.status === 'ACTIVE' && expired ? freshExpiry() : {}) } as any,
       include: {
         category: { select: { id: true, nameEs: true, namePt: true } },
         images: true,

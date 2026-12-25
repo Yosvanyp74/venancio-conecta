@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  ParseEnumPipe,
   Query,
   UseGuards,
   Headers,
@@ -15,7 +16,10 @@ import { ListingsService } from './listings.service';
 import { CreateListingDto, UpdateListingDto } from './dto';
 import { JwtAuthGuard, ViewerGuard } from '../../common/guards';
 import { CurrentUser, Public } from '../../common/decorators';
+import { VEHICLES, type VehicleKind } from './vehicle-catalog';
 import { resolveLanguage } from '../../common/utils/language';
+
+const VEHICLE_KIND: Record<VehicleKind, VehicleKind> = { cars: 'cars', motorcycles: 'motorcycles', trucks: 'trucks' };
 
 @ApiTags('Listings')
 @Controller('listings')
@@ -46,6 +50,7 @@ export class ListingsController {
   @ApiQuery({ name: 'sort', required: false })
   @ApiQuery({ name: 'neighborhood', required: false })
   @ApiQuery({ name: 'highlighted', required: false })
+  @ApiQuery({ name: 'a.<campo>', required: false, description: 'Datos propios de la categoría (ver /listings/fields): `a.brand=Fiat,Ford`, `a.year=2015-2020`, `a.bedrooms=2`' })
   @ApiQuery({ name: 'userId', required: false })
   @ApiQuery({ name: 'businessId', required: false })
   @ApiQuery({ name: 'lang', required: false })
@@ -67,6 +72,7 @@ export class ListingsController {
     @Query('neighborhood') neighborhood?: string,
     @Query('highlighted') highlighted?: string,
     @CurrentUser('id') viewerId?: string,
+    @Query() attributes?: Record<string, unknown>,
   ) {
     const language = resolveLanguage(lang, acceptLanguage);
     return this.listingsService.findAll(
@@ -85,10 +91,25 @@ export class ListingsController {
         businessId,
         neighborhood,
         highlighted: highlighted === 'true',
+        attributes,
       },
       language,
       viewerId,
     );
+  }
+
+  @Get('fields')
+  @Public()
+  @ApiOperation({ summary: 'Datos propios de cada categoría (marca, habitaciones, talla…): para publicar, filtrar y la ficha' })
+  fields() {
+    return this.listingsService.fields();
+  }
+
+  @Get('vehicles/:kind')
+  @Public()
+  @ApiOperation({ summary: 'Marcas de vehículos con sus modelos' })
+  vehicles(@Param('kind', new ParseEnumPipe(VEHICLE_KIND)) kind: VehicleKind) {
+    return VEHICLES[kind];
   }
 
   @Get('mine')
