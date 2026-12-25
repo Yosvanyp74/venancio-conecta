@@ -3,7 +3,7 @@ import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { useTranslation } from 'react-i18next';
-import { cardSummary, Listing, listingExpiry } from '@/types';
+import { cardSummary, Listing, listingExpiry, soldKind } from '@/types';
 import { useListingFields } from '@/hooks/useListingFields';
 import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate } from '@/utils/format';
@@ -12,7 +12,7 @@ interface ListingCardProps {
   listing: Listing;
   onPress: () => void;
   horizontal?: boolean;
-  /** Muestra el estado cuando el anuncio no está activo (para «Mis anuncios»). */
+  /** Muestra el estado cuando el anuncio no está activo («Mis anuncios» y favoritos). */
   showStatus?: boolean;
 }
 
@@ -24,6 +24,11 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
   const imageUri = hasImage && !imageFailed ? listing.images![0].thumbnail || listing.images![0].url : null;
   const locationText = listing.neighborhood || listing.city || listing.location || '';
   const expired = listingExpiry(listing).state === 'expired';
+  const status = expired
+    ? t('mobile.expiry.badge')
+    : listing.status === 'SOLD'
+      ? t(`common.ownListing.${soldKind(listing)}`)
+      : t(`mobile.enums.listingStatus.${listing.status}`);
   // «2015 · 80.000 km»
   const { own } = useListingFields(listing.categoryId);
   const specs = cardSummary(own, listing.attributes, t);
@@ -119,7 +124,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onPress, horizontal 
 
         {showStatus && (expired || listing.status !== 'ACTIVE') && (
           <View style={styles.statusBadge}>
-            <Text style={styles.featuredText}>{expired ? t('mobile.expiry.badge') : t(`mobile.enums.listingStatus.${listing.status}`)}</Text>
+            <Text style={styles.featuredText}>{status}</Text>
           </View>
         )}
       </View>

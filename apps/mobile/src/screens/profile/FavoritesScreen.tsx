@@ -96,7 +96,7 @@ function FavoritesScreen() {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <View style={styles.cardWrapper}>
-              <ListingCard listing={item} onPress={() => (navigation as any).navigate('ListingDetail', { id: item.id })} />
+              <ListingCard listing={item} showStatus onPress={() => (navigation as any).navigate('ListingDetail', { id: item.id })} />
             </View>
           )}
           numColumns={2}

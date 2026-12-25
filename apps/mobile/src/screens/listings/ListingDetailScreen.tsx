@@ -20,13 +20,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { listingsApi } from '@/api/listings';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import EditListingButton from '@/components/listings/EditListingButton';
+import OwnListingActions from '@/components/listings/OwnListingActions';
 import RenewListing from '@/components/listings/RenewListing';
 import { useFavorite } from '@/hooks/useFavorite';
 import { formatPrice, formatRelativeDate, fullName } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
 import { useListingFields } from '@/hooks/useListingFields';
-import { attributeRows, listingExpiry } from '@/types';
+import { attributeRows, listingExpiry, soldKind } from '@/types';
 import type { HomeStackParamList } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -208,9 +208,10 @@ const ListingDetailScreen: React.FC = () => {
             <Text style={styles.negotiable}>{t('mobile.listingDetail.negotiable')}</Text>
           )}
 
+          {listing.status === 'SOLD' && <Text style={styles.sold}>{t(`common.ownListing.${soldKind(listing)}`)}</Text>}
           {isOwn ? (
             <>
-              <EditListingButton listing={listing} />
+              <OwnListingActions listing={listing} onDeleted={() => navigation.goBack()} />
               <RenewListing listing={listing} />
             </>
           ) : (
@@ -353,23 +354,27 @@ const ListingDetailScreen: React.FC = () => {
       {/* Contactar y guardar: no tiene sentido en un anuncio propio */}
       {!isOwn && (
         <View style={styles.bottomBar}>
-          <TouchableOpacity
-            style={styles.contactButton}
-            onPress={() => {
-              const seller = listing.user;
-              if (!seller) return;
-              requireAuth(() =>
-                (navigation as any).navigate('MessagesTab', {
-                  screen: 'Chat',
-                  initial: false,
-                  params: { userId: seller.id, userName: fullName(seller.firstName, seller.lastName), userAvatar: seller.avatar },
-                }),
-              );
-            }}
-          >
-            <Ionicons name="chatbubble-outline" size={20} color={colors.white} />
-            <Text style={styles.contactButtonText}>{t('mobile.listingDetail.contactSeller')}</Text>
-          </TouchableOpacity>
+          {listing.status === 'SOLD' ? (
+            <Text style={styles.closedNotice}>{t('common.ownListing.closedNotice')}</Text>
+          ) : (
+            <TouchableOpacity
+              style={styles.contactButton}
+              onPress={() => {
+                const seller = listing.user;
+                if (!seller) return;
+                requireAuth(() =>
+                  (navigation as any).navigate('MessagesTab', {
+                    screen: 'Chat',
+                    initial: false,
+                    params: { userId: seller.id, userName: fullName(seller.firstName, seller.lastName), userAvatar: seller.avatar },
+                  }),
+                );
+              }}
+            >
+              <Ionicons name="chatbubble-outline" size={20} color={colors.white} />
+              <Text style={styles.contactButtonText}>{t('mobile.listingDetail.contactSeller')}</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             style={styles.favoriteButton}
             onPress={toggle}
@@ -631,6 +636,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     ...shadows.md,
   },
+  sold: { ...typography.body, fontWeight: '700', color: colors.text, marginBottom: spacing.xs },
+  closedNotice: { ...typography.bodySmall, flex: 1, color: colors.textSecondary },
   contactButton: {
     flex: 1,
     flexDirection: 'row',
