@@ -464,5 +464,29 @@
     "help": "¿No puedes entrar en tu cuenta? Escríbenos a",
     "doneTitle": "Cuenta eliminada",
     "done": "Tu cuenta y tus datos personales se han borrado. Si quieres volver, puedes registrarte con el mismo correo."
+  },
+  "utilities": {
+    "timetable": "Ver todos los horarios"
+  },
+  "seo": {
+    "listingsTitle": "Anuncios en {{city}}",
+    "listingsDescription": "Compra y vende en {{city}}: autos, inmuebles, celulares, muebles y servicios, directo con quien anuncia.",
+    "businessesTitle": "Negocios en {{city}}",
+    "businessesDescription": "Tiendas, restaurantes y servicios de {{city}} con horario, WhatsApp y cómo llegar.",
+    "jobsTitle": "Empleos en {{city}}",
+    "jobsDescription": "Vacantes y trabajos por días en {{city}}. Mira las oportunidades y postúlate.",
+    "eventsTitle": "Eventos en {{city}}",
+    "eventsDescription": "Fiestas, ferias, conciertos y cursos: lo que va a pasar en {{city}}.",
+    "couponsTitle": "Cupones en {{city}}",
+    "couponsDescription": "Descuentos y cupones de los negocios de {{city}}.",
+    "categoriesTitle": "Categorías",
+    "categoriesDescription": "Todas las categorías de anuncios en {{city}}.",
+    "categoryTitle": "{{name}} en {{city}}",
+    "categoryDescription": "Anuncios de {{name}} en {{city}}.",
+    "utilitiesTitle": "Farmacia de guardia, ómnibus y teléfonos en {{city}}",
+    "utilitiesDescription": "La farmacia de guardia de hoy en {{city}}, los horarios de los ómnibus, los teléfonos útiles y los de emergencia.",
+    "missingTitle": "Página no encontrada",
+    "searchTitle": "Buscar",
+    "siteDescription": "Negocios, anuncios, empleos, eventos y servicios de {{city}} en un solo lugar."
   }
 }

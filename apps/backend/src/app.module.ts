@@ -28,6 +28,7 @@ import { ReviewsModule } from './modules/reviews/reviews.module';
 import { MessagesModule } from './modules/messages/messages.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
+import { SeoModule } from './modules/seo/seo.module';
 import { SearchModule } from './modules/search/search.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { AdminModule } from './modules/admin/admin.module';
@@ -79,6 +80,7 @@ import { AppService } from './app.service';
     NotificationsModule,
     UploadsModule,
     SearchModule,
+    SeoModule,
     ReportsModule,
     AdminModule,
     SettingsModule,

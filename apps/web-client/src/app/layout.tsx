@@ -6,12 +6,14 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { ToastHost } from '@/components/common/ToastHost';
+import { SITE_URL } from '@/lib/seo';
 import { brand } from '../../../../packages/brand/tokens';
 import './globals.css';
 
 const TITLE = `${brand.name} · ${brand.defaultCity} — Sua cidade, conectada`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: TITLE,
     template: `%s | ${brand.name}`,
@@ -35,7 +37,9 @@ export const metadata: Metadata = {
     title: TITLE,
     description:
       'Descubra negócios, produtos, vagas, eventos e muito mais na sua cidade.',
+    images: ['/og.png'],
   },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({

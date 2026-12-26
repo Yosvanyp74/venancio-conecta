@@ -31,6 +31,7 @@ export function Footer() {
               <li><Link href="/events" className="hover:text-white transition">{t('common.footer.links.events')}</Link></li>
               <li><Link href="/jobs" className="hover:text-white transition">{t('common.footer.links.jobs')}</Link></li>
               <li><Link href="/coupons" className="hover:text-white transition">{t('common.footer.links.coupons')}</Link></li>
+              <li><Link href="/utilities" className="hover:text-white transition">{t('common.footer.links.utilities')}</Link></li>
             </ul>
           </div>
 

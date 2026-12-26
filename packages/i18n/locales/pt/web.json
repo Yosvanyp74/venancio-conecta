@@ -464,5 +464,29 @@
     "help": "Não consegue entrar na sua conta? Escreva para",
     "doneTitle": "Conta excluída",
     "done": "Sua conta e seus dados pessoais foram apagados. Se quiser voltar, pode se cadastrar com o mesmo e-mail."
+  },
+  "utilities": {
+    "timetable": "Ver todos os horários"
+  },
+  "seo": {
+    "listingsTitle": "Anúncios em {{city}}",
+    "listingsDescription": "Compre e venda em {{city}}: carros, imóveis, celulares, móveis e serviços, direto com quem anuncia.",
+    "businessesTitle": "Negócios em {{city}}",
+    "businessesDescription": "Lojas, restaurantes e serviços de {{city}} com horário, WhatsApp e como chegar.",
+    "jobsTitle": "Empregos em {{city}}",
+    "jobsDescription": "Vagas e trabalhos por dia em {{city}}. Veja as oportunidades e candidate-se.",
+    "eventsTitle": "Eventos em {{city}}",
+    "eventsDescription": "Festas, feiras, shows e cursos: o que vai acontecer em {{city}}.",
+    "couponsTitle": "Cupons em {{city}}",
+    "couponsDescription": "Descontos e cupons dos negócios de {{city}}.",
+    "categoriesTitle": "Categorias",
+    "categoriesDescription": "Todas as categorias de anúncios em {{city}}.",
+    "categoryTitle": "{{name}} em {{city}}",
+    "categoryDescription": "Anúncios de {{name}} em {{city}}.",
+    "utilitiesTitle": "Farmácia de plantão, ônibus e telefones em {{city}}",
+    "utilitiesDescription": "A farmácia de plantão de hoje em {{city}}, os horários dos ônibus, os telefones úteis e os de emergência.",
+    "missingTitle": "Página não encontrada",
+    "searchTitle": "Buscar",
+    "siteDescription": "Negócios, anúncios, vagas, eventos e serviços de {{city}} em um só lugar."
   }
 }
