@@ -18,3 +18,5 @@ export * from './listing-expiry';
 export * from './listing-sold';
 export * from './monetization';
 export * from './listing-fields';
+export * from './opening-status';
+export * from './contact';

@@ -1,4 +1,6 @@
 import { businessTextSearch, textSearch, titleSearch, wordsStartWith } from '../../common/utils/text-search';
+import { openStatus } from '../../common/utils/opening-hours';
+import { withCity } from '../businesses/businesses.service';
 import { withDescendants } from '../../common/utils/category-tree';
 import { notExpired } from '../../common/utils/not-expired';
 import { Injectable } from '@nestjs/common';
@@ -118,6 +120,7 @@ export class SearchService {
         this.prisma.business.findMany({
           where,
           include: {
+            ...withCity,
             images: { take: 1 },
             _count: { select: { reviews: true, followers: true } },
           },
@@ -126,7 +129,7 @@ export class SearchService {
         }),
         this.prisma.business.count({ where }),
       ]);
-      results.businesses = { data: businesses, total: businessesCount };
+      results.businesses = { data: businesses.map((b) => ({ ...b, openStatus: openStatus(b.openingHours, b.cityRef?.timezone) })), total: businessesCount };
     }
 
     if (entity === SearchEntity.ALL || entity === SearchEntity.EVENTS) {

@@ -28,6 +28,7 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const [openNow, setOpenNow] = useState(false);
 
   const {
     data,
@@ -39,9 +40,9 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
     isRefetching,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['businesses', search],
+    queryKey: ['businesses', search, openNow],
     queryFn: ({ pageParam = 1 }) =>
-      businessesApi.getAll({ page: pageParam, limit: LIMIT, search: search || undefined }),
+      businessesApi.getAll({ page: pageParam, limit: LIMIT, search: search || undefined, openNow: openNow || undefined }),
     getNextPageParam: (lastPage) => {
       if (lastPage.meta.page < lastPage.meta.totalPages) {
         return lastPage.meta.page + 1;
@@ -83,7 +84,7 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
     return (
       <View style={styles.emptyContainer}>
         <Ionicons name="business-outline" size={64} color={colors.textMuted} />
-        <Text style={styles.emptyText}>{t('mobile.businesses.empty')}</Text>
+        <Text style={styles.emptyText}>{openNow ? t('common.openStatus.noneOpen') : t('mobile.businesses.empty')}</Text>
       </View>
     );
   };
@@ -116,6 +117,16 @@ const BusinessesScreen: React.FC<Props> = ({ navigation }) => {
           </TouchableOpacity>
         )}
       </View>
+
+      <TouchableOpacity
+        style={[styles.chip, openNow && styles.chipActive]}
+        onPress={() => setOpenNow(!openNow)}
+        accessibilityRole="button"
+        accessibilityState={{ selected: openNow }}
+      >
+        <Ionicons name="time-outline" size={16} color={openNow ? colors.white : colors.primary} />
+        <Text style={[styles.chipText, openNow && { color: colors.white }]}>{t('common.openStatus.openNow')}</Text>
+      </TouchableOpacity>
 
       {/* List */}
       {isLoading ? (
@@ -186,6 +197,21 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
   },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    minHeight: 40,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  chipActive: { backgroundColor: colors.primary },
+  chipText: { ...typography.bodySmall, fontWeight: '600', color: colors.primary },
   listContent: {
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.xxl,
@@ -208,6 +234,8 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.md,
+    paddingHorizontal: spacing.lg,
+    textAlign: 'center',
   },
 });
 

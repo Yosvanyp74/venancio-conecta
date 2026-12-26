@@ -14,6 +14,7 @@ import ScreenHeader from '@/components/marketplace/ScreenHeader';
 import { Card, SectionTitle } from '@/components/merchant/ui';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 import { formatDateTime, formatPrice } from '@/utils/format';
+import { whatsappUrl } from '@/types';
 import type { OrderStatus } from '@/types';
 import type { MerchantOrder, MerchantStackParamList } from '@/types/merchant';
 
@@ -39,7 +40,7 @@ function Detail({ order }: { order: MerchantOrder }) {
   });
 
   const phone = order.customerPhone || order.user.phone;
-  const digits = phone?.replace(/\D/g, '');
+  const whatsapp = whatsappUrl(phone);
   const advance = order.nextStatuses.filter((s) => s !== 'CANCELLED');
   const canCancel = order.nextStatuses.includes('CANCELLED');
 
@@ -64,8 +65,8 @@ function Detail({ order }: { order: MerchantOrder }) {
               <Ionicons name="call-outline" size={16} color={colors.primary} />
               <Text style={styles.contactText}>{phone}</Text>
             </TouchableOpacity>
-            {digits ? (
-              <TouchableOpacity style={styles.contact} onPress={() => Linking.openURL(`https://wa.me/${digits}`)}>
+            {whatsapp ? (
+              <TouchableOpacity style={styles.contact} onPress={() => Linking.openURL(whatsapp)}>
                 <Ionicons name="logo-whatsapp" size={16} color={colors.primary} />
                 <Text style={styles.contactText}>WhatsApp</Text>
               </TouchableOpacity>

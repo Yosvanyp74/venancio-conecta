@@ -44,6 +44,7 @@ export class BusinessesController {
   @ApiQuery({ name: 'plan', required: false })
   @ApiQuery({ name: 'isFeatured', required: false })
   @ApiQuery({ name: 'categoryId', required: false })
+  @ApiQuery({ name: 'openNow', required: false, description: '`true`: solo los abiertos en este momento' })
   @ApiQuery({ name: 'lang', required: false })
   findAll(
     @Query('page') page?: string,
@@ -57,12 +58,13 @@ export class BusinessesController {
     @Query('lang') lang?: string,
     @Headers('accept-language') acceptLanguage?: string,
     @Query('categoryId') categoryId?: string,
+    @Query('openNow') openNow?: string,
   ) {
     const language = resolveLanguage(lang, acceptLanguage);
     return this.businessesService.findAll(
       page ? +page : undefined,
       limit ? +limit : undefined,
-      { search, status, type, city, plan, isFeatured: isFeatured === 'true' ? true : isFeatured === 'false' ? false : undefined, categoryId },
+      { search, status, type, city, plan, isFeatured: isFeatured === 'true' ? true : isFeatured === 'false' ? false : undefined, categoryId, openNow: openNow === 'true' },
       language,
     );
   }

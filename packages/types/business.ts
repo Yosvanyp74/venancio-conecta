@@ -1,5 +1,5 @@
 import type { BusinessStatus, BusinessType, SubscriptionPlan } from './enums';
-import type { Money, OpeningHours } from './common';
+import type { Money, OpeningHours, OpenStatus } from './common';
 import type { Category } from './catalog';
 import type { User } from './users';
 
@@ -42,6 +42,8 @@ export interface Business {
   latitude: number;
   longitude: number;
   openingHours?: OpeningHours | null;
+  /** `null` si no publicó su horario. */
+  openStatus?: OpenStatus | null;
   status: BusinessStatus;
   verifiedAt?: string | null;
   rejectionReason?: string | null;

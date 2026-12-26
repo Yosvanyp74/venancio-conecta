@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   Logger,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT, CACHE_TTL } from '../../common/constants';
@@ -13,6 +14,7 @@ import { CreateBusinessDto, UpdateBusinessDto, VerifyBusinessDto } from './dto';
 import { localizeCategory, SupportedLanguage } from '../../common/utils/language';
 import { businessTextSearch } from '../../common/utils/text-search';
 import { withDescendants } from '../../common/utils/category-tree';
+import { openStatus } from '../../common/utils/opening-hours';
 import { MonetizationService } from '../monetization/monetization.service';
 import { HIDDEN_STATUSES } from '../listings/listing-review';
 import { CitiesService } from '../cities/cities.service';
@@ -22,6 +24,9 @@ import { businessReviewNotice } from './business-review';
 import { EventsService } from '../events/events.service';
 import { ACTIVE_STATUSES } from '../orders/order-status';
 import { notEndedWhere } from '../../common/utils/event-time';
+
+/** Para decir si está abierto hace falta la hora de su ciudad. */
+export const withCity = { cityRef: { select: { id: true, name: true, slug: true, timezone: true } } };
 
 @Injectable()
 export class BusinessesService {
@@ -88,6 +93,7 @@ export class BusinessesService {
       plan?: string;
       isFeatured?: boolean;
       categoryId?: string;
+      openNow?: boolean;
     },
     language: SupportedLanguage = 'pt',
   ): Promise<PaginatedResult<any>> {
@@ -113,6 +119,14 @@ export class BusinessesService {
       );
       where.categories = { some: { categoryId: { in: ids } } };
     }
+    if (filters?.openNow) {
+      const withHours = await this.prisma.business.findMany({
+        where: { ...where, openingHours: { not: Prisma.DbNull } },
+        select: { id: true, openingHours: true, cityRef: { select: { timezone: true } } },
+      });
+      const open = withHours.filter((b) => openStatus(b.openingHours, b.cityRef?.timezone)?.isOpen);
+      where.AND = [{ id: { in: open.map((b) => b.id) } }];
+    }
 
     const [businesses, total] = await Promise.all([
       this.prisma.business.findMany({
@@ -121,6 +135,7 @@ export class BusinessesService {
         take,
         orderBy: [{ isFeatured: 'desc' }, { featuredOrder: 'asc' }, { createdAt: 'desc' }],
         include: {
+          ...withCity,
           images: { take: 1, orderBy: { order: 'asc' } },
           categories: { include: { category: { select: { id: true, nameEs: true, namePt: true } } } },
           _count: { select: { followers: true, reviews: true, listings: { where: { deletedAt: null, status: { notIn: HIDDEN_STATUSES } } } } },
@@ -133,6 +148,7 @@ export class BusinessesService {
     return {
       data: businesses.map((business) => ({
         ...business,
+        openStatus: openStatus(business.openingHours, business.cityRef?.timezone),
         categories: business.categories.map((item) => ({
           ...item,
           category: localizeCategory(item.category, language),
@@ -158,6 +174,7 @@ export class BusinessesService {
     const business = await this.prisma.business.findUnique({
       where: { id, deletedAt: null },
       include: {
+        ...withCity,
         user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
         images: { orderBy: { order: 'asc' } },
         categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true, icon: true } } } },
@@ -172,6 +189,7 @@ export class BusinessesService {
 
     return {
       ...business,
+      openStatus: openStatus(business.openingHours, business.cityRef?.timezone),
       categories: business.categories.map((item) => ({
         ...item,
         category: localizeCategory(item.category, language),
@@ -183,6 +201,7 @@ export class BusinessesService {
     const business = await this.prisma.business.findUnique({
       where: { slug, deletedAt: null },
       include: {
+        ...withCity,
         user: { select: { id: true, firstName: true, lastName: true, avatar: true } },
         images: { orderBy: { order: 'asc' } },
         categories: { include: { category: { select: { id: true, nameEs: true, namePt: true, slug: true, icon: true } } } },
@@ -196,6 +215,7 @@ export class BusinessesService {
 
     return {
       ...business,
+      openStatus: openStatus(business.openingHours, business.cityRef?.timezone),
       categories: business.categories.map((item) => ({
         ...item,
         category: localizeCategory(item.category, language),

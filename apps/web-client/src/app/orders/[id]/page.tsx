@@ -13,6 +13,7 @@ import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { OrderStatusBadge } from '@/components/marketplace/OrderStatusBadge';
 import { formatPrice, toNumber } from '@/lib/utils';
+import { whatsappUrl } from '@/types';
 import type { Order, OrderStatus } from '@/types';
 
 const ACTIVE: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'];
@@ -88,7 +89,7 @@ export default function OrderDetailPage() {
   if (loading) return <LoadingSpinner />;
   if (failed || !order) return <div className="mx-auto max-w-3xl px-4 py-8"><ErrorMessage onRetry={() => load()} /></div>;
 
-  const wa = (order.business.whatsapp || order.business.phone)?.replace(/\D/g, '');
+  const wa = whatsappUrl(order.business.whatsapp || order.business.phone);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
@@ -131,7 +132,7 @@ export default function OrderDetailPage() {
             <Phone className="mr-1 h-4 w-4" /> {t('marketplace.myOrders.call')}
           </a>
           {wa && (
-            <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-secondary">
               <MessageCircle className="mr-1 h-4 w-4" /> WhatsApp
             </a>
           )}

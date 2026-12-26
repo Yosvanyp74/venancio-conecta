@@ -3,6 +3,7 @@ import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, borderRadius, shadows } from '@/theme';
 import { useTranslation } from 'react-i18next';
+import OpenBadge from '@/components/businesses/OpenBadge';
 import { Business } from '@/types';
 
 interface BusinessCardProps {
@@ -57,6 +58,8 @@ const BusinessCard: React.FC<BusinessCardProps> = ({ business, onPress }) => {
         <Text style={styles.typeLabel}>
           {t(`mobile.enums.businessType.${business.businessType}`, { defaultValue: business.businessType })}
         </Text>
+
+        <OpenBadge status={business.openStatus} />
 
         <View style={styles.cityRow}>
           <Ionicons name="location-outline" size={12} color={colors.textSecondary} />

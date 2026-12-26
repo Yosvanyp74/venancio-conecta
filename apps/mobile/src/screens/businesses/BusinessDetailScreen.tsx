@@ -24,6 +24,8 @@ import { useRequireAuth } from '@/hooks/useRequireAuth';
 import ErrorState from '@/components/common/ErrorState';
 import BusinessCatalog from '@/components/marketplace/BusinessCatalog';
 import { cartCount, cartSubtotal, useCartStore } from '@/store/cartStore';
+import OpenBadge from '@/components/businesses/OpenBadge';
+import { externalUrl, mapUrl, WEEK_DAYS, whatsappUrl } from '@/types';
 import type { HomeStackParamList } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'BusinessDetail'>;
@@ -88,8 +90,8 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const handleContact = () => {
     if (!business) return;
-    if (business.whatsapp) {
-      const url = `https://wa.me/${business.whatsapp.replace(/[^0-9]/g, '')}`;
+    const url = whatsappUrl(business.whatsapp);
+    if (url) {
       Linking.openURL(url).catch(() =>
         Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.whatsappFailed')),
       );
@@ -100,9 +102,8 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     }
   };
 
-  const openLink = (url: string) => {
-    const fullUrl = url.startsWith('http') ? url : `https://${url}`;
-    Linking.openURL(fullUrl).catch(() => Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.linkFailed')));
+  const openLink = (url: string, site?: 'instagram' | 'facebook') => {
+    Linking.openURL(externalUrl(url, site)).catch(() => Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.linkFailed')));
   };
 
   if (isLoading) {
@@ -145,10 +146,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       {/* Address */}
       <TouchableOpacity
         style={styles.infoRow}
-        onPress={() => {
-          const url = `https://maps.google.com/?q=${business.latitude},${business.longitude}`;
-          Linking.openURL(url);
-        }}
+        onPress={() => openLink(mapUrl(business.name, business.address, business.city, business.state))}
       >
         <Ionicons name="location-outline" size={20} color={colors.primary} />
         <Text style={styles.infoText}>{business.address}, {business.city}, {business.state}</Text>
@@ -167,12 +165,10 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       )}
 
       {/* WhatsApp */}
-      {business.whatsapp && (
+      {whatsappUrl(business.whatsapp) && (
         <TouchableOpacity
           style={styles.infoRow}
-          onPress={() =>
-            Linking.openURL(`https://wa.me/${business.whatsapp!.replace(/[^0-9]/g, '')}`)
-          }
+          onPress={handleContact}
         >
           <Ionicons name="logo-whatsapp" size={20} color="#25D366" />
           <Text style={styles.infoText}>{business.whatsapp}</Text>
@@ -199,27 +195,33 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       )}
 
       {/* Opening Hours */}
-      {business.openingHours && Object.keys(business.openingHours).length > 0 && (
+      {business.openingHours && WEEK_DAYS.some((day) => business.openingHours![day]) && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('mobile.businessDetail.hours')}</Text>
-          {Object.entries(business.openingHours).map(([day, hours]) => (
-            <View key={day} style={styles.hoursRow}>
-              <Text style={styles.hoursDay}>{t(`mobile.enums.day.${day}`, { defaultValue: day })}</Text>
-              <Text style={styles.hoursTime}>{hours.open} - {hours.close}</Text>
-            </View>
-          ))}
+          {WEEK_DAYS.map((day) => {
+            const hours = business.openingHours![day];
+            return (
+              <View key={day} style={styles.hoursRow}>
+                <Text style={styles.hoursDay}>{t(`mobile.enums.day.${day}`)}</Text>
+                <Text style={styles.hoursTime}>
+                  {hours && !hours.closed ? `${hours.open} – ${hours.close}` : t('common.openStatus.closedDay')}
+                </Text>
+              </View>
+            );
+          })}
+          <Text style={styles.hoursNote}>{t('common.openStatus.holidays')}</Text>
         </View>
       )}
 
       {/* Social Links */}
       <View style={styles.socialRow}>
         {business.facebook && (
-          <TouchableOpacity style={styles.socialButton} onPress={() => openLink(business.facebook!)}>
+          <TouchableOpacity style={styles.socialButton} onPress={() => openLink(business.facebook!, 'facebook')}>
             <Ionicons name="logo-facebook" size={24} color="#1877F2" />
           </TouchableOpacity>
         )}
         {business.instagram && (
-          <TouchableOpacity style={styles.socialButton} onPress={() => openLink(business.instagram!)}>
+          <TouchableOpacity style={styles.socialButton} onPress={() => openLink(business.instagram!, 'instagram')}>
             <Ionicons name="logo-instagram" size={24} color="#E4405F" />
           </TouchableOpacity>
         )}
@@ -320,6 +322,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             <Text style={styles.businessType}>
               {t(`mobile.enums.businessType.${business.businessType}`, { defaultValue: business.businessType })}
             </Text>
+            <OpenBadge status={business.openStatus} />
           </View>
         </View>
 
@@ -597,6 +600,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: spacing.md,
   },
+  hoursNote: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.sm },
   hoursRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

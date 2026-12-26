@@ -79,7 +79,10 @@
     "noDescription": "Sin descripción",
     "noListings": "Este negocio no tiene publicaciones",
     "reviewsComingSoon": "Las reseñas estarán disponibles próximamente",
-    "followers": "seguidores"
+    "followers": "seguidores",
+    "directions": "Cómo llegar",
+    "call": "Llamar",
+    "hoursTitle": "Horario"
   },
   "listingCard": {
     "featured": "Destacado",
@@ -1033,5 +1036,16 @@
     "pending": "La estamos revisando. Se verá cuando la aprobemos.",
     "rejected": "No la aprobamos. Edítala y la revisamos otra vez.",
     "rejectedReason": "Motivo: {{reason}}"
+  },
+  "openStatus": {
+    "openUntil": "Abierto · hasta las {{time}}",
+    "open24": "Abierto 24 horas",
+    "opensToday": "Cerrado · abre a las {{time}}",
+    "opensTomorrow": "Cerrado · abre mañana a las {{time}}",
+    "opensOn": "Cerrado · abre el {{day}} a las {{time}}",
+    "openNow": "Abierto ahora",
+    "closedDay": "Cerrado",
+    "holidays": "En feriados el horario puede cambiar.",
+    "noneOpen": "Ningún negocio con horario publicado está abierto ahora."
   }
 }

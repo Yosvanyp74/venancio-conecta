@@ -4,6 +4,7 @@ import { SafeImage } from '@/components/common/SafeImage';
 import Link from 'next/link';
 import { MapPin, Star, Users } from 'lucide-react';
 import type { Business } from '@/types';
+import { OpenBadge } from './OpenBadge';
 import { useTranslation } from 'react-i18next';
 
 export function BusinessCard({ business }: { business: Business }) {
@@ -41,6 +42,7 @@ export function BusinessCard({ business }: { business: Business }) {
           <h3 className="font-semibold text-gray-900 group-hover:text-primary-600 transition line-clamp-1">
             {business.name}
           </h3>
+          <OpenBadge status={business.openStatus} />
           {business.description && (
             <p className="text-sm text-gray-500 line-clamp-2 mt-1">{business.description}</p>
           )}

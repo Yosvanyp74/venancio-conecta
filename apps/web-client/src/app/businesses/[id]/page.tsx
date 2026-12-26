@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
-  ArrowLeft, MapPin, Phone, Globe, Clock, Star, Users, Heart,
-  MessageCircle, Share2, CheckCircle,
+  ArrowLeft, MapPin, Navigation, Phone, Globe, Clock, Users, Heart, Instagram, Facebook,
+  MessageCircle, MessageSquare, Share2, CheckCircle,
 } from 'lucide-react';
 import { businessesApi } from '@/lib/api/businesses';
 import { listingsApi } from '@/lib/api/listings';
@@ -15,6 +14,9 @@ import { ListingCard } from '@/components/listings/ListingCard';
 import { BusinessCatalog } from '@/components/marketplace/BusinessCatalog';
 import { RatingStars } from '@/components/common/RatingStars';
 import { useAuthStore } from '@/lib/store/authStore';
+import { SafeImage } from '@/components/common/SafeImage';
+import { OpenBadge } from '@/components/businesses/OpenBadge';
+import { externalUrl, mapUrl, WEEK_DAYS, whatsappUrl } from '@/types';
 import type { Business, Listing } from '@/types';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useTranslation } from 'react-i18next';
@@ -80,6 +82,14 @@ export default function BusinessDetailPage() {
     );
   }
 
+  const whatsapp = whatsappUrl(business.whatsapp);
+  const directions = mapUrl(business.name, business.address, business.city, business.state);
+  const links = [
+    { icon: Globe, value: business.website, href: business.website && externalUrl(business.website) },
+    { icon: Instagram, value: business.instagram, href: business.instagram && externalUrl(business.instagram, 'instagram') },
+    { icon: Facebook, value: business.facebook, href: business.facebook && externalUrl(business.facebook, 'facebook') },
+  ];
+
   const tabs: { key: typeof activeTab; label: string }[] = [
     ...(business.acceptsOrders ? [{ key: 'catalog' as const, label: t('marketplace.catalog.tab') }] : []),
     { key: 'about', label: t('common.businessDetail.tabs.about') },
@@ -92,7 +102,7 @@ export default function BusinessDetailPage() {
       {/* Cover Image */}
       <div className="relative h-48 bg-gradient-to-r from-primary-600 to-primary-800 sm:h-64">
         {business.coverImage && (
-          <Image src={business.coverImage} alt="" fill className="object-cover" />
+          <SafeImage src={business.coverImage} alt="" className="h-full w-full object-cover" />
         )}
         <button
           onClick={() => router.back()}
@@ -106,10 +116,10 @@ export default function BusinessDetailPage() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Profile Header */}
-        <div className="-mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-end">
-          <div className="relative h-24 w-24 overflow-hidden rounded-xl border-4 border-white bg-white shadow-lg">
+        <div className="flex flex-col items-start gap-4 sm:flex-row">
+          <div className="relative -mt-12 h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl border-4 border-white bg-white shadow-lg">
             {business.logo ? (
-              <Image src={business.logo} alt={business.name} fill className="object-cover" />
+              <SafeImage src={business.logo} alt={business.name} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-primary-100 text-2xl font-bold text-primary-600">
                 {business.name.charAt(0)}
@@ -117,7 +127,7 @@ export default function BusinessDetailPage() {
             )}
           </div>
 
-          <div className="flex-1">
+          <div className="flex-1 sm:pt-3">
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-bold text-gray-900">{business.name}</h1>
               {business.status === 'VERIFIED' && (
@@ -125,8 +135,9 @@ export default function BusinessDetailPage() {
               )}
             </div>
             {business.businessType && (
-              <p className="text-sm text-gray-500">{business.businessType}</p>
+              <p className="text-sm text-gray-500">{t(`mobile.enums.businessType.${business.businessType}`)}</p>
             )}
+            <OpenBadge status={business.openStatus} />
             <div className="mt-1 flex items-center gap-4 text-sm text-gray-500">
               {business.averageRating > 0 && (
                 <div className="flex items-center gap-1">
@@ -140,7 +151,7 @@ export default function BusinessDetailPage() {
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 sm:pt-3">
             <button
               onClick={handleFollow}
               className={isFollowing ? 'btn-secondary' : 'btn-primary'}
@@ -149,12 +160,31 @@ export default function BusinessDetailPage() {
               {isFollowing ? t('common.businessDetail.following') : t('common.businessDetail.follow')}
             </button>
             <Link href={`/messages/${business.userId}`} className="btn-secondary">
-              <MessageCircle className="mr-1 h-4 w-4" /> {t('common.businessDetail.message')}
+              <MessageSquare className="mr-1 h-4 w-4" /> {t('common.businessDetail.message')}
             </Link>
             <button onClick={() => sharePage(business.name)} className="btn-secondary" aria-label={t('common.actions.share')} title={t('common.actions.share')}>
               <Share2 className="h-4 w-4" />
             </button>
           </div>
+        </div>
+
+        {/* Contacto directo: a la vista en todas las pestañas */}
+        <div className="mt-5 grid grid-cols-1 gap-2 sm:flex">
+          {whatsapp && (
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-primary min-h-11">
+              <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden="true" /> WhatsApp
+            </a>
+          )}
+          {business.phone && (
+            <a href={`tel:${business.phone}`} className="btn-secondary min-h-11">
+              <Phone className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('common.businessDetail.call')}
+            </a>
+          )}
+          {business.address && (
+            <a href={directions} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-11">
+              <Navigation className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('common.businessDetail.directions')}
+            </a>
+          )}
         </div>
 
         {/* Tabs */}
@@ -195,7 +225,9 @@ export default function BusinessDetailPage() {
                     {business.address && (
                       <div className="flex items-start gap-2 text-gray-600">
                         <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400" />
-                        <span>{business.address}{business.city ? `, ${business.city}` : ''}</span>
+                        <a href={directions} target="_blank" rel="noopener noreferrer" className="hover:text-primary-600">
+                          {business.address}{business.city ? `, ${business.city}` : ''}
+                        </a>
                       </div>
                     )}
                     {business.phone && (
@@ -204,16 +236,35 @@ export default function BusinessDetailPage() {
                         <a href={`tel:${business.phone}`} className="hover:text-primary-600">{business.phone}</a>
                       </div>
                     )}
-                    {business.website && (
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <Globe className="h-4 w-4 text-gray-400" />
-                        <a href={business.website} target="_blank" rel="noopener noreferrer" className="hover:text-primary-600 truncate">
-                          {business.website}
+                    {links.map(({ icon: Icon, value, href }) => href && (
+                      <div key={href} className="flex items-center gap-2 text-gray-600">
+                        <Icon className="h-4 w-4 flex-shrink-0 text-gray-400" />
+                        <a href={href} target="_blank" rel="noopener noreferrer" className="truncate hover:text-primary-600">
+                          {value}
                         </a>
                       </div>
-                    )}
+                    ))}
                   </div>
                 </div>
+                {business.openingHours && WEEK_DAYS.some((day) => business.openingHours![day]) && (
+                  <div className="rounded-xl bg-white p-6 shadow-sm">
+                    <h3 className="flex items-center gap-2 font-semibold text-gray-900">
+                      <Clock className="h-4 w-4 text-gray-400" aria-hidden="true" /> {t('common.businessDetail.hoursTitle')}
+                    </h3>
+                    <dl className="mt-4 space-y-2 text-sm">
+                      {WEEK_DAYS.map((day) => {
+                        const hours = business.openingHours![day];
+                        return (
+                          <div key={day} className="flex justify-between gap-4 text-gray-600">
+                            <dt>{t(`mobile.enums.day.${day}`)}</dt>
+                            <dd>{hours && !hours.closed ? `${hours.open} – ${hours.close}` : t('common.openStatus.closedDay')}</dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                    <p className="mt-3 text-xs text-gray-500">{t('common.openStatus.holidays')}</p>
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { Clock, Search } from 'lucide-react';
 import { businessesApi } from '@/lib/api/businesses';
 import { categoriesApi } from '@/lib/api/search';
 import { BusinessCard } from '@/components/businesses/BusinessCard';
@@ -28,6 +28,7 @@ export default function BusinessesPage() {
   const page = Number(searchParams.get('page')) || 1;
   const categoryId = searchParams.get('category') || '';
   const search = searchParams.get('q') || '';
+  const openNow = searchParams.get('open') === '1';
 
   const fetchBusinesses = useCallback(async () => {
     setLoading(true);
@@ -36,6 +37,7 @@ export default function BusinessesPage() {
       const params: Record<string, any> = { page, limit: 12 };
       if (categoryId) params.categoryId = categoryId;
       if (search) params.search = search;
+      if (openNow) params.openNow = 'true';
       const res = await businessesApi.getAll(params);
       setBusinesses(res.data || []);
       setTotalPages(res.meta?.totalPages || 1);
@@ -45,7 +47,7 @@ export default function BusinessesPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, categoryId, search]);
+  }, [page, categoryId, search, openNow]);
 
   useEffect(() => { fetchBusinesses(); }, [fetchBusinesses]);
 
@@ -95,6 +97,14 @@ export default function BusinessesPage() {
             <option key={cat.id} value={cat.id}>{cat.parentId ? `\u00a0\u00a0\u00a0${cat.name}` : cat.name}</option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={() => updateParam('open', openNow ? '' : '1')}
+          aria-pressed={openNow}
+          className={openNow ? 'btn-primary' : 'btn-secondary'}
+        >
+          <Clock className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('common.openStatus.openNow')}
+        </button>
       </div>
 
       {/* Grid */}
@@ -128,7 +138,7 @@ export default function BusinessesPage() {
       ) : (
         <EmptyState
           title={t('common.businesses.noResultsTitle')}
-          description={t('common.businesses.noResultsDescription')}
+          description={openNow ? t('common.openStatus.noneOpen') : t('common.businesses.noResultsDescription')}
         />
       )}
     </div>

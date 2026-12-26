@@ -12,6 +12,7 @@ import ScreenHeader from '@/components/marketplace/ScreenHeader';
 import { borderRadius, colors, shadows, spacing, typography } from '@/theme';
 import { formatDateTime, formatPrice } from '@/utils/format';
 import { useOrdersRealtime } from '@/utils/ordersSocket';
+import { whatsappUrl } from '@/types';
 import type { HomeStackParamList, Order, OrderStatus } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'OrderDetail'>;
@@ -100,10 +101,10 @@ export default function OrderDetailScreen({ route }: Props) {
                 <Ionicons name="call-outline" size={16} color={colors.primary} />
                 <Text style={styles.actionText}>{t('marketplace.myOrders.call')}</Text>
               </TouchableOpacity>
-              {(order.business.whatsapp || order.business.phone) && (
+              {whatsappUrl(order.business.whatsapp || order.business.phone) && (
                 <TouchableOpacity
                   style={styles.action}
-                  onPress={() => open(`https://wa.me/${(order.business.whatsapp || order.business.phone).replace(/\D/g, '')}`)}
+                  onPress={() => open(whatsappUrl(order.business.whatsapp || order.business.phone)!)}
                 >
                   <Ionicons name="logo-whatsapp" size={16} color={colors.primary} />
                   <Text style={styles.actionText}>WhatsApp</Text>

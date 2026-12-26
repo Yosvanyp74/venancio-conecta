@@ -7,13 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { ordersApi } from '@/lib/api/merchant';
 import { notifyError, notifySuccess } from '@/lib/notify';
 import { cn, formatDateTime, formatPrice, toNumber } from '@/lib/utils';
+import { whatsappUrl } from '@/types';
 import type { Order, OrderStatus } from '@/types';
 import { OrderStatusBadge } from './OrderStatusBadge';
-
-function whatsappLink(phone?: string | null) {
-  const digits = phone?.replace(/\D/g, '');
-  return digits ? `https://wa.me/${digits}` : null;
-}
 
 /** Detalle de un pedido con las acciones que el backend permite (nextStatuses). */
 export function OrderDetail({ order, onChanged }: { order: Order; onChanged?: (order: Order) => void }) {
@@ -37,7 +33,7 @@ export function OrderDetail({ order, onChanged }: { order: Order; onChanged?: (o
   });
 
   const phone = order.customerPhone || order.user.phone;
-  const wa = whatsappLink(phone);
+  const wa = whatsappUrl(phone);
   const advance = order.nextStatuses.filter((s) => s !== 'CANCELLED');
   const canCancel = order.nextStatuses.includes('CANCELLED');
 
