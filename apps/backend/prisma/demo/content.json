@@ -1,0 +1,1132 @@
+{
+  "version": 1,
+  "namespace": "demo_pertora_v1_",
+  "citySlug": "venancio-aires",
+  "notice": "Conteúdo demonstrativo da Pertora. Pessoas, negócios, endereços e ofertas são fictícios; as fotos foram geradas por IA. Não corresponde a uma venda, vaga ou evento real.",
+  "people": [
+    {
+      "key": "marina",
+      "firstName": "Marina",
+      "lastName": "Duarte",
+      "initials": "MD",
+      "bio": "Gosto de dar uma nova vida aos objetos de casa e de descobrir o comércio do bairro."
+    },
+    {
+      "key": "lucas",
+      "firstName": "Lucas",
+      "lastName": "Farias",
+      "initials": "LF",
+      "bio": "Bicicletas, tecnologia e pequenos projetos para o fim de semana."
+    },
+    {
+      "key": "helena",
+      "firstName": "Helena",
+      "lastName": "Martins",
+      "initials": "HM",
+      "bio": "Casa, plantas e peças feitas à mão. Prefiro combinar tudo pelo chat."
+    },
+    {
+      "key": "rafael",
+      "firstName": "Rafael",
+      "lastName": "Costa",
+      "initials": "RC",
+      "bio": "Apaixonado por música, ferramentas e boas conversas."
+    },
+    {
+      "key": "camila",
+      "firstName": "Camila",
+      "lastName": "Silveira",
+      "initials": "CS",
+      "bio": "Moda, livros e coisas de família bem cuidadas."
+    }
+  ],
+  "businesses": [
+    {
+      "key": "pao-da-praca",
+      "name": "Pão da Praça",
+      "tag": "PADARIA",
+      "initials": "PP",
+      "type": "RESTAURANT",
+      "category": "otros",
+      "photo": "bread",
+      "hours": [
+        "05:30",
+        "19:00"
+      ],
+      "description": "Pães de fermentação natural, cucas coloniais e bolos feitos em pequenas fornadas. Um convite para começar o dia com calma e levar um pouco do sabor de casa.",
+      "delivery": true,
+      "fee": 6,
+      "min": 20,
+      "prep": 25
+    },
+    {
+      "key": "folha-grao",
+      "name": "Folha & Grão Café",
+      "tag": "CAFÉ",
+      "initials": "FG",
+      "type": "RESTAURANT",
+      "category": "otros",
+      "photo": "coffee",
+      "hours": [
+        "07:00",
+        "20:00"
+      ],
+      "description": "Café passado na hora, cappuccino cremoso e uma vitrine de bolos caseiros. Um cantinho acolhedor para conversar, trabalhar um pouco ou fazer uma pausa.",
+      "delivery": false,
+      "fee": 0,
+      "min": 0,
+      "prep": 15
+    },
+    {
+      "key": "quintal-serra",
+      "name": "Quintal da Serra Bistrô",
+      "tag": "BISTRÔ",
+      "initials": "QS",
+      "type": "RESTAURANT",
+      "category": "otros",
+      "photo": "lunch",
+      "hours": [
+        "11:00",
+        "15:00"
+      ],
+      "description": "Almoço com gosto de comida de verdade: arroz soltinho, feijão bem temperado, grelhados e saladas frescas. Opções para comer no local ou levar para casa.",
+      "delivery": true,
+      "fee": 7,
+      "min": 25,
+      "prep": 35
+    },
+    {
+      "key": "forno-casa",
+      "name": "Forno de Casa Pizzaria",
+      "tag": "PIZZARIA",
+      "initials": "FC",
+      "type": "RESTAURANT",
+      "category": "otros",
+      "photo": "pizza",
+      "hours": [
+        "18:00",
+        "23:30"
+      ],
+      "description": "Massa de longa fermentação, molho de tomate da casa e pizza assada até ganhar aquela borda dourada. Para dividir em família ou transformar uma noite comum em encontro.",
+      "delivery": true,
+      "fee": 8,
+      "min": 40,
+      "prep": 45
+    },
+    {
+      "key": "brasa-vila",
+      "name": "Brasa da Vila — Lanches 24h",
+      "tag": "HAMBURGUERIA",
+      "initials": "BV",
+      "type": "RESTAURANT",
+      "category": "otros",
+      "photo": "burger",
+      "hours": [
+        "00:00",
+        "00:00"
+      ],
+      "description": "Hambúrguer na chapa, pão macio e acompanhamentos feitos na hora. Atendimento 24 horas para quem trabalha até tarde ou quer um lanche fora de hora.",
+      "delivery": true,
+      "fee": 6,
+      "min": 25,
+      "prep": 30
+    },
+    {
+      "key": "estilo-rua",
+      "name": "Estilo da Rua",
+      "tag": "MODA",
+      "initials": "ER",
+      "type": "RETAIL",
+      "category": "ropa-accesorios",
+      "photo": "dress",
+      "hours": [
+        "09:00",
+        "18:30"
+      ],
+      "description": "Roupas versáteis, tecidos leves e cores fáceis de combinar. Uma seleção enxuta de peças para acompanhar a rotina, do trabalho ao passeio de fim de semana.",
+      "delivery": true,
+      "fee": 5,
+      "min": 0,
+      "prep": 60
+    },
+    {
+      "key": "casa-raiz",
+      "name": "Casa Raiz",
+      "tag": "CASA & PLANTAS",
+      "initials": "CR",
+      "type": "RETAIL",
+      "category": "hogar-muebles",
+      "photo": "decor",
+      "hours": [
+        "09:00",
+        "18:00"
+      ],
+      "description": "Cerâmica, almofadas e plantas para deixar a casa com a sua cara. Peças de textura natural e pequenas escolhas que tornam os ambientes mais acolhedores.",
+      "delivery": true,
+      "fee": 8,
+      "min": 30,
+      "prep": 60
+    },
+    {
+      "key": "mate-mel",
+      "name": "Empório Mate & Mel",
+      "tag": "EMPÓRIO",
+      "initials": "MM",
+      "type": "RETAIL",
+      "category": "otros",
+      "photo": "mate",
+      "hours": [
+        "08:00",
+        "19:00"
+      ],
+      "description": "Chimarrão, mel e sabores coloniais para presentear ou aproveitar todos os dias. Valorizamos a simplicidade de uma mesa compartilhada e os hábitos da nossa região.",
+      "delivery": true,
+      "fee": 5,
+      "min": 20,
+      "prep": 25
+    },
+    {
+      "key": "pedal-serra",
+      "name": "Pedal da Serra",
+      "tag": "BIKES & OFICINA",
+      "initials": "PS",
+      "type": "RETAIL",
+      "category": "deportes",
+      "photo": "bicycle",
+      "hours": [
+        "08:30",
+        "18:30"
+      ],
+      "description": "Bicicletas e cuidado com cada detalhe do seu pedal. Equipamentos para a cidade e para as trilhas, além de revisão e pequenos ajustes na oficina.",
+      "delivery": false,
+      "fee": 0,
+      "min": 0,
+      "prep": 120
+    },
+    {
+      "key": "pet-jardim",
+      "name": "Pet Jardim",
+      "tag": "PET & CUIDADO",
+      "initials": "PJ",
+      "type": "SERVICE",
+      "category": "mascotas",
+      "photo": "pet",
+      "hours": [
+        "08:00",
+        "18:00"
+      ],
+      "description": "Acessórios para o conforto dos animais e atendimento com tempo para ouvir cada tutor. Uma seleção prática de caminhas, comedouros e itens para o dia a dia.",
+      "delivery": true,
+      "fee": 5,
+      "min": 25,
+      "prep": 45
+    }
+  ],
+  "products": [
+    [
+      "pao-campo",
+      "pao-da-praca",
+      "Pão de fermentação natural · 600 g",
+      "Casca crocante e miolo macio. Preparado em pequenas fornadas; ideal para a mesa do café.",
+      "Pães",
+      18.9,
+      23.9,
+      "bread",
+      "UN",
+      18,
+      true
+    ],
+    [
+      "cuca-banana",
+      "pao-da-praca",
+      "Cuca colonial de banana",
+      "Massa macia, banana e farofa crocante. Uma cuca inteira para dividir.",
+      "Cucas e bolos",
+      27.9,
+      32.9,
+      "cuca",
+      "UN",
+      12,
+      true
+    ],
+    [
+      "bolo-chocolate",
+      "pao-da-praca",
+      "Bolo caseiro de chocolate",
+      "Bolo inteiro com cobertura de chocolate e receita de casa.",
+      "Cucas e bolos",
+      39.9,
+      null,
+      "cake",
+      "UN",
+      8,
+      true
+    ],
+    [
+      "cappuccino",
+      "folha-grao",
+      "Cappuccino da casa · 180 ml",
+      "Café espresso com leite vaporizado e espuma cremosa. Preparado após o pedido.",
+      "Cafés",
+      12.9,
+      null,
+      "coffee",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "fatia-cuca",
+      "folha-grao",
+      "Fatia de cuca colonial",
+      "Uma fatia generosa de cuca de banana para acompanhar o café.",
+      "Acompanhamentos",
+      9.9,
+      12.9,
+      "cuca",
+      "UN",
+      20,
+      true
+    ],
+    [
+      "fatia-bolo",
+      "folha-grao",
+      "Fatia de bolo de chocolate",
+      "Chocolate e massa macia para deixar a pausa mais gostosa.",
+      "Acompanhamentos",
+      11.9,
+      null,
+      "cake",
+      "UN",
+      0,
+      true
+    ],
+    [
+      "prato-feito",
+      "quintal-serra",
+      "Prato da casa com frango grelhado",
+      "Arroz, feijão, frango grelhado, farofa e salada. Uma refeição completa preparada na hora.",
+      "Almoço",
+      29.9,
+      34.9,
+      "lunch",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "salada-quintal",
+      "quintal-serra",
+      "Salada do quintal",
+      "Folhas, legumes grelhados, tomate e cenoura, com molho à parte.",
+      "Almoço",
+      24.9,
+      null,
+      "salad",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "cafe-almoco",
+      "quintal-serra",
+      "Café com leite após o almoço",
+      "Café espresso com leite vaporizado, servido em xícara.",
+      "Bebidas",
+      8.9,
+      null,
+      "coffee",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "pizza-margherita",
+      "forno-casa",
+      "Pizza margherita · 8 fatias",
+      "Molho de tomate, mozzarella e manjericão em massa de longa fermentação.",
+      "Pizzas",
+      54.9,
+      64.9,
+      "pizza",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "salada-forno",
+      "forno-casa",
+      "Salada verde para compartilhar",
+      "Uma tigela de folhas e legumes para acompanhar a pizza.",
+      "Acompanhamentos",
+      22.9,
+      null,
+      "salad",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "sobremesa-forno",
+      "forno-casa",
+      "Fatia de bolo de chocolate",
+      "Uma fatia de bolo caseiro para terminar a noite.",
+      "Sobremesas",
+      10.9,
+      null,
+      "cake",
+      "UN",
+      12,
+      true
+    ],
+    [
+      "burger-classico",
+      "brasa-vila",
+      "Burger da Vila com fritas",
+      "Pão macio, hambúrguer de carne, queijo, alface e tomate, acompanhado de fritas.",
+      "Lanches",
+      32.9,
+      38.9,
+      "burger",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "salada-brasa",
+      "brasa-vila",
+      "Salada fresca da Vila",
+      "Folhas e legumes com molho à parte, uma opção leve para acompanhar.",
+      "Acompanhamentos",
+      19.9,
+      null,
+      "salad",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "cafe-madrugada",
+      "brasa-vila",
+      "Café cremoso da madrugada",
+      "Café espresso com leite vaporizado para qualquer hora.",
+      "Bebidas",
+      9.9,
+      null,
+      "coffee",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "camisa-linho",
+      "estilo-rua",
+      "Camisa de linho verde-sálvia · M",
+      "Modelagem confortável, manga longa e tecido leve. Consulte as medidas na loja.",
+      "Roupas",
+      119.9,
+      149.9,
+      "shirt",
+      "UN",
+      9,
+      true
+    ],
+    [
+      "vestido-terracota",
+      "estilo-rua",
+      "Vestido midi terracota · M",
+      "Comprimento midi, tecido de aspecto natural e caimento leve.",
+      "Roupas",
+      159.9,
+      189.9,
+      "dress",
+      "UN",
+      6,
+      true
+    ],
+    [
+      "almofadas-textura",
+      "casa-raiz",
+      "Kit com 2 capas de almofada · 45 cm",
+      "Capas em tons naturais, com textura e fechamento discreto. Não inclui enchimento.",
+      "Decoração",
+      69.9,
+      89.9,
+      "decor",
+      "UN",
+      14,
+      true
+    ],
+    [
+      "costela-adao",
+      "casa-raiz",
+      "Costela-de-adão com vaso de cerâmica",
+      "Planta de porte médio em vaso claro. Retirada cuidadosa ou entrega local.",
+      "Plantas",
+      89.9,
+      null,
+      "plant",
+      "UN",
+      5,
+      true
+    ],
+    [
+      "chimarrao-completo",
+      "mate-mel",
+      "Kit chimarrão · cuia, bomba e erva",
+      "Um conjunto para começar a roda: cuia de porongo, bomba e erva-mate em embalagem de 500 g.",
+      "Chimarrão",
+      89.9,
+      109.9,
+      "mate",
+      "UN",
+      12,
+      true
+    ],
+    [
+      "mel-colonial",
+      "mate-mel",
+      "Mel colonial · pote de 500 g",
+      "Mel em pote de vidro para a mesa do café, receitas e presentes.",
+      "Sabores coloniais",
+      28.9,
+      34.9,
+      "honey",
+      "UN",
+      22,
+      true
+    ],
+    [
+      "cuca-emporio",
+      "mate-mel",
+      "Cuca de banana para compartilhar",
+      "Receita colonial em tamanho família, com farofa crocante.",
+      "Sabores coloniais",
+      27.9,
+      null,
+      "cuca",
+      "UN",
+      10,
+      true
+    ],
+    [
+      "bike-aro29",
+      "pedal-serra",
+      "Bicicleta aro 29 · quadro M",
+      "Bicicleta verde com suspensão dianteira, preparada para passeios e deslocamentos urbanos.",
+      "Bicicletas",
+      1890,
+      2190,
+      "bicycle",
+      "UN",
+      3,
+      true
+    ],
+    [
+      "revisao-bike",
+      "pedal-serra",
+      "Revisão básica de bicicleta",
+      "Ajuste de freios e câmbio, verificação de aperto e lubrificação. Peças são orçadas à parte.",
+      "Oficina",
+      85,
+      null,
+      "bicycle",
+      "UN",
+      0,
+      false
+    ],
+    [
+      "caminha-pet",
+      "pet-jardim",
+      "Caminha lavável verde · tamanho M",
+      "Caminha acolchoada de tamanho médio, com tecido de fácil limpeza.",
+      "Conforto",
+      109.9,
+      129.9,
+      "pet",
+      "UN",
+      8,
+      true
+    ],
+    [
+      "comedouros-pet",
+      "pet-jardim",
+      "Conjunto de comedouros de inox",
+      "Dois comedouros de inox para água e alimento, em tamanho médio.",
+      "Acessórios",
+      39.9,
+      null,
+      "pet",
+      "UN",
+      15,
+      true
+    ]
+  ],
+  "listings": [
+    {
+      "key": "hatch",
+      "title": "Hatch compacto 2018 · 1.0 flex",
+      "description": "Carro de uso particular, com câmbio manual, ar-condicionado e revisões organizadas. Bom para a rotina da cidade. As condições e os documentos podem ser conferidos em uma visita combinada pelo chat.",
+      "category": "autos",
+      "type": "VEHICLE",
+      "price": 38900,
+      "photo": "car",
+      "person": "lucas",
+      "condition": "USED",
+      "attributes": {
+        "brand": "OTHER",
+        "model": "OTHER",
+        "year": 2018,
+        "mileage": 78000,
+        "fuel": "FLEX",
+        "gearbox": "MANUAL",
+        "color": "SILVER"
+      }
+    },
+    {
+      "key": "casa-jardim",
+      "title": "Casa com jardim e dois quartos",
+      "description": "Casa térrea com sala integrada, dois quartos, cozinha arejada, pequeno jardim e espaço coberto para um carro. Uma opção para quem prefere uma rua tranquila e ambientes bem iluminados.",
+      "category": "inmuebles",
+      "type": "PROPERTY",
+      "price": 325000,
+      "photo": "house",
+      "person": "helena",
+      "attributes": {
+        "operation": "SALE",
+        "propertyType": "HOUSE",
+        "bedrooms": 2,
+        "bathrooms": 1,
+        "parking": 1,
+        "area": 92
+      }
+    },
+    {
+      "key": "apartamento",
+      "title": "Apartamento de 2 quartos para alugar",
+      "description": "Apartamento claro, com sala, sacada e espaço para mesa de jantar. Imagens ilustrativas do imóvel fictício. Valor mensal; condomínio e despesas de consumo não incluídos.",
+      "category": "inmuebles",
+      "type": "PROPERTY",
+      "price": 1650,
+      "photo": "apartment",
+      "person": "marina",
+      "negotiable": false,
+      "attributes": {
+        "operation": "RENT",
+        "propertyType": "APARTMENT",
+        "bedrooms": 2,
+        "bathrooms": 1,
+        "parking": 1,
+        "area": 64
+      }
+    },
+    {
+      "key": "sofa",
+      "title": "Sofá de 3 lugares cinza-claro",
+      "description": "Sofá confortável, com tecido em bom estado e estrutura firme. Medidas aproximadas: 2,10 m de largura. Retirada a combinar; não inclui os objetos da decoração.",
+      "category": "hogar-muebles",
+      "type": "PRODUCT",
+      "price": 780,
+      "originalPrice": 950,
+      "photo": "sofa",
+      "person": "marina",
+      "condition": "USED"
+    },
+    {
+      "key": "smartphone",
+      "title": "Smartphone Android · 128 GB",
+      "description": "Aparelho bem cuidado, com tela sem trincas, carregador e caixa. Armazenamento de 128 GB. É possível testar as funções ao combinar a retirada pelo chat.",
+      "category": "celulares",
+      "type": "PRODUCT",
+      "price": 850,
+      "photo": "phone",
+      "person": "lucas",
+      "condition": "USED",
+      "attributes": {
+        "brand": "OTHER",
+        "model": "Android",
+        "storage": "128"
+      }
+    },
+    {
+      "key": "notebook",
+      "title": "Notebook para estudos · 8 GB / SSD 256 GB",
+      "description": "Notebook de uso doméstico, adequado para estudos, chamadas de vídeo e documentos. Memória de 8 GB e SSD de 256 GB. Acompanha carregador; marcas leves de uso.",
+      "category": "computadoras",
+      "type": "PRODUCT",
+      "price": 1450,
+      "photo": "laptop",
+      "person": "lucas",
+      "condition": "USED",
+      "attributes": {
+        "device": "NOTEBOOK",
+        "brand": "OTHER"
+      }
+    },
+    {
+      "key": "bicicleta",
+      "title": "Bicicleta aro 29 verde · quadro M",
+      "description": "Bicicleta bem conservada, usada em passeios de fim de semana. Quadro tamanho M, suspensão dianteira e pneus em bom estado. Retirada e teste a combinar pelo chat.",
+      "category": "deportes",
+      "type": "PRODUCT",
+      "price": 1190,
+      "originalPrice": 1350,
+      "photo": "bicycle",
+      "person": "rafael",
+      "condition": "USED"
+    },
+    {
+      "key": "camisa",
+      "title": "Camisa de linho verde-sálvia · M",
+      "description": "Camisa usada poucas vezes, com tecido leve e caimento confortável. Tamanho M. Sem manchas ou ajustes; posso informar as medidas pelo chat.",
+      "category": "ropa-accesorios",
+      "type": "PRODUCT",
+      "price": 65,
+      "photo": "shirt",
+      "person": "camila",
+      "condition": "USED",
+      "attributes": {
+        "audience": "UNISEX",
+        "clothing": "CLOTHES",
+        "size": "M"
+      }
+    },
+    {
+      "key": "vestido",
+      "title": "Vestido midi terracota · M",
+      "description": "Vestido de tecido leve, usado em uma ocasião. Tamanho M, comprimento midi e cor fácil de combinar. Medidas disponíveis pelo chat.",
+      "category": "ropa-accesorios",
+      "type": "PRODUCT",
+      "price": 89,
+      "photo": "dress",
+      "person": "camila",
+      "condition": "USED",
+      "attributes": {
+        "audience": "WOMEN",
+        "clothing": "CLOTHES",
+        "size": "M"
+      }
+    },
+    {
+      "key": "planta",
+      "title": "Costela-de-adão com vaso de cerâmica",
+      "description": "Planta saudável, de porte médio, em vaso de cerâmica claro. Boa para ambientes iluminados sem sol direto. Retirada a combinar para transportar com cuidado.",
+      "category": "hogar-muebles",
+      "type": "PRODUCT",
+      "price": 75,
+      "photo": "plant",
+      "person": "helena",
+      "condition": "NEW"
+    },
+    {
+      "key": "almofadas",
+      "title": "Duas almofadas em tons naturais",
+      "description": "Conjunto de duas almofadas decorativas em tons de creme e terracota. Capas removíveis e em bom estado. Aproximadamente 45 × 45 cm.",
+      "category": "hogar-muebles",
+      "type": "PRODUCT",
+      "price": 60,
+      "photo": "decor",
+      "person": "helena",
+      "condition": "USED"
+    },
+    {
+      "key": "brinquedos",
+      "title": "Kit de brinquedos de madeira",
+      "description": "Blocos de montar e torre de encaixe de madeira. Peças limpas, completas e guardadas com cuidado. Uma opção simples para brincar sem telas.",
+      "category": "otros",
+      "type": "PRODUCT",
+      "price": 85,
+      "photo": "toys",
+      "person": "camila",
+      "condition": "USED"
+    },
+    {
+      "key": "furadeira",
+      "title": "Furadeira sem fio com maleta e acessórios",
+      "description": "Furadeira para pequenos projetos em casa. Acompanha duas baterias, maleta e conjunto de pontas. Uso doméstico; pode ser testada na retirada.",
+      "category": "otros",
+      "type": "PRODUCT",
+      "price": 280,
+      "photo": "tools",
+      "person": "rafael",
+      "condition": "USED"
+    },
+    {
+      "key": "violao",
+      "title": "Violão de nylon com suporte",
+      "description": "Violão acústico de cordas de nylon, confortável para começar a estudar. Acompanha suporte de chão. Instrumento com marcas leves de uso e sem rachaduras aparentes.",
+      "category": "otros",
+      "type": "PRODUCT",
+      "price": 390,
+      "photo": "guitar",
+      "person": "rafael",
+      "condition": "USED"
+    },
+    {
+      "key": "caminha",
+      "title": "Caminha para pet · tamanho M",
+      "description": "Caminha acolchoada verde, lavável e bem conservada. Indicada para animais de porte pequeno a médio. As medidas podem ser conferidas pelo chat.",
+      "category": "mascotas",
+      "type": "PRODUCT",
+      "price": 55,
+      "photo": "pet",
+      "person": "marina",
+      "attributes": {
+        "animal": "DOG",
+        "animalSize": "MEDIUM"
+      }
+    },
+    {
+      "key": "pequenos-reparos",
+      "title": "Montagem e pequenos reparos em casa",
+      "description": "Apoio para montar móveis simples, instalar prateleiras e fazer pequenos ajustes. Valor inicial por visita; serviço e materiais são combinados antes pelo chat.",
+      "category": "reparaciones",
+      "type": "SERVICE",
+      "price": 120,
+      "photo": "tools",
+      "person": "rafael"
+    },
+    {
+      "key": "ceramica",
+      "title": "Aula particular de cerâmica para iniciantes",
+      "description": "Uma experiência tranquila com modelagem manual de uma peça simples. Aula de duas horas, materiais básicos incluídos. Datas e disponibilidade são combinadas pelo chat.",
+      "category": "clases-tutorias",
+      "type": "SERVICE",
+      "price": 95,
+      "photo": "workshop",
+      "person": "helena"
+    },
+    {
+      "key": "cesta-artesanal",
+      "title": "Cesta artesanal para café da manhã",
+      "description": "Cesta preparada sob encomenda com pão de fermentação natural e cuca. Uma opção para presentear ou reunir a família. A composição e a data são combinadas antes do pedido.",
+      "category": "otros",
+      "type": "PRODUCT",
+      "price": 59,
+      "photo": "bread",
+      "person": "marina",
+      "condition": "NEW"
+    }
+  ],
+  "events": [
+    {
+      "key": "feira",
+      "title": "Feira de sabores e pequenos produtores",
+      "business": "mate-mel",
+      "photo": "fair",
+      "days": 3,
+      "hour": 9,
+      "duration": 5,
+      "free": true,
+      "capacity": 120,
+      "description": "Uma manhã para conhecer produtos coloniais, conversar com quem faz e descobrir sabores para levar para casa. Proposta de feira local com espaço para artesanato e pequenos produtores."
+    },
+    {
+      "key": "ceramica",
+      "title": "Oficina de cerâmica · primeira peça",
+      "business": "casa-raiz",
+      "photo": "workshop",
+      "days": 5,
+      "hour": 14,
+      "duration": 3,
+      "free": false,
+      "price": 85,
+      "capacity": 12,
+      "description": "Encontro introdutório de modelagem manual. Cada participante prepara uma pequena peça, conhece as ferramentas e recebe orientação sobre acabamento. Materiais básicos incluídos."
+    },
+    {
+      "key": "caminhada",
+      "title": "Caminhada e pedal de boas-vindas",
+      "business": "pedal-serra",
+      "photo": "run",
+      "days": 7,
+      "hour": 8,
+      "duration": 2,
+      "free": true,
+      "capacity": 60,
+      "description": "Um encontro em ritmo leve para caminhar, pedalar e conversar. Percurso curto e pausas para reunir o grupo. Cada participante leva água e usa os equipamentos adequados à atividade."
+    },
+    {
+      "key": "cafe",
+      "title": "Café e conversa no fim da tarde",
+      "business": "folha-grao",
+      "photo": "coffee",
+      "days": 9,
+      "hour": 17,
+      "duration": 2,
+      "free": true,
+      "capacity": 24,
+      "description": "Uma mesa aberta para conhecer gente do bairro, trocar ideias e aproveitar o fim da tarde. Participação gratuita; alimentos e bebidas são adquiridos à parte."
+    },
+    {
+      "key": "pao",
+      "title": "Pão de fermentação natural · oficina",
+      "business": "pao-da-praca",
+      "photo": "bread",
+      "days": 12,
+      "hour": 10,
+      "duration": 3,
+      "free": false,
+      "price": 65,
+      "capacity": 10,
+      "description": "Uma introdução prática à mistura, às dobras e ao tempo de fermentação. Atividade em grupo pequeno, com demonstração e espaço para tirar dúvidas."
+    },
+    {
+      "key": "plantas",
+      "title": "Troca de mudas e cuidados com plantas",
+      "business": "casa-raiz",
+      "photo": "plant",
+      "days": 15,
+      "hour": 9,
+      "duration": 3,
+      "free": true,
+      "capacity": 35,
+      "description": "Leve uma muda saudável, conheça outras pessoas que gostam de plantas e aprenda cuidados básicos de rega e iluminação. Quem ainda não tem mudas também pode participar."
+    }
+  ],
+  "jobs": [
+    {
+      "key": "padaria",
+      "business": "pao-da-praca",
+      "title": "Atendente de padaria",
+      "type": "FULL_TIME",
+      "min": 1850,
+      "max": 2150,
+      "description": "Atendimento no balcão, organização da vitrine e apoio na embalagem dos pedidos. Procuramos uma pessoa atenciosa, pontual e com vontade de aprender.",
+      "requirements": [
+        "Boa comunicação e cuidado com o atendimento",
+        "Disponibilidade para o turno da manhã"
+      ],
+      "responsibilities": [
+        "Atender no balcão e separar encomendas",
+        "Manter a vitrine organizada"
+      ],
+      "benefits": [
+        "Vale-transporte",
+        "Refeição no local"
+      ]
+    },
+    {
+      "key": "barista",
+      "business": "folha-grao",
+      "title": "Auxiliar de cafeteria · meio período",
+      "type": "PART_TIME",
+      "min": 1100,
+      "max": 1350,
+      "description": "Apoio no preparo de bebidas, organização das mesas e atendimento. Meio período no turno da tarde, com orientação da equipe.",
+      "requirements": [
+        "Organização e atenção aos detalhes",
+        "Interesse em aprender sobre café"
+      ],
+      "responsibilities": [
+        "Preparar bebidas sob orientação",
+        "Organizar o salão e apoiar os pedidos"
+      ],
+      "benefits": [
+        "Treinamento inicial",
+        "Lanche no turno"
+      ]
+    },
+    {
+      "key": "cozinha",
+      "business": "quintal-serra",
+      "title": "Auxiliar de cozinha",
+      "type": "FULL_TIME",
+      "min": 1950,
+      "max": 2300,
+      "description": "Preparo de ingredientes, montagem dos pratos e organização da cozinha no horário do almoço. Trabalho em equipe e cuidado com higiene são essenciais.",
+      "requirements": [
+        "Disponibilidade no horário do almoço",
+        "Cuidado com a manipulação de alimentos"
+      ],
+      "responsibilities": [
+        "Higienizar e preparar ingredientes",
+        "Apoiar a montagem e a limpeza da cozinha"
+      ],
+      "benefits": [
+        "Refeição no local",
+        "Vale-transporte"
+      ]
+    },
+    {
+      "key": "moda",
+      "business": "estilo-rua",
+      "title": "Consultor(a) de vendas",
+      "type": "FULL_TIME",
+      "min": 1800,
+      "max": 2200,
+      "description": "Atendimento na loja e apoio às vendas pelo catálogo. Buscamos alguém que goste de ouvir, ajudar a escolher peças e cuidar da apresentação da vitrine.",
+      "requirements": [
+        "Boa comunicação",
+        "Disponibilidade em horário comercial"
+      ],
+      "responsibilities": [
+        "Orientar clientes e organizar peças",
+        "Apoiar o catálogo e separar pedidos"
+      ],
+      "benefits": [
+        "Comissão a combinar",
+        "Desconto em produtos"
+      ]
+    },
+    {
+      "key": "bike",
+      "business": "pedal-serra",
+      "title": "Auxiliar de oficina de bicicletas",
+      "type": "CONTRACT",
+      "min": 2100,
+      "max": 2600,
+      "description": "Apoio em revisões, limpeza técnica e organização da bancada. Experiência com ajustes básicos é bem-vinda; cuidado com as bicicletas é indispensável.",
+      "requirements": [
+        "Conhecimentos básicos de ferramentas",
+        "Organização e interesse por bicicletas"
+      ],
+      "responsibilities": [
+        "Apoiar ajustes e revisões",
+        "Registrar os serviços e organizar a bancada"
+      ],
+      "benefits": [
+        "Treinamento técnico",
+        "Horário a combinar"
+      ]
+    },
+    {
+      "key": "catalogo",
+      "business": "casa-raiz",
+      "title": "Assistente de catálogo e conteúdo",
+      "type": "FREELANCE",
+      "min": 600,
+      "max": 900,
+      "period": "project",
+      "remote": true,
+      "description": "Projeto para organizar descrições e fotos de um pequeno catálogo de decoração. Entrega remota, com uma reunião inicial para combinar o tom e os prazos.",
+      "requirements": [
+        "Escrita clara em português",
+        "Noções de organização de imagens"
+      ],
+      "responsibilities": [
+        "Revisar descrições dos produtos",
+        "Organizar arquivos e conferir o catálogo"
+      ],
+      "benefits": [
+        "Trabalho remoto",
+        "Prazos combinados antes do início"
+      ]
+    },
+    {
+      "key": "jardim",
+      "person": "helena",
+      "title": "Ajuda para organizar jardim · 1 diária",
+      "type": "DAILY",
+      "min": 160,
+      "max": 160,
+      "days": 5,
+      "positions": 1,
+      "meals": true,
+      "description": "Preciso de apoio para limpar canteiros, recolher folhas e organizar vasos em um jardim pequeno. Ferramentas básicas disponíveis. Serviço leve, combinado previamente pelo chat.",
+      "requirements": [
+        "Disponibilidade no dia combinado"
+      ],
+      "responsibilities": [
+        "Organizar vasos e canteiros",
+        "Recolher os resíduos do trabalho"
+      ],
+      "benefits": [
+        "Almoço incluído"
+      ]
+    },
+    {
+      "key": "mudanca",
+      "person": "marina",
+      "title": "Apoio em mudança pequena · sábado",
+      "type": "DAILY",
+      "min": 190,
+      "max": 190,
+      "days": 7,
+      "positions": 2,
+      "meals": true,
+      "description": "Apoio para carregar caixas e pequenos móveis em uma mudança dentro da cidade. Trabalho em dupla, com pausas e almoço. Detalhes e horários são combinados pelo chat.",
+      "requirements": [
+        "Disponibilidade para a diária"
+      ],
+      "responsibilities": [
+        "Ajudar a organizar e transportar caixas",
+        "Proteger os móveis durante o transporte"
+      ],
+      "benefits": [
+        "Almoço incluído"
+      ]
+    }
+  ],
+  "coupons": [
+    {
+      "key": "pao",
+      "business": "pao-da-praca",
+      "title": "Café da manhã com 10% de desconto",
+      "type": "PERCENTAGE",
+      "value": 10,
+      "min": 25,
+      "max": 15,
+      "code": "DEMOPAO10",
+      "photo": "bread",
+      "description": "Para experimentar os pães e as cucas da casa. Desconto em compras a partir de R$ 25."
+    },
+    {
+      "key": "cafe",
+      "business": "folha-grao",
+      "title": "R$ 5 para a pausa do café",
+      "type": "FIXED_AMOUNT",
+      "value": 5,
+      "min": 25,
+      "code": "DEMOCAFE5",
+      "photo": "coffee",
+      "description": "Escolha sua bebida e um acompanhamento; desconto de R$ 5 em compras a partir de R$ 25."
+    },
+    {
+      "key": "pizza",
+      "business": "forno-casa",
+      "title": "Entrega por conta da casa",
+      "type": "FREE_SHIPPING",
+      "value": 0,
+      "min": 60,
+      "code": "DEMOENTREGA",
+      "photo": "pizza",
+      "description": "Frete grátis em pedidos a partir de R$ 60, dentro da área de entrega da loja."
+    },
+    {
+      "key": "moda",
+      "business": "estilo-rua",
+      "title": "15% na seleção da estação",
+      "type": "PERCENTAGE",
+      "value": 15,
+      "min": 100,
+      "max": 35,
+      "code": "DEMOESTILO15",
+      "photo": "dress",
+      "description": "Desconto de 15% nas peças selecionadas, em compras a partir de R$ 100."
+    },
+    {
+      "key": "casa",
+      "business": "casa-raiz",
+      "title": "R$ 20 para renovar um cantinho",
+      "type": "FIXED_AMOUNT",
+      "value": 20,
+      "min": 120,
+      "code": "DEMOCASA20",
+      "photo": "decor",
+      "description": "Use em compras a partir de R$ 120 na seleção de decoração da Casa Raiz."
+    },
+    {
+      "key": "mate",
+      "business": "mate-mel",
+      "title": "10% para compartilhar o chimarrão",
+      "type": "PERCENTAGE",
+      "value": 10,
+      "min": 40,
+      "max": 20,
+      "code": "DEMOMATE10",
+      "photo": "mate",
+      "description": "Um incentivo para montar o kit de chimarrão ou completar a mesa com sabores coloniais."
+    }
+  ]
+}
