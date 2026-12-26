@@ -49,7 +49,7 @@ Mobile: `cd apps/mobile && pnpm install && pnpm start` (`pnpm ios` / `pnpm andro
 
 ## Backend
 
-- Módulos en `apps/backend/src/modules/`: admin, alerts, auth, businesses, categories, cities, coupons, events, jobs, listings, mail, messages, monetization, notifications, orders, payments (cobro con Mercado Pago), products, reports, reviews, search, settings, uploads, users, utilities. Cada uno con controller/service/dto.
+- Módulos en `apps/backend/src/modules/`: admin, alerts, auth, businesses, categories, cities, coupons, events, jobs, listings, mail, messages, monetization, notifications, orders, payments (cobro con Mercado Pago), products, reports, reviews, search, seo, settings, uploads, users, utilities. Cada uno con controller/service/dto.
 - Código transversal en `src/common` (guards, decorators, filters, interceptors, pipes, utils); config tipada en `src/config`.
 - Esquema de datos en `apps/backend/prisma/schema.prisma`: tras cambiarlo, crear migración con `pnpm prisma migrate dev` y mantener `seed.ts` coherente.
 - Auth con JWT + Passport; validación con class-validator.
@@ -87,6 +87,18 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 - Eventos: los listados públicos piden `upcoming=true`; `currentAttendees` se calcula (la columna no se mantiene) y la respuesta del usuario está en `GET /events/:id/rsvp`. El comerciante los gestiona en «Mi negocio» (`GET /events/manage/:businessId?period=upcoming|past|cancelled`); al cancelar, reactivar o cambiar fecha o lugar, `EventsService` avisa a los asistentes (`events/event-notices.ts`). En web-business: `/events` (`components/events/EventForm.tsx`).
 - Calendario en el móvil: `utils/eventCalendar.ts` usa `expo-calendar/legacy` (la API nueva no funciona en Expo Go) y recuerda cada evento guardado (AsyncStorage `calendar:event:<id>`). `useCalendarSync` lo mueve, lo quita o lo repone cuando el organizador cambia, cancela o reactiva el evento; solo ocurre con la app abierta o al volver a ella.
 
+## Horario, contacto y páginas compartidas
+
+- «Aberto agora»: lo calcula solo el servidor con la hora de la ciudad (`common/utils/opening-hours.ts`) y llega en `Business.openStatus` (`null` si no publicó horario); filtro `GET /businesses?openNow=true`. En las pantallas, `OpenBadge` (web-client y móvil). No sabe de feriados, y así se avisa.
+- Enlaces de contacto siempre con `packages/types/contact.ts`: `whatsappUrl` (pone el 55 que falte), `mapUrl` (por dirección: las coordenadas pueden ser las del centro) y `externalUrl`.
+- Título, descripción y foto de cada página web (Google, WhatsApp): `apps/web-client/src/lib/seo.ts`, desde el `layout.tsx` de cada carpeta porque las páginas son de cliente. Una página pública nueva necesita el suyo y, si procede, entrar en `sitemap.ts`. Los datos salen del módulo `seo` del backend, que no suma visitas ni enseña lo oculto; la foto se sirve en JPEG (`/seo/image/...`). Las personas y los negocios sin verificar llevan `noindex`.
+- En producción hay que compilar web-client con `NEXT_PUBLIC_SITE_URL` (la dirección pública) y `NEXT_PUBLIC_API_URL`.
+
+## Portada de la web
+
+- `apps/web-client/src/app/page.tsx` y `src/components/home`: foto de la ciudad con buscador, «Hoje em…» (`TodayBlock`), ofertas (`GET /products?onSale=true`: precio anterior mayor, con existencias, negocio aprobado y de la ciudad) con cupones, «Onde comer» (negocios `RESTAURANT`), anuncios, negocios y vagas. Un bloque sin datos no sale. Textos en `common.home.*`.
+- La foto va por ciudad en `src/lib/cityPhoto.ts` (archivos en `public/cities`, solo de uso libre o propias); sin foto queda el fondo verde.
+
 ## Trabajos por días
 
 - `Job` tiene dos dueños posibles: un negocio (`businessId`) o, si `type` es `DAILY`, una persona (`userId`, con su propio `cityId`). Todo permiso pasa por `ownerOf()` en `jobs.service.ts`; en las pantallas `job.business` puede faltar.
@@ -99,7 +111,7 @@ Pantallas en `src/screens/<dominio>`, navegación en `src/navigation`, estado en
 
 - Módulo `utilities`: farmacias y sus guardias (`PharmacyDuty`, de un instante a otro), líneas de ómnibus (salidas `HH:MM` en hora local, por tipo de día) y teléfonos, todo por ciudad. `GET /utilities` devuelve lo público en una respuesta; se carga en web-admin → Utilidad pública (ADMIN y MODERATOR).
 - Los números nacionales de emergencia están en `packages/types/utilities.ts` (`EMERGENCY_NUMBERS`), junto con la lógica compartida (`dutiesNow`, `nextDepartures`). No cargar datos locales sin fuente: los teléfonos y horarios de los PDF de `docs/negocio` son ejemplos inventados.
-- Móvil: `UtilitiesCard` en Inicio y `PublicUtilitiesScreen`. La respuesta se guarda en AsyncStorage y sirve sin internet. Si no hay guardia vigente se dice; nunca se muestra una farmacia que no toca.
+- Web: `/utilities` y `TodayBlock` en la portada (textos de `mobile.utilities.*`). Móvil: `UtilitiesCard` en Inicio y `PublicUtilitiesScreen`. La respuesta se guarda en AsyncStorage y sirve sin internet. Si no hay guardia vigente se dice; nunca se muestra una farmacia que no toca.
 
 ## Alertas, caducidad y barrios
 
