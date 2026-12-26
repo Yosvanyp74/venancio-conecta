@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { DEFAULT_LIMIT, DEFAULT_PAGE, MAX_LIMIT } from '../../common/constants';
 import { PaginatedResult } from '../../common/interfaces';
 import { getOwnedBusiness } from '../../common/utils/business-access';
+import { CitiesService } from '../cities/cities.service';
 import { MonetizationService } from '../monetization/monetization.service';
 import { AdjustStockDto, CreateProductDto, UpdateProductDto } from './dto';
 
@@ -15,13 +16,14 @@ export class ProductsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly monetization: MonetizationService,
+    private readonly cities: CitiesService,
   ) {}
 
   /** Catálogo público de un negocio: solo productos activos de negocios que aceptan pedidos. */
   async findPublic(
     page = DEFAULT_PAGE,
     limit = DEFAULT_LIMIT,
-    filters: { businessId?: string; section?: string; search?: string; featured?: boolean },
+    filters: { businessId?: string; section?: string; search?: string; featured?: boolean; onSale?: boolean },
   ): Promise<PaginatedResult<any>> {
     const take = Math.min(limit, MAX_LIMIT);
     const skip = (page - 1) * take;
@@ -33,6 +35,13 @@ export class ProductsService {
     if (filters.businessId) where.businessId = filters.businessId;
     if (filters.section) where.section = filters.section;
     if (filters.featured) where.isFeatured = true;
+    if (filters.onSale) {
+      // Rebajas de la portada: solo de la ciudad, de negocios aprobados y con existencias.
+      const cityId = await this.cities.cityFilterId();
+      where.compareAtPrice = { gt: this.prisma.product.fields.price };
+      where.OR = [{ trackStock: false }, { stock: { gt: 0 } }];
+      where.business = { deletedAt: null, status: 'VERIFIED', ...(cityId ? { cityId } : {}) };
+    }
     if (filters.search) {
       where.id = await textSearch(this.prisma, 'products', filters.search);
     }

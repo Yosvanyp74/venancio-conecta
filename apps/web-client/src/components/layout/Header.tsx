@@ -17,6 +17,7 @@ import {
   Store,
   ShoppingCart,
   Receipt,
+  Cross,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { notificationsApi } from '@/lib/api/notifications';
@@ -64,7 +65,7 @@ export function Header() {
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2">
             <Image src="/logo.svg" alt="" width={32} height={32} priority />
-            <span className="text-xl font-bold text-gray-900 hidden sm:block">
+            <span className="text-xl font-bold text-gray-900">
               {t('common.appName')}
             </span>
           </Link>
@@ -232,6 +233,9 @@ export function Header() {
               </Link>
               <Link href="/jobs" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
                 <Briefcase className="h-4 w-4 mr-3" /> {t('navigation.jobs')}
+              </Link>
+              <Link href="/utilities" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+                <Cross className="h-4 w-4 mr-3" /> {t('common.footer.links.utilities')}
               </Link>
             </nav>
 

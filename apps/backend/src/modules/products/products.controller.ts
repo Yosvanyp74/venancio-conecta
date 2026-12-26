@@ -19,6 +19,7 @@ export class ProductsController {
   @ApiQuery({ name: 'section', required: false })
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'featured', required: false })
+  @ApiQuery({ name: 'onSale', required: false, description: 'true: solo los rebajados, con existencias' })
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
   findPublic(
@@ -26,6 +27,7 @@ export class ProductsController {
     @Query('section') section?: string,
     @Query('search') search?: string,
     @Query('featured') featured?: string,
+    @Query('onSale') onSale?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
@@ -34,6 +36,7 @@ export class ProductsController {
       section,
       search,
       featured: featured === 'true',
+      onSale: onSale === 'true',
     });
   }
 

@@ -392,10 +392,6 @@
       "page": "Página {{page}} de {{total}}"
     }
   },
-  "home": {
-    "heroCity": "{{city}} · {{state}}",
-    "heroSubtitleCity": "Compre, venda, encontre empregos, descubra eventos e conecte-se com os negócios de {{city}}"
-  },
   "coupons": {
     "off": "{{value}} OFF",
     "freeShipping": "Frete grátis",

@@ -1,9 +1,12 @@
 import apiClient from './client';
-import type { CreateOrderRequest, Order, PaginatedResponse, Product } from '@/types';
+import type { CreateOrderRequest, Order, PaginatedResponse, Product, ProductHit } from '@/types';
 
 export const productsApi = {
   byBusiness: async (businessId: string): Promise<PaginatedResponse<Product>> =>
     (await apiClient.get('/products', { params: { businessId, limit: 100 } })).data,
+  /** Productos rebajados de la ciudad (con precio anterior). */
+  onSale: async (limit: number): Promise<PaginatedResponse<ProductHit>> =>
+    (await apiClient.get('/products', { params: { onSale: 'true', limit } })).data,
 };
 
 export const ordersApi = {
