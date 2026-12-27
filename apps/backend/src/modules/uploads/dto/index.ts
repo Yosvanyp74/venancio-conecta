@@ -2,6 +2,7 @@ import { IsOptional, IsString, IsEnum } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export enum UploadFolder {
+  CITIES = 'cities',
   PROFILES = 'profiles',
   BUSINESSES = 'businesses',
   LISTINGS = 'listings',

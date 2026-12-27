@@ -1,6 +1,10 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { CityContextMiddleware } from '../../common/city/city-context';
 import { CitiesService } from './cities.service';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+import { UpdateCityDto } from './dto';
+import { cityHeroGeometry } from '../../../../../packages/brand/cityHero';
 
 const city = (over: Record<string, unknown> = {}) => ({
   id: 'city-va',
@@ -154,5 +158,59 @@ describe('CitiesService', () => {
       await expect(service.update('nope', {} as never)).rejects.toThrow(NotFoundException);
       await expect(service.findBySlug('nope')).rejects.toThrow(NotFoundException);
     });
+  });
+});
+
+
+describe('City hero configuration', () => {
+  it('accepts a photo with independent desktop and mobile framing and allows removing it', async () => {
+    expect(await validate(plainToInstance(UpdateCityDto, {
+      heroImage: '/uploads/cities/sample.webp', heroDesktopX: 10, heroDesktopY: 80, heroMobileX: 60, heroMobileY: 90,
+    }))).toHaveLength(0);
+    expect(await validate(plainToInstance(UpdateCityDto, { heroImage: null }))).toHaveLength(0);
+  });
+  it.each([-1, 101, 4.5, null, '50'])('rejects invalid framing %p', async value => {
+    const errors = await validate(plainToInstance(UpdateCityDto, { heroMobileY: value }));
+    expect(errors.some(error => error.property === 'heroMobileY')).toBe(true);
+  });
+  it.each(['javascript:alert(1)', '/uploads/cities/../../secret.webp', '/uploads/listings/a.webp'])('rejects an image outside city uploads: %s', async heroImage => {
+    expect(await validate(plainToInstance(UpdateCityDto, { heroImage }))).not.toHaveLength(0);
+  });
+  it.each([0, 301, 1.5, null])('rejects invalid zoom %p', async heroMobileZoom => {
+    expect(await validate(plainToInstance(UpdateCityDto, { heroMobileZoom }))).not.toHaveLength(0);
+  });
+  it('accepts independent zoom for mobile and desktop', async () => {
+    expect(await validate(plainToInstance(UpdateCityDto, { heroDesktopZoom: 50, heroMobileZoom: 180 }))).toHaveLength(0);
+  });
+  it('keeps the saved framing scoped to each city without inheriting another photo', async () => {
+    const first = city({ heroImage: '/uploads/cities/first.webp', heroDesktopY: 80, heroMobileY: 20 });
+    const second = city({ id: 'other', slug: 'other-city', heroImage: null });
+    const prisma = { city: { findUnique: jest.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second) } };
+    const service = new CitiesService(prisma as never);
+    expect((await service.findBySlug('venancio-aires')).heroImage).toBe('/uploads/cities/first.webp');
+    expect((await service.findBySlug('other-city')).heroImage).toBeNull();
+  });
+});
+
+
+describe('Hero framing geometry', () => {
+  it('enables horizontal pan after zooming without changing the aspect ratio', () => {
+    const base = cityHeroGeometry(800, 1200, 400, 200, {}, 'mobile');
+    expect(base.canMoveX).toBe(false);
+    const zoom = { heroMobileZoom: 150, heroMobileX: 0 };
+    const left = cityHeroGeometry(800, 1200, 400, 200, zoom, 'mobile');
+    const right = cityHeroGeometry(800, 1200, 400, 200, { ...zoom, heroMobileX: 100 }, 'mobile');
+    expect(left.canMoveX).toBe(true);
+    expect(left.left).toBeCloseTo(0);
+    expect(right.left + right.width).toBe(400);
+    expect(left.width / left.height).toBeCloseTo(800 / 1200);
+  });
+  it('zooming out reveals the complete image, with no inherited clipping', () => {
+    const base = cityHeroGeometry(800, 1200, 400, 200, {}, 'desktop');
+    const fit = cityHeroGeometry(800, 1200, 400, 200, { heroDesktopZoom: base.fitZoom }, 'desktop');
+    expect(fit.width).toBeLessThanOrEqual(400);
+    expect(fit.height).toBeLessThanOrEqual(200);
+    expect(fit.top).toBeGreaterThanOrEqual(0);
+    expect(fit.left).toBeGreaterThanOrEqual(0);
   });
 });

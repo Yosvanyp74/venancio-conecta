@@ -123,42 +123,20 @@
 .portal-header-actions .portal-menu-button > svg:first-child {
   display: block;
 }
-.portal-mobile-hero {
+/* Foto y veladura siempre cubren el hero completo, incluido el buscador. */
+.portal-city-hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    theme("colors.primary.500"),
-    theme("colors.primary.800")
-  );
-  color: white;
+  background: white;
 }
-.portal-mobile-city-photo {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 76%;
-  height: 58%;
-  opacity: 0.9;
-  mask-image:
-    linear-gradient(to left, #000 42%, transparent 97%),
-    linear-gradient(to top, transparent 0%, #000 12%);
-  mask-composite: intersect;
-  -webkit-mask-image:
-    linear-gradient(to left, #000 42%, transparent 97%),
-    linear-gradient(to top, transparent 0%, #000 12%);
-  -webkit-mask-composite: source-in;
-}
-.portal-mobile-city-photo img {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  object-position: center 28%;
-}
-.portal-mobile-hero-shade {
+.portal-city-hero-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, #0005, #0001, transparent);
+  pointer-events: none;
+}
+.portal-mobile-hero {
+  background: theme("colors.primary.700");
+  color: white;
 }
 .portal-mobile-hero-content {
   position: relative;
@@ -177,7 +155,7 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 17.5px;
-  text-shadow: 0 1px 2px #0003;
+  color: white;
 }
 .portal-mobile-welcome h1 {
   margin-top: 2px;
@@ -1102,24 +1080,8 @@
     max-width: 1152px;
   }
   .portal-desktop-hero {
-    position: relative;
-    overflow: hidden;
     border-radius: 16px;
-    background: theme("colors.primary.700");
     box-shadow: 0 1px 3px #0002;
-  }
-  .portal-desktop-hero > img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 30%;
-  }
-  .portal-desktop-hero-shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, #fff, #ffffffd9, #ffffff1a);
   }
   .portal-desktop-hero-content {
     position: relative;
@@ -1138,50 +1100,13 @@
     line-height: 37.5px;
   }
   .portal-desktop-hero h1 span {
-    color: theme("colors.primary.700");
+    color: white;
   }
   .portal-desktop-hero p {
     margin-top: 12px;
     font-size: 14px;
     line-height: 22.75px;
-    color: theme("colors.gray.600");
-  }
-  .portal-stats {
-    display: flex;
-    gap: 12px;
-  }
-  .portal-stats > a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 104px;
-    padding: 16px 12px;
-    border-radius: 16px;
-    background: #fffffff2;
-    box-shadow:
-      0 10px 15px -3px #0002,
-      0 4px 6px -4px #0002;
-    backdrop-filter: blur(4px);
-  }
-  .portal-stats > a > span {
-    font-size: 20px;
-    line-height: 28px;
-  }
-  .portal-stats strong {
-    margin-top: 4px;
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 28px;
-  }
-  .portal-stats b {
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 13.75px;
-  }
-  .portal-stats small {
-    font-size: 10px;
-    line-height: 12.5px;
-    color: theme("colors.gray.400");
+    color: #ffffffe6;
   }
   .portal-category-strip {
     position: relative;
@@ -1562,3 +1487,5 @@
 @media(min-width:1024px) { .portal-category-strip { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 .portal-category-strip .portal-quick-label { grid-column:1/-1;max-width:none;min-height:24px;padding:0 8px;background:transparent;color:theme("colors.gray.700");font-size:12px; }
 @media(max-width:639px) { .shopping-refinements { width:100%;gap:8px; } }
+
+.portal-hero-no-photo h1 span, .portal-hero-no-photo p { color: white; }

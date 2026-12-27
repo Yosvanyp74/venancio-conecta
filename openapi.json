@@ -2939,12 +2939,14 @@
                                     "folder": {
                                         "type": "string",
                                         "enum": [
+                                            "cities",
                                             "profiles",
                                             "businesses",
                                             "listings",
                                             "events",
                                             "messages",
                                             "banners",
+                                            "products",
                                             "documents"
                                         ]
                                     }
@@ -2999,12 +3001,14 @@
                                     "folder": {
                                         "type": "string",
                                         "enum": [
+                                            "cities",
                                             "profiles",
                                             "businesses",
                                             "listings",
                                             "events",
                                             "messages",
                                             "banners",
+                                            "products",
                                             "documents"
                                         ]
                                     }
@@ -3056,12 +3060,14 @@
                                     "folder": {
                                         "type": "string",
                                         "enum": [
+                                            "cities",
                                             "profiles",
                                             "businesses",
                                             "listings",
                                             "events",
                                             "messages",
                                             "banners",
+                                            "products",
                                             "documents"
                                         ]
                                     }
@@ -5934,6 +5940,241 @@
                     "productId",
                     "quantity"
                 ]
+            },
+            "CreateCityDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Venâncio Aires"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "venancio-aires"
+                    },
+                    "state": {
+                        "type": "string",
+                        "example": "RS"
+                    },
+                    "country": {
+                        "type": "string",
+                        "example": "BR"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "example": "America/Sao_Paulo"
+                    },
+                    "logo": {
+                        "type": "string"
+                    },
+                    "heroImage": {
+                        "type": "object",
+                        "nullable": true,
+                        "description": "Foto subida al directorio cities; null elimina la foto"
+                    },
+                    "heroDesktopX": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "heroDesktopY": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "heroMobileX": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "heroMobileY": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "heroDesktopZoom": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 300,
+                        "default": 100
+                    },
+                    "heroMobileZoom": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 300,
+                        "default": 100
+                    },
+                    "neighborhoods": {
+                        "description": "Barrios para los anuncios; se guardan sin repetir y en orden",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "primaryColor": {
+                        "type": "string",
+                        "example": "#2F7D4F"
+                    },
+                    "accentColor": {
+                        "type": "string",
+                        "example": "#E0A23B"
+                    },
+                    "contactEmail": {
+                        "type": "string"
+                    },
+                    "isActive": {
+                        "type": "boolean"
+                    },
+                    "isDefault": {
+                        "type": "boolean",
+                        "description": "Ciudad usada cuando el cliente no envía X-City"
+                    },
+                    "hasMarketplace": {
+                        "type": "boolean"
+                    },
+                    "hasListings": {
+                        "type": "boolean"
+                    },
+                    "hasJobs": {
+                        "type": "boolean"
+                    },
+                    "hasEvents": {
+                        "type": "boolean"
+                    },
+                    "hasCoupons": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug",
+                    "state"
+                ]
+            },
+            "UpdateCityDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Venâncio Aires"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "venancio-aires"
+                    },
+                    "state": {
+                        "type": "string",
+                        "example": "RS"
+                    },
+                    "country": {
+                        "type": "string",
+                        "example": "BR"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "example": "America/Sao_Paulo"
+                    },
+                    "logo": {
+                        "type": "string"
+                    },
+                    "heroImage": {
+                        "type": "object",
+                        "nullable": true,
+                        "description": "Foto subida al directorio cities; null elimina la foto"
+                    },
+                    "heroDesktopX": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "heroDesktopY": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "heroMobileX": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "heroMobileY": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "heroDesktopZoom": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 300,
+                        "default": 100
+                    },
+                    "heroMobileZoom": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 300,
+                        "default": 100
+                    },
+                    "neighborhoods": {
+                        "description": "Barrios para los anuncios; se guardan sin repetir y en orden",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "primaryColor": {
+                        "type": "string",
+                        "example": "#2F7D4F"
+                    },
+                    "accentColor": {
+                        "type": "string",
+                        "example": "#E0A23B"
+                    },
+                    "contactEmail": {
+                        "type": "string"
+                    },
+                    "isActive": {
+                        "type": "boolean"
+                    },
+                    "isDefault": {
+                        "type": "boolean",
+                        "description": "Ciudad usada cuando el cliente no envía X-City"
+                    },
+                    "hasMarketplace": {
+                        "type": "boolean"
+                    },
+                    "hasListings": {
+                        "type": "boolean"
+                    },
+                    "hasJobs": {
+                        "type": "boolean"
+                    },
+                    "hasEvents": {
+                        "type": "boolean"
+                    },
+                    "hasCoupons": {
+                        "type": "boolean"
+                    }
+                }
             }
         }
     }

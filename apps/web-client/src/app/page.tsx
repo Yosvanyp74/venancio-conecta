@@ -257,12 +257,7 @@ export default function HomePage() {
   );
   return (
     <div className="portal-home">
-      <HomeHero
-        cityName={cityName}
-        businesses={businesses.data?.meta.total}
-        offers={offers.data?.meta.total}
-        listings={listings.data?.meta.total}
-      />
+      <HomeHero cityName={cityName} />
       {failed.length > 0 && (
         <div className="page-container py-3">
           <ErrorMessage onRetry={() => failed.forEach((q) => q.refetch())} />

@@ -11,6 +11,10 @@ import {
   ValidatorConstraint,
   ValidatorConstraintInterface,
   MinLength,
+  IsInt,
+  Min,
+  Max,
+  ValidateIf,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
@@ -70,6 +74,53 @@ export class CreateCityDto {
   @IsOptional()
   @IsString()
   logo?: string;
+
+  @ApiPropertyOptional({ nullable: true, description: 'Foto subida al directorio cities; null elimina la foto' })
+  @IsOptional()
+  @Matches(/^\/uploads\/cities\/[\w.-]+\.webp$/)
+  heroImage?: string | null;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 100, default: 50 })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  heroDesktopX?: number;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 100, default: 50 })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  heroDesktopY?: number;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 100, default: 50 })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  heroMobileX?: number;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 100, default: 50 })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  heroMobileY?: number;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 300, default: 100 })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt()
+  @Min(1)
+  @Max(300)
+  heroDesktopZoom?: number;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 300, default: 100 })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt()
+  @Min(1)
+  @Max(300)
+  heroMobileZoom?: number;
 
   @ApiPropertyOptional({ type: [String], description: 'Barrios para los anuncios; se guardan sin repetir y en orden' })
   @IsOptional()
@@ -137,4 +188,4 @@ export class CreateCityDto {
   hasCoupons?: boolean;
 }
 
-export class UpdateCityDto extends PartialType(CreateCityDto) {}
+export class UpdateCityDto extends PartialType(CreateCityDto, { skipNullProperties: false }) {}

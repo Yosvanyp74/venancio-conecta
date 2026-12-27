@@ -239,6 +239,13 @@ model City {
 
   // Identidad visual propia de la ciudad (opcional; si falta se usa la marca)
   logo         String?
+  heroImage    String?
+  heroDesktopX Int @default(50)
+  heroDesktopY Int @default(50)
+  heroMobileX  Int @default(50)
+  heroMobileY  Int @default(50)
+  heroDesktopZoom Int @default(100)
+  heroMobileZoom Int @default(100)
   primaryColor String?
   accentColor  String?
   contactEmail String?

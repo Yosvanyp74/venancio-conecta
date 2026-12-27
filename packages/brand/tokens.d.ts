@@ -21,3 +21,5 @@ export const brand: {
   fontHeading: string;
   fontBody: string;
 };
+
+export const portal: { green: Ramp; neutral: Ramp; sections: Record<string, string> };

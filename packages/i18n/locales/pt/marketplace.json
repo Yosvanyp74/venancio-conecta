@@ -425,7 +425,22 @@
       "timezone": "Fuso horário",
       "timezoneHint": "Define quando começa o dia no resumo de vendas do comércio (ex.: America/Sao_Paulo).",
       "neighborhoods": "Bairros",
-      "neighborhoodsHint": "Um por linha. Servem para classificar e filtrar os anúncios; se deixar vazio, o filtro não aparece."
+      "neighborhoodsHint": "Um por linha. Servem para classificar e filtrar os anúncios; se deixar vazio, o filtro não aparece.",
+      "hero": {
+        "title": "Foto de capa da cidade",
+        "hint": "Use uma foto panorâmica reconhecível da cidade (até 12 MB). Ajuste cada enquadramento. A foto só aparece no portal depois de salvar; sem foto, o fundo fica verde.",
+        "photo": "Enviar foto",
+        "remove": "Remover foto",
+        "desktop": "Prévia no computador",
+        "mobile": "Prévia no celular",
+        "horizontal": "Posição horizontal",
+        "vertical": "Posição vertical",
+        "imageError": "Não foi possível carregar a foto. Envie novamente.",
+        "zoom": "Zoom",
+        "fit": "Ver foto completa",
+        "fill": "Preencher o hero",
+        "noMargin": "Um eixo sem margem fica desativado. Aumente o zoom para mover a foto nos dois sentidos. Ao reduzir, pode aparecer o fundo verde."
+      }
     },
     "businesses": {
       "city": "Cidade",

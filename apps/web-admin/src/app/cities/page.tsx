@@ -8,8 +8,10 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
 import { notifyError, notifySuccess } from '@/lib/notify';
 import { cn } from '@/lib/utils';
+import { CityHeroEditor } from '@/components/cities/CityHeroEditor';
+import type { CityHeroConfig } from '@/types';
 
-interface City {
+interface City extends CityHeroConfig {
   id: string;
   name: string;
   slug: string;
@@ -37,6 +39,8 @@ const FEATURES = ['hasMarketplace', 'hasListings', 'hasJobs', 'hasEvents', 'hasC
 type FormState = Omit<City, 'id' | '_count' | 'latitude' | 'longitude' | 'neighborhoods'> & { neighborhoods: string; latitude: string; longitude: string };
 
 const emptyForm: FormState = {
+  heroDesktopZoom: 100, heroMobileZoom: 100,
+  heroImage: null, heroDesktopX: 50, heroDesktopY: 50, heroMobileX: 50, heroMobileY: 50,
   name: '',
   slug: '',
   state: 'RS',
@@ -69,6 +73,7 @@ export default function CitiesPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<City | 'new' | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -105,6 +110,10 @@ export default function CitiesPage() {
         ? emptyForm
         : {
             // Solo los campos del DTO: el backend rechaza propiedades extra (forbidNonWhitelisted)
+            heroDesktopZoom: city.heroDesktopZoom ?? 100, heroMobileZoom: city.heroMobileZoom ?? 100,
+            heroImage: city.heroImage ?? null,
+            heroDesktopX: city.heroDesktopX ?? 50, heroDesktopY: city.heroDesktopY ?? 50,
+            heroMobileX: city.heroMobileX ?? 50, heroMobileY: city.heroMobileY ?? 50,
             name: city.name,
             slug: city.slug,
             state: city.state,
@@ -205,7 +214,7 @@ export default function CitiesPage() {
                 className="grid max-h-[70vh] gap-4 overflow-y-auto px-6 py-4 text-sm sm:grid-cols-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  save.mutate();
+                  if (!uploading) save.mutate();
                 }}
               >
                 <label>
@@ -261,6 +270,7 @@ export default function CitiesPage() {
                   <textarea className="input-field" rows={5} value={form.neighborhoods} onChange={(e) => set('neighborhoods', e.target.value)} />
                   <span className="mt-1 block text-xs text-gray-500">{t('marketplace.admin.cities.neighborhoodsHint')}</span>
                 </label>
+                <CityHeroEditor city={form} name={form.name} onChange={patch => setForm(f => ({ ...f, ...patch }))} onUploading={setUploading} />
                 <fieldset className="space-y-2 sm:col-span-2">
                   <legend className="mb-1 font-medium text-gray-700">{t('marketplace.admin.cities.featuresTitle')}</legend>
                   <div className="flex flex-wrap gap-4">
@@ -286,7 +296,7 @@ export default function CitiesPage() {
                   <button type="button" className="btn-secondary" onClick={() => setEditing(null)}>
                     {t('common.actions.cancel')}
                   </button>
-                  <button type="submit" className="btn-primary" disabled={save.isPending}>
+                  <button type="submit" className="btn-primary" disabled={save.isPending || uploading}>
                     {t('common.actions.save')}
                   </button>
                 </div>

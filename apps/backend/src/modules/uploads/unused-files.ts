@@ -11,7 +11,7 @@ const UPLOAD = /^\/uploads\/[a-z]+\/[\w.-]+$/;
 const FILE_COLUMNS: [table: string, column: string][] = [
   ['users', 'avatar'], ['users', 'coverImage'], ['businesses', 'logo'], ['businesses', 'coverImage'],
   ['business_images', 'url'], ['listing_images', 'url'], ['listing_images', 'thumbnail'], ['events', 'coverImage'],
-  ['coupons', 'image'], ['categories', 'image'], ['cities', 'logo'], ['banners', 'image'], ['messages', 'mediaUrl'],
+  ['coupons', 'image'], ['categories', 'image'], ['cities', 'logo'], ['cities', 'heroImage'], ['banners', 'image'], ['messages', 'mediaUrl'],
   ['job_applications', 'resumeUrl'], ['order_items', 'productImage'],
 ];
 const FILE_LIST_COLUMNS: [table: string, column: string][] = [
