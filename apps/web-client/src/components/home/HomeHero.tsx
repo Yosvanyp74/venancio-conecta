@@ -85,13 +85,11 @@ export function HomeHero({
   businesses,
   offers,
   listings,
-  open,
 }: {
   cityName: string;
   businesses?: number;
   offers?: number;
   listings?: number;
-  open?: number;
 }) {
   const { t } = useTranslation(),
     router = useRouter(),
@@ -151,12 +149,6 @@ export function HomeHero({
                 {t("web.reference.heroSubtitle")}
               </p>
             </div>
-            <p className="portal-our-city">
-              <span>{t("web.reference.ourCity")}</span>
-              <span>{t("web.reference.ourPeople")}</span>
-              <i />
-              <span aria-hidden="true">♡</span>
-            </p>
           </div>
           <form
             role="search"
@@ -179,29 +171,6 @@ export function HomeHero({
               <Search size={18} />
             </button>
           </form>
-          <div className="portal-suggestions">
-            {["pharmacy", "market", "clothes", "gym"].map((key) => (
-              <Link
-                key={key}
-                href={
-                  "/search?q=" + encodeURIComponent(t(`web.reference.${key}`))
-                }
-              >
-                {t(`web.reference.${key}`)}
-              </Link>
-            ))}
-          </div>
-          <div className="portal-live-counts">
-            <Link href="/businesses?open=1">
-              <span aria-hidden="true">●</span>
-              <strong>{open ?? "—"}</strong> {t("web.reference.openCount")}
-            </Link>
-            <Link href="/offers">
-              <strong>{offers ?? "—"}</strong>{" "}
-              {t("web.reference.promotionsToday")}
-            </Link>
-            <a href="#today">📣 {t("web.reference.todaySummary")} →</a>
-          </div>
         </div>
       </section>
       <section className="portal-mobile-explore">

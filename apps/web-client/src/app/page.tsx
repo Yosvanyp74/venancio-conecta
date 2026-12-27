@@ -262,7 +262,6 @@ export default function HomePage() {
         businesses={businesses.data?.meta.total}
         offers={offers.data?.meta.total}
         listings={listings.data?.meta.total}
-        open={open.data?.meta.total}
       />
       {failed.length > 0 && (
         <div className="page-container py-3">

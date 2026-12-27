@@ -194,31 +194,6 @@
   line-height: 1.375;
   color: #ffffffe6;
 }
-.portal-our-city {
-  flex-shrink: 0;
-  transform: rotate(-6deg);
-  text-align: right;
-  font:
-    italic 11px/1.25 Georgia,
-    serif;
-  margin-top: 4px;
-  text-shadow: 0 1px 3px #0006;
-}
-.portal-our-city span {
-  display: block;
-}
-.portal-our-city i {
-  display: block;
-  width: 75%;
-  height: 3px;
-  margin: 4px 0 0 auto;
-  background: theme("colors.primary.300");
-  border-radius: 10px;
-}
-.portal-our-city span:last-child {
-  margin-top: 4px;
-  font-size: 16px;
-}
 .portal-hero-search {
   display: flex;
   align-items: center;
@@ -249,48 +224,6 @@
   border-radius: 50%;
   background: theme("colors.gray.100");
   color: theme("colors.gray.700");
-}
-.portal-suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.portal-suggestions a {
-  border-radius: 99px;
-  background: #fff3;
-  backdrop-filter: blur(8px);
-  padding: 4px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-}
-.portal-live-counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-  max-width: 390px;
-}
-.portal-live-counts a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  background: #ffffff26;
-  border-radius: 12px;
-  padding: 6px 12px;
-  font-size: 12px;
-  line-height: 20px;
-  backdrop-filter: blur(8px);
-}
-.portal-live-counts strong {
-  font-size: 14px;
-  font-weight: 800;
-}
-.portal-live-counts > a:last-child {
-  background: #ffffff40;
-  font-weight: 700;
 }
 .portal-mobile-explore {
   container-type: inline-size;
