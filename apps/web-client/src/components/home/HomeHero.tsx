@@ -3,56 +3,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Utensils,
-  ShoppingBag,
-  Wrench,
-  Megaphone,
-  House,
-  Calendar,
-  Ticket,
-  Briefcase,
-  Search,
-  Cross,
-} from "lucide-react";
+import { Search } from "lucide-react";
 import { cityPhoto } from "@/lib/cityPhoto";
 import { useNow } from "@/lib/hooks/useUtilities";
-const ACCESS = [
-  {
-    key: "eat",
-    icon: Utensils,
-    href: "/businesses?type=RESTAURANT",
-    color: "food",
-  },
-  { key: "buy", icon: ShoppingBag, href: "/shopping", color: "shopping" },
-  {
-    key: "services",
-    icon: Wrench,
-    href: "/businesses?type=SERVICE",
-    color: "service",
-  },
-  {
-    key: "classifieds",
-    icon: Megaphone,
-    href: "/listings",
-    color: "classified",
-  },
-  { key: "homes", icon: House, href: "/categories/inmuebles", color: "home" },
-  { key: "festivals", icon: Calendar, href: "/events", color: "events" },
-  { key: "useful", icon: Cross, href: "/utilities", color: "useful" },
-  { key: "promotions", icon: Ticket, href: "/offers", color: "offers" },
-  { key: "jobs", icon: Briefcase, href: "/jobs", color: "jobs" },
-];
-const CATEGORIES = [
-  { key: "fashion", emoji: "👕", href: "/categories/ropa-accesorios" },
-  { key: "food", emoji: "🍔", href: "/businesses?type=RESTAURANT" },
-  { key: "home", emoji: "🛋️", href: "/categories/hogar-muebles" },
-  { key: "homes", emoji: "🏠", href: "/categories/inmuebles" },
-  { key: "sports", emoji: "👟", href: "/categories/deportes" },
-  { key: "technology", emoji: "📱", href: "/categories/electronica" },
-  { key: "vehicles", emoji: "🚗", href: "/categories/vehiculos" },
-  { key: "services", emoji: "🔧", href: "/categories/servicios" },
-];
+import { HOME_ACCESS, HomeAccessIcon } from "./homeAccess";
 export function CategoryStrip({ bottom = false }: { bottom?: boolean }) {
   const { t } = useTranslation();
   return (
@@ -67,16 +21,12 @@ export function CategoryStrip({ bottom = false }: { bottom?: boolean }) {
       {bottom && (
         <span className="portal-quick-label">{t("web.reference.quick")}</span>
       )}
-      {CATEGORIES.map((c) => (
-        <Link href={c.href} key={c.key}>
-          <span aria-hidden="true">{c.emoji}</span>
-          <span>{t(`web.reference.${c.key}`)}</span>
+      {HOME_ACCESS.map((item) => (
+        <Link href={item.href} key={item.key}>
+          <HomeAccessIcon item={item} />
+          <span>{t(`web.exploreAccess.${item.key}`)}</span>
         </Link>
       ))}
-      <Link href="/categories">
-        <span aria-hidden="true">⠿</span>
-        <span>{t("web.reference.moreCategories")}</span>
-      </Link>
     </nav>
   );
 }
@@ -117,7 +67,7 @@ export function HomeHero({
       hint: "inCity",
     },
     {
-      href: "/offers",
+      href: "/shopping?onSale=1",
       icon: "🏷️",
       value: offers,
       title: "offerStat",
@@ -176,16 +126,10 @@ export function HomeHero({
       <section className="portal-mobile-explore">
         <h2>{t("web.reference.explore")}</h2>
         <nav aria-label={t("web.reference.explore")}>
-          {ACCESS.map(({ key, icon: Icon, href, color }) => (
-            <Link
-              key={key}
-              href={href}
-              className={"portal-access portal-access-" + color}
-            >
-              <span className="portal-access-icon">
-                <Icon size={15} />
-              </span>
-              <span>{t(`web.reference.${key}`)}</span>
+          {HOME_ACCESS.map((item) => (
+            <Link key={item.key} href={item.href} className="portal-access">
+              <HomeAccessIcon item={item} />
+              <span>{t(`web.exploreAccess.${item.key}`)}</span>
             </Link>
           ))}
         </nav>

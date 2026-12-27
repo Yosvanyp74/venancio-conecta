@@ -33,6 +33,7 @@ export class ProductsService {
     const where: Prisma.ProductWhereInput = {
       deletedAt: null, isActive: true,
       ...(query.kind ? { kind: query.kind } : {}),
+      ...(query.onSale ? { compareAtPrice: { gt: this.prisma.product.fields.price } } : {}),
       OR: [{ trackStock: false }, { stock: { gt: 0 } }],
       business: { deletedAt: null, status: 'VERIFIED', acceptsOrders: true,
         ...(cityId ? { cityId } : {}) },

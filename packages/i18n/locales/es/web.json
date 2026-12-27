@@ -654,6 +654,15 @@
     "priceDesc": "Mayor precio",
     "productCount": "productos disponibles",
     "noProducts": "No se encontraron productos",
-    "noProductsHint": "Prueba otra búsqueda, categoría o rango de precios."
+    "noProductsHint": "Prueba otra búsqueda, categoría o rango de precios.",
+    "offers": "Ofertas"
+  },
+  "exploreAccess": {
+    "businesses": "Negocios",
+    "shopping": "Shopping",
+    "services": "Servicios",
+    "classifieds": "Clasificados",
+    "jobs": "Empleos",
+    "useful": "Utilidad pública"
   }
 }

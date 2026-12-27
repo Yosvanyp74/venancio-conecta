@@ -135,4 +135,4 @@ export interface BusinessStorefront { business: StorefrontBusiness; products: Pr
 export interface StorefrontQuery { page?: number; limit?: number; search?: string; type?: BusinessType }
 
 /** Filtros del catálogo de productos disponibles de la ciudad. */
-export interface ProductBrowseQuery extends Omit<StorefrontQuery, 'type'> { kind?: ProductKind; minPrice?: number; maxPrice?: number; sort?: 'newest' | 'priceAsc' | 'priceDesc' }
+export interface ProductBrowseQuery extends Omit<StorefrontQuery, 'type'> { kind?: ProductKind; onSale?: boolean; minPrice?: number; maxPrice?: number; sort?: 'newest' | 'priceAsc' | 'priceDesc' }

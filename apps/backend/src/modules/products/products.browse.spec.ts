@@ -7,7 +7,7 @@ import { ProductBrowseQueryDto } from './dto/product-browse-query.dto';
 jest.mock('../../common/utils/text-search', () => ({ textSearch: jest.fn().mockResolvedValue({ in: ['matching-product'] }) }));
 
 describe('Shopping de productos', () => {
-  const prisma = { product: { findMany: jest.fn(), count: jest.fn() } };
+  const prisma = { product: { findMany: jest.fn(), count: jest.fn(), fields: { price: 'price-column' } } };
   const cities = { cityFilterId: jest.fn() };
   const service = new ProductsService(prisma as never, {} as never, cities as never);
   beforeEach(()=>{ jest.clearAllMocks(); prisma.product.findMany.mockResolvedValue([]); prisma.product.count.mockResolvedValue(25); cities.cityFilterId.mockResolvedValue('local-city'); });
@@ -39,12 +39,27 @@ describe('Shopping de productos', () => {
     expect((await validate(plainToInstance(UpdateProductDto,{kind:null}))).some(e=>e.property==='kind')).toBe(true);
     expect((await validate(plainToInstance(UpdateProductDto,{kind:'RETAIL'}))).some(e=>e.property==='kind')).toBe(true);
   });
+  it('combina ofertas con clasificación y precios sin incluir artículos sin rebaja',async()=>{
+    await service.browse({kind:'GOODS',onSale:true,minPrice:10});
+    const {where}=prisma.product.findMany.mock.calls[0][0];
+    expect(where).toMatchObject({kind:'GOODS',price:{gte:10},compareAtPrice:{gt:prisma.product.fields.price}});
+    expect(prisma.product.count.mock.calls[0][0].where).toEqual(where);
+  });
+  it('al desactivar ofertas vuelve a incluir artículos con precio normal',async()=>{
+    await service.browse({onSale:false});
+    expect(prisma.product.findMany.mock.calls[0][0].where).not.toHaveProperty('compareAtPrice');
+  });
+  it.each([['true',true],['1',true],['false',false],['0',false]])('interpreta onSale=%s como %s',async(value,expected)=>{
+    const dto=plainToInstance(ProductBrowseQueryDto,{onSale:value});
+    expect(await validate(dto)).toHaveLength(0);
+    expect(dto.onSale).toBe(expected);
+  });
   it('no omite una ciudad desconocida',async()=>{
     cities.cityFilterId.mockResolvedValue('__unknown_city__'); await service.browse({sort:'priceDesc'});
     expect(prisma.product.findMany.mock.calls[0][0]).toMatchObject({where:{business:{cityId:'__unknown_city__'}},orderBy:[{price:'desc'},{id:'asc'}]});
   });
   it('rechaza el rango de precio invertido',async()=>{await expect(service.browse({minPrice:20,maxPrice:10})).rejects.toThrow();expect(prisma.product.findMany).not.toHaveBeenCalled();});
-  it.each([{sort:'unsafe'},{minPrice:-1},{maxPrice:'bad'},{page:0},{kind:'bad'},{type:'RESTAURANT'}])('valida filtros %j',async input=>{
+  it.each([{sort:'unsafe'},{minPrice:-1},{maxPrice:'bad'},{page:0},{kind:'bad'},{type:'RESTAURANT'},{onSale:'bad'}])('valida filtros %j',async input=>{
     expect((await validate(plainToInstance(ProductBrowseQueryDto,input),{whitelist:true,forbidNonWhitelisted:true})).length).toBeGreaterThan(0);
   });
 });

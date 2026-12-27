@@ -4288,6 +4288,15 @@
                         }
                     },
                     {
+                        "name": "onSale",
+                        "required": false,
+                        "in": "query",
+                        "description": "Solo artículos con precio anterior superior al actual",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "name": "sort",
                         "required": false,
                         "in": "query",

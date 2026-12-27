@@ -84,7 +84,7 @@ export function Header() {
       icon: ShoppingBag,
       label: t("web.reference.shopping"),
     },
-    { href: "/offers", icon: Tag, label: t("web.visual.offers.title") },
+    { href: "/shopping?onSale=1", icon: Tag, label: t("web.visual.offers.title") },
     { href: "/events", icon: Calendar, label: t("web.reference.festivals") },
     { href: "/jobs", icon: Briefcase, label: t("navigation.jobs") },
     {
