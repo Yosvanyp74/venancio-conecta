@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, Eye, ChevronLeft, ChevronRight, Briefcase } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
@@ -50,7 +49,7 @@ export default function JobsPage() {
       if (key !== 'page') {
         params.delete('page');
       }
-      router.push(`/jobs?${params.toString()}`);
+      router.push(`/jobs?${params.toString()}`, { scroll: key === 'page' });
     },
     [searchParams, router],
   );
@@ -83,7 +82,7 @@ export default function JobsPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -230,6 +229,6 @@ export default function JobsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

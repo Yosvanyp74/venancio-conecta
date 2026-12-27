@@ -1,4 +1,6 @@
-import { textSearch } from '../../common/utils/text-search';
+import { openStatus } from '../../common/utils/opening-hours';
+import { StorefrontQueryDto } from './dto/storefront-query.dto';
+import { businessTextSearch, textSearch } from '../../common/utils/text-search';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -18,6 +20,38 @@ export class ProductsService {
     private readonly monetization: MonetizationService,
     private readonly cities: CitiesService,
   ) {}
+
+  /** Escaparates públicos: un negocio aprobado de la ciudad con sus productos visibles. */
+  async findStorefronts(query: StorefrontQueryDto) {
+    const page = query.page ?? 1;
+    const take = query.limit ?? 6;
+    const cityId = await this.cities.cityFilterId();
+    const available: Prisma.ProductWhereInput = { deletedAt: null, isActive: true, OR: [{ trackStock: false }, { stock: { gt: 0 } }] };
+    const where: Prisma.BusinessWhereInput = {
+      deletedAt: null, status: 'VERIFIED', acceptsOrders: true,
+      ...(cityId ? { cityId } : {}),
+      ...(query.type ? { businessType: query.type } : {}),
+      products: { some: available },
+    };
+    if (query.search?.trim()) where.id = await businessTextSearch(this.prisma, query.search.trim());
+    const [rows, total] = await Promise.all([
+      this.prisma.business.findMany({
+        where, skip: (page - 1) * take, take, orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        select: {
+          id: true, name: true, slug: true, businessType: true, logo: true, coverImage: true,
+          city: true, state: true, averageRating: true, totalReviews: true,
+          acceptsOrders: true, hasPickup: true, hasDelivery: true, deliveryFee: true, preparationMinutes: true,
+          openingHours: true, cityRef: { select: { timezone: true } },
+          products: { where: { deletedAt: null, isActive: true }, take: 8, orderBy: [{ order: 'asc' }, { name: 'asc' }, { id: 'asc' }] },
+        },
+      }),
+      this.prisma.business.count({ where }),
+    ]);
+    return this.paginate(rows.map(({ products, openingHours, cityRef, ...business }) => ({
+      business: { ...business, openStatus: openStatus(openingHours, cityRef?.timezone) },
+      products,
+    })), total, page, take);
+  }
 
   /** Catálogo público de un negocio: solo productos activos de negocios que aceptan pedidos. */
   async findPublic(

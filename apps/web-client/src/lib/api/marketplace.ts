@@ -1,7 +1,12 @@
 import apiClient from './client';
-import type { CreateOrderRequest, Order, PaginatedResponse, Product, ProductHit } from '@/types';
+import type { BusinessStorefront, StorefrontQuery, CreateOrderRequest, Order, PaginatedResponse, Product, ProductHit } from '@/types';
 
 export const productsApi = {
+  storefronts: async (params: StorefrontQuery = {}): Promise<PaginatedResponse<BusinessStorefront>> =>
+    (await apiClient.get('/products/storefronts', { params })).data,
+  offers: async (page = 1, search = ''): Promise<PaginatedResponse<ProductHit>> =>
+    (await apiClient.get('/products', { params: { onSale: 'true', page, limit: 12, ...(search ? { search } : {}) } })).data,
+
   byBusiness: async (businessId: string): Promise<PaginatedResponse<Product>> =>
     (await apiClient.get('/products', { params: { businessId, limit: 100 } })).data,
   /** Productos rebajados de la ciudad (con precio anterior). */

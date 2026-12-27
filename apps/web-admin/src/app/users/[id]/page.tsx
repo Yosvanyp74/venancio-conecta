@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Mail, Phone, Calendar, Shield, Ban, CheckCircle } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
@@ -66,24 +65,24 @@ export default function UserDetailPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <LoadingSpinner size="lg" className="py-20" />
-      </AdminLayout>
+      </>
     );
   }
 
   if (!user) {
     return (
-      <AdminLayout>
+      <>
         <div className="py-20 text-center text-gray-500">{t('common.admin.userDetail.notFound')}</div>
-      </AdminLayout>
+      </>
     );
   }
 
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Back button */}
         <button
@@ -215,6 +214,6 @@ export default function UserDetailPage() {
           )}
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

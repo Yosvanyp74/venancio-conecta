@@ -12,7 +12,6 @@ import {
   CheckCircle,
   XCircle,
 } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { HighlightCard } from '@/components/ads/HighlightCard';
@@ -80,15 +79,15 @@ export default function ListingDetailPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <LoadingSpinner />
-      </AdminLayout>
+      </>
     );
   }
 
   if (!listing) {
     return (
-      <AdminLayout>
+      <>
         <div className="text-center py-12">
           <p className="text-gray-500">{t('common.admin.listingDetail.notFound')}</p>
           <button
@@ -98,12 +97,12 @@ export default function ListingDetailPage() {
             {t('common.admin.listingDetail.back')}
           </button>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Back Button */}
         <button
@@ -278,6 +277,6 @@ export default function ListingDetailPage() {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

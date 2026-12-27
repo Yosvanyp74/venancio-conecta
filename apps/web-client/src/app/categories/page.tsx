@@ -28,8 +28,8 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold text-gray-900">{t('common.categories.title')}</h1>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <h1 className="page-heading">{t('common.categories.title')}</h1>
       <p className="mt-1 text-sm text-gray-500">{t('common.categories.subtitle')}</p>
 
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">

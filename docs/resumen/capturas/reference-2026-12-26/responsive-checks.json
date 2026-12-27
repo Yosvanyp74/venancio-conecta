@@ -1,0 +1,26 @@
+[
+  {
+    "brokenImages": 0,
+    "contentWidth": 305,
+    "overflow": false,
+    "width": 320
+  },
+  {
+    "brokenImages": 0,
+    "contentWidth": 375,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "brokenImages": 0,
+    "contentWidth": 705,
+    "overflow": false,
+    "width": 720
+  },
+  {
+    "brokenImages": 0,
+    "contentWidth": 1009,
+    "overflow": false,
+    "width": 1024
+  }
+]

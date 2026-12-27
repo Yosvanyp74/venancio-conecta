@@ -44,9 +44,9 @@ export default function CouponsPage() {
   useEffect(() => { fetchCoupons(); }, [fetchCoupons]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">{t('common.coupons.title')}</h1>
+        <h1 className="page-heading">{t('common.coupons.title')}</h1>
         <p className="mt-1 text-sm text-gray-500">{t('common.coupons.subtitle')}</p>
       </div>
 
@@ -63,7 +63,7 @@ export default function CouponsPage() {
                 const val = (e.target as HTMLInputElement).value;
                 if (val) p.set('q', val); else p.delete('q');
                 p.delete('page');
-                router.push(`/coupons?${p.toString()}`);
+                router.push(`/coupons?${p.toString()}`, { scroll: false });
               }
             }}
             className="input-field pl-10"

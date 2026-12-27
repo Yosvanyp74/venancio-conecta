@@ -1,4 +1,4 @@
-import type { OrderPaymentMethod, OrderStatus, OrderType, PaymentMethod, PaymentStatus, ProductUnit } from './enums';
+import type { BusinessType, OrderPaymentMethod, OrderStatus, OrderType, PaymentMethod, PaymentStatus, ProductUnit } from './enums';
 import type { Money } from './common';
 import type { Business } from './business';
 
@@ -122,3 +122,12 @@ export interface MerchantSummary {
   series: { date: string; orders: number; revenue: number }[];
   topProducts: { name: string; quantity: number; revenue: number }[];
 }
+
+/** Un comercio con catálogo, sin campos privados de propietario o verificación. */
+export type StorefrontBusiness = Pick<Business,
+  'id' | 'name' | 'slug' | 'businessType' | 'logo' | 'coverImage' | 'city' | 'state' |
+  'openStatus' | 'averageRating' | 'totalReviews' | 'acceptsOrders' |
+  'hasPickup' | 'hasDelivery' | 'deliveryFee' | 'preparationMinutes'
+>;
+export interface BusinessStorefront { business: StorefrontBusiness; products: Product[] }
+export interface StorefrontQuery { page?: number; limit?: number; search?: string; type?: BusinessType }

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { HighlightCard } from '@/components/ads/HighlightCard';
@@ -51,7 +50,7 @@ export default function JobDetailPage() {
   ] as const).filter(([, items]) => items?.length);
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <button onClick={() => router.push('/jobs')} className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900">
           <ArrowLeft className="mr-1 h-4 w-4" />
@@ -127,6 +126,6 @@ export default function JobDetailPage() {
           </>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

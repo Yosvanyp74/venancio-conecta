@@ -13,7 +13,6 @@ import {
   Phone,
   MapPin,
 } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { PlanCard } from '@/components/businesses/PlanCard';
@@ -81,15 +80,15 @@ export default function BusinessDetailPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <LoadingSpinner />
-      </AdminLayout>
+      </>
     );
   }
 
   if (!business) {
     return (
-      <AdminLayout>
+      <>
         <div className="text-center py-12">
           <p className="text-gray-500">{t('common.admin.businessDetail.notFound')}</p>
           <button
@@ -99,12 +98,12 @@ export default function BusinessDetailPage() {
             {t('common.admin.businessDetail.back')}
           </button>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Back Button */}
         <button
@@ -276,6 +275,6 @@ export default function BusinessDetailPage() {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

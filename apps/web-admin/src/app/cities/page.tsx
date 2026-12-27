@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MapPinned, Pencil, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
 import { notifyError, notifySuccess } from '@/lib/notify';
@@ -130,7 +129,7 @@ export default function CitiesPage() {
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -296,6 +295,6 @@ export default function CitiesPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

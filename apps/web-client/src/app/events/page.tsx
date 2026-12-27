@@ -44,10 +44,10 @@ export default function EventsPage() {
   useEffect(() => { fetchEvents(); }, [fetchEvents]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">{t('common.events.title')}</h1>
+          <h1 className="page-heading">{t('common.events.title')}</h1>
           <p className="mt-1 text-sm text-gray-500">{t('common.events.subtitle')}</p>
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function EventsPage() {
                 const val = (e.target as HTMLInputElement).value;
                 if (val) p.set('q', val); else p.delete('q');
                 p.delete('page');
-                router.push(`/events?${p.toString()}`);
+                router.push(`/events?${p.toString()}`, { scroll: false });
               }
             }}
             className="input-field pl-10"

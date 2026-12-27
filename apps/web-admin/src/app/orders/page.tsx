@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Receipt, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
 import { cn, formatDateTime, formatPrice } from '@/lib/utils';
@@ -63,7 +62,7 @@ export default function AdminOrdersPage() {
   });
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('navigation.adminNav.orders')}</h1>
@@ -192,6 +191,6 @@ export default function AdminOrdersPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

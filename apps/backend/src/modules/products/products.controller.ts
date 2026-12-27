@@ -1,3 +1,4 @@
+import { StorefrontQueryDto } from './dto/storefront-query.dto';
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards';
@@ -38,6 +39,13 @@ export class ProductsController {
       featured: featured === 'true',
       onSale: onSale === 'true',
     });
+  }
+
+  @Get('storefronts')
+  @Public()
+  @ApiOperation({ summary: 'Escaparates de negocios aprobados de la ciudad, con su catálogo' })
+  findStorefronts(@Query() query: StorefrontQueryDto) {
+    return this.productsService.findStorefronts(query);
   }
 
   @Get('manage/:businessId')

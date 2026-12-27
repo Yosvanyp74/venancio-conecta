@@ -6,7 +6,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BannerForm } from '@/components/ads/BannerForm';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
 import { notifyReason, notifySuccess } from '@/lib/notify';
@@ -61,7 +60,7 @@ export default function AdsPage() {
     (state === 'off' || state === 'test') && <p className="mx-4 mt-4 rounded-lg bg-accent-50 p-3 text-accent-900">{tr(state === 'off' ? 'offHint' : 'testHint')}</p>;
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6 text-sm">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('navigation.adminNav.ads')}</h1>
@@ -188,6 +187,6 @@ export default function AdsPage() {
           />
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

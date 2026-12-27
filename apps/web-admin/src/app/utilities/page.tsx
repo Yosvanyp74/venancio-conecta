@@ -4,7 +4,6 @@ import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
 import { notifyError, notifyMessage, notifySuccess } from '@/lib/notify';
@@ -194,7 +193,7 @@ export default function UtilitiesPage() {
   const lastDuty = data?.duties.reduce((max, d) => (d.endsAt > max ? d.endsAt : max), '');
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -384,6 +383,6 @@ export default function UtilitiesPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

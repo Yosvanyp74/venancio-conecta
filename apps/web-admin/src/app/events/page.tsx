@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
@@ -37,7 +36,7 @@ export default function EventsPage() {
       if (key !== 'page') {
         params.delete('page');
       }
-      router.push(`/events?${params.toString()}`);
+      router.push(`/events?${params.toString()}`, { scroll: key === 'page' });
     },
     [searchParams, router],
   );
@@ -63,7 +62,7 @@ export default function EventsPage() {
   }, [page, search]);
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -194,6 +193,6 @@ export default function EventsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

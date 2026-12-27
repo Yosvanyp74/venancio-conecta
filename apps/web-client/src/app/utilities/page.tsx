@@ -85,7 +85,7 @@ export default function UtilitiesPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">{t('mobile.utilities.title')}</h1>
+        <h1 className="page-heading">{t('mobile.utilities.title')}</h1>
         {data && <p className="mt-1 text-gray-500">{data.cityName}</p>}
       </div>
 

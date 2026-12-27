@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { CategoryIcon } from '@/components/common/CategoryIcon';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
@@ -310,7 +309,7 @@ export default function CategoriesPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -431,6 +430,6 @@ export default function CategoriesPage() {
         categories={categories}
         isEditing={!!editingCategory}
       />
-    </AdminLayout>
+    </>
   );
 }

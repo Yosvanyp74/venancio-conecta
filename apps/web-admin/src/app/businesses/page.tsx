@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
@@ -54,7 +53,7 @@ export default function BusinessesPage() {
       if (key !== 'page') {
         params.delete('page');
       }
-      router.push(`/businesses?${params.toString()}`);
+      router.push(`/businesses?${params.toString()}`, { scroll: key === 'page' });
     },
     [searchParams, router],
   );
@@ -84,7 +83,7 @@ export default function BusinessesPage() {
   }, [page, search, status, cityId]);
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">{t('common.admin.businesses.title')}</h1>
@@ -279,6 +278,6 @@ export default function BusinessesPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

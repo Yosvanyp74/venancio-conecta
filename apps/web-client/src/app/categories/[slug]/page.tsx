@@ -70,7 +70,7 @@ export default function CategoryPage() {
   }, [fetchListings]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <button
         onClick={() => router.back()}
         className="mb-4 flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
@@ -80,7 +80,7 @@ export default function CategoryPage() {
 
       <div className="flex items-center gap-3">
         <CategoryIcon iconName={category?.icon} slug={category?.slug} className="h-12 w-12" />
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1 className="page-heading">
           {category?.name || slug}
         </h1>
         {categoryId && (

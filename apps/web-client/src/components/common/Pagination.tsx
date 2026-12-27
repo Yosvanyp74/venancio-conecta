@@ -10,8 +10,8 @@ interface PaginationProps {
 }
 
 export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
-  if (totalPages <= 1) return null;
   const { t } = useTranslation();
+  if (totalPages <= 1) return null;
 
   const pages: (number | string)[] = [];
   const showPages = 5;
@@ -34,7 +34,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="p-2 rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="min-h-11 min-w-11 p-2 rounded-xl border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
         aria-label={t('common.pagination.previous')}
         title={t('common.pagination.previous')}
       >
@@ -48,7 +48,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            className={`px-3 py-2 rounded-lg text-sm font-medium ${
+            className={`min-h-11 min-w-11 px-3 py-2 rounded-xl text-sm font-medium ${
               page === currentPage
                 ? 'bg-primary-600 text-white'
                 : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
@@ -62,7 +62,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="p-2 rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="min-h-11 min-w-11 p-2 rounded-xl border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
         aria-label={t('common.pagination.next')}
         title={t('common.pagination.next')}
       >

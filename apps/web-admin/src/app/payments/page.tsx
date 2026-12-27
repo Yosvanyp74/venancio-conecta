@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
 import { notifyReason, notifySuccess } from '@/lib/notify';
@@ -48,7 +47,7 @@ export default function PaymentsPage() {
   const payer = (p: AdminPayment) => p.business?.name ?? `${p.user.firstName} ${p.user.lastName}`;
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6 text-sm">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{tr('title')}</h1>
@@ -146,6 +145,6 @@ export default function PaymentsPage() {
           </>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { UserPlus, Shield, ShieldCheck, MoreVertical, X, Mail } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
 import { notifyError } from '@/lib/notify';
@@ -160,14 +159,14 @@ export default function TeamPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex h-64 items-center justify-center"><LoadingSpinner size="lg" /></div>
-      </AdminLayout>
+      </>
     );
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Toast */}
         {showToast && (
@@ -469,6 +468,6 @@ export default function TeamPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

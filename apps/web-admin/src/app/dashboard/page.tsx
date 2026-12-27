@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Users, Building2, ShoppingBag, Flag, TrendingUp, Calendar, Briefcase, AlertTriangle } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
@@ -31,25 +30,25 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex h-64 items-center justify-center"><LoadingSpinner size="lg" /></div>
-      </AdminLayout>
+      </>
     );
   }
 
   if (failed) {
     return (
-      <AdminLayout>
+      <>
         <div role="alert" className="mx-auto mt-16 max-w-md rounded-lg border border-red-200 bg-red-50 p-6 text-center">
           <p className="text-sm text-gray-700">{t('web.admin.errors.load')}</p>
           <button onClick={load} className="btn-secondary mt-4">{t('web.common.retry')}</button>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div>
@@ -177,6 +176,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

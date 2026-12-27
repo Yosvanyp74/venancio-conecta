@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, Eye, CheckCircle, XCircle, ChevronLeft, ChevronRight } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
@@ -45,7 +44,7 @@ export default function ListingsPage() {
       if (key !== 'page') {
         params.delete('page');
       }
-      router.push(`/listings?${params.toString()}`);
+      router.push(`/listings?${params.toString()}`, { scroll: key === 'page' });
     },
     [searchParams, router],
   );
@@ -104,7 +103,7 @@ export default function ListingsPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -300,6 +299,6 @@ export default function ListingsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -4,11 +4,13 @@ import { AuthProvider } from '@/components/providers/AuthProvider';
 import { I18nProvider } from '@/components/providers/I18nProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { MobileNav } from '@/components/layout/MobileNav';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { ToastHost } from '@/components/common/ToastHost';
 import { SITE_URL } from '@/lib/seo';
 import { brand } from '../../../../packages/brand/tokens';
 import './globals.css';
+import './portal.css';
 
 const TITLE = `${brand.name} · ${brand.defaultCity} — Sua cidade, conectada`;
 
@@ -53,10 +55,10 @@ export default function RootLayout({
         <QueryProvider>
           <AuthProvider>
             <I18nProvider>
-              <div className="flex min-h-screen flex-col">
+              <div className="site-shell flex min-h-[100dvh] min-w-0 flex-col">
                 <SiteChrome><Header /></SiteChrome>
-                <main className="flex-1">{children}</main>
-                <SiteChrome><Footer /></SiteChrome>
+                <main id="main-content" className="min-w-0 flex-1" tabIndex={-1}>{children}</main>
+                <SiteChrome><Footer /><MobileNav /></SiteChrome>
                 <ToastHost />
               </div>
             </I18nProvider>

@@ -4,6 +4,7 @@ import './globals.css';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { I18nProvider } from '@/components/providers/I18nProvider';
+import { AdminLayout } from '@/components/layout/AdminLayout';
 import { brand } from '../../../../packages/brand/tokens';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={inter.className}>
         <QueryProvider>
           <AuthProvider>
-            <I18nProvider>{children}</I18nProvider>
+            <I18nProvider><AdminLayout>{children}</AdminLayout></I18nProvider>
           </AuthProvider>
         </QueryProvider>
       </body>

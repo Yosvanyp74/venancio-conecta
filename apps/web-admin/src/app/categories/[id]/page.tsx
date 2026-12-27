@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { CategoryIcon } from '@/components/common/CategoryIcon';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
@@ -116,17 +115,17 @@ export default function CategoryDetailPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex items-center justify-center py-20">
           <LoadingSpinner />
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
   if (!category) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex flex-col items-center justify-center py-20">
           <p className="text-gray-500">{t('common.admin.categoryDetail.notFound')}</p>
           <button
@@ -136,7 +135,7 @@ export default function CategoryDetailPage() {
             {t('common.admin.categoryDetail.back')}
           </button>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
@@ -145,7 +144,7 @@ export default function CategoryDetailPage() {
   const subcategories = category.children ?? [];
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -451,6 +450,6 @@ export default function CategoryDetailPage() {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

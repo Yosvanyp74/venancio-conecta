@@ -105,7 +105,7 @@ export default function EventDetailPage() {
                 {t(`mobile.enums.eventType.${event.type}`, { defaultValue: event.type })}
               </span>
             )}
-            <h1 className="text-3xl font-bold text-gray-900">{event.title}</h1>
+            <h1 className="page-heading">{event.title}</h1>
           </div>
 
           {/* Description */}
@@ -135,7 +135,7 @@ export default function EventDetailPage() {
         {/* Sidebar */}
         <div className="space-y-4">
           {/* Date & Time */}
-          <div className="rounded-xl bg-white p-6 shadow-sm">
+          <div className="surface-card p-4 sm:p-5">
             <h3 className="font-semibold text-gray-900">{t('common.events.dateTime')}</h3>
             <div className="mt-4 space-y-3 text-sm">
               <div className="flex items-center gap-2 text-gray-600">
@@ -166,7 +166,7 @@ export default function EventDetailPage() {
           </div>
 
           {/* Price */}
-          <div className="rounded-xl bg-white p-6 shadow-sm">
+          <div className="surface-card p-4 sm:p-5">
             <div className="flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-gray-400" />
               <span className="text-xl font-bold text-gray-900">

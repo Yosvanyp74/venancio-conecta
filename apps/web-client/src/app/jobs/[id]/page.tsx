@@ -102,7 +102,7 @@ export default function JobDetailPage() {
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
           {/* Header */}
-          <div className="rounded-xl bg-white p-6 shadow-sm">
+          <div className="surface-card p-4 sm:p-5">
             <div className="flex items-start gap-4">
               {job.business && (
                 <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-primary-100 text-xl font-bold text-primary-600">
@@ -162,7 +162,7 @@ export default function JobDetailPage() {
           </div>
 
           {/* Description */}
-          <div className="rounded-xl bg-white p-6 shadow-sm">
+          <div className="surface-card p-4 sm:p-5">
             <h2 className="text-lg font-semibold text-gray-900">{t('web.jobDetail.description')}</h2>
             <div className="mt-3 whitespace-pre-line text-gray-600">{job.description}</div>
           </div>
@@ -174,7 +174,7 @@ export default function JobDetailPage() {
             ['web.jobDetail.benefits', job.benefits],
           ] as const).map(([titleKey, items]) =>
             items && items.length > 0 ? (
-              <div key={titleKey} className="rounded-xl bg-white p-6 shadow-sm">
+              <div key={titleKey} className="surface-card p-4 sm:p-5">
                 <h2 className="text-lg font-semibold text-gray-900">{t(titleKey)}</h2>
                 <ul className="mt-3 list-disc space-y-1 pl-5 text-gray-600">
                   {items.map((item, i) => (
@@ -189,7 +189,7 @@ export default function JobDetailPage() {
         {/* Sidebar */}
         <div className="space-y-4">
           {/* Salary */}
-          <div className="rounded-xl bg-white p-6 shadow-sm">
+          <div className="surface-card p-4 sm:p-5">
             <h3 className="font-semibold text-gray-900">{t(isDaily ? 'mobile.dayJobs.pay' : 'web.jobDetail.salary')}</h3>
             <div className="mt-2 flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-gray-400" />
@@ -200,7 +200,7 @@ export default function JobDetailPage() {
           </div>
 
           {/* Apply */}
-          <div className="rounded-xl bg-white p-6 shadow-sm">
+          <div className="surface-card p-4 sm:p-5">
             {isOwn ? (
               isDaily && (
                 <Link href={`/profile/day-jobs/${job.id}`} className="btn-primary w-full py-2.5">
@@ -250,7 +250,7 @@ export default function JobDetailPage() {
 
           {/* Company */}
           {job.business && (
-            <div className="rounded-xl bg-white p-6 shadow-sm">
+            <div className="surface-card p-4 sm:p-5">
               <h3 className="text-sm font-medium text-gray-500">{t('web.jobDetail.company')}</h3>
               <div className="mt-3">
                 <Link

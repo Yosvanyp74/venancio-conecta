@@ -69,7 +69,7 @@ export default function NotificationsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-900">{t('web.notifications.title')}</h1>
+        <h1 className="page-heading">{t('web.notifications.title')}</h1>
         {items.some((i) => !i.isRead) && (
           <button onClick={markAll} className="text-sm font-medium text-primary-600 hover:text-primary-700">
             {t('web.notifications.markAll')}

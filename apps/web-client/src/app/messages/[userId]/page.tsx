@@ -97,7 +97,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col">
+    <div className="flex h-[calc(100dvh_-_var(--header-height)_-_var(--mobile-nav-height))] flex-col">
       {/* Chat Header */}
       <div className="border-b bg-white px-4 py-3">
         <div className="mx-auto flex max-w-3xl items-center gap-3">

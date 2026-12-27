@@ -1,85 +1,258 @@
-'use client';
-
-import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Briefcase, Calendar, Cross, Search, ShoppingBag, Store, Tag } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { cityPhoto } from '@/lib/cityPhoto';
-
-const SECTIONS = [
-  { icon: ShoppingBag, key: 'buySell', href: '/listings' },
-  { icon: Store, key: 'businesses', href: '/businesses' },
-  { icon: Briefcase, key: 'jobs', href: '/jobs' },
-  { icon: Calendar, key: 'events', href: '/events' },
-  { icon: Tag, key: 'coupons', href: '/coupons' },
-  { icon: Cross, key: 'utilities', href: '/utilities' },
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  Utensils,
+  ShoppingBag,
+  Wrench,
+  Megaphone,
+  House,
+  Calendar,
+  Ticket,
+  Briefcase,
+  Search,
+  Cross,
+} from "lucide-react";
+import { cityPhoto } from "@/lib/cityPhoto";
+import { useNow } from "@/lib/hooks/useUtilities";
+const ACCESS = [
+  {
+    key: "eat",
+    icon: Utensils,
+    href: "/businesses?type=RESTAURANT",
+    color: "food",
+  },
+  { key: "buy", icon: ShoppingBag, href: "/shopping", color: "shopping" },
+  {
+    key: "services",
+    icon: Wrench,
+    href: "/businesses?type=SERVICE",
+    color: "service",
+  },
+  {
+    key: "classifieds",
+    icon: Megaphone,
+    href: "/listings",
+    color: "classified",
+  },
+  { key: "homes", icon: House, href: "/categories/inmuebles", color: "home" },
+  { key: "festivals", icon: Calendar, href: "/events", color: "events" },
+  { key: "useful", icon: Cross, href: "/utilities", color: "useful" },
+  { key: "promotions", icon: Ticket, href: "/offers", color: "offers" },
+  { key: "jobs", icon: Briefcase, href: "/jobs", color: "jobs" },
 ];
-
-export function HomeHero({ cityName }: { cityName: string }) {
+const CATEGORIES = [
+  { key: "fashion", emoji: "👕", href: "/categories/ropa-accesorios" },
+  { key: "food", emoji: "🍔", href: "/businesses?type=RESTAURANT" },
+  { key: "home", emoji: "🛋️", href: "/categories/hogar-muebles" },
+  { key: "homes", emoji: "🏠", href: "/categories/inmuebles" },
+  { key: "sports", emoji: "👟", href: "/categories/deportes" },
+  { key: "technology", emoji: "📱", href: "/categories/electronica" },
+  { key: "vehicles", emoji: "🚗", href: "/categories/vehiculos" },
+  { key: "services", emoji: "🔧", href: "/categories/servicios" },
+];
+export function CategoryStrip({ bottom = false }: { bottom?: boolean }) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const [query, setQuery] = useState('');
-
-  const search = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (query.trim()) router.push(`/search?q=${encodeURIComponent(query.trim())}`);
-  };
-
   return (
-    <section className="bg-primary-800 text-white">
-      <div className={cityPhoto ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,40%)]' : ''}>
-        {cityPhoto && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={cityPhoto}
-            alt={t('common.home.photoAlt', { city: cityName })}
-            width={763}
-            height={1040}
-            className="h-56 w-full object-cover object-[50%_22%] sm:h-[26rem] sm:object-[50%_35%] lg:order-2 lg:h-full lg:max-h-[36rem] lg:object-[50%_60%]"
-          />
-        )}
-        {/* El margen izquierdo sigue al del resto de la página (80rem centrados) */}
-        <div className={`px-4 py-10 sm:px-6 sm:py-14 lg:flex lg:min-h-[34rem] lg:items-center lg:py-16 lg:pr-16 ${cityPhoto ? 'lg:pl-[max(2rem,calc(100%/1.2-38rem))]' : 'lg:pl-[max(2rem,calc(50%-38rem))]'}`}>
-          <div className="w-full max-w-2xl">
-            <h1 className="text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
-              {/* El nombre de la ciudad no se parte entre dos líneas */}
-              {t('common.home.heroTitle', { city: cityName.replace(/ /g, '\u00a0') })}
-            </h1>
-            <p className="mt-4 max-w-xl text-lg text-primary-100">{t('common.home.heroSubtitle')}</p>
-            <form onSubmit={search} role="search" className="mt-8 flex items-center gap-2 rounded-xl bg-white p-1.5 focus-within:ring-4 focus-within:ring-accent-400">
-              <Search className="ml-2 h-5 w-5 flex-shrink-0 sm:ml-3 text-gray-500" aria-hidden="true" />
-              <input
-                type="search"
-                aria-label={t('common.home.heroSearchPlaceholder')}
-                placeholder={t('common.home.heroSearchPlaceholder')}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent py-3 text-base text-gray-900 placeholder:text-gray-500 focus:outline-none"
-              />
-              <button type="submit" className="btn-accent min-h-12 px-4 text-base font-semibold sm:px-6">
-                {t('common.home.heroSearchButton')}
-              </button>
-            </form>
+    <nav
+      aria-label={t("web.reference.explore")}
+      className={
+        bottom
+          ? "portal-category-strip portal-category-bottom"
+          : "portal-category-strip"
+      }
+    >
+      {bottom && (
+        <span className="portal-quick-label">{t("web.reference.quick")}</span>
+      )}
+      {CATEGORIES.map((c) => (
+        <Link href={c.href} key={c.key}>
+          <span aria-hidden="true">{c.emoji}</span>
+          <span>{t(`web.reference.${c.key}`)}</span>
+        </Link>
+      ))}
+      <Link href="/categories">
+        <span aria-hidden="true">⠿</span>
+        <span>{t("web.reference.moreCategories")}</span>
+      </Link>
+    </nav>
+  );
+}
+export function HomeHero({
+  cityName,
+  businesses,
+  offers,
+  listings,
+  open,
+}: {
+  cityName: string;
+  businesses?: number;
+  offers?: number;
+  listings?: number;
+  open?: number;
+}) {
+  const { t } = useTranslation(),
+    router = useRouter(),
+    now = useNow();
+  const [query, setQuery] = useState("");
+  const hour = Number(
+    new Intl.DateTimeFormat("en", {
+      timeZone: "America/Sao_Paulo",
+      hour: "numeric",
+      hourCycle: "h23",
+    }).format(now),
+  );
+  const greeting =
+    hour < 12
+      ? "greetingMorning"
+      : hour < 18
+        ? "greetingAfternoon"
+        : "greetingEvening";
+  const stats = [
+    {
+      href: "/businesses",
+      icon: "🏪",
+      value: businesses,
+      title: "businesses",
+      hint: "inCity",
+    },
+    {
+      href: "/offers",
+      icon: "🏷️",
+      value: offers,
+      title: "offerStat",
+      hint: "available",
+    },
+    {
+      href: "/listings",
+      icon: "📣",
+      value: listings,
+      title: "classifieds",
+      hint: "published",
+    },
+  ];
+  return (
+    <>
+      <section className="portal-mobile-hero">
+        <div className="portal-mobile-city-photo">
+          {cityPhoto && <img src={cityPhoto} alt="" />}
+        </div>
+        <div className="portal-mobile-hero-shade" />
+        <div className="portal-mobile-hero-content">
+          <div className="portal-mobile-welcome">
+            <div>
+              <p className="portal-greeting" suppressHydrationWarning>
+                {t(`web.reference.${greeting}`)}
+              </p>
+              <h1>{t("web.reference.welcome", { city: cityName })}</h1>
+              <p className="portal-mobile-subtitle">
+                {t("web.reference.heroSubtitle")}
+              </p>
+            </div>
+            <p className="portal-our-city">
+              <span>{t("web.reference.ourCity")}</span>
+              <span>{t("web.reference.ourPeople")}</span>
+              <i />
+              <span aria-hidden="true">♡</span>
+            </p>
+          </div>
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (query.trim())
+                router.push("/search?q=" + encodeURIComponent(query.trim()));
+            }}
+            className="portal-hero-search"
+          >
+            <span aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              aria-label={t("web.reference.search")}
+              placeholder={t("web.reference.search")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button aria-label={t("common.home.heroSearchButton")}>
+              <Search size={18} />
+            </button>
+          </form>
+          <div className="portal-suggestions">
+            {["pharmacy", "market", "clothes", "gym"].map((key) => (
+              <Link
+                key={key}
+                href={
+                  "/search?q=" + encodeURIComponent(t(`web.reference.${key}`))
+                }
+              >
+                {t(`web.reference.${key}`)}
+              </Link>
+            ))}
+          </div>
+          <div className="portal-live-counts">
+            <Link href="/businesses?open=1">
+              <span aria-hidden="true">●</span>
+              <strong>{open ?? "—"}</strong> {t("web.reference.openCount")}
+            </Link>
+            <Link href="/offers">
+              <strong>{offers ?? "—"}</strong>{" "}
+              {t("web.reference.promotionsToday")}
+            </Link>
+            <a href="#today">📣 {t("web.reference.todaySummary")} →</a>
           </div>
         </div>
-      </div>
-
-      <nav className="border-b border-gray-200 bg-white text-gray-800">
-        <ul className="mx-auto grid max-w-7xl grid-cols-3 px-2 sm:px-4 md:grid-cols-6 lg:px-6">
-          {SECTIONS.map(({ icon: Icon, key, href }) => (
-            <li key={key}>
-              <Link
-                href={href}
-                className="flex h-full min-h-[4.5rem] flex-col items-center gap-1.5 rounded-lg px-2 py-3 text-center text-sm font-medium transition-colors hover:bg-primary-50 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
-              >
-                <Icon className="h-6 w-6 text-primary-600" strokeWidth={1.75} aria-hidden="true" />
-                {t(`common.home.quickAccess.${key}`)}
-              </Link>
-            </li>
+      </section>
+      <section className="portal-mobile-explore">
+        <h2>{t("web.reference.explore")}</h2>
+        <nav aria-label={t("web.reference.explore")}>
+          {ACCESS.map(({ key, icon: Icon, href, color }) => (
+            <Link
+              key={key}
+              href={href}
+              className={"portal-access portal-access-" + color}
+            >
+              <span className="portal-access-icon">
+                <Icon size={15} />
+              </span>
+              <span>{t(`web.reference.${key}`)}</span>
+            </Link>
           ))}
-        </ul>
-      </nav>
-    </section>
+        </nav>
+      </section>
+      <div className="portal-desktop-intro">
+        <section className="portal-desktop-hero">
+          {cityPhoto && (
+            <img
+              src={cityPhoto}
+              alt={t("common.home.photoAlt", { city: cityName })}
+            />
+          )}
+          <div className="portal-desktop-hero-shade" />
+          <div className="portal-desktop-hero-content">
+            <div>
+              <h1>
+                {t("web.reference.desktopTitle")}
+                <br />
+                <span>{t("web.reference.desktopAccent")}</span>
+              </h1>
+              <p>{t("web.reference.desktopSubtitle")}</p>
+            </div>
+            <div className="portal-stats">
+              {stats.map((x) => (
+                <Link href={x.href} key={x.href}>
+                  <span aria-hidden="true">{x.icon}</span>
+                  <strong>{x.value ?? "—"}</strong>
+                  <b>{t(`web.reference.${x.title}`)}</b>
+                  <small>{t(`web.reference.${x.hint}`)}</small>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+        <CategoryStrip />
+      </div>
+    </>
   );
 }

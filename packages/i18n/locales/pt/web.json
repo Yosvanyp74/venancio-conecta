@@ -58,7 +58,8 @@
     "emptyTitle": "Nenhum anúncio encontrado",
     "emptyDescription": "Tente ajustar os filtros ou busque outra coisa",
     "clearFilters": "Limpar filtros",
-    "removeNeighborhood": "Remover filtro de bairro"
+    "removeNeighborhood": "Remover filtro de bairro",
+    "quickCategories": "Categorias das publicações"
   },
   "validation": {
     "emailInvalid": "E-mail inválido",
@@ -484,5 +485,150 @@
     "missingTitle": "Página não encontrada",
     "searchTitle": "Buscar",
     "siteDescription": "Negócios, anúncios, vagas, eventos e serviços de {{city}} em um só lugar."
+  },
+  "visual": {
+    "skipContent": "Ir para o conteúdo",
+    "nav": {
+      "home": "Início",
+      "explore": "Explorar",
+      "profile": "Perfil",
+      "mobile": "Navegação principal no celular",
+      "main": "Navegação principal",
+      "menu": "Abrir menu",
+      "sections": "Explore a cidade"
+    },
+    "search": {
+      "label": "Buscar na cidade"
+    },
+    "hero": {
+      "title": "Sua cidade, mais perto.",
+      "subtitle": "Compre, descubra e conecte-se."
+    },
+    "shopping": {
+      "title": "Shopping local",
+      "subtitle": "Passeie pelas lojas da cidade e descubra seus produtos.",
+      "search": "Buscar produto ou loja…",
+      "viewStore": "Ver loja",
+      "viewAll": "Ver todas as lojas",
+      "empty": "Ainda não há lojas com produtos por aqui.",
+      "homeTitle": "Lojas da cidade",
+      "homeHint": "Conheça quem vende perto de você.",
+      "all": "Todas as lojas"
+    },
+    "offers": {
+      "title": "Ofertas",
+      "subtitle": "Preços especiais nas lojas da cidade. Cupons têm suas próprias condições.",
+      "empty": "Nenhuma oferta disponível agora.",
+      "coupons": "Cupons para aproveitar",
+      "viewAll": "Ver todas as ofertas"
+    },
+    "catalog": {
+      "search": "Buscar neste catálogo…",
+      "all": "Todos",
+      "emptySearch": "Nenhum produto corresponde à sua busca.",
+      "details": "Ver detalhes",
+      "increase": "Adicionar uma unidade de {{name}}",
+      "decrease": "Remover uma unidade de {{name}}",
+      "quantity": "Quantidade de {{name}}",
+      "close": "Fechar detalhes",
+      "viewProduct": "Ver {{name}}"
+    },
+    "today": {
+      "title": "Hoje na cidade",
+      "nextEvent": "Próximo evento",
+      "useful": "Serviços úteis",
+      "open": "Veja quem está atendendo",
+      "duty": "Farmácia de plantão"
+    },
+    "business": {
+      "contact": "Contato e localização",
+      "more": "Mais informações",
+      "delivery": "Entrega",
+      "pickup": "Retirada",
+      "about": "Sobre o negócio",
+      "allDay": "Aberto 24 horas",
+      "type": "Tipo de negócio",
+      "allTypes": "Todos os tipos"
+    },
+    "rail": {
+      "previous": "Anterior",
+      "next": "Próximo"
+    }
+  },
+  "reference": {
+    "viewOffer": "Ver oferta",
+    "directions": "Como chegar",
+    "stores": "Lojas",
+    "shopping": "Shopping",
+    "festivals": "Festas e eventos",
+    "classifieds": "Classificados",
+    "advertise": "Anunciar",
+    "explore": "Explore a cidade",
+    "eat": "Comer",
+    "buy": "Comprar",
+    "services": "Serviços",
+    "homes": "Imóveis",
+    "useful": "Utilidade pública",
+    "promotions": "Promoções",
+    "jobs": "Vagas",
+    "greetingMorning": "Bom dia ☀️",
+    "greetingAfternoon": "Boa tarde ☀️",
+    "greetingEvening": "Boa noite 🌙",
+    "welcome": "{{city}} te espera!",
+    "heroSubtitle": "Comércio, serviços, eventos e muito mais, tudo em um só lugar.",
+    "ourCity": "Nossa cidade,",
+    "ourPeople": "nossa gente!",
+    "search": "O que você procura hoje?",
+    "pharmacy": "Farmácia",
+    "market": "Mercado",
+    "clothes": "Roupa",
+    "gym": "Academia",
+    "openCount": "abertos agora",
+    "offerCount": "ofertas disponíveis",
+    "todaySummary": "Resumo de hoje",
+    "desktopTitle": "Tudo da sua cidade,",
+    "desktopAccent": "em um só lugar",
+    "desktopSubtitle": "Encontre empresas, produtos, serviços, eventos, ofertas e oportunidades perto de você.",
+    "businesses": "Empresas",
+    "inCity": "na cidade",
+    "available": "disponíveis",
+    "published": "anunciados",
+    "featured": "Empresas da cidade",
+    "shoppingOffers": "Shopping e ofertas",
+    "recent": "Recém anunciados",
+    "news": "Novidades",
+    "eventsCity": "Eventos de {{city}}",
+    "all": "Todas",
+    "open": "Aberto",
+    "searchStore": "Buscar produto ou loja…",
+    "food": "Alimentação",
+    "retail": "Lojas e compras",
+    "professional": "Serviços",
+    "today": "Hoje em {{city}}",
+    "advertiseTitle": "Divulgue sua empresa",
+    "advertiseSubtitle": "e alcance pessoas da sua cidade!",
+    "advertiseNow": "Anunciar agora",
+    "quick": "Acesso rápido",
+    "empty": "Nenhum resultado com estes filtros.",
+    "moreStores": "Ver todas as lojas",
+    "fashion": "Moda",
+    "technology": "Tecnologia",
+    "sports": "Esportivos",
+    "home": "Casa e Móveis",
+    "vehicles": "Veículos",
+    "moreCategories": "Mais categorias",
+    "coupons": "Cupons para aproveitar",
+    "noResults": "Nenhum resultado.",
+    "offerStat": "Ofertas",
+    "promotionsToday": "promoções hoje"
+  },
+  "cartSwitch": {
+    "title": "Trocar de loja?",
+    "description": "Cada pedido reúne produtos de uma única loja. Você pode manter seu carrinho ou começar um novo pedido.",
+    "current": "Seu carrinho atual",
+    "next": "Novo pedido em",
+    "notice": "Ao trocar de loja, os produtos do carrinho atual serão removidos e este produto será adicionado ao novo carrinho.",
+    "keep": "Manter meu carrinho",
+    "replace": "Trocar de loja"
   }
 }

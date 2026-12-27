@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, CheckCircle, XCircle, AlertTriangle, Trash2 } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
@@ -47,7 +46,7 @@ export default function ReportsPage() {
       if (key !== 'page') {
         params.set('page', '1');
       }
-      router.push(`/reports?${params.toString()}`);
+      router.push(`/reports?${params.toString()}`, { scroll: key === 'page' });
     },
     [searchParams, router],
   );
@@ -139,7 +138,7 @@ export default function ReportsPage() {
     text.length > max ? `${text.slice(0, max)}…` : text;
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -320,6 +319,6 @@ export default function ReportsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

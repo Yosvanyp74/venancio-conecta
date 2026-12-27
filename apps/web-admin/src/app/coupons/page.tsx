@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, ChevronLeft, ChevronRight, Ticket } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import apiClient from '@/lib/api/client';
@@ -37,7 +36,7 @@ export default function CouponsPage() {
       if (key !== 'page') {
         params.delete('page');
       }
-      router.push(`/coupons?${params.toString()}`);
+      router.push(`/coupons?${params.toString()}`, { scroll: key === 'page' });
     },
     [searchParams, router],
   );
@@ -71,7 +70,7 @@ export default function CouponsPage() {
   const isRunning = (c: Coupon) => c.status === 'ACTIVE' && new Date(c.startDate) <= new Date() && new Date(c.endDate) >= new Date();
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -217,6 +216,6 @@ export default function CouponsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

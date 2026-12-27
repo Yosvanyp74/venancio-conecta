@@ -145,7 +145,7 @@ export default function CreateBusinessPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold text-gray-900">{t('mobile.createBusiness.title')}</h1>
+      <h1 className="page-heading">{t('mobile.createBusiness.title')}</h1>
       <p className="mt-1 text-sm text-gray-500">{t('mobile.createBusiness.intro')}</p>
 
       {error && <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</div>}

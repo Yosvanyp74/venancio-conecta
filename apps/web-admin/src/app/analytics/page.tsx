@@ -6,7 +6,6 @@ import {
   LineChart, Line, PieChart, Pie, Cell, Legend,
 } from 'recharts';
 import { TrendingUp, Users, CreditCard, ArrowUpRight } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
 import { formatNumber, formatPrice } from '@/lib/utils/format';
@@ -80,20 +79,20 @@ export default function AnalyticsPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex h-64 items-center justify-center"><LoadingSpinner size="lg" /></div>
-      </AdminLayout>
+      </>
     );
   }
 
   if (failed || !stats || !analytics) {
     return (
-      <AdminLayout>
+      <>
         <div role="alert" className="mx-auto mt-16 max-w-md rounded-lg border border-red-200 bg-red-50 p-6 text-center">
           <p className="text-sm text-gray-700">{t('web.admin.errors.load')}</p>
           <button onClick={load} className="btn-secondary mt-4">{t('web.common.retry')}</button>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
@@ -105,7 +104,7 @@ export default function AnalyticsPage() {
   ];
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div>
@@ -227,6 +226,6 @@ export default function AnalyticsPage() {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

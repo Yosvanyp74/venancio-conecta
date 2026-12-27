@@ -97,7 +97,7 @@ export default function OrderDetailPage() {
         <ArrowLeft className="h-4 w-4" /> {t('marketplace.myOrders.title')}
       </Link>
 
-      <div className="rounded-xl bg-white p-6 shadow-sm">
+      <div className="surface-card p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-900">{t('marketplace.order.number', { number: order.number })}</h1>

@@ -82,7 +82,7 @@ export default function SearchPage() {
   const setEntity = (e: string) => {
     const p = new URLSearchParams(searchParams.toString());
     if (e) p.set('entity', e); else p.delete('entity');
-    router.push(`/search?${p.toString()}`);
+    router.push(`/search?${p.toString()}`, { scroll: false });
   };
 
   const totalResults =
@@ -102,7 +102,7 @@ export default function SearchPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Search Bar */}
       <form onSubmit={handleSearch} className="mx-auto max-w-2xl">
         <div className="relative">

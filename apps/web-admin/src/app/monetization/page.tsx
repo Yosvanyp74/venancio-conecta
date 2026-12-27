@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
 import { notifyMessage, notifyReason, notifySuccess } from '@/lib/notify';
@@ -48,7 +47,7 @@ export default function MonetizationPage() {
 
   if (!data || !draft) {
     return (
-      <AdminLayout>
+      <>
         {isError ? (
           <div className="card text-center text-sm text-gray-600">
             {t('web.admin.errors.load')}{' '}
@@ -57,7 +56,7 @@ export default function MonetizationPage() {
         ) : (
           <div className="flex h-64 items-center justify-center"><LoadingSpinner size="lg" /></div>
         )}
-      </AdminLayout>
+      </>
     );
   }
 
@@ -98,7 +97,7 @@ export default function MonetizationPage() {
   );
 
   return (
-    <AdminLayout>
+    <>
       <form onSubmit={submit} className="space-y-6 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -315,6 +314,6 @@ export default function MonetizationPage() {
           </div>
         </section>
       </form>
-    </AdminLayout>
+    </>
   );
 }

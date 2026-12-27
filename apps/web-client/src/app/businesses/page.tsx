@@ -1,146 +1,49 @@
 'use client';
-
-import { useEffect, useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Clock, Search } from 'lucide-react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Clock, Search, ShoppingBag } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { businessesApi } from '@/lib/api/businesses';
 import { categoriesApi } from '@/lib/api/search';
 import { BusinessCard } from '@/components/businesses/BusinessCard';
 import { Pagination } from '@/components/common/Pagination';
-import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { groupedCategories } from '@/types';
-import type { Business, Category } from '@/types';
-import { useTranslation } from 'react-i18next';
-import { notifyError } from '@/lib/notify';
 
 export default function BusinessesPage() {
+  const { t, i18n } = useTranslation();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const [businesses, setBusinesses] = useState<Business[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const { t } = useTranslation();
-
-  const page = Number(searchParams.get('page')) || 1;
-  const categoryId = searchParams.get('category') || '';
-  const search = searchParams.get('q') || '';
-  const openNow = searchParams.get('open') === '1';
-
-  const fetchBusinesses = useCallback(async () => {
-    setLoading(true);
-    setLoadFailed(false);
-    try {
-      const params: Record<string, any> = { page, limit: 12 };
-      if (categoryId) params.categoryId = categoryId;
-      if (search) params.search = search;
-      if (openNow) params.openNow = 'true';
-      const res = await businessesApi.getAll(params);
-      setBusinesses(res.data || []);
-      setTotalPages(res.meta?.totalPages || 1);
-    } catch {
-      setBusinesses([]);
-      setLoadFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, categoryId, search, openNow]);
-
-  useEffect(() => { fetchBusinesses(); }, [fetchBusinesses]);
-
-  useEffect(() => {
-    categoriesApi.getAll().then((res) => setCategories(res || [])).catch((e) => notifyError('load', e));
-  }, []);
-
-  const updateParam = (key: string, value: string) => {
-    const p = new URLSearchParams(searchParams.toString());
-    if (value) p.set(key, value); else p.delete(key);
-    p.delete('page');
-    router.push(`/businesses?${p.toString()}`);
+  const params = useSearchParams();
+  const page = Math.max(1,Number(params.get('page'))||1);
+  const categoryId = params.get('category')||'';
+  const search = params.get('q')||'';
+  const type = params.get('type')||'';
+  const open = params.get('open')==='1';
+  const [input,setInput] = useState(search);
+  const categories = useQuery({queryKey:['categories',i18n.language],queryFn:()=>categoriesApi.getAll({lang:i18n.language})});
+  const query = useQuery({placeholderData: keepPreviousData, queryKey:['businesses',page,categoryId,search,type,open,i18n.language],queryFn:()=>businessesApi.getAll({page,limit:12,status:'VERIFIED',...(categoryId?{categoryId}:{}),...(search?{search}:{}),...(type?{type}:{}),...(open?{openNow:'true'}:{})})});
+  const update = (key:string,value:string) => {
+    const next=new URLSearchParams(params.toString());
+    if(value)next.set(key,value);else next.delete(key);
+    if(key!=='page')next.delete('page');
+    router.push('/businesses?'+next.toString(), { scroll: key === 'page' });
   };
-
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">{t('navigation.businesses')}</h1>
-          <p className="mt-1 text-sm text-gray-500">{t('common.businesses.subtitle')}</p>
-        </div>
+  return <div className="page-container py-6 sm:py-8">
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="page-heading">{t('navigation.businesses')}</h1><p className="mt-2 text-sm text-gray-600">{t('common.businesses.subtitle')}</p></div><Link href="/shopping" className="btn-secondary"><ShoppingBag className="h-4 w-4" />{t('web.visual.shopping.title')}</Link></div>
+    <div className="surface-card mt-5 p-3 sm:p-4"><form role="search" onSubmit={e=>{e.preventDefault();update('q',input.trim());}} className="flex gap-2"><input className="input-field" type="search" value={input} onChange={e=>setInput(e.target.value)} placeholder={t('common.businesses.searchPlaceholder')} aria-label={t('common.businesses.searchPlaceholder')} /><button className="btn-primary" aria-label={t('common.actions.search')}><Search className="h-5 w-5" /></button></form>
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+        <select className="input-field" value={categoryId} onChange={e=>update('category',e.target.value)} aria-label={t('common.listings.categoryLabel')}><option value="">{t('common.businesses.allCategories')}</option>{groupedCategories(categories.data||[]).map(c=><option key={c.id} value={c.id}>{c.parentId?'— ':''}{c.name}</option>)}</select>
+        <select className="input-field" value={type} onChange={e=>update('type',e.target.value)} aria-label={t('web.visual.business.type')}><option value="">{t('web.visual.business.allTypes')}</option>{(['RESTAURANT','RETAIL','SERVICE','PROFESSIONAL','ENTERTAINMENT','HEALTH','EDUCATION','OTHER'] as const).map(value=><option key={value} value={value}>{t(`mobile.enums.businessType.${value}`)}</option>)}</select>
+        <button type="button" onClick={()=>update('open',open?'':'1')} aria-pressed={open} className={open?'btn-primary':'btn-secondary'}><Clock className="h-4 w-4" />{t('common.openStatus.openNow')}</button>
       </div>
-
-      {/* Filters */}
-      <div className="mt-6 flex flex-col gap-4 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            defaultValue={search}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') updateParam('q', (e.target as HTMLInputElement).value);
-            }}
-            className="input-field pl-10"
-            placeholder={t('common.businesses.searchPlaceholder')}
-          />
-        </div>
-        <select
-          value={categoryId}
-          onChange={(e) => updateParam('category', e.target.value)}
-          className="input-field sm:w-48"
-          aria-label={t('common.listings.categoryLabel')}
-          title={t('common.listings.categoryLabel')}
-        >
-          <option value="">{t('common.businesses.allCategories')}</option>
-          {groupedCategories(categories).map((cat) => (
-            <option key={cat.id} value={cat.id}>{cat.parentId ? `\u00a0\u00a0\u00a0${cat.name}` : cat.name}</option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => updateParam('open', openNow ? '' : '1')}
-          aria-pressed={openNow}
-          className={openNow ? 'btn-primary' : 'btn-secondary'}
-        >
-          <Clock className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('common.openStatus.openNow')}
-        </button>
-      </div>
-
-      {/* Grid */}
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <LoadingSpinner size="lg" />
-        </div>
-      ) : loadFailed ? (
-        <ErrorMessage onRetry={fetchBusinesses} />
-      ) : businesses.length > 0 ? (
-        <>
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {businesses.map((biz) => (
-              <BusinessCard key={biz.id} business={biz} />
-            ))}
-          </div>
-          {totalPages > 1 && (
-            <div className="mt-8">
-              <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={(p) => {
-                  const params = new URLSearchParams(searchParams.toString());
-                  params.set('page', String(p));
-                  router.push(`/businesses?${params.toString()}`);
-                }}
-              />
-            </div>
-          )}
-        </>
-      ) : (
-        <EmptyState
-          title={t('common.businesses.noResultsTitle')}
-          description={openNow ? t('common.openStatus.noneOpen') : t('common.businesses.noResultsDescription')}
-        />
-      )}
     </div>
-  );
+    <div className="min-h-[calc(100dvh-8rem)] [overflow-anchor:none]">
+    {(query.isError||categories.isError) && <div className="mt-4"><ErrorMessage onRetry={()=>{query.refetch();categories.refetch();}} /></div>}
+    {query.isPending ? <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({length:6},(_,i)=><div key={i} className="h-72 animate-pulse rounded-2xl bg-gray-100" aria-busy="true" />)}</div> : query.data?.data.length ? <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{query.data.data.map(b=><BusinessCard key={b.id} business={b} />)}</div> : !query.isError && <EmptyState title={open?t('common.openStatus.noneOpen'):undefined} />}
+    </div>
+    <Pagination currentPage={page} totalPages={query.data?.meta.totalPages||1} onPageChange={p=>update('page',String(p))} />
+  </div>;
 }

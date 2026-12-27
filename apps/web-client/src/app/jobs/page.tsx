@@ -52,14 +52,14 @@ export default function JobsPage() {
     const p = new URLSearchParams(searchParams.toString());
     if (value) p.set(key, value); else p.delete(key);
     p.delete('page');
-    router.push(`/jobs?${p.toString()}`);
+    router.push(`/jobs?${p.toString()}`, { scroll: false });
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">{t('web.jobs.title')}</h1>
+          <h1 className="page-heading">{t('web.jobs.title')}</h1>
           <p className="mt-1 text-sm text-gray-500">{t('web.jobs.subtitle')}</p>
         </div>
         <Link href="/profile/day-jobs/new" className="btn-primary">

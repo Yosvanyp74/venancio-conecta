@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, ChevronLeft, ChevronRight, Trash2, Star } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { adminApi } from '@/lib/api/admin';
 import { formatDate } from '@/lib/utils/format';
@@ -48,7 +47,7 @@ export default function ReviewsPage() {
       if (key !== 'page') {
         params.set('page', '1');
       }
-      router.push(`/reviews?${params.toString()}`);
+      router.push(`/reviews?${params.toString()}`, { scroll: key === 'page' });
     },
     [searchParams, router],
   );
@@ -91,7 +90,7 @@ export default function ReviewsPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -216,6 +215,6 @@ export default function ReviewsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

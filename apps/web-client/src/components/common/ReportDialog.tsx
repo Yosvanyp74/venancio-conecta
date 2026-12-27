@@ -39,7 +39,7 @@ export function ReportDialog({ jobId, listingId, onClose }: Props) {
 
   const title = t(listingId ? 'mobile.report.listingTitle' : 'mobile.report.title');
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <form
         role="dialog"
         aria-modal="true"

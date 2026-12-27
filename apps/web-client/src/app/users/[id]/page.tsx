@@ -45,12 +45,12 @@ export default function SellerPage() {
   const total = listings.data?.meta.total;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <button onClick={() => router.back()} className="mb-4 flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
         <ArrowLeft className="h-4 w-4" /> {t('common.actions.back')}
       </button>
 
-      <div className="flex flex-col gap-5 rounded-xl bg-white p-6 shadow-sm sm:flex-row sm:items-start">
+      <div className="flex flex-col gap-5 surface-card p-4 sm:p-5 sm:flex-row sm:items-start">
         {seller.avatar ? (
           <SafeImage src={seller.avatar} alt="" className="h-20 w-20 flex-shrink-0 rounded-full object-cover" />
         ) : (

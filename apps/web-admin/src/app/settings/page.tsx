@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { Settings, Shield, Database, Save, RefreshCw, MapPin } from 'lucide-react';
-import { AdminLayout } from '@/components/layout/AdminLayout';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/api/client';
@@ -138,14 +137,14 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex h-64 items-center justify-center"><LoadingSpinner size="lg" /></div>
-      </AdminLayout>
+      </>
     );
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -372,6 +371,6 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }
