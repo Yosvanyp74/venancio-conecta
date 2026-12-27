@@ -5,12 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { ImageUploader } from '@/components/common/ImageUploader';
 import type { ProductInput } from '@/lib/api/merchant';
 import { toNumber } from '@/lib/utils';
-import type { Product, ProductUnit } from '@/types';
+import type { Product, ProductKind, ProductUnit } from '@/types';
 
 const UNITS: ProductUnit[] = ['UN', 'KG', 'G', 'L', 'ML', 'PCT', 'CX'];
 
-export function productToInput(product?: Product | null): ProductInput {
+type ProductFormInput = Omit<ProductInput, 'kind'> & { kind: ProductKind | '' };
+
+export function productToInput(product?: Product | null): ProductFormInput {
   return {
+    kind: product?.kind ?? '',
     name: product?.name ?? '',
     description: product?.description ?? '',
     section: product?.section ?? '',
@@ -27,7 +30,7 @@ export function productToInput(product?: Product | null): ProductInput {
 }
 
 interface ProductFormProps {
-  initial: ProductInput;
+  initial: ProductFormInput;
   sections: string[];
   formId: string;
   onSubmit: (data: ProductInput) => void;
@@ -35,12 +38,13 @@ interface ProductFormProps {
 
 export function ProductForm({ initial, sections, formId, onSubmit }: ProductFormProps) {
   const { t } = useTranslation();
-  const [form, setForm] = useState<ProductInput>(initial);
+  const [form, setForm] = useState<ProductFormInput>(initial);
   const [error, setError] = useState('');
-  const set = <K extends keyof ProductInput>(key: K, value: ProductInput[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof ProductFormInput>(key: K, value: ProductFormInput[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.kind) { setError(t('marketplace.merchant.products.kindRequired')); return; }
     if (form.compareAtPrice && form.compareAtPrice <= form.price) {
       setError(t('marketplace.merchant.products.compareAtError'));
       return;
@@ -48,11 +52,12 @@ export function ProductForm({ initial, sections, formId, onSubmit }: ProductForm
     setError('');
     onSubmit({
       ...form,
+      kind: form.kind,
       description: form.description?.trim() || undefined,
       section: form.section?.trim() || undefined,
       sku: form.sku?.trim() || undefined,
       compareAtPrice: form.compareAtPrice || undefined,
-    } as ProductInput);
+    });
   };
 
   return (
@@ -67,6 +72,14 @@ export function ProductForm({ initial, sections, formId, onSubmit }: ProductForm
           {t('marketplace.merchant.products.name')}
         </label>
         <input id="p-name" className="input-field" required minLength={2} maxLength={120} value={form.name} onChange={(e) => set('name', e.target.value)} />
+      </div>
+      <div>
+        <label className="mb-1 block font-medium text-gray-700" htmlFor="p-kind">{t('marketplace.merchant.products.kind')}</label>
+        <select id="p-kind" className="input-field" required value={form.kind} onChange={e=>set('kind',e.target.value as ProductKind)} aria-describedby="p-kind-hint">
+          <option value="" disabled>{t('marketplace.merchant.products.kindRequired')}</option>
+          {(['FOOD','GOODS','SERVICE'] as const).map(kind=><option key={kind} value={kind}>{t(`marketplace.productKind.${kind}`)}</option>)}
+        </select>
+        <p id="p-kind-hint" className="mt-1 text-xs text-gray-500">{t('marketplace.merchant.products.kindHint')}</p>
       </div>
       <div>
         <label className="mb-1 block font-medium text-gray-700" htmlFor="p-desc">

@@ -39,6 +39,7 @@ function validateContent(categories) {
   for (const x of [...data.events, ...data.coupons, ...data.jobs.filter(x => x.business)]) assert(businessKeys.has(x.business), 'Negocio desconocido');
   for (const x of [...data.listings, ...data.jobs.filter(x => x.person)]) assert(personKeys.has(x.person), 'Persona desconocida');
   for (const x of data.products) {
+    assert.ok(['FOOD','GOODS','SERVICE'].includes(data.productKinds[x[0]]), 'Falta clasificación de '+x[0]);
     assert(businessKeys.has(x[1]));
     assert(x[5] > 0 && (!x[6] || x[6] > x[5]), 'Precio o descuento inválido: ' + x[0]);
   }
@@ -177,7 +178,7 @@ async function main() {
     }
     for (const [index,x] of data.products.entries()) {
       const [key,business,name,description,section,price,compareAtPrice,photo,unit,stock,trackStock]=x;
-      const base={businessId:id('business',business),name,description:note(description),section,price,compareAtPrice,images:[url(photo)],unit,stock,trackStock,isActive:true,isFeatured:false,sku:'DEMO-'+key.toUpperCase(),order:index};
+      const base={kind:data.productKinds[key],businessId:id('business',business),name,description:note(description),section,price,compareAtPrice,images:[url(photo)],unit,stock,trackStock,isActive:true,isFeatured:false,sku:'DEMO-'+key.toUpperCase(),order:index};
       await tx.product.upsert({where:{id:id('product',key)},update:base,create:{id:id('product',key),...base}});
     }
     for (const [index,x] of data.listings.entries()) {

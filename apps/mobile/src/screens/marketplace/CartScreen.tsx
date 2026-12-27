@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StackScreenProps } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
-import { apiErrorMessage, ordersApi } from '@/api/marketplace';
+import { apiErrorMessage, productsApi, ordersApi } from '@/api/marketplace';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useAuthStore } from '@/store/authStore';
 import { cartSubtotal, useCartStore } from '@/store/cartStore';
@@ -21,7 +21,7 @@ export default function CartScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const requireAuth = useRequireAuth();
   const user = useAuthStore((s) => s.user);
-  const { business, items, setQuantity, clear } = useCartStore();
+  const { business, items, setQuantity, clear, pruneServices } = useCartStore();
   const [type, setType] = useState<OrderType>('PICKUP');
   const [payment, setPayment] = useState<OrderPaymentMethod>('PIX');
   const [address, setAddress] = useState('');
@@ -38,6 +38,15 @@ export default function CartScreen({ navigation }: Props) {
   useEffect(() => {
     if (business && !business.hasPickup && business.hasDelivery) setType('DELIVERY');
   }, [business]);
+
+  useEffect(() => {
+    if (!business) return;
+    let current = true;
+    productsApi.cartProducts(useCartStore.getState().items.map(i => i.productId)).then(products => {
+      if (current && pruneServices(products)) Alert.alert(t('marketplace.cart.title'), t('marketplace.cart.servicesRemoved'));
+    }).catch(error => { if (current) Alert.alert(t('mobile.common.error'), apiErrorMessage(error) ?? t('marketplace.errors.action')); });
+    return () => { current = false; };
+  }, [business?.id, pruneServices, t]);
 
   if (!business || items.length === 0) {
     return (
@@ -63,11 +72,19 @@ export default function CartScreen({ navigation }: Props) {
     }
     setSubmitting(true);
     try {
+      const lines = items.map(i => ({ productId: i.productId, quantity: i.quantity }));
+      const products = await productsApi.cartProducts(lines.map(i => i.productId));
+      if (pruneServices(products)) { Alert.alert(t('marketplace.cart.title'), t('marketplace.cart.servicesRemoved')); return; }
+      const currentCart = useCartStore.getState();
+      if (currentCart.business?.id !== business.id || JSON.stringify(currentCart.items.map(i=>({productId:i.productId,quantity:i.quantity}))) !== JSON.stringify(lines)) {
+        Alert.alert(t('marketplace.cart.title'), t('marketplace.cart.changed'));
+        return;
+      }
       const order = await ordersApi.create({
         businessId: business.id,
         type,
         paymentMethod: payment,
-        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        items: lines,
         deliveryAddress: type === 'DELIVERY' ? address.trim() : undefined,
         customerPhone: phone.trim() || undefined,
         customerNotes: notes.trim() || undefined,

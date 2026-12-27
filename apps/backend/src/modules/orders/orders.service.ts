@@ -87,6 +87,10 @@ export class OrdersService {
     });
     if (products.length !== lines.size) throw new BadRequestException('Algún producto ya no está disponible');
 
+    if (products.some(product => product.kind === 'SERVICE')) {
+      throw new BadRequestException('Los servicios se solicitan directamente al negocio y no pueden incluirse en el carrito');
+    }
+
     const items = products.map((product) => {
       const line = lines.get(product.id)!;
       if (product.trackStock && product.stock < line.quantity) {

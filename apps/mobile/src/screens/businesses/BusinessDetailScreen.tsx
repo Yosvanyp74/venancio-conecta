@@ -26,7 +26,7 @@ import BusinessCatalog from '@/components/marketplace/BusinessCatalog';
 import { cartCount, cartSubtotal, useCartStore } from '@/store/cartStore';
 import OpenBadge from '@/components/businesses/OpenBadge';
 import { externalUrl, mapUrl, WEEK_DAYS, whatsappUrl } from '@/types';
-import type { HomeStackParamList } from '@/types';
+import type { HomeStackParamList, Product } from '@/types';
 
 type Props = StackScreenProps<HomeStackParamList, 'BusinessDetail'>;
 
@@ -99,6 +99,20 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       Linking.openURL(`tel:${business.phone}`).catch(() =>
         Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.callFailed')),
       );
+    }
+  };
+
+  const requestService = (product: Product) => {
+    if (!business) return;
+    const whatsapp = whatsappUrl(business.whatsapp);
+    if (whatsapp) {
+      Linking.openURL(whatsapp + '?text=' + encodeURIComponent(t('marketplace.catalog.serviceMessage', { name: product.name })))
+        .catch(() => Alert.alert(t('mobile.common.error'), t('mobile.businessDetail.whatsappFailed')));
+    } else {
+      requireAuth(() => (navigation as any).navigate('MessagesTab', {
+        screen: 'Chat', initial: false,
+        params: { userId: business.userId, userName: business.name, userAvatar: business.logo ?? undefined },
+      }));
     }
   };
 
@@ -381,7 +395,7 @@ const BusinessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         </View>
 
         {/* Tab Content */}
-        {currentTab === 'catalog' && <BusinessCatalog business={business} />}
+        {currentTab === 'catalog' && <BusinessCatalog business={business} onRequestService={requestService} />}
         {currentTab === 'info' && renderInfoTab()}
         {currentTab === 'posts' && renderPostsTab()}
         {currentTab === 'reviews' && renderReviewsTab()}

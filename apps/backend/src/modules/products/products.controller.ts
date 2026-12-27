@@ -1,3 +1,4 @@
+import { ProductBrowseQueryDto } from './dto/product-browse-query.dto';
 import { StorefrontQueryDto } from './dto/storefront-query.dto';
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
@@ -39,6 +40,13 @@ export class ProductsController {
       featured: featured === 'true',
       onSale: onSale === 'true',
     });
+  }
+
+  @Get('browse')
+  @Public()
+  @ApiOperation({ summary: 'Shopping: productos disponibles de negocios aprobados de la ciudad' })
+  browse(@Query() query: ProductBrowseQueryDto) {
+    return this.productsService.browse(query);
   }
 
   @Get('storefronts')

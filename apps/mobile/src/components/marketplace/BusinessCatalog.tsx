@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ActivityIndicator, Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
@@ -11,13 +11,17 @@ import { formatPrice } from '@/utils/format';
 import type { Business, Product } from '@/types';
 
 /** Catálogo de un negocio con pedidos online (se muestra como pestaña en BusinessDetail). */
-export default function BusinessCatalog({ business }: { business: Business }) {
+export default function BusinessCatalog({ business, onRequestService }: { business: Business; onRequestService: (product: Product) => void }) {
   const { t } = useTranslation();
-  const { business: cartBusiness, items, add, replaceWith, setQuantity } = useCartStore();
+  const { business: cartBusiness, items, add, replaceWith, setQuantity, pruneServices } = useCartStore();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['products', business.id],
     queryFn: () => productsApi.byBusiness(business.id),
   });
+
+  useEffect(() => {
+    if (data?.data && pruneServices(data.data)) Alert.alert(t('marketplace.cart.title'), t('marketplace.cart.servicesRemoved'));
+  }, [data, pruneServices, t]);
 
   const sections = useMemo(() => {
     const map = new Map<string, Product[]>();
@@ -29,6 +33,7 @@ export default function BusinessCatalog({ business }: { business: Business }) {
   }, [data, t]);
 
   const handleAdd = (product: Product) => {
+    if (product.kind === 'SERVICE') return;
     if (add(business, product)) return;
     Alert.alert(
       t('marketplace.cart.replaceTitle'),
@@ -95,9 +100,14 @@ export default function BusinessCatalog({ business }: { business: Business }) {
                   <View style={styles.row}>
                     <View>
                       <Text style={styles.price}>{formatPrice(Number(product.price))}</Text>
-                      <Text style={styles.unit}>/ {t(`marketplace.unit.${product.unit}`)}</Text>
+                      {product.kind !== 'SERVICE' && <Text style={styles.unit}>/ {t(`marketplace.unit.${product.unit}`)}</Text>}
                     </View>
-                    {soldOut ? (
+                    {product.kind === 'SERVICE' ? (
+                      <TouchableOpacity style={styles.addBtn} onPress={() => onRequestService(product)}>
+                        <Ionicons name="chatbubble-outline" size={16} color={colors.white}/>
+                        <Text style={styles.addText}>{t('marketplace.catalog.requestService')}</Text>
+                      </TouchableOpacity>
+                    ) : soldOut ? (
                       <Text style={styles.soldOut}>{t('marketplace.catalog.soldOut')}</Text>
                     ) : inCart ? (
                       <View style={styles.stepper}>

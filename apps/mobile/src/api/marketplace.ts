@@ -2,6 +2,17 @@ import apiClient from './client';
 import type { CreateOrderRequest, Order, PaginatedResponse, Product } from '@/types';
 
 export const productsApi = {
+  /** Revalida también carritos antiguos; un 404 queda a cargo de la validación del pedido. */
+  cartProducts: async (ids: string[]): Promise<Product[]> => {
+    const products = await Promise.all(ids.map(async id => {
+      try { return (await apiClient.get<Product>('/products/' + encodeURIComponent(id))).data; }
+      catch (error) {
+        if ((error as { response?: { status?: number } }).response?.status === 404) return null;
+        throw error;
+      }
+    }));
+    return products.filter((p): p is Product => p !== null);
+  },
   byBusiness: async (businessId: string): Promise<PaginatedResponse<Product>> =>
     (await apiClient.get('/products', { params: { businessId, limit: 100 } })).data,
 };

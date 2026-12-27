@@ -117,6 +117,21 @@ describe('OrdersService.create', () => {
     });
   });
 
+  it.each([1, 6])('rejects services even with quantity %i, before any stock, payment or order mutation', async quantity => {
+    prisma.product.findMany.mockResolvedValue([product({ kind: 'SERVICE' })]);
+    await expect(service.create(USER, baseDto({ items: [{ productId: 'p1', quantity }] }) as never)).rejects.toThrow('Los servicios se solicitan');
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(tx.order.create).not.toHaveBeenCalled();
+    expect(tx.product.updateMany).not.toHaveBeenCalled();
+    expect(notifications.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects the entire mixed cart instead of silently placing only the goods', async () => {
+    prisma.product.findMany.mockResolvedValue([product({kind:'GOODS'}),product({id:'service',kind:'SERVICE'})]);
+    await expect(service.create(USER, baseDto({items:[{productId:'p1',quantity:1},{productId:'service',quantity:1}]}) as never)).rejects.toThrow(BadRequestException);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
   it('adds the delivery fee for delivery orders and requires an address', async () => {
     await expect(service.create(USER, baseDto({ type: 'DELIVERY' }) as never)).rejects.toThrow(BadRequestException);
 

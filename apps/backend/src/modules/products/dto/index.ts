@@ -11,12 +11,17 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
-import { ProductUnit } from '@prisma/client';
+import { ProductKind, ProductUnit } from '@prisma/client';
 import { Type } from 'class-transformer';
 
 export class CreateProductDto {
+  @ApiProperty({ enum: ProductKind, description: 'Clasificación del artículo, independiente del negocio' })
+  @IsEnum(ProductKind)
+  kind: ProductKind;
+
   @ApiProperty()
   @IsString()
   businessId: string;
@@ -100,7 +105,12 @@ export class CreateProductDto {
   order?: number;
 }
 
-export class UpdateProductDto extends PartialType(OmitType(CreateProductDto, ['businessId'] as const)) {}
+export class UpdateProductDto extends PartialType(OmitType(CreateProductDto, ['businessId', 'kind'] as const)) {
+  @ApiPropertyOptional({ enum: ProductKind })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsEnum(ProductKind)
+  kind?: ProductKind;
+}
 
 export class AdjustStockDto {
   @ApiProperty({ description: 'Cantidad a sumar (positiva) o restar (negativa)', example: 5 })

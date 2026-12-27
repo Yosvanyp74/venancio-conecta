@@ -630,5 +630,30 @@
     "notice": "Ao trocar de loja, os produtos do carrinho atual serão removidos e este produto será adicionado ao novo carrinho.",
     "keep": "Manter meu carrinho",
     "replace": "Trocar de loja"
+  },
+  "discovery": {
+    "directory": "Guia da cidade",
+    "catalog": "Produtos da cidade",
+    "businessSubtitle": "Encontre comércios, serviços e profissionais. Consulte horários, entre em contato e saiba como chegar.",
+    "businessSearch": "Buscar um negócio ou profissional…",
+    "viewBusiness": "Ver negócio",
+    "businessResults": "Conheça os negócios locais",
+    "businessCount": "negócios encontrados",
+    "shoppingSubtitle": "Encontre o que você quer comprar. Compare produtos e preços das lojas da sua cidade.",
+    "findBusiness": "Procurar um negócio",
+    "productSearch": "O que você quer comprar?",
+    "minPrice": "Preço mínimo",
+    "maxPrice": "Preço máximo",
+    "allProducts": "Todos os produtos",
+    "food": "Comidas e bebidas",
+    "retail": "Produtos",
+    "services": "Serviços",
+    "sort": "Ordenar produtos",
+    "newest": "Mais recentes",
+    "priceAsc": "Menor preço",
+    "priceDesc": "Maior preço",
+    "productCount": "produtos disponíveis",
+    "noProducts": "Nenhum produto encontrado",
+    "noProductsHint": "Tente outra busca, categoria ou faixa de preço."
   }
 }

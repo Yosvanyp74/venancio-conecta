@@ -75,10 +75,8 @@ export const ordersApi = {
   ): Promise<Order> => (await apiClient.patch(`/orders/${id}/status`, body)).data,
 };
 
-export type ProductInput = Omit<Product, 'id' | 'businessId' | 'order' | 'price' | 'compareAtPrice'> & {
-  price: number;
-  compareAtPrice?: number | null;
-};
+export type { ProductInput } from '@shared/types';
+import type { ProductInput } from '@shared/types';
 
 export const productsApi = {
   list: async (businessId: string, search?: string): Promise<Product[]> =>

@@ -1128,5 +1128,33 @@
       "photo": "mate",
       "description": "Um incentivo para montar o kit de chimarrão ou completar a mesa com sabores coloniais."
     }
-  ]
+  ],
+  "productKinds": {
+    "pao-campo": "FOOD",
+    "cuca-banana": "FOOD",
+    "bolo-chocolate": "FOOD",
+    "cappuccino": "FOOD",
+    "fatia-cuca": "FOOD",
+    "fatia-bolo": "FOOD",
+    "prato-feito": "FOOD",
+    "salada-quintal": "FOOD",
+    "cafe-almoco": "FOOD",
+    "pizza-margherita": "FOOD",
+    "salada-forno": "FOOD",
+    "sobremesa-forno": "FOOD",
+    "burger-classico": "FOOD",
+    "salada-brasa": "FOOD",
+    "cafe-madrugada": "FOOD",
+    "camisa-linho": "GOODS",
+    "vestido-terracota": "GOODS",
+    "almofadas-textura": "GOODS",
+    "costela-adao": "GOODS",
+    "chimarrao-completo": "GOODS",
+    "mel-colonial": "FOOD",
+    "cuca-emporio": "FOOD",
+    "bike-aro29": "GOODS",
+    "revisao-bike": "SERVICE",
+    "caminha-pet": "GOODS",
+    "comedouros-pet": "GOODS"
+  }
 }

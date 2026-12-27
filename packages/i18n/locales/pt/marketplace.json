@@ -98,7 +98,10 @@
     "freeDelivery": "grátis",
     "minOrder": "Pedido mínimo",
     "deliveryFee": "Taxa de entrega (R$)",
-    "prepTime": "Preparo ~{{minutes}} min"
+    "prepTime": "Preparo ~{{minutes}} min",
+    "requestService": "Solicitar serviço",
+    "viewService": "Ver serviço",
+    "serviceMessage": "Olá! Gostaria de solicitar o serviço: {{name}}."
   },
   "cart": {
     "title": "Carrinho",
@@ -110,7 +113,9 @@
     "added": "{{name}} adicionado ao carrinho",
     "replaceTitle": "Trocar de negócio?",
     "replaceConfirm": "Seu carrinho tem produtos de {{current}}. Deseja esvaziá-lo e começar um pedido em {{next}}?",
-    "replace": "Esvaziar e trocar"
+    "replace": "Esvaziar e trocar",
+    "servicesRemoved": "Os serviços foram retirados do carrinho. Solicite-os diretamente ao negócio; os demais produtos foram mantidos.",
+    "changed": "O carrinho mudou durante a verificação. Confira os itens antes de confirmar novamente."
   },
   "checkout": {
     "howToReceive": "Como deseja receber?",
@@ -239,7 +244,10 @@
       "addPhoto": "Foto",
       "saved": "Produto salvo",
       "deleted": "Produto excluído",
-      "confirmDelete": "Excluir \"{{name}}\"? Ele deixa de aparecer no catálogo."
+      "confirmDelete": "Excluir \"{{name}}\"? Ele deixa de aparecer no catálogo.",
+      "kind": "Tipo de artigo",
+      "kindRequired": "Selecione o tipo de artigo",
+      "kindHint": "Classifique o que você oferece, independentemente do tipo do seu negócio."
     },
     "coupons": {
       "subtitle": "Crie promoções para seus clientes",
@@ -548,5 +556,10 @@
     },
     "title": "Pagamento",
     "backToApp": "Voltar para o app"
+  },
+  "productKind": {
+    "FOOD": "Comidas e bebidas",
+    "GOODS": "Produtos físicos",
+    "SERVICE": "Serviços"
   }
 }

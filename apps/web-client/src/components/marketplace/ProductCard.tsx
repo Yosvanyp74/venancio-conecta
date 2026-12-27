@@ -52,7 +52,7 @@ export function ProductCard({
         ) : (
           showBusiness && (
             <span className="portal-product-action">
-              {t("web.reference.viewOffer")}
+              {product.kind === "SERVICE" ? t("marketplace.catalog.viewService") : t("web.reference.viewOffer")}
             </span>
           )
         )}

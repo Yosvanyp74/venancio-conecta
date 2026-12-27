@@ -13,6 +13,7 @@ import ImagePickerField from '@/components/merchant/ImagePickerField';
 import { Chips, SwitchRow } from '@/components/merchant/ui';
 import { useCurrentBusiness } from '@/hooks/useMerchant';
 import { colors, spacing, typography } from '@/theme';
+import type { ProductKind } from '@/types';
 import type { MerchantProduct, MerchantStackParamList, ProductInput, ProductUnit } from '@/types/merchant';
 
 type Props = StackScreenProps<MerchantStackParamList, 'MerchantProductForm'>;
@@ -24,6 +25,7 @@ const toNum = (s: string) => Number(s.replace(',', '.'));
 function Form({ product, sections, businessId, onDone }: { product?: MerchantProduct; sections: string[]; businessId: string; onDone: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const [kind, setKind] = useState<ProductKind | ''>(product?.kind ?? '');
   const [name, setName] = useState(product?.name ?? '');
   const [description, setDescription] = useState(product?.description ?? '');
   const [section, setSection] = useState(product?.section ?? '');
@@ -51,11 +53,13 @@ function Form({ product, sections, businessId, onDone }: { product?: MerchantPro
   const submit = () => {
     const p = toNum(price);
     const c = compareAt ? toNum(compareAt) : null;
+    if (!kind) return setError(t('marketplace.merchant.products.kindRequired'));
     if (name.trim().length < 2) return setError(t('marketplace.merchant.mobile.required', { field: t('marketplace.merchant.products.name') }));
     if (!price || Number.isNaN(p) || p < 0) return setError(t('marketplace.merchant.mobile.required', { field: t('marketplace.merchant.products.price') }));
     if (c !== null && (Number.isNaN(c) || c <= p)) return setError(t('marketplace.merchant.products.compareAtError'));
     setError('');
     save.mutate({
+      kind,
       name: name.trim(),
       description: description.trim() || undefined,
       section: section.trim() || undefined,
@@ -78,6 +82,9 @@ function Form({ product, sections, businessId, onDone }: { product?: MerchantPro
       <ImagePickerField value={images} onChange={setImages} folder="products" />
       <View style={{ height: spacing.md }} />
       <Input label={t('marketplace.merchant.products.name')} value={name} onChangeText={setName} maxLength={120} />
+      <Text style={styles.label}>{t('marketplace.merchant.products.kind')}</Text>
+      <Chips value={kind} onChange={setKind} options={(['FOOD','GOODS','SERVICE'] as const).map(value=>({value,label:t(`marketplace.productKind.${value}`)}))} />
+      <Text style={styles.label}>{t('marketplace.merchant.products.kindHint')}</Text>
       <Input label={t('marketplace.merchant.products.description')} value={description} onChangeText={setDescription} multiline maxLength={2000} style={{ minHeight: 70, textAlignVertical: 'top' }} />
       <Input label={t('marketplace.merchant.products.section')} value={section} onChangeText={setSection} maxLength={60} placeholder={t('marketplace.merchant.products.sectionPlaceholder')} />
       {sections.length > 0 && <Chips value={section} onChange={setSection} options={sections.map((s) => ({ value: s, label: s }))} />}

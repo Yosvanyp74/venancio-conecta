@@ -1,3 +1,4 @@
+import { ProductBrowseQueryDto } from './dto/product-browse-query.dto';
 import { openStatus } from '../../common/utils/opening-hours';
 import { StorefrontQueryDto } from './dto/storefront-query.dto';
 import { businessTextSearch, textSearch } from '../../common/utils/text-search';
@@ -20,6 +21,35 @@ export class ProductsService {
     private readonly monetization: MonetizationService,
     private readonly cities: CitiesService,
   ) {}
+
+  /** Shopping mezcla productos comprables, no escaparates ni negocios sin aprobar. */
+  async browse(query: ProductBrowseQueryDto) {
+    if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) {
+      throw new BadRequestException('El precio mínimo no puede superar el máximo');
+    }
+    const page = query.page ?? 1;
+    const take = query.limit ?? 12;
+    const cityId = await this.cities.cityFilterId();
+    const where: Prisma.ProductWhereInput = {
+      deletedAt: null, isActive: true,
+      ...(query.kind ? { kind: query.kind } : {}),
+      OR: [{ trackStock: false }, { stock: { gt: 0 } }],
+      business: { deletedAt: null, status: 'VERIFIED', acceptsOrders: true,
+        ...(cityId ? { cityId } : {}) },
+      ...(query.minPrice !== undefined || query.maxPrice !== undefined ? {
+        price: { ...(query.minPrice !== undefined ? { gte: query.minPrice } : {}), ...(query.maxPrice !== undefined ? { lte: query.maxPrice } : {}) },
+      } : {}),
+    };
+    if (query.search?.trim()) where.id = await textSearch(this.prisma, 'products', query.search.trim());
+    const orderBy: Prisma.ProductOrderByWithRelationInput[] = query.sort === 'priceAsc' ? [{ price: 'asc' }, { id: 'asc' }]
+      : query.sort === 'priceDesc' ? [{ price: 'desc' }, { id: 'asc' }] : [{ createdAt: 'desc' }, { id: 'asc' }];
+    const [data, total] = await Promise.all([
+      this.prisma.product.findMany({ where, skip: (page - 1) * take, take, orderBy,
+        include: { business: { select: { id: true, name: true, slug: true, logo: true, acceptsOrders: true } } } }),
+      this.prisma.product.count({ where }),
+    ]);
+    return this.paginate(data, total, page, take);
+  }
 
   /** Escaparates públicos: un negocio aprobado de la ciudad con sus productos visibles. */
   async findStorefronts(query: StorefrontQueryDto) {

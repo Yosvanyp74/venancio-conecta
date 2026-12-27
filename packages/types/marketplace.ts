@@ -1,8 +1,9 @@
-import type { BusinessType, OrderPaymentMethod, OrderStatus, OrderType, PaymentMethod, PaymentStatus, ProductUnit } from './enums';
+import type { BusinessType, OrderPaymentMethod, OrderStatus, OrderType, PaymentMethod, PaymentStatus, ProductKind, ProductUnit } from './enums';
 import type { Money } from './common';
 import type { Business } from './business';
 
 export interface Product {
+  kind: ProductKind | null;
   id: string;
   businessId: string;
   name: string;
@@ -22,6 +23,7 @@ export interface Product {
 
 /** Cuerpo para crear/editar un producto desde el panel del comerciante. */
 export interface ProductInput {
+  kind: ProductKind;
   name: string;
   description?: string;
   section?: string;
@@ -131,3 +133,6 @@ export type StorefrontBusiness = Pick<Business,
 >;
 export interface BusinessStorefront { business: StorefrontBusiness; products: Product[] }
 export interface StorefrontQuery { page?: number; limit?: number; search?: string; type?: BusinessType }
+
+/** Filtros del catálogo de productos disponibles de la ciudad. */
+export interface ProductBrowseQuery extends Omit<StorefrontQuery, 'type'> { kind?: ProductKind; minPrice?: number; maxPrice?: number; sort?: 'newest' | 'priceAsc' | 'priceDesc' }

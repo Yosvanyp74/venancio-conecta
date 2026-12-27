@@ -449,11 +449,11 @@ async function main() {
   });
 
   const demoProducts = [
-    { name: 'Erva-mate tradicional 1kg', section: 'Erva-mate', price: 24.9, stock: 40 },
-    { name: 'Erva-mate moída grossa 500g', section: 'Erva-mate', price: 14.5, stock: 25 },
-    { name: 'Cuia de porongo', section: 'Acessórios', price: 39.9, compareAtPrice: 49.9, stock: 8 },
-    { name: 'Bomba de inox', section: 'Acessórios', price: 29.9, stock: 12 },
-    { name: 'Cuca colonial', section: 'Coloniais', price: 18, stock: 0, trackStock: false },
+    { kind: 'FOOD' as const, name: 'Erva-mate tradicional 1kg', section: 'Erva-mate', price: 24.9, stock: 40 },
+    { kind: 'FOOD' as const, name: 'Erva-mate moída grossa 500g', section: 'Erva-mate', price: 14.5, stock: 25 },
+    { kind: 'GOODS' as const, name: 'Cuia de porongo', section: 'Acessórios', price: 39.9, compareAtPrice: 49.9, stock: 8 },
+    { kind: 'GOODS' as const, name: 'Bomba de inox', section: 'Acessórios', price: 29.9, stock: 12 },
+    { kind: 'FOOD' as const, name: 'Cuca colonial', section: 'Coloniais', price: 18, stock: 0, trackStock: false },
   ];
   if ((await prisma.product.count({ where: { businessId: store.id } })) === 0) {
     await prisma.product.createMany({

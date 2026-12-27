@@ -9,6 +9,7 @@ import {
   Search,
   ShoppingCart,
   Expand,
+  MessageSquare,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { productsApi } from "@/lib/api/marketplace";
@@ -20,6 +21,7 @@ import { SafeImage } from "@/components/common/SafeImage";
 import { ImageDialog } from "@/components/common/ImageDialog";
 import { ReplaceCartDialog } from "./ReplaceCartDialog";
 import { formatPrice, toNumber } from "@/lib/utils";
+import { whatsappUrl } from "@/types";
 import type { Business, Product } from "@/types";
 
 const normalize = (value: string) =>
@@ -47,7 +49,9 @@ export function BusinessCatalog({ business }: { business: Business }) {
     setLoading(true);
     setFailed(false);
     try {
-      setProducts((await productsApi.byBusiness(business.id)).data);
+      const data = (await productsApi.byBusiness(business.id)).data;
+      setProducts(data);
+      if (useCartStore.getState().pruneServices(data)) notifySuccess(t('marketplace.cart.servicesRemoved'));
     } catch {
       setFailed(true);
     } finally {
@@ -76,6 +80,7 @@ export function BusinessCatalog({ business }: { business: Business }) {
     return Array.from(map.entries());
   }, [products, t]);
   const handleAdd = (product: Product) => {
+    if (product.kind === 'SERVICE') return;
     if (!add(business, product)) {
       setPendingProduct(product);
       return;
@@ -191,7 +196,10 @@ export function BusinessCatalog({ business }: { business: Business }) {
               const soldOut = product.trackStock && product.stock <= 0;
               const before = toNumber(product.compareAtPrice);
               const price = toNumber(product.price);
-              const controls = soldOut ? (
+              const controls = product.kind === 'SERVICE' ? (
+                whatsappUrl(business.whatsapp) ? <a className="btn-primary w-full px-2 text-xs" href={whatsappUrl(business.whatsapp)! + '?text=' + encodeURIComponent(t('marketplace.catalog.serviceMessage', { name: product.name }))} target="_blank" rel="noopener noreferrer"><MessageSquare className="h-4 w-4 shrink-0"/>{t('marketplace.catalog.requestService')}</a>
+                : <Link className="btn-primary w-full px-2 text-xs" href={'/messages/' + business.userId}><MessageSquare className="h-4 w-4 shrink-0"/>{t('marketplace.catalog.requestService')}</Link>
+              ) : soldOut ? (
                 <button className="btn-secondary w-full text-xs" disabled>
                   {t("marketplace.catalog.soldOut")}
                 </button>

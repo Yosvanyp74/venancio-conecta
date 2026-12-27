@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Minus, Package, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ordersApi, apiErrorMessage } from '@/lib/api/marketplace';
+import { productsApi, ordersApi, apiErrorMessage } from '@/lib/api/marketplace';
 import { cartSubtotal, useCartStore } from '@/lib/store/cartStore';
 import { useAuthStore } from '@/lib/store/authStore';
-import { notifySuccess } from '@/lib/notify';
+import { notifyError, notifySuccess } from '@/lib/notify';
 import { formatPrice } from '@/lib/utils';
 import type { OrderPaymentMethod, OrderType } from '@/types';
 
@@ -18,7 +18,7 @@ export default function CartPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useAuthStore();
-  const { business, items, setQuantity, remove, clear } = useCartStore();
+  const { business, items, setQuantity, remove, clear, pruneServices } = useCartStore();
   const [hydrated, setHydrated] = useState(false);
   const [type, setType] = useState<OrderType>('PICKUP');
   const [payment, setPayment] = useState<OrderPaymentMethod>('PIX');
@@ -37,6 +37,15 @@ export default function CartPage() {
   useEffect(() => {
     if (user?.phone && !phone) setPhone(user.phone);
   }, [user, phone]);
+
+  useEffect(() => {
+    if (!hydrated || !business) return;
+    let current = true;
+    productsApi.cartProducts(useCartStore.getState().items.map(i => i.productId)).then(products => {
+      if (current && pruneServices(products)) notifySuccess(t('marketplace.cart.servicesRemoved'));
+    }).catch(error => { if (current) notifyError('load', error); });
+    return () => { current = false; };
+  }, [hydrated, business?.id, pruneServices, t]);
 
   if (!hydrated) return null;
 
@@ -67,11 +76,19 @@ export default function CartPage() {
     setError('');
     setSubmitting(true);
     try {
+      const lines = items.map(i => ({ productId: i.productId, quantity: i.quantity }));
+      const products = await productsApi.cartProducts(lines.map(i => i.productId));
+      if (pruneServices(products)) { notifySuccess(t('marketplace.cart.servicesRemoved')); return; }
+      const currentCart = useCartStore.getState();
+      if (currentCart.business?.id !== business.id || JSON.stringify(currentCart.items.map(i=>({productId:i.productId,quantity:i.quantity}))) !== JSON.stringify(lines)) {
+        setError(t('marketplace.cart.changed'));
+        return;
+      }
       const order = await ordersApi.create({
         businessId: business.id,
         type,
         paymentMethod: payment,
-        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        items: lines,
         deliveryAddress: type === 'DELIVERY' ? address.trim() : undefined,
         customerPhone: phone.trim() || undefined,
         customerNotes: notes.trim() || undefined,

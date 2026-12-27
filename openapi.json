@@ -4242,6 +4242,124 @@
                     }
                 }
             }
+        },
+        "/api/products/browse": {
+            "get": {
+                "operationId": "ProductsController_browse",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "default": 1,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "maximum": 12,
+                            "default": 6,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "FOOD",
+                                "GOODS",
+                                "SERVICE"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "newest",
+                                "priceAsc",
+                                "priceDesc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "minPrice",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 0,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "maxPrice",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 0,
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Shopping: productos disponibles de negocios aprobados de la ciudad",
+                "tags": [
+                    "Products"
+                ]
+            }
+        },
+        "/api/orders": {
+            "post": {
+                "description": "Solo productos físicos y comida; los artículos SERVICE se solicitan directamente al negocio y se rechazan antes de crear el pedido.",
+                "operationId": "OrdersController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateOrderDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Crear pedido (cliente)",
+                "tags": [
+                    "Orders"
+                ]
+            }
         }
     },
     "info": {
@@ -5586,6 +5704,226 @@
                 "required": [
                     "key",
                     "value"
+                ]
+            },
+            "CreateProductDto": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "FOOD",
+                            "GOODS",
+                            "SERVICE"
+                        ],
+                        "description": "Clasificación del artículo, independiente del negocio"
+                    },
+                    "businessId": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Erva-mate 1kg"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "section": {
+                        "type": "string",
+                        "example": "Bebidas"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "number",
+                        "example": 24.9
+                    },
+                    "compareAtPrice": {
+                        "type": "number",
+                        "description": "Precio anterior (tachado)"
+                    },
+                    "unit": {
+                        "type": "string",
+                        "enum": [
+                            "UN",
+                            "KG",
+                            "G",
+                            "L",
+                            "ML",
+                            "PCT",
+                            "CX"
+                        ]
+                    },
+                    "stock": {
+                        "type": "number",
+                        "example": 10
+                    },
+                    "trackStock": {
+                        "type": "boolean",
+                        "description": "false = no se agota (servicios, por encargo)"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "isActive": {
+                        "type": "boolean"
+                    },
+                    "isFeatured": {
+                        "type": "boolean"
+                    },
+                    "order": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "businessId",
+                    "name",
+                    "price"
+                ]
+            },
+            "UpdateProductDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Erva-mate 1kg"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "section": {
+                        "type": "string",
+                        "example": "Bebidas"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "number",
+                        "example": 24.9
+                    },
+                    "compareAtPrice": {
+                        "type": "number",
+                        "description": "Precio anterior (tachado)"
+                    },
+                    "unit": {
+                        "type": "string",
+                        "enum": [
+                            "UN",
+                            "KG",
+                            "G",
+                            "L",
+                            "ML",
+                            "PCT",
+                            "CX"
+                        ]
+                    },
+                    "stock": {
+                        "type": "number",
+                        "example": 10
+                    },
+                    "trackStock": {
+                        "type": "boolean",
+                        "description": "false = no se agota (servicios, por encargo)"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "isActive": {
+                        "type": "boolean"
+                    },
+                    "isFeatured": {
+                        "type": "boolean"
+                    },
+                    "order": {
+                        "type": "number"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "FOOD",
+                            "GOODS",
+                            "SERVICE"
+                        ]
+                    }
+                }
+            },
+            "CreateOrderDto": {
+                "type": "object",
+                "properties": {
+                    "businessId": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderItemInputDto"
+                        }
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "DELIVERY",
+                            "PICKUP"
+                        ]
+                    },
+                    "paymentMethod": {
+                        "type": "string",
+                        "enum": [
+                            "CASH",
+                            "PIX",
+                            "CREDIT_CARD",
+                            "DEBIT_CARD"
+                        ]
+                    },
+                    "deliveryAddress": {
+                        "type": "string",
+                        "description": "Obligatoria si type = DELIVERY"
+                    },
+                    "customerPhone": {
+                        "type": "string"
+                    },
+                    "customerNotes": {
+                        "type": "string"
+                    },
+                    "couponCode": {
+                        "type": "string",
+                        "description": "Código de un cupón del mismo negocio"
+                    }
+                },
+                "required": [
+                    "businessId",
+                    "items",
+                    "type",
+                    "paymentMethod"
+                ]
+            },
+            "OrderItemInputDto": {
+                "type": "object",
+                "properties": {
+                    "productId": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "number",
+                        "example": 2
+                    },
+                    "notes": {
+                        "type": "string",
+                        "example": "Sin cebolla"
+                    }
+                },
+                "required": [
+                    "productId",
+                    "quantity"
                 ]
             }
         }

@@ -24,11 +24,12 @@ export interface CartItem {
 interface CartState {
   business: CartBusiness | null;
   items: CartItem[];
-  /** false si el carrito pertenece a otro negocio (la UI pregunta antes de vaciarlo). */
+  /** false si es un servicio o si el carrito es de otro negocio; la UI distingue ambos casos. */
   add: (business: Business, product: Product) => boolean;
   replaceWith: (business: Business, product: Product) => void;
   setQuantity: (productId: string, quantity: number) => void;
   clear: () => void;
+  pruneServices: (products: Product[]) => number;
 }
 
 const toCartBusiness = (b: Business): CartBusiness => ({
@@ -49,6 +50,7 @@ export const useCartStore = create<CartState>()(
       business: null,
       items: [],
       add: (business, product) => {
+        if (product.kind === 'SERVICE') return false;
         const current = get().business;
         if (current && current.id !== business.id && get().items.length > 0) return false;
         const items = [...get().items];
@@ -67,6 +69,7 @@ export const useCartStore = create<CartState>()(
         return true;
       },
       replaceWith: (business, product) => {
+        if (product.kind === 'SERVICE') return;
         set({ business: null, items: [] });
         get().add(business, product);
       },
@@ -75,6 +78,14 @@ export const useCartStore = create<CartState>()(
           .items.map((i) => (i.productId === productId ? { ...i, quantity: Math.min(i.maxQuantity, quantity) } : i))
           .filter((i) => i.quantity > 0);
         set({ items, business: items.length ? get().business : null });
+      },
+      pruneServices: (products) => {
+        const ids = new Set(products.filter(p => p.kind === 'SERVICE').map(p => p.id));
+        const current = get().items;
+        const items = current.filter(item => !ids.has(item.productId));
+        const removed = current.length - items.length;
+        if (removed) set({ items, business: items.length ? get().business : null });
+        return removed;
       },
       clear: () => set({ business: null, items: [] }),
     }),

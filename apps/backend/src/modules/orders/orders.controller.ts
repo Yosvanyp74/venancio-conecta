@@ -20,7 +20,7 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Crear pedido (cliente)' })
+  @ApiOperation({ summary: 'Crear pedido (cliente)', description: 'Solo productos físicos y comida; los artículos SERVICE se solicitan directamente al negocio y se rechazan antes de crear el pedido.' })
   create(@CurrentUser('id') userId: string, @Body() dto: CreateOrderDto) {
     return this.ordersService.create(userId, dto);
   }

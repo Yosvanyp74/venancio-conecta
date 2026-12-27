@@ -23,12 +23,13 @@ export interface CartItem {
 interface CartState {
   business: CartBusiness | null;
   items: CartItem[];
-  /** Devuelve false si el carrito es de otro negocio (la UI pregunta antes de vaciarlo). */
+  /** false si es un servicio o si el carrito es de otro negocio; la UI distingue ambos casos. */
   add: (business: Business, product: Product, quantity?: number) => boolean;
   replaceWith: (business: Business, product: Product) => void;
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  pruneServices: (products: Product[]) => number;
 }
 
 const toCartBusiness = (b: Business): CartBusiness => ({
@@ -50,6 +51,7 @@ export const useCartStore = create<CartState>()(
       items: [],
 
       add: (business, product, quantity = 1) => {
+        if (product.kind === 'SERVICE') return false;
         const current = get().business;
         if (current && current.id !== business.id && get().items.length > 0) return false;
         const items = [...get().items];
@@ -71,6 +73,7 @@ export const useCartStore = create<CartState>()(
       },
 
       replaceWith: (business, product) => {
+        if (product.kind === 'SERVICE') return;
         set({ business: null, items: [] });
         get().add(business, product);
       },
@@ -87,6 +90,14 @@ export const useCartStore = create<CartState>()(
         set({ items, business: items.length ? get().business : null });
       },
 
+      pruneServices: (products) => {
+        const ids = new Set(products.filter(p => p.kind === 'SERVICE').map(p => p.id));
+        const current = get().items;
+        const items = current.filter(item => !ids.has(item.productId));
+        const removed = current.length - items.length;
+        if (removed) set({ items, business: items.length ? get().business : null });
+        return removed;
+      },
       clear: () => set({ business: null, items: [] }),
     }),
     { name: 'vc-cart' },

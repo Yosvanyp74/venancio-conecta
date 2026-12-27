@@ -98,7 +98,10 @@
     "freeDelivery": "gratis",
     "minOrder": "Pedido mínimo",
     "deliveryFee": "Costo de envío (R$)",
-    "prepTime": "Preparación ~{{minutes}} min"
+    "prepTime": "Preparación ~{{minutes}} min",
+    "requestService": "Solicitar servicio",
+    "viewService": "Ver servicio",
+    "serviceMessage": "¡Hola! Me gustaría solicitar el servicio: {{name}}."
   },
   "cart": {
     "title": "Carrito",
@@ -110,7 +113,9 @@
     "added": "{{name}} agregado al carrito",
     "replaceTitle": "¿Cambiar de negocio?",
     "replaceConfirm": "Tu carrito tiene productos de {{current}}. ¿Quieres vaciarlo y empezar un pedido en {{next}}?",
-    "replace": "Vaciar y cambiar"
+    "replace": "Vaciar y cambiar",
+    "servicesRemoved": "Los servicios se retiraron del carrito. Solicítalos directamente al negocio; los demás productos se conservaron.",
+    "changed": "El carrito cambió durante la comprobación. Revisa los artículos antes de confirmar de nuevo."
   },
   "checkout": {
     "howToReceive": "¿Cómo quieres recibirlo?",
@@ -239,7 +244,10 @@
       "addPhoto": "Foto",
       "saved": "Producto guardado",
       "deleted": "Producto eliminado",
-      "confirmDelete": "¿Eliminar \"{{name}}\"? Dejará de aparecer en el catálogo."
+      "confirmDelete": "¿Eliminar \"{{name}}\"? Dejará de aparecer en el catálogo.",
+      "kind": "Tipo de artículo",
+      "kindRequired": "Selecciona el tipo de artículo",
+      "kindHint": "Clasifica lo que ofreces, independientemente del tipo de tu negocio."
     },
     "coupons": {
       "subtitle": "Crea promociones para tus clientes",
@@ -548,5 +556,10 @@
     },
     "title": "Pago",
     "backToApp": "Volver a la app"
+  },
+  "productKind": {
+    "FOOD": "Comidas y bebidas",
+    "GOODS": "Productos físicos",
+    "SERVICE": "Servicios"
   }
 }

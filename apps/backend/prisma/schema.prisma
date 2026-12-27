@@ -189,6 +189,12 @@ enum PaymentMethod {
   BANK_TRANSFER
 }
 
+enum ProductKind {
+  FOOD
+  GOODS
+  SERVICE
+}
+
 enum ProductUnit {
   UN
   KG
@@ -1330,6 +1336,8 @@ model Product {
 
   name        String
   description String? @db.Text
+  // Clasificación del artículo; null en catálogos anteriores pendientes de revisión.
+  kind        ProductKind?
   // Agrupación libre dentro del catálogo del negocio ("Bebidas", "Promociones"...)
   section     String?
   sku         String?
@@ -1357,6 +1365,7 @@ model Product {
   @@index([businessId])
   @@index([isActive])
   @@index([section])
+  @@index([kind, isActive])
   @@map("products")
 }
 

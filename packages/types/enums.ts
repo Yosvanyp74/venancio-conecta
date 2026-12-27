@@ -71,6 +71,9 @@ export type PaymentMethod = keyof typeof PaymentMethod;
 /** Métodos que acepta hoy el checkout (pago offline). */
 export type OrderPaymentMethod = Extract<PaymentMethod, 'CASH' | 'PIX' | 'CREDIT_CARD' | 'DEBIT_CARD'>;
 
+export const ProductKind = make(['FOOD', 'GOODS', 'SERVICE'] as const);
+export type ProductKind = keyof typeof ProductKind;
+
 export const ProductUnit = make(['UN', 'KG', 'G', 'L', 'ML', 'PCT', 'CX'] as const);
 export type ProductUnit = keyof typeof ProductUnit;
 
